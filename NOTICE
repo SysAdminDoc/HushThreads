@@ -43,6 +43,8 @@ HushGram's Italian, Korean and Chinese tables.
 The Hide the Create group button patch was contributed by NikolaJyun in
 pull request #31, with the idea taken from HushGram's share sheet group
 buttons.
+Filter comments, and its reading of a reply's link preview, were contributed
+by Cuhosuaxemay in pull requests #21 and #35.
 
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads
