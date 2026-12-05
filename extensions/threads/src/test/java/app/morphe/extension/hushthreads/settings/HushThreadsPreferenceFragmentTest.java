@@ -99,6 +99,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, "Hide the Instagram button");
         ROW_TITLES.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, "Hide the Create group button");
         ROW_TITLES.put(PatchFamily.HIDE_ACTIVITY_BADGE, "Hide the Activity badge");
+        ROW_TITLES.put(PatchFamily.FLOATING_TAB_BAR, "Floating tab bar");
         ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
@@ -229,6 +230,7 @@ public class HushThreadsPreferenceFragmentTest {
                         || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                         || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
                         || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
+                        || build.contains(PatchFamily.FLOATING_TAB_BAR)
                         || build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)
                         || build.contains(PatchFamily.FULL_SIZE_PROFILE_PICTURES)) {
                     expected.add("Appearance");
@@ -345,6 +347,12 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Takes the red dot or number off the Activity tab, so new replies and likes don't show a "
                 + "badge. Messages keep theirs. Restart Threads to see the change.",
                     String.valueOf(page.findPreference(Settings.HIDE_ACTIVITY_BADGE.key).getSummary()));
+            assertEquals("Floating tab bar",
+                    String.valueOf(page.findPreference(Settings.FLOATING_TAB_BAR.key).getTitle()));
+            assertEquals("The tab bar floats over your feed as a rounded, see-through bar, with the tab you're on "
+                + "highlighted. It slides away as you scroll down and comes back when you scroll up. "
+                + "Restart Threads to see the change.",
+                    String.valueOf(page.findPreference(Settings.FLOATING_TAB_BAR.key).getSummary()));
             assertEquals("Hide ghost post bubbles", String.valueOf(page.findPreference(Settings.HIDE_GHOST_POST_BUBBLES.key).getTitle()));
             assertEquals("Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top "
                 + "of your feed. Restart Threads to see the change.",
@@ -394,14 +402,14 @@ public class HushThreadsPreferenceFragmentTest {
             }
             // The ones that joined it later start off, so a default build looks like Threads, and so
             // do Hide the Instagram button, Hide the Create group button, Hide the Activity badge,
-            // Hide ghost post bubbles,
+            // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures and the post
             // buttons, which came after.
             for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                     Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
-                    Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,
+                    Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,
                     Settings.EXACT_POST_TIMES, Settings.FULL_SIZE_PROFILE_PICTURES, Settings.HIDE_LIKE_BUTTON,
                     Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON, Settings.HIDE_SHARE_BUTTON,
                     Settings.HIDE_SAVE_BUTTON)) {

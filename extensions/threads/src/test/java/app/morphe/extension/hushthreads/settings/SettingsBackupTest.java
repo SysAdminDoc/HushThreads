@@ -191,7 +191,7 @@ public class SettingsBackupTest {
                 Settings.DISABLE_ANALYTICS, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
                 Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                 Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
-                Settings.HIDE_GHOST_POST_BUBBLES,
+                Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES,
                 Settings.FULL_SIZE_PROFILE_PICTURES,
                 Settings.EXACT_POST_TIMES,
                 Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,

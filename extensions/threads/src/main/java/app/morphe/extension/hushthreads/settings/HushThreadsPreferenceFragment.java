@@ -447,6 +447,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                 || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
                 || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
+                || build.contains(PatchFamily.FLOATING_TAB_BAR)
                 || build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)
                 || build.contains(PatchFamily.FULL_SIZE_PROFILE_PICTURES)) {
             PreferenceCategory appearance = category(screen, L10n.t("Appearance"));
@@ -484,6 +485,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 appearance.addPreference(toggle(context, Settings.HIDE_ACTIVITY_BADGE, L10n.t("Hide the Activity badge"),
                         L10n.t("Takes the red dot or number off the Activity tab, so new replies and likes don't show a "
                             + "badge. Messages keep theirs. Restart Threads to see the change.")));
+            }
+            if (build.contains(PatchFamily.FLOATING_TAB_BAR)) {
+                appearance.addPreference(toggle(context, Settings.FLOATING_TAB_BAR, L10n.t("Floating tab bar"),
+                        L10n.t("The tab bar floats over your feed as a rounded, see-through bar, with the tab "
+                            + "you're on highlighted. It slides away as you scroll down and comes back when you "
+                            + "scroll up. Restart Threads to see the change.")));
             }
             if (build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)) {
                 appearance.addPreference(toggle(context, Settings.HIDE_GHOST_POST_BUBBLES, L10n.t("Hide ghost post bubbles"),
@@ -1228,6 +1235,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_INSTAGRAM_BUTTON) icon = SettingsIcons.CAMERA;
         else if (setting == Settings.HIDE_CREATE_GROUP_BUTTON) icon = SettingsIcons.SHARE;
         else if (setting == Settings.HIDE_ACTIVITY_BADGE) icon = SettingsIcons.HEART;
+        else if (setting == Settings.FLOATING_TAB_BAR) icon = SettingsIcons.APPEARANCE;
         else if (setting == Settings.HIDE_GHOST_POST_BUBBLES) icon = SettingsIcons.CHAT;
         else if (setting == Settings.FULL_SIZE_PROFILE_PICTURES) icon = SettingsIcons.PERSON;
         else if (setting == Settings.COPY_TEXT) icon = SettingsIcons.CHAT;

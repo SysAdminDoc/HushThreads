@@ -180,6 +180,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_activity_badge", FALSE, true);
 
     /**
+     * The bottom tab bar floats over the feed as a rounded, see-through pill, with the tab you're
+     * on highlighted, and slides away while you scroll down
+     * ({@link app.morphe.extension.hushthreads.tabs.FloatingTabBar}). The tabs screen keeps the
+     * layout it started with, so a change waits for a restart.
+     */
+    public static final BooleanSetting FLOATING_TAB_BAR =
+            new BooleanSetting("hushthreads_floating_tab_bar", FALSE, true);
+
+    /**
      * The ghost post bubbles on profile pictures aren't drawn, the one on a profile's header and
      * the row of them at the top of the feed
      * ({@link app.morphe.extension.hushthreads.profile.GhostPostBubbles}). Threads keeps what it

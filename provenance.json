@@ -400,6 +400,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/tabs/FloatingTabBar.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/tabs/FloatingTabBarPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Floating tab bar: the tabs screen asks the extension for Threads' own flag that lays the bottom bar over the screen and hides it while you scroll, and the overlaid bar's edge to edge color and modifier, and each tab's modifier, go through the extension, which draws a rounded pill and a highlight behind the selected tab through stubs that call Threads' own padding, graphics layer, background and TdsShape.full. Found by reading 457. Asked for in #30; HushGram's GlassTabBar is View-based, so no code was taken from it."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/feed/SwipeToSearch.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/feed/swipesearch/DisableSwipeToSearchPatch.kt"
       ],

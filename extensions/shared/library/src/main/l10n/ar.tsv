@@ -449,3 +449,5 @@ Hide interest prompts	إخفاء أسئلة الاهتمام
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	يزيل البطاقات التي تسألك إن كنت مهتمًا بمنشور، أو إن كانت نتائج البحث ملائمة. لا تتم الإجابة نيابةً عنك.
 Hide the Activity badge	إخفاء شارة النشاط
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	يزيل النقطة الحمراء أو الرقم من تبويب النشاط، فلا تظهر شارة للردود والإعجابات الجديدة. تحتفظ الرسائل بشارتها. أعد تشغيل Threads لرؤية التغيير.
+Floating tab bar	شريط تبويب عائم
+The tab bar floats over your feed as a rounded, see-through bar, with the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. Restart Threads to see the change.	يطفو شريط التبويب فوق خلاصتك كشريط مستدير شبه شفاف، مع تمييز التبويب الذي أنت فيه. يختفي عند التمرير لأسفل ويعود عند التمرير لأعلى. أعد تشغيل Threads لرؤية التغيير.

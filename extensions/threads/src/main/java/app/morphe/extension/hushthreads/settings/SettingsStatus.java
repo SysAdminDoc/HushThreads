@@ -102,6 +102,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean floatingTabBar() {
+        return false;
+    }
+
     public static boolean hideGhostPostBubbles() {
         return false;
     }

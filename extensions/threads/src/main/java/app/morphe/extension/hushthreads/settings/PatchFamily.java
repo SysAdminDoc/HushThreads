@@ -75,6 +75,8 @@ public enum PatchFamily {
             Settings.HIDE_CREATE_GROUP_BUTTON),
     HIDE_ACTIVITY_BADGE(FamilyNames.HIDE_ACTIVITY_BADGE, "hideActivityBadge", null,
             Settings.HIDE_ACTIVITY_BADGE),
+    FLOATING_TAB_BAR(FamilyNames.FLOATING_TAB_BAR, "floatingTabBar", null,
+            Settings.FLOATING_TAB_BAR),
     HIDE_GHOST_POST_BUBBLES(FamilyNames.HIDE_GHOST_POST_BUBBLES, "hideGhostPostBubbles", null,
             Settings.HIDE_GHOST_POST_BUBBLES),
     HIDE_POST_BUTTONS(FamilyNames.HIDE_POST_BUTTONS, "hidePostButtons", null,
