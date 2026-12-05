@@ -84,7 +84,7 @@ On a new phone, import the key before you patch anything. Reinstalling Manager o
 
 ## Patches
 
-HushThreads has 31 patches. Morphe Manager's default selection has all but six: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets` and `Trust user-added certificates`. Those six change Threads when you patch and have no switch to undo them. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
+HushThreads has 32 patches. Morphe Manager's default selection has all but six: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets` and `Trust user-added certificates`. Those six change Threads when you patch and have no switch to undo them. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
 
 | Patch | What it does |
 |---|---|
@@ -102,6 +102,7 @@ HushThreads has 31 patches. Morphe Manager's default selection has all but six: 
 | `Full size profile pictures` | Opens a profile picture full size when you tap it on a profile, so you can zoom in and save it, instead of Threads' small circle. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide ads` | Removes sponsored posts from your feed and from under the posts you open before Threads shows them, so they leave no gap. On by default. Turn it off in HushThreads settings > Feed. |
 | `Hide ghost post bubbles` | Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top of your feed. The pictures and the ghost posts themselves stay. Good for a calmer look. Starts off. Turn it on in HushThreads settings > Appearance. |
+| `Hide interest prompts` | Takes away the "Interested in this post?" card under posts, and "Is this relevant to your search?" in search. Nothing is answered for you, the buttons just aren't there. On by default. Turn it off in HushThreads settings > Feed. |
 | `Hide post buttons` | Takes the like, reply, repost, share and save buttons off posts and replies, each on its own switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button starts out showing. Pick the ones to hide in HushThreads settings > Posts. |
 | `Hide suggested users` | Removes the cards that suggest accounts to follow, in your feed and on profiles, the Follow suggestions row in Search and the suggested threads under a post you open. Normal posts and reposts stay, and so do a post's replies and the rest of a profile or Search. Good if you only want posts in your feed. On by default. Its three switches are in HushThreads settings > Feed. |
 | `Hide the Create group button` | Takes the Create group button off the share sheet, so picking two people or more only offers Send separately. You can still start a group from your messages. Starts off. Turn it on in HushThreads settings > Appearance. |

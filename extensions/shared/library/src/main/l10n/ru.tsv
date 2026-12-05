@@ -388,3 +388,5 @@ Font file saved. Restart Threads to see it.	Файл шрифта сохране
 Font file saved. Turn on Custom font to use it.	Файл шрифта сохранен. Включите «Свой шрифт», чтобы использовать его.
 That file is too large to be a font. Nothing was changed.	Файл слишком большой для шрифта. Ничего не изменено.
 That isn't a font file Android can use. Nothing was changed.	Это не файл шрифта, который может использовать Android. Ничего не изменено.
+Hide interest prompts	Скрывать вопросы об интересе
+Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Убирает карточки с вопросом, интересна ли вам публикация или подошли ли результаты поиска. За вас ничего не отвечается.

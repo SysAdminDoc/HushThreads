@@ -41,6 +41,8 @@ public enum PatchFamily {
             Settings.HIDE_ADS),
     HIDE_SUGGESTED_USERS(FamilyNames.HIDE_SUGGESTED_USERS, "hideSuggestedUsers", null,
             Settings.HIDE_SUGGESTED_USERS, Settings.HIDE_SEARCH_SUGGESTIONS, Settings.HIDE_SUGGESTED_THREADS),
+    HIDE_INTEREST_PROMPTS(FamilyNames.HIDE_INTEREST_PROMPTS, "hideInterestPrompts", null,
+            Settings.HIDE_INTEREST_PROMPTS),
     RETURN_REFRESH(FamilyNames.RETURN_REFRESH, "returnRefresh", null,
             Settings.BLOCK_RETURN_REFRESH, Settings.RETURN_REFRESH_NO_LIMIT),
     VIDEO_AUTOPLAY(FamilyNames.VIDEO_AUTOPLAY, "disableVideoAutoplay", null,

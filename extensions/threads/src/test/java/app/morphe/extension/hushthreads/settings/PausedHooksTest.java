@@ -39,6 +39,7 @@ import app.morphe.extension.hushthreads.comments.SuggestedThreads;
 import app.morphe.extension.hushthreads.download.SavesForTests;
 import app.morphe.extension.hushthreads.feed.CopyText;
 import app.morphe.extension.hushthreads.feed.ImageQuality;
+import app.morphe.extension.hushthreads.feed.InterestPrompts;
 import app.morphe.extension.hushthreads.feed.PostButtons;
 import app.morphe.extension.hushthreads.feed.PostTime;
 import app.morphe.extension.hushthreads.feed.ReturnRefresh;
@@ -198,6 +199,8 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, Collections.singletonList(() -> !InstagramButton.show(true)));
         // A share sheet bar Threads would draw with Create group is drawn without it.
         probes.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, Collections.singletonList(() -> !CreateGroupButton.show(true)));
+        // An interest prompt Threads would draw under a post isn't drawn.
+        probes.put(PatchFamily.HIDE_INTEREST_PROMPTS, Collections.singletonList(() -> !InterestPrompts.show()));
         // A ghost post bubble Threads would show, on a profile or in the feed's row, isn't shown.
         probes.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, Arrays.asList(
                 () -> !GhostPostBubbles.showOnProfile(true), () -> !GhostPostBubbles.showTray(true)));

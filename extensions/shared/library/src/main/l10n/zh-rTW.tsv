@@ -423,3 +423,5 @@ Font file saved. Restart Threads to see it.	字型檔已儲存。重新啟動 Th
 Font file saved. Turn on Custom font to use it.	字型檔已儲存。開啟「自訂字型」即可使用。
 That file is too large to be a font. Nothing was changed.	該檔案太大，不可能是字型檔。未變更任何項目。
 That isn't a font file Android can use. Nothing was changed.	這不是 Android 可以使用的字型檔。未變更任何項目。
+Hide interest prompts	隱藏興趣詢問
+Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	移除詢問你是否對貼文有興趣，或搜尋結果是否相關的卡片。不會替你作答。

@@ -29,6 +29,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideInterestPrompts() {
+        return false;
+    }
+
     public static boolean returnRefresh() {
         return false;
     }

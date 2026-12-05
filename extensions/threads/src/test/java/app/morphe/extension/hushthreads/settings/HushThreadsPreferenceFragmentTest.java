@@ -98,6 +98,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.CUSTOM_FONT, "Custom font");
         ROW_TITLES.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, "Hide the Instagram button");
         ROW_TITLES.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, "Hide the Create group button");
+        ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
         ROW_TITLES.put(PatchFamily.FULL_SIZE_PROFILE_PICTURES, "Full size profile pictures");
@@ -211,6 +212,7 @@ public class HushThreadsPreferenceFragmentTest {
                 List<String> sections = sections(page);
                 List<String> expected = new ArrayList<>();
                 if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
+                        || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                         || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
                     expected.add("Feed");
@@ -264,6 +266,12 @@ public class HushThreadsPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.HIDE_SUGGESTED_THREADS.key).getTitle()));
             assertEquals("Takes the suggested threads off the bottom of a post you open. The post and its replies stay.",
                     String.valueOf(page.findPreference(Settings.HIDE_SUGGESTED_THREADS.key).getSummary()));
+            // Read each time Threads draws a post, so its summary carries no restart line.
+            assertEquals("Hide interest prompts",
+                    String.valueOf(page.findPreference(Settings.HIDE_INTEREST_PROMPTS.key).getTitle()));
+            assertEquals("Takes away the cards that ask if you're interested in a post, or if search results "
+                    + "were relevant. Nothing is answered for you.",
+                    String.valueOf(page.findPreference(Settings.HIDE_INTEREST_PROMPTS.key).getSummary()));
             assertEquals("Keep feed position on return", String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getTitle()));
             assertEquals("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
                     String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getSummary()));
@@ -371,9 +379,10 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Save", String.valueOf(((android.preference.EditTextPreference) page.findPreference(
                     app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key)).getPositiveButtonText()));
             // The patches that were always in Manager's default selection ship their switches on,
-            // Search's and an opened post's parts of Hide suggested users included.
+            // Search's and an opened post's parts of Hide suggested users included, and so does
+            // Hide interest prompts, a feed filter like them.
             for (BooleanSetting setting : Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_SUGGESTED_USERS, Settings.HIDE_SEARCH_SUGGESTIONS,
-                    Settings.HIDE_SUGGESTED_THREADS, Settings.SANITIZE_SHARING_LINKS, Settings.OPEN_LINKS_EXTERNALLY, Settings.DISABLE_ANALYTICS)) {
+                    Settings.HIDE_SUGGESTED_THREADS, Settings.HIDE_INTEREST_PROMPTS, Settings.SANITIZE_SHARING_LINKS, Settings.OPEN_LINKS_EXTERNALLY, Settings.DISABLE_ANALYTICS)) {
                 assertTrue(setting.key, ((SwitchPreference) page.findPreference(setting.key)).isChecked());
             }
             // The ones that joined it later start off, so a default build looks like Threads, and so

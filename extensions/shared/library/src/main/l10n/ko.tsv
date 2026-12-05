@@ -422,3 +422,5 @@ Font file saved. Restart Threads to see it.	글꼴 파일을 저장했습니다.
 Font file saved. Turn on Custom font to use it.	글꼴 파일을 저장했습니다. 사용하려면 사용자 지정 글꼴을 켜세요.
 That file is too large to be a font. Nothing was changed.	글꼴이라고 하기에는 파일이 너무 큽니다. 아무것도 변경되지 않았습니다.
 That isn't a font file Android can use. Nothing was changed.	Android에서 사용할 수 있는 글꼴 파일이 아닙니다. 아무것도 변경되지 않았습니다.
+Hide interest prompts	관심 질문 숨기기
+Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	게시물에 관심이 있는지, 검색 결과가 관련 있었는지 묻는 카드를 제거합니다. 대신 답변되는 것은 없습니다.

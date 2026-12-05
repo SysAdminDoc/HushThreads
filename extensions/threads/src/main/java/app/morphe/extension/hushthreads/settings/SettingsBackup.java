@@ -77,6 +77,7 @@ public final class SettingsBackup {
             Settings.HIDE_SUGGESTED_USERS,
             Settings.HIDE_SEARCH_SUGGESTIONS,
             Settings.HIDE_SUGGESTED_THREADS,
+            Settings.HIDE_INTEREST_PROMPTS,
             Settings.BLOCK_RETURN_REFRESH,
             Settings.RETURN_REFRESH_NO_LIMIT,
             Settings.DISABLE_VIDEO_AUTOPLAY,

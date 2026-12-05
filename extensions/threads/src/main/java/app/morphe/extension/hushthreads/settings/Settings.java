@@ -56,6 +56,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SUGGESTED_THREADS =
             new BooleanSetting("hushthreads_hide_suggested_threads", TRUE);
 
+    /**
+     * The "Interested in this post?" card under posts, and "Is this relevant to your search?" in
+     * search, aren't drawn ({@link app.morphe.extension.hushthreads.feed.InterestPrompts}). Read
+     * each time Threads draws a post, so no restart is needed. Starts on, like the other feed filters.
+     */
+    public static final BooleanSetting HIDE_INTEREST_PROMPTS =
+            new BooleanSetting("hushthreads_hide_interest_prompts", TRUE);
+
     /** Keep the current feed when returning to Threads within ten minutes. */
     public static final BooleanSetting BLOCK_RETURN_REFRESH =
             new BooleanSetting("hushthreads_block_return_refresh", FALSE);

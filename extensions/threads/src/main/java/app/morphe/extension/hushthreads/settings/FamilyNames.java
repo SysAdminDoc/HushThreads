@@ -21,6 +21,7 @@ package app.morphe.extension.hushthreads.settings;
 public final class FamilyNames {
     public static final String HIDE_ADS = "Hide ads";
     public static final String HIDE_SUGGESTED_USERS = "Hide suggested users";
+    public static final String HIDE_INTEREST_PROMPTS = "Hide interest prompts";
     public static final String RETURN_REFRESH = "Block background-return feed refresh";
     public static final String VIDEO_AUTOPLAY = "Disable video autoplay";
     public static final String MAX_IMAGE_QUALITY = "Max image quality";

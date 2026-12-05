@@ -36,7 +36,8 @@ final class QuickSetupKeys {
             Settings.HIDE_ADS,
             Settings.HIDE_SUGGESTED_USERS,
             Settings.HIDE_SEARCH_SUGGESTIONS,
-            Settings.HIDE_SUGGESTED_THREADS));
+            Settings.HIDE_SUGGESTED_THREADS,
+            Settings.HIDE_INTEREST_PROMPTS));
 
     /** Less sent about you: usage reports, tracking in shared links and screenshots. */
     static final List<BooleanSetting> PRIVACY = Collections.unmodifiableList(Arrays.asList(

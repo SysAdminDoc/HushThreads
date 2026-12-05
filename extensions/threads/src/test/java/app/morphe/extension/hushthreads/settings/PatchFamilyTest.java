@@ -256,10 +256,10 @@ public class PatchFamilyTest {
                 "Hide ads: on (hushthreads_hide_ads=on)",
                 "Sanitize sharing links: disabled by its switch (hushthreads_sanitize_sharing_links=off)",
                 "Remove the advertising ID: no switch, stays in while paused: the removed advertising ID permission",
-                "not in this build: Hide suggested users, Block background-return feed refresh, Disable video autoplay, Max image quality, Disable swipe to Search, Open links in browser, "
+                "not in this build: Hide suggested users, Hide interest prompts, Block background-return feed refresh, Disable video autoplay, Max image quality, Disable swipe to Search, Open links in browser, "
                         + "Disable analytics, Disable screenshot detection, Spoof SIM region, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, Hide the Create group button, Hide ghost post bubbles, Hide post buttons, Full size profile pictures, Show exact post times, Filter comments, Restore screens on re-signed builds, Change version code, Remove share targets, Trust user-added certificates, "
                         + "Change package name, Change app name, Custom launcher icon",
-                "left out of Manager's default selection: Hide suggested users, Block background-return feed refresh, "
+                "left out of Manager's default selection: Hide suggested users, Hide interest prompts, Block background-return feed refresh, "
                         + "Disable video autoplay, Max image quality, Disable swipe to Search, Open links in browser, Disable analytics, Disable "
                         + "screenshot detection, Spoof SIM region, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, "
                         + "Hide the Create group button, Hide ghost post bubbles, Hide post buttons, Full size profile pictures, Show exact post times, Filter comments, Restore screens on re-signed builds"),

@@ -309,6 +309,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         Set<PatchFamily> build = PatchFamily.inThisBuild();
 
         if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
+                || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
             PreferenceCategory feed = category(screen, L10n.t("Feed"));
@@ -325,6 +326,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 feed.addPreference(toggle(context, Settings.HIDE_SUGGESTED_THREADS,
                         L10n.t("Hide suggested threads"),
                         L10n.t("Takes the suggested threads off the bottom of a post you open. The post and its replies stay.")));
+            }
+            if (build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)) {
+                // Read each time Threads draws a post, so no restart line.
+                feed.addPreference(toggle(context, Settings.HIDE_INTEREST_PROMPTS,
+                        L10n.t("Hide interest prompts"),
+                        L10n.t("Takes away the cards that ask if you're interested in a post, or if search "
+                                + "results were relevant. Nothing is answered for you.")));
             }
             if (build.contains(PatchFamily.RETURN_REFRESH)) {
                 feed.addPreference(toggle(context, Settings.BLOCK_RETURN_REFRESH,
@@ -1196,6 +1204,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_SUGGESTED_USERS) icon = SettingsIcons.PERSON;
         else if (setting == Settings.HIDE_SEARCH_SUGGESTIONS) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.HIDE_SUGGESTED_THREADS) icon = SettingsIcons.FEED;
+        else if (setting == Settings.HIDE_INTEREST_PROMPTS) icon = SettingsIcons.HELP;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DOWNLOAD_COMPATIBLE) icon = SettingsIcons.PLAY;
