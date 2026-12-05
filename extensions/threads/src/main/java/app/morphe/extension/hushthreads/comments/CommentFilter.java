@@ -147,6 +147,7 @@ public final class CommentFilter {
                 if (media == null) continue;
                 append(text, mediaText(media));
                 append(text, mediaCaption(media));
+                append(text, mediaLink(media));
             }
             return text.toString();
         } catch (Throwable t) {
@@ -190,6 +191,15 @@ public final class CommentFilter {
      * when it carries none. The patch writes the read in.
      */
     static String mediaCaption(Object media) {
+        return null;
+    }
+
+    /**
+     * The address of the link preview a post carries, or null when it carries none. A reply can
+     * share a shop link as an attachment, with nothing of the address in its text, and this is the
+     * only place that address is written down. The patch writes the reads in.
+     */
+    static String mediaLink(Object media) {
         return null;
     }
 }

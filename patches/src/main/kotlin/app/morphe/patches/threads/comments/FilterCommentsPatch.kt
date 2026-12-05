@@ -58,6 +58,9 @@ internal const val MEDIA = "Lcom/instagram/feed/media/Media;"
 /** A post's text with its mentions and links. A kept schema interface. */
 internal const val TEXT_WITH_ENTITIES = "Lcom/instagram/api/schemas/TextWithEntitiesIntf;"
 
+/** The link preview a post carries, when a reply shares a shop link rather than writing it out. */
+internal const val LINK_PREVIEW = "Lcom/instagram/api/schemas/LinkPreviewAttachmentIntf;"
+
 /** Pando's field name a post's caption getter checks before it reads the caption. */
 internal const val CAPTION_FIELD = "caption"
 
@@ -92,8 +95,8 @@ internal object RepliesParseFingerprint : Fingerprint(
  * <p>What a reply says is read from the post it carries. Those reads have a new name in every
  * build, so four of them are written into the extension here: the reply's list of posts, a post's
  * media, a media's own text, and the caption Threads keeps beside it. Each is found by its shape on
- * a class Threads keeps the name of, the caption by the field names Pando reads it from, and each
- * has to be the only one of its shape, or the patch refuses rather than filtering the wrong thing.
+ * a class Threads keeps the name of, the caption by the field names Pando reads it from, and the
+ * link a reply shares as an attachment, each of which has to be the only one of its shape, or the patch refuses rather than filtering the wrong thing.
  */
 @Suppress("unused")
 val filterCommentsPatch = bytecodePatch(
@@ -121,6 +124,8 @@ val filterCommentsPatch = bytecodePatch(
         val mediaText = mediaTextGetter()
         val textBody = textBodyGetter(mediaText.returnType)
         val caption = captionRead()
+        val link = linkRead()
+        val url = previewUrlGetter()
 
         writeStub(
             COMMENTS, "threadItems", 2,
@@ -177,6 +182,27 @@ val filterCommentsPatch = bytecodePatch(
                 move-result-object v0
                 if-eqz v0, :nothing
                 invoke-interface { v0 }, ${caption.getter.returnType}->${caption.text}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+
+        writeStub(
+            COMMENTS, "mediaLink", 2,
+            """
+                instance-of v0, p0, $MEDIA
+                if-eqz v0, :nothing
+                check-cast p0, $MEDIA
+                invoke-virtual { p0 }, $MEDIA->${link.info.name}()${link.info.returnType}
+                move-result-object v0
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, ${link.info.returnType}->${link.preview.name}()$LINK_PREVIEW
+                move-result-object v0
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, $LINK_PREVIEW->${url.name}()$STRING
                 move-result-object v0
                 return-object v0
                 :nothing
@@ -284,6 +310,37 @@ internal fun BytecodePatchContext.mediaTextGetter(): Method =
         it.parameterTypes.isEmpty() && it.returnType == TEXT_WITH_ENTITIES &&
             !AccessFlags.STATIC.isSet(it.accessFlags)
     }.singleOrPatchException("$PATCH: the post's one no-argument text getter in $MEDIA")
+
+/** A post's link preview, as the post's info and the preview getter on it. */
+internal class LinkRead(val info: Method, val preview: Method)
+
+/**
+ * The link preview a post carries: a reply can share a shop link as an attachment, with no part of
+ * the address in its text, and this is where Threads keeps it. The post's info is the one
+ * no-argument getter on [MEDIA] whose answer itself answers a [LINK_PREVIEW], and the info has one
+ * no-argument getter answering one.
+ */
+internal fun BytecodePatchContext.linkRead(): LinkRead {
+    val infos = classDefBy(MEDIA).methods.filter { method ->
+        method.parameterTypes.isEmpty() && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            classDefByOrNull(method.returnType)?.methods?.any {
+                it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+            } == true
+    }.singleOrPatchException("$PATCH: the post's one no-argument info getter in $MEDIA")
+    val previews = classDefBy(infos.returnType).methods.filter {
+        it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+    }.singleOrPatchException("$PATCH: the info's one no-argument link preview getter in ${infos.returnType}")
+    return LinkRead(infos, previews)
+}
+
+/**
+ * The address of a link preview. Its getter keeps its name, where the schema's other String getters
+ * don't, and it's the only one of that name here.
+ */
+internal fun BytecodePatchContext.previewUrlGetter(): Method =
+    classDefBy(LINK_PREVIEW).methods.filter {
+        it.parameterTypes.isEmpty() && it.returnType == STRING && it.name == "getUrl"
+    }.singleOrPatchException("$PATCH: getUrl on $LINK_PREVIEW")
 
 /** The one no-argument method on [TEXT_WITH_ENTITIES]'s class answering a String: the text itself. */
 internal fun BytecodePatchContext.textBodyGetter(type: String): Method =

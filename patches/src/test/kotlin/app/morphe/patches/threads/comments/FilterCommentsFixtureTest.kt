@@ -43,7 +43,7 @@ import java.io.File
 
 /**
  * Filter comments on each declared build: the opened post's parse hands the answer's reply list to
- * the extension right after reading it, into the register it iterates, and the four reads the
+ * the extension right after reading it, into the register it iterates, and the reads the
  * extension needs are written in from getters Threads can actually call. A second reply list, a
  * second caption getter or a second caption text getter is refused before anything changes.
  */
@@ -102,7 +102,21 @@ class FilterCommentsFixtureTest {
             BY_HAND.entries.singleOrNull { where.contains(it.key) }?.let { (_, names) ->
                 assertEquals(where, names, captionGetter.name to captionText.name)
             }
-            for (method in listOf(threadList, itemMedia, mediaText, textBody, captionGetter, captionText)) {
+            // The link a reply shares as an attachment: the post's info, the preview on it, and the
+            // preview's address, which keeps its name.
+            val info = classes.getValue(MEDIA).methods.single { method ->
+                method.parameterTypes.isEmpty() && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+                    classes[method.returnType]?.methods?.any {
+                        it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+                    } == true
+            }
+            val preview = classes.getValue(info.returnType).methods.single {
+                it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+            }
+            val previewUrl = classes.getValue(LINK_PREVIEW).methods.single {
+                it.parameterTypes.isEmpty() && it.returnType == STRING && it.name == "getUrl"
+            }
+            for (method in listOf(threadList, itemMedia, mediaText, textBody, captionGetter, captionText, info, preview, previewUrl)) {
                 assertTrue("$where: ${method.signature()} is public", AccessFlags.PUBLIC.isSet(method.accessFlags))
             }
 
@@ -136,6 +150,15 @@ class FilterCommentsFixtureTest {
                 where,
                 listOf("$MEDIA->${captionGetter.name}()$captionType", "$captionType->${captionText.name}()$STRING"),
                 context.stubCalls("mediaCaption"),
+            )
+            assertEquals(
+                where,
+                listOf(
+                    "$MEDIA->${info.name}()${info.returnType}",
+                    "${info.returnType}->${preview.name}()$LINK_PREVIEW",
+                    "$LINK_PREVIEW->${previewUrl.name}()$STRING",
+                ),
+                context.stubCalls("mediaLink"),
             )
             assertEquals(where, 1, status(context))
         }
@@ -253,7 +276,7 @@ class FilterCommentsFixtureTest {
     private fun assertUntouched(where: String, context: BytecodePatchContext, parse: Method) {
         assertEquals(where, 0, status(context))
         assertFalse(where, parse.body().any { it.getReference<MethodReference>()?.toString() == FILTER })
-        for (stub in listOf("threadItems", "itemMedia", "mediaText", "mediaCaption")) {
+        for (stub in listOf("threadItems", "itemMedia", "mediaText", "mediaCaption", "mediaLink")) {
             assertEquals("$where: $stub", emptyList<String>(), context.stubCalls(stub))
         }
     }
