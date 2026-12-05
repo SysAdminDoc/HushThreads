@@ -1241,7 +1241,7 @@ tasks {
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
 
-        // jar, not build. build runs check, which runs test, and ReadmePatchNamesTest asserts
+        // jar, not build. build runs check, which runs test, and PatchListNamesTest asserts
         // that the checked-in patches-list.json names exactly the patches the Kotlin sources
         // declare. Adding or renaming a patch therefore failed the test before the task that
         // regenerates the list could run, and the only ways through were -x test or editing the

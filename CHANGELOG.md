@@ -11,6 +11,7 @@ Changes in the source build, then released versions.
 * New `Hide the Activity badge` patch. It takes the red dot or number off the Activity (heart) tab, so new replies and likes don't show a badge every time you open Threads. Messages keep theirs, and Activity still shows everything new when you open it. It starts off. Turn it on under Appearance in HushThreads settings, then restart Threads. Asked for in #33.
 * `Filter comments` also catches a reply that shares a link as a preview card, with none of the address in its text. A Shopee link attached that way slipped through before, even with its domain on your list. Contributed by [Cuhosuaxemay](https://github.com/Cuhosuaxemay) in #35.
 * New `Floating tab bar` patch. The tab bar at the bottom becomes a rounded, see-through bar that floats over your feed with a soft shadow, and the tab you're on gets a highlight behind it. It slides away while you scroll down and comes back when you scroll up, and its colors follow light mode, dark mode and Pure black. It starts off. Turn it on under Appearance in HushThreads settings, then restart Threads. Asked for in #30.
+* **Tooling:** The README patch table check and the test that fetched every mirror link in the source notices are gone, since they checked docs and not the patches. The part that makes sure `patches-list.json` names exactly the patches in the source stays, now called `PatchListNamesTest`.
 
 ## 0.0.19 (2026-11-25)
 
