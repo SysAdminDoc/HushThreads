@@ -103,19 +103,20 @@ class FilterCommentsFixtureTest {
                 assertEquals(where, names, captionGetter.name to captionText.name)
             }
             // The link a reply shares as an attachment: the post's info, the preview on it, and the
-            // preview's address, which keeps its name.
-            val info = classes.getValue(MEDIA).methods.single { method ->
-                method.parameterTypes.isEmpty() && !AccessFlags.STATIC.isSet(method.accessFlags) &&
-                    classes[method.returnType]?.methods?.any {
-                        it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
-                    } == true
-            }
-            val preview = classes.getValue(info.returnType).methods.single {
+            // preview's address, which keeps its name. The info is one of the handful of classes
+            // that answer a preview, so it's read out of the whole build rather than the kept set.
+            val previews = FixtureDex.methodsWhere(build, { dex -> dex.typeSection.any { it.toString() == LINK_PREVIEW } }) {
                 it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
             }
-            val previewUrl = classes.getValue(LINK_PREVIEW).methods.single {
-                it.parameterTypes.isEmpty() && it.returnType == STRING && it.name == "getUrl"
+            val info = classes.getValue(MEDIA).methods.single { method ->
+                method.parameterTypes.isEmpty() && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+                    previews.any { it.definingClass == method.returnType }
             }
+            val preview = previews.single { it.definingClass == info.returnType }
+            val previewUrl = FixtureDex.methodsWhere(build, { dex -> dex.typeSection.any { it.toString() == LINK_PREVIEW } }) {
+                it.definingClass == LINK_PREVIEW && it.parameterTypes.isEmpty() &&
+                    it.returnType == STRING && it.name == "getUrl"
+            }.single()
             for (method in listOf(threadList, itemMedia, mediaText, textBody, captionGetter, captionText, info, preview, previewUrl)) {
                 assertTrue("$where: ${method.signature()} is public", AccessFlags.PUBLIC.isSet(method.accessFlags))
             }
@@ -342,7 +343,16 @@ class FilterCommentsFixtureTest {
 
     private fun context(build: File) = PatchContexts.of(ExtensionDex.classes() + classes(build).values)
 
-    private fun classes(build: File): Map<String, ClassDef> = fixtures.getOrPut(build) { filterCommentsClasses(build, TYPES) }
+    /**
+     * The kept types, plus every class that answers a link preview: the patch reads the post's
+     * info out of the context, and this one is named by nothing it keeps.
+     */
+    private fun classes(build: File): Map<String, ClassDef> = fixtures.getOrPut(build) {
+        val previewOwners = FixtureDex.methodsWhere(build, { dex -> dex.typeSection.any { it.toString() == LINK_PREVIEW } }) {
+            it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+        }.map { it.definingClass }.toSet()
+        filterCommentsClasses(build, TYPES + previewOwners + LINK_PREVIEW)
+    }
 
     /** Whether this reads a String through Pando by the hash of [field]'s name. */
     private fun Method.readsField(field: String) = body().let { body ->
