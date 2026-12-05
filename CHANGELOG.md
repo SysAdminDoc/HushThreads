@@ -4,6 +4,12 @@ Changes in the source build, then released versions.
 
 ## Unreleased
 
+* HushThreads settings have a new look, the one HushGram uses. The main page groups its categories under Privacy, Content, Media and storage, Look and App, and each category opens on a page of its own. A row of chips at the top jumps between pages, and Reset to defaults at the bottom puts a page back, with Undo if you change your mind. If you'd rather have one long list, the toggle near the bottom of the main page still gives you that.
+* A switch with a longer description shows a ? after its name now. Tap it to read what the switch does, and for switches that change how Threads looks you also get a picture of Threads with it off and on. Screen readers still hear the whole description, and can open the same sheet with Show description.
+* The four switches Meta can notice (`Stop analytics uploads`, `Hide screenshots from Threads`, `Spoof SIM region` and `Full size photos`) wear a red ! and say "Meta can see this." under their name.
+* A short "About your account" notice sits at the top of the main page until you tap Got it. Near the bottom, If your account gets suspended opens right there with what to do and a link to Threads' help page for an appeal.
+* When a change needs Threads to restart, a green Tap to apply changes bar shows at the bottom. Tap it and Threads restarts and opens HushThreads settings again on the same page, scrolled to where you were.
+* Quick setups are gone. Every switch they used to set is still on its own page.
 * The bundle is built on Morphe patcher 2.8.2 now, the one that comes with Morphe Manager 2.10.2 and Morphe Desktop 2.6.3. Older Manager builds won't load it, so update Manager to 2.10.2 or newer first.
 * New `Hide the Create group button` patch. When you pick two people or more on a post's share sheet, Threads offers Send separately and Create group. With the switch on, only Send separately is left, and it still sends to each person on their own. You can still start a group from your messages. It's in Manager's default selection with its switch off, under Appearance in HushThreads settings, and it applies the next time you open the share sheet. Contributed by [NikolaJyun](https://github.com/NikolaJyun) in #31.
 * HushThreads settings are in Arabic now, plural forms included. Contributed by hamedhani1998.

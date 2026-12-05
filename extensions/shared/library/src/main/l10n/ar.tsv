@@ -322,12 +322,10 @@ Restore diagnostic data	استعادة البيانات التشخيصية
 # context: TalkBack action for a long press on the Threads logo in the feed header
 Open HushThreads settings	فتح إعدادات HushThreads
 
-# context: the restart row's title while one change waits for a restart; a tap restarts Threads
+# context: what a screen reader announces while one change waits for a restart; the Tap to apply changes button under the settings restarts Threads
 Restart Threads to apply this change	أعد تشغيل Threads لتطبيق هذا التغيير
-# context: the same row with several changes waiting; %1$d is how many
+# context: the same with several changes waiting; %1$d is how many
 Restart Threads to apply %1$d changes	أعد تشغيل Threads لتطبيق %1$d تغييرات
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Threads closes and reopens on this page.	يُغلق Threads ويُعاد فتحه على هذه الصفحة.
 # Copy text on long press (#9): its heading, the heading's line on the main page, the switch and its summary. Copy text is the name of Threads' own menu item for copying a post, so use the name Threads shows in this language.
 Posts	المنشورات
 Copy text when you hold a post	نسخ النص عندما تضغط مطولًا على منشور
@@ -337,30 +335,12 @@ Holding a post's text opens Copy text, on an opened post too, so you get the who
 Copy text and exact post times	نسخ النص وأوقات المنشورات الدقيقة
 Show the date and time	إظهار التاريخ والوقت
 Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.	تُظهر المنشورات والردود التاريخ والوقت الذي نُشرت فيه بدلاً من 3h أو 2d، بتنسيق 12 أو 24 ساعة الخاص بهاتفك.
-# Quick setups: the main page row and its summary, the three choices, the toast after one applies (%1$d is how many switches changed). Quiet, Privacy and Back to defaults are names of a set of switches.
-Quick setups	الإعدادات السريعة
-Quiet	هادئ
-Hides ads and the cards that suggest accounts to follow.	يخفي الإعلانات والبطاقات التي تقترح حسابات للمتابعة.
-Stops most usage reports and takes tracking off the links you share. Threads isn't told about your screenshots either.	يوقف معظم تقارير الاستخدام ويزيل التتبع من الروابط التي تشاركها. لا يتم إخبار Threads بلقطات الشاشة الخاصة بك أيضًا.
-Back to defaults	العودة إلى الافتراضي
-Puts every feature switch back the way it started.	يعيد كل مفتاح ميزة إلى حالته الأصلية.
-Changed %1$d setting	تم تغيير %1$d إعداد
-Changed %1$d settings	تم تغيير %1$d إعدادات
-Changed %1$d settings|zero	تم تغيير %1$d إعداد.
-Changed %1$d settings|two	تم تغيير %1$d إعدادين.
-Changed %1$d settings|few	تم تغيير %1$d إعدادات.
-Changed %1$d settings|many	تم تغيير %1$d إعدادًا.
 # Report a problem: the main page row and its summary. A tap opens a new GitHub bug report in the browser.
 Report a problem	الإبلاغ عن مشكلة
 Opens a GitHub report with your versions and settings filled in. Add what happened.	يفتح تقرير GitHub مع تعبئة إصداراتك وإعداداتك. أضف ما حدث.
 # The Links page's line beside a Meta-signed Instagram (#8): Instagram's own launcher won't hand a post or profile to a patched Threads, and the error is Instagram's.
 Instagram won't open posts here	لن يفتح Instagram المنشورات هنا
 Your Instagram is signed by Meta, and it only opens Threads posts and profiles in a Threads signed by Meta. Tapping one in Instagram shows an error saying it couldn't load the website. Posts you open in Threads itself work as usual. Patch Instagram with HushGram, signed with the same key as HushThreads, and it opens them here.	إن Instagram الخاص بك موقّع من Meta، ولن يفتح منشورات وملفات Threads الشخصية إلا في Threads موقّع من Meta. النقر على أحدها في Instagram يعرض خطأ يقول إنه تعذر تحميل الموقع. المنشورات التي تفتحها في Threads نفسه تعمل كالمعتاد. قم بتصحيح Instagram باستخدام HushGram، موقّعًا بنفس مفتاح HushThreads، وسيفتحها هنا.
-Turn on a set of switches in one tap, or put every switch back the way it started. Press and hold to hide this row.	قم بتشغيل مجموعة من المفاتيح بنقرة واحدة، أو أعد كل مفتاح إلى حالته الأصلية. اضغط مطولاً لإخفاء هذا الصف.
-Quick setups on the home page	الإعدادات السريعة على الصفحة الرئيسية
-Hidden. Tap to show it again.	مخفي. انقر لإظهاره مرة أخرى.
-Shown. Tap to hide it.	ظاهر. انقر لإخفائه.
-Quick setups hidden. Bring it back from Pause, backup and diagnostics.	الإعدادات السريعة مخفية. استرجعها من الإيقاف المؤقت والنسخ الاحتياطي والتشخيص.
 # Android 9 only, a save without Threads' Storage permission: the toast, then the same advice as the line under a carousel's counts. Storage and Permissions are the names Android's app info screen shows in this language.
 Not saved: Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.	لم يتم الحفظ: يحتاج Threads إلى إذن التخزين للحفظ على Android 9. قم بتشغيله في معلومات تطبيق Threads ضمن الأذونات، ثم احفظ مرة أخرى.
 Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.	يحتاج Threads إلى إذن التخزين للحفظ على Android 9. قم بتشغيله في معلومات تطبيق Threads ضمن الأذونات، ثم احفظ مرة أخرى.
@@ -383,24 +363,14 @@ Adds a HushThreads row just above More settings in Threads' settings. Off, the r
 Open settings from the logo	فتح الإعدادات من الشعار
 A long press on the Threads logo at the top of the feed opens these settings. Off, the long press does nothing.	الضغط المطول على شعار Threads أعلى الخلاصة يفتح هذه الإعدادات. عند الإيقاف، لا يفعل الضغط المطول شيئًا.
 Stays on, since it's the only way left into these settings.	يبقى قيد التشغيل، لأنه الطريقة الوحيدة المتبقية للوصول إلى هذه الإعدادات.
-# context: the toggle under search that shows every section's rows on one page
+# context: a row near the bottom of the main page that shows every category's rows on one page
 Show all settings as a list	إظهار جميع الإعدادات كقائمة
-# context: the same toggle while the list view shows, back to one button per section
+# context: the button under search while that list shows, back to the category cards
 Show settings by category	إظهار الإعدادات حسب الفئة
-# context: what a screen reader says about a section button that is folded open
+# context: what a screen reader says about the If your account gets suspended row while its steps show
 Expanded	موسّع
-# context: what a screen reader says about a section button that is folded shut
+# context: what a screen reader says about the If your account gets suspended row while its steps are hidden
 Collapsed	مطوي
-# context: the last section button: Report a problem, Restart Threads and the Ko-fi link
-Support	الدعم
-# context: the line under the Support section button
-Reports, restart and app information	التقارير وإعادة التشغيل ومعلومات التطبيق
-# context: small heading over Report a problem and Restart Threads in Support
-Help and restart	المساعدة وإعادة التشغيل
-# context: small heading over the Ko-fi link in Support
-Support the project	دعم المشروع
-# context: a row in Support that closes Threads and reopens it on the settings page
-Restart Threads	إعادة تشغيل Threads
 Version %1$s	الإصدار %1$s
 Build %1$s (modified)	البناء %1$s (معدّل)
 Build %1$s (source known)	البناء %1$s (المصدر معروف)
@@ -451,3 +421,34 @@ Hide the Activity badge	إخفاء شارة النشاط
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	يزيل النقطة الحمراء أو الرقم من تبويب النشاط، فلا تظهر شارة للردود والإعجابات الجديدة. تحتفظ الرسائل بشارتها. أعد تشغيل Threads لرؤية التغيير.
 Floating tab bar	شريط تبويب عائم
 The tab bar floats over your feed as a rounded, see-through bar, with the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. Restart Threads to see the change.	يطفو شريط التبويب فوق خلاصتك كشريط مستدير شبه شفاف، مع تمييز التبويب الذي أنت فيه. يختفي عند التمرير لأسفل ويعود عند التمرير لأعلى. أعد تشغيل Threads لرؤية التغيير.
+# The settings main page, laid out like HushGram's: the notice at the top (A red ! is the mark beside some switches. Meta is the company behind Threads), its Got it button, and the group names over the category cards. App is HushThreads' own settings.
+About your account	حول حسابك
+Threads doesn't allow changed versions of its app. So far we haven't seen any reports of Threads accounts being banned for using these patches. Switches with a red ! change what the app tells Meta, so Meta can see when they're on. Leave those off if you'd rather keep that private.	لا يسمح Threads بالنسخ المعدّلة من تطبيقه. حتى الآن لم نرَ أي بلاغات عن حظر حسابات Threads بسبب استخدام هذه التعديلات. المفاتيح التي عليها علامة ! حمراء تغيّر ما يخبر به التطبيق Meta، لذا يمكن لـ Meta أن ترى متى تكون مفعّلة. اتركها متوقفة إذا كنت تفضّل إبقاء ذلك خاصًا.
+Got it	حسنًا
+Content	المحتوى
+Media and storage	الوسائط والتخزين
+Look	المظهر
+App	التطبيق
+# context: the last row on a category page, which puts that page's switches back the way they started, then what it says after, with Undo, and after Undo
+Reset to defaults	إعادة الضبط إلى الافتراضي
+This page is already at its defaults.	هذه الصفحة على إعداداتها الافتراضية بالفعل.
+This page is back to its defaults.	عادت هذه الصفحة إلى إعداداتها الافتراضية.
+Settings restored.	تمت استعادة الإعدادات.
+# context: the green button pinned under the settings while a change waits for Threads to restart; a tap restarts Threads and comes back to the same page
+Tap to apply changes	اضغط لتطبيق التغييرات
+# context: the red line under a switch that changes what the app tells Meta, beside the red ! mark
+Meta can see this.	يمكن لـ Meta رؤية هذا.
+# context: the screen reader action on a switch row that opens the sheet with its description, the same sheet the ? button opens
+Show description	إظهار الوصف
+# context: the labels under the two pictures in that sheet, then what a screen reader says about them: %1$s is the setting's name, %2$s and %3$s are the Off and On labels
+Off	إيقاف
+On	تشغيل
+Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
+# The If your account gets suspended row near the bottom of the main page: its title and line, the four steps it opens in place, and the row that opens Threads' help page in a browser.
+If your account gets suspended	إذا تم تعليق حسابك
+What to do and how to appeal	ما الذي تفعله وكيف تقدّم طعنًا
+Open Threads or threads.com, sign in and follow the steps on the suspension screen. It says how long you have to appeal.	افتح Threads أو threads.com وسجّل الدخول واتبع الخطوات في شاشة التعليق. ستوضح لك المدة المتاحة لتقديم الطعن.
+It may ask for a video selfie or a photo of your ID. That's Meta's normal check.	قد يُطلب منك فيديو سيلفي أو صورة لبطاقة هويتك. هذا هو التحقق المعتاد من Meta.
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	لا تنشئ حسابًا جديدًا أثناء الانتظار، وتجاهل أي شخص يعرض استعادة حسابك مقابل المال.
+When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	عندما تعود إلى حسابك، أوقف المفاتيح المميزة بعلامة ! حمراء إن كنت تفضّل عدم المخاطرة مرة أخرى.
+Open Threads' help page	فتح صفحة مساعدة Threads

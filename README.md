@@ -123,7 +123,7 @@ HushThreads has 34 patches. Morphe Manager's default selection has all but six: 
 | `Show exact post times` | Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. Good if you want to know exactly when something was posted. Starts off. Turn it on in HushThreads settings > Posts. |
 | `Trust user-added certificates` | Lets Threads accept security certificates you installed yourself, such as for a work network or a debugging proxy. Meta's own checks stay, so a proxy can't read most traffic. It isn't selected by default. Works as soon as you patch it in, with no switch. |
 
-The switches in the Appearance section and the post button switches under Posts take effect after you restart Threads, except `Full size profile pictures` and `Hide the Create group button`, which apply the next time you open a picture or the share sheet. A Restart row shows at the top of HushThreads settings when you flip one. Tap it and Threads reopens in HushThreads settings.
+The switches in the Appearance section and the post button switches under Posts take effect after you restart Threads, except `Full size profile pictures` and `Hide the Create group button`, which apply the next time you open a picture or the share sheet. A green Tap to apply changes bar shows at the bottom of HushThreads settings when you flip one. Tap it and Threads restarts and opens HushThreads settings again on the page you were on.
 
 ## Settings
 
@@ -135,7 +135,7 @@ Don't want all of those? Under Pause, backup and diagnostics, `Settings shortcut
 
 If Threads crashes within a minute of starting three times in a row, HushThreads pauses itself and says why at the top of its settings. Your switches stay saved. Tap Resume and restart Threads to turn it back on. A crash in that first minute is kept, so the next diagnostic report you export shows what crashed and which switches were on. Threads has a crash guard of its own. Five quick crashes inside four hours make it delete its data, which signs you out and clears HushThreads' settings. Safe mode usually gets there first, but it can't help when the crash comes from one of the patches without a switch. If Threads keeps crashing, patch again without them.
 
-<p><img src="assets/settings-overview.png" width="320" alt="HushThreads settings with Pause, search, Quick setups and the Feed, Privacy, Downloads, Posts, Appearance, Links and Updates sections"><img src="assets/settings-privacy.png" width="320" alt="The Privacy section opened in place, with the shared link tracking, browser and analytics switches"></p>
+<p><img src="assets/settings-overview.png" width="320" alt="HushThreads settings with Pause, the About your account notice, search and the categories grouped under Privacy, Content, Media and storage, Look and App"><img src="assets/settings-privacy.png" width="320" alt="The Privacy page, with the shared link tracking, browser and analytics switches"></p>
 
 ## Signing in
 
@@ -166,7 +166,7 @@ HushThreads doesn't collect anything and has no server. The patched app goes onl
 - **A save you ask for.** Tap Save in a post's menu and HushThreads fetches that post's photos or videos over HTTPS from Meta's media servers (`cdninstagram.com`, `fbcdn.net` and `fbsbx.com`), where Threads loads them from too. Any other address is refused. The request carries no cookie or password, even through a proxy, and any cookie the server sends back is dropped.
 - **The release check**, which is off until you turn it on. Then it asks `api.github.com` for the latest release at most once a day when Threads starts, and again when you tap Check now. The request sends `HushThreads/<version>` as its User-Agent and carries no cookies and nothing about you or your phone. GitHub sees your IP address, as any site you visit does.
 
-The About section and the Licenses window link to `github.com`, `gitlab.com` and `www.gnu.org`, and Support HushThreads at the bottom of the settings home page links to `ko-fi.com`. Those open in your browser, and only when you tap one.
+The About section and the Licenses window link to `github.com`, `gitlab.com` and `www.gnu.org`. Support HushThreads at the bottom of the settings home page links to `ko-fi.com`, and the help page under If your account gets suspended is on `help.instagram.com`. Those open in your browser, and only when you tap one.
 
 `Disable analytics` points the analytics uploads it recognizes at `127.0.0.1`, on a port nothing listens on, so they fail on the phone. Other telemetry isn't covered. `Open links in browser` hands Android only the real address behind Threads' click tracker, with tags like `fbclid` removed. Links to Threads, Instagram, Facebook, Messenger and Meta stay in Threads, because sign-in and Accounts Center need its session. Ads go through the same check, from the link button or a swipe up in the photo viewer, and so do the links on a lead form.
 

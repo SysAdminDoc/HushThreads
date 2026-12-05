@@ -115,7 +115,7 @@ public class SettingsBackupTest {
                 BaseSettings.DEBUG_LOG_FILTERS, BaseSettings.DEBUG_STACKTRACE, BaseSettings.DEBUG_TOAST_ON_ERROR,
                 BaseSettings.CAPTURE_JAVA_CRASHES, BaseSettings.MORPHE_LANGUAGE, BaseSettings.SHOW_MENU_ICONS,
                 BaseSettings.FIRST_TIME_APP_LAUNCHED, BaseSettings.EXPERIMENTAL_APP_CONFIRMED,
-                BaseSettings.CHECK_ENVIRONMENT_WARNINGS_ISSUED, BaseSettings.HIDE_QUICK_SETUPS,
+                BaseSettings.CHECK_ENVIRONMENT_WARNINGS_ISSUED, BaseSettings.RISK_NOTICE_DISMISSED,
                 BaseSettings.SETTINGS_SHORTCUT, BaseSettings.SETTINGS_ROW, BaseSettings.SETTINGS_LOGO_PRESS);
     }
 
@@ -756,12 +756,10 @@ public class SettingsBackupTest {
         }
     }
 
+    /** Whether Tap to apply changes is under the page. */
     private static boolean restartRowShown(SettingsDialog dialog) {
-        android.widget.ListView list = dialog.getView().findViewById(android.R.id.list);
-        for (int i = 0; i < list.getCount(); i++) {
-            if (SettingsNavigation.RESTART.equals(((Preference) list.getItemAtPosition(i)).getKey())) return true;
-        }
-        return false;
+        android.view.View bar = dialog.getView().findViewWithTag(SettingsDialog.RESTART_BAR);
+        return bar != null && bar.getVisibility() == android.view.View.VISIBLE;
     }
 
     @Test
