@@ -343,16 +343,7 @@ class FilterCommentsFixtureTest {
 
     private fun context(build: File) = PatchContexts.of(ExtensionDex.classes() + classes(build).values)
 
-    /**
-     * The kept types, plus every class that answers a link preview: the patch reads the post's
-     * info out of the context, and this one is named by nothing it keeps.
-     */
-    private fun classes(build: File): Map<String, ClassDef> = fixtures.getOrPut(build) {
-        val previewOwners = FixtureDex.methodsWhere(build, { dex -> dex.typeSection.any { it.toString() == LINK_PREVIEW } }) {
-            it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
-        }.map { it.definingClass }.toSet()
-        filterCommentsClasses(build, TYPES + previewOwners + LINK_PREVIEW)
-    }
+    private fun classes(build: File): Map<String, ClassDef> = fixtures.getOrPut(build) { filterCommentsClasses(build, TYPES) }
 
     /** Whether this reads a String through Pando by the hash of [field]'s name. */
     private fun Method.readsField(field: String) = body().let { body ->
@@ -380,14 +371,21 @@ class FilterCommentsFixtureTest {
 /** The classes Filter comments reads that keep their names. */
 internal val FILTER_COMMENTS_TYPES = setOf(PERMALINK_SCREEN, REPLIES_RESPONSE, THREAD, THREAD_ITEM, MEDIA, TEXT_WITH_ENTITIES)
 
-/** [types] from [build], with the caption's interface and every class the post's caption getter names, one of them its Pando model. */
+/**
+ * [types] from [build], with the caption's interface and every class the post's caption getter names,
+ * one of them its Pando model, and the classes that answer a link preview: the post's info is one of
+ * them, and the patch finds it by reading each of the post's getters' answers.
+ */
 internal fun filterCommentsClasses(build: File, types: Set<String>): Map<String, ClassDef> {
     val kept = FixtureDex.classes(build, types)
     val getter = kept.getValue(MEDIA).methods.single { it.parameterTypes.isEmpty() && it.namesCaption() }
     val named = getter.implementation!!.instructions.mapNotNull {
         if (it.opcode == Opcode.CONST_CLASS) it.getReference<TypeReference>()?.type else null
     }
-    return kept + FixtureDex.classes(build, setOf(getter.returnType) + named)
+    val infos = FixtureDex.methodsWhere(build, { dex -> dex.typeSection.any { it.toString() == LINK_PREVIEW } }) {
+        it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW
+    }.map { it.definingClass }.toSet()
+    return kept + FixtureDex.classes(build, setOf(getter.returnType) + named + infos + LINK_PREVIEW)
 }
 
 /** Whether this checks Pando's "caption" field. Media's static initializer names it too, so it never counts. */
