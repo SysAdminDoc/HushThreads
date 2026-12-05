@@ -40,6 +40,10 @@ The Traditional Chinese translation started from the one NikolaJyun made in
 their HushThreads fork. Rows HushThreads shares with HushGram came from
 HushGram's Italian, Korean and Chinese tables.
 
+The Hide the Create group button patch was contributed by NikolaJyun in
+pull request #31, with the idea taken from HushGram's share sheet group
+buttons.
+
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads
   Hushfacebook                https://github.com/SysAdminDoc/Hushfacebook

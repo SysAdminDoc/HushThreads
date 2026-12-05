@@ -5,6 +5,7 @@ Changes in the source build, then released versions.
 ## Unreleased
 
 * The bundle is built on Morphe patcher 2.8.2 now, the one that comes with Morphe Manager 2.10.2 and Morphe Desktop 2.6.3. Older Manager builds won't load it, so update Manager to 2.10.2 or newer first.
+* New `Hide the Create group button` patch. When you pick two people or more on a post's share sheet, Threads offers Send separately and Create group. With the switch on, only Send separately is left, and it still sends to each person on their own. You can still start a group from your messages. It's in Manager's default selection with its switch off, under Appearance in HushThreads settings, and it applies the next time you open the share sheet. Contributed by [NikolaJyun](https://github.com/NikolaJyun) in #31.
 
 ## 0.0.19 (2026-11-25)
 
