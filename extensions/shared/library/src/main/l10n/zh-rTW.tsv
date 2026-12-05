@@ -425,3 +425,5 @@ That file is too large to be a font. Nothing was changed.	該檔案太大，不�
 That isn't a font file Android can use. Nothing was changed.	這不是 Android 可以使用的字型檔。未變更任何項目。
 Hide interest prompts	隱藏興趣詢問
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	移除詢問你是否對貼文有興趣，或搜尋結果是否相關的卡片。不會替你作答。
+Hide the Activity badge	隱藏動態徽章
+Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	移除「動態」分頁上的紅點或數字，新的回覆和讚就不會顯示徽章。訊息會保留自己的徽章。重新啟動 Threads 以查看變更。

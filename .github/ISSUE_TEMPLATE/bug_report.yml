@@ -89,6 +89,7 @@ body:
         - Hide interest prompts
         - Hide post buttons
         - Hide suggested users
+        - Hide the Activity badge
         - Hide the Create group button
         - Hide the Instagram button
         - HushThreads header logo

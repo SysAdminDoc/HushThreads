@@ -56,6 +56,7 @@ import app.morphe.extension.hushthreads.profile.ProfilePictureForTests;
 import app.morphe.extension.hushthreads.profile.ProfileSuggestions;
 import app.morphe.extension.hushthreads.search.SearchSuggestions;
 import app.morphe.extension.hushthreads.share.CreateGroupButton;
+import app.morphe.extension.hushthreads.tabs.ActivityBadgeForTests;
 import app.morphe.extension.hushthreads.theme.CustomFontForTests;
 import app.morphe.extension.hushthreads.theme.HeaderLogoForTests;
 import app.morphe.extension.hushthreads.theme.PureBlack;
@@ -199,6 +200,8 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, Collections.singletonList(() -> !InstagramButton.show(true)));
         // A share sheet bar Threads would draw with Create group is drawn without it.
         probes.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, Collections.singletonList(() -> !CreateGroupButton.show(true)));
+        // A dot Threads would draw on the Activity tab isn't drawn.
+        probes.put(PatchFamily.HIDE_ACTIVITY_BADGE, Collections.singletonList(ActivityBadgeForTests::hidesTheActivityDot));
         // An interest prompt Threads would draw under a post isn't drawn.
         probes.put(PatchFamily.HIDE_INTEREST_PROMPTS, Collections.singletonList(() -> !InterestPrompts.show()));
         // A ghost post bubble Threads would show, on a profile or in the feed's row, isn't shown.

@@ -423,3 +423,5 @@ That file is too large to be a font. Nothing was changed.	Ese archivo es demasia
 That isn't a font file Android can use. Nothing was changed.	Ese no es un archivo de fuente que Android pueda usar. No se cambió nada.
 Hide interest prompts	Ocultar preguntas de interés
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Quita las tarjetas que preguntan si te interesa una publicación o si los resultados de búsqueda fueron relevantes. No se responde nada por ti.
+Hide the Activity badge	Ocultar el indicador de Actividad
+Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Quita el punto rojo o el número de la pestaña Actividad, para que las nuevas respuestas y los me gusta no muestren un indicador. Los mensajes conservan el suyo. Reinicia Threads para ver el cambio.

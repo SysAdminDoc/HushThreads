@@ -420,3 +420,5 @@ That file is too large to be a font. Nothing was changed.	Esse arquivo é grande
 That isn't a font file Android can use. Nothing was changed.	Esse não é um arquivo de fonte que o Android consiga usar. Nada foi alterado.
 Hide interest prompts	Ocultar perguntas de interesse
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Remove os cards que perguntam se você tem interesse em um post ou se os resultados da pesquisa foram relevantes. Nada é respondido por você.
+Hide the Activity badge	Ocultar o selo de Atividade
+Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Tira o ponto vermelho ou o número da aba Atividade, para que novas respostas e curtidas não mostrem um selo. As mensagens mantêm o delas. Reinicie o Threads para ver a mudança.

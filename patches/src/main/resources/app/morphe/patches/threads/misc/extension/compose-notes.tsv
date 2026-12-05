@@ -5,6 +5,7 @@ fdc65bb0	androidx.compose.animation.AnimatedVisibility (AnimatedVisibility.kt:27
 6486b4b1	androidx.compose.animation.AnimatedVisibility (AnimatedVisibility.kt:448)
 d962e762	androidx.compose.animation.AnimatedVisibility (AnimatedVisibility.kt:522)
 449a8981	androidx.compose.animation.AnimatedVisibility (AnimatedVisibility.kt:593)
+702cdbf0	com.instagram.barcelona.bds.components.navigation.tabbar.BdsTabBarButton (BdsTabBar.kt:96)
 a0bbceda	com.instagram.barcelona.bds.theme.BdsTheme.<anonymous> (BdsTheme.kt:38)
 6b2b90b5	com.instagram.barcelona.common.ui.mediahighlights.AutoplayingMediaHighlightVideo (TrendMediaHighlightsPreview.kt:260)
 65cb0045	com.instagram.barcelona.common.ui.pulltorefresh.ProgressIndicator (BarcelonaProgressIndicator.kt:440)

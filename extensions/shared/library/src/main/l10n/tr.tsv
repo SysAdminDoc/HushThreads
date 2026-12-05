@@ -423,3 +423,5 @@ That file is too large to be a font. Nothing was changed.	Bu dosya bir yazı tip
 That isn't a font file Android can use. Nothing was changed.	Bu, Android'in kullanabileceği bir yazı tipi dosyası değil. Hiçbir şey değiştirilmedi.
 Hide interest prompts	İlgi sorularını gizle
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Bir gönderiyle ilgilenip ilgilenmediğinizi veya arama sonuçlarının alakalı olup olmadığını soran kartları kaldırır. Sizin yerinize hiçbir şey yanıtlanmaz.
+Hide the Activity badge	Etkinlik rozetini gizle
+Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Etkinlik sekmesindeki kırmızı noktayı veya sayıyı kaldırır, böylece yeni yanıtlar ve beğeniler rozet göstermez. Mesajlar kendi rozetini korur. Değişikliği görmek için Threads'i yeniden başlat.

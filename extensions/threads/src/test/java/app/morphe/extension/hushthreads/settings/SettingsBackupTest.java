@@ -190,7 +190,7 @@ public class SettingsBackupTest {
                 Settings.SANITIZE_SHARING_LINKS, Settings.OPEN_LINKS_EXTERNALLY,
                 Settings.DISABLE_ANALYTICS, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
                 Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
-                Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON,
+                Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                 Settings.HIDE_GHOST_POST_BUBBLES,
                 Settings.FULL_SIZE_PROFILE_PICTURES,
                 Settings.EXACT_POST_TIMES,

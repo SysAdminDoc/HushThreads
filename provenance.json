@@ -389,6 +389,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/tabs/ActivityBadge.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/tabs/**"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide the Activity badge: every bottom bar tab item's badge getter hands its answer and the item to the extension right before it returns, and the extension answers Threads' own \"no badge\" for the tab whose id names activity_feed_tab while the switch is on. Found by reading 457. Asked for in #33; HushGram got the same ask for Instagram's heart."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/feed/SwipeToSearch.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/feed/swipesearch/DisableSwipeToSearchPatch.kt"
       ],

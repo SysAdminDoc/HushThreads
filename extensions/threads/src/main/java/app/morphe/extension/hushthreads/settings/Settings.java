@@ -172,6 +172,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_create_group_button", FALSE);
 
     /**
+     * The red dot or count on the bottom bar's Activity tab isn't drawn, while Messages and the
+     * other tabs keep theirs ({@link app.morphe.extension.hushthreads.tabs.ActivityBadge}). The
+     * bar keeps what it drew until something on it changes, so a change waits for a restart.
+     */
+    public static final BooleanSetting HIDE_ACTIVITY_BADGE =
+            new BooleanSetting("hushthreads_hide_activity_badge", FALSE, true);
+
+    /**
      * The ghost post bubbles on profile pictures aren't drawn, the one on a profile's header and
      * the row of them at the top of the feed
      * ({@link app.morphe.extension.hushthreads.profile.GhostPostBubbles}). Threads keeps what it
