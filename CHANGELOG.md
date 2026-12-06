@@ -2,7 +2,7 @@
 
 Changes in the source build, then released versions.
 
-## Unreleased
+## 0.0.19 (2026-12-05)
 
 * HushThreads now patches Threads 457.0.0.57.74 only, on all ten APKMirror variants (arm64-v8a, armeabi-v7a, x86_64 and x86). Update Threads to 457 before you patch. v0.0.18 is the last release for 455.0.0.55.72.
 * The bundle is built on Morphe patcher 2.8.2 now, the one that comes with Morphe Manager 2.10.2 and Morphe Desktop 2.6.3. Older Manager builds won't load it, so update Manager to 2.10.2 or newer first.
@@ -15,7 +15,7 @@ Changes in the source build, then released versions.
 * The main page of HushThreads settings can show its categories as a grid of tiles. Tap Show categories as a grid on the small card near the bottom, right under Show all settings as a list, and tap it again to get the rows back. Your choice stays the next time you open settings.
 * New `Hide the Create group button` patch. When you pick two people or more on a post's share sheet, Threads offers Send separately and Create group. With the switch on, only Send separately is left, and it still sends to each person on their own. You can still start a group from your messages. It's in Manager's default selection with its switch off, under Appearance in HushThreads settings, and it applies the next time you open the share sheet. Contributed by [NikolaJyun](https://github.com/NikolaJyun) in #31.
 * HushThreads settings are in Arabic now, plural forms included. Contributed by hamedhani1998.
-* New `Hide interest prompts` patch. It takes away the "Interested in this post?" card that shows up under posts, and "Is this relevant to your search?" in search. Nothing gets answered for you, the card just isn't drawn and the next post moves up. It's on by default, and the switch is under Feed in HushThreads settings. Asked for in #34.
+* New `Hide interest prompts` patch. It takes away the "Interested in this post?" card that shows up under posts, and "Is this relevant to your search?" in search. Nothing gets answered for you. The card just isn't drawn, and the next post moves up. It's on by default, and the switch is under Feed in HushThreads settings. Asked for in #34.
 * New `Hide the Activity badge` patch. It takes the red dot or number off the Activity (heart) tab, so new replies and likes don't show a badge every time you open Threads. Messages keep theirs, and Activity still shows everything new when you open it. It starts off. Turn it on under Appearance in HushThreads settings, then restart Threads. Asked for in #33.
 * `Filter comments` also catches a reply that shares a link as a preview card, with none of the address in its text. A Shopee link attached that way slipped through before, even with its domain on your list. Contributed by [Cuhosuaxemay](https://github.com/Cuhosuaxemay) in #35.
 * New `Floating tab bar` patch. The tab bar at the bottom becomes a rounded, see-through bar that floats over your feed with a soft shadow, and the tab you're on gets a highlight behind it. It slides away while you scroll down and comes back when you scroll up, and its colors follow light mode, dark mode and Pure black. It starts off. Turn it on under Appearance in HushThreads settings, then restart Threads. Asked for in #30.
