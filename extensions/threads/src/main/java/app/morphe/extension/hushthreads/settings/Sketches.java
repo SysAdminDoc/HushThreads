@@ -58,6 +58,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_INSTAGRAM_BUTTON, Sketches::instagramButton);
         put(sketches, Settings.HIDE_CREATE_GROUP_BUTTON, Sketches::createGroup);
         put(sketches, Settings.HIDE_ACTIVITY_BADGE, Sketches::activityBadge);
+        put(sketches, Settings.FLOATING_TAB_BAR, Sketches::floatingTabBar);
         put(sketches, Settings.HIDE_GHOST_POST_BUBBLES, Sketches::ghostBubbles);
         put(sketches, Settings.FULL_SIZE_PROFILE_PICTURES, Sketches::fullSizePicture);
         put(sketches, Settings.EXACT_POST_TIMES, Sketches::postTimes);
@@ -299,6 +300,32 @@ final class Sketches {
         p.post(0.31f, 4, quiet);
         p.post(0.51f, 4, quiet);
         tabs(p, on ? -1 : 3, p.palette.changed);
+    }
+
+    /**
+     * The tab bar along the bottom edge while off. While on, the feed runs on to the edge and a
+     * rounded bar floats over it, a little in from the sides and up from the bottom, with a soft
+     * highlight behind the tab you're on.
+     */
+    private static void floatingTabBar(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        top(p, quiet);
+        p.post(0.11f, 4, quiet);
+        p.post(0.31f, 4, quiet);
+        p.post(0.51f, 4, quiet);
+        if (!on) {
+            tabs(p, -1, 0);
+            return;
+        }
+        // A post where the bar was: the feed goes on under the floating bar.
+        p.post(0.71f, 4, quiet);
+        int accent = p.palette.changed;
+        float left = 0.06f;
+        float width = 0.88f;
+        float slot = width / 5;
+        p.box(left, 0.855f, width, 0.09f, 0.1f, accent);
+        p.box(left + 0.015f, 0.865f, slot - 0.03f, 0.07f, 0.08f, PicturePair.Palette.blend(p.palette.screen, accent, 0.35f));
+        for (int i = 0; i < 5; i++) p.ring(left + slot / 2 + i * slot, 0.9f, 0.035f, p.palette.screen);
     }
 
     private static void ghostBubbles(PicturePair.Pen p, boolean on) {
