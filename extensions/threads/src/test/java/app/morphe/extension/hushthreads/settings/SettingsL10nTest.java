@@ -509,11 +509,11 @@ public class SettingsL10nTest {
             Preference licenses = rows.get(rows.size() - 1);
             licenses.getOnPreferenceClickListener().onPreferenceClick(licenses);
             drainMainTasks();
-            AlertDialog notice = (AlertDialog) ShadowAlertDialog.getLatestDialog();
-            assertNotNull("the licences row opened no dialog", notice);
-            shown.add(String.valueOf(org.robolectric.Shadows.shadowOf(notice).getTitle()));
-            shown.add(String.valueOf(notice.getButton(AlertDialog.BUTTON_POSITIVE).getText()));
-            notice.dismiss();
+            AlertDialog licencesDialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertNotNull("the licences row opened no dialog", licencesDialog);
+            shown.add(String.valueOf(org.robolectric.Shadows.shadowOf(licencesDialog).getTitle()));
+            shown.add(String.valueOf(licencesDialog.getButton(AlertDialog.BUTTON_POSITIVE).getText()));
+            licencesDialog.dismiss();
 
             addSettingsFileText(activity, rows, shown);
             addReleaseCheckText(shown);

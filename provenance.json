@@ -379,7 +379,7 @@
     {
       "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/feed/InterestPrompts.java",
-        "patches/src/main/kotlin/app/morphe/patches/threads/feed/interest/**"
+        "patches/src/main/kotlin/app/morphe/patches/threads/feed/interest/HideInterestPromptsPatch.kt"
       ],
       "origin": "original",
       "upstream": "https://github.com/SysAdminDoc/HushThreads",
