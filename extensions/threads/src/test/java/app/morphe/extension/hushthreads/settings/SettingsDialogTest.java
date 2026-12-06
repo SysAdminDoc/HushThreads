@@ -123,7 +123,7 @@ public class SettingsDialogTest {
         // Each section has a page of its own, and the asked-for one is the page that shows.
         assertEquals("Retry didn't open the section it was asked for", "Appearance", page.navigation.route());
         TextView pageTitle = dialog.getView().findViewWithTag("hushthreads_page_title");
-        assertEquals("Appearance", String.valueOf(pageTitle.getText()));
+        assertEquals(german.get("Appearance"), String.valueOf(pageTitle.getText()));
         assertFalse(Settings.HIDE_ADS.get());
         assertTrue(Settings.PURE_BLACK.get());
         assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_ADS.key)).isChecked());
