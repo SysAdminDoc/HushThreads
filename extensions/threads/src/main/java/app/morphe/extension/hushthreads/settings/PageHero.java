@@ -9,7 +9,6 @@ package app.morphe.extension.hushthreads.settings;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -63,8 +62,8 @@ final class PageHero {
         name.setTextColor(ScreenColors.DEFAULT.title);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
+        // A long name at a large text size wraps under itself rather than losing its end.
+        name.setGravity(Gravity.CENTER_VERTICAL);
         name.setAccessibilityHeading(true);
         row.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));

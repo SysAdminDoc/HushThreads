@@ -957,12 +957,22 @@ final class SettingsNavigation extends BaseAdapter {
             return row;
         }
         if (item == refocus) {
-            refocus = null;
-            // Posted from the new row, it runs after this layout has put the row in the window.
-            View focus = item instanceof Hero ? row.findViewWithTag(PageHero.NAME)
-                    : item == grid ? CategoryGrid.tileOf(row, focusTile) : row;
-            View target = focus == null ? row : focus;
-            row.post(() -> target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
+            // The column measures the list's first row with no height limit, and that row is never
+            // put in the window, so the focus goes to the row that is: a page's name is its first row.
+            row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View attached) {
+                    attached.removeOnAttachStateChangeListener(this);
+                    if (refocus != item) return;
+                    refocus = null;
+                    View focus = item instanceof Hero ? attached.findViewWithTag(PageHero.NAME)
+                            : item == grid ? CategoryGrid.tileOf(attached, focusTile) : attached;
+                    View target = focus == null ? attached : focus;
+                    // Posted, it runs after this layout has finished placing the row.
+                    attached.post(() -> target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
+                }
+
+                @Override public void onViewDetachedFromWindow(View detached) {}
+            });
         }
         // The grid's tiles are cards of their own, on the page between the cards above and below.
         if (item instanceof Hero || item instanceof GroupLabel || item == grid) return row;
