@@ -428,7 +428,7 @@ public class SettingsL10nTest {
             // problem, Show all settings as a list, If your account gets suspended opened on its
             // steps and help page, Support and the build line, as the list holds them and as they're
             // drawn. The same list as one long list adds its headings and, under the search, the row
-            // that brings the categories back.
+            // that brings the categories back. As a grid it draws the tiles and Show categories as rows.
             page.navigation.setSuspendedOpen(true);
             android.widget.ListView home = dialog.getView().findViewById(android.R.id.list);
             int homeRows = 0;
@@ -448,6 +448,10 @@ public class SettingsL10nTest {
             assertEquals("the long list has no way back to the categories", android.view.View.VISIBLE, toggle.getVisibility());
             addTexts(toggle, shown);
             page.navigation.showAsList(false);
+            page.navigation.showAsGrid(true);
+            addListed(dialog, shown);
+            addBound(dialog, shown);
+            page.navigation.showAsGrid(false);
             // The toolbar's Pause, the search field's hint, and About your account with its Got it.
             shown.add(String.valueOf(((android.widget.TextView) bar.findViewWithTag(SettingsDialog.PAUSE_ACTION)).getText()));
             android.widget.EditText search = findSearch(bar);

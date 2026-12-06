@@ -326,6 +326,8 @@ A long press on the Threads logo at the top of the feed opens these settings. Of
 Stays on, since it's the only way left into these settings.	Остается включенным, потому что это последний оставшийся путь к этим настройкам.
 Show all settings as a list	Показать все настройки списком
 Show settings by category	Показать настройки по категориям
+Show categories as a grid	Показать категории сеткой
+Show categories as rows	Показать категории строками
 Expanded	Развернуто
 Collapsed	Свернуто
 Version %1$s	Версия %1$s

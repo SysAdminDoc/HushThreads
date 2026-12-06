@@ -840,6 +840,7 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/CategoryGrid.java",
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/CategoryStrip.java",
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/CategoryTiles.java",
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/DescriptionInfo.java",
@@ -852,7 +853,7 @@
       "commit": "5641a2aeaae11d76075392148a5f43b5ac610783",
       "via": [],
       "license": "GPL-3.0-only",
-      "changes": "HushGram's category chips, category tiles, page hero, the ? behind a switch's description, the sheet it opens and the red \"Meta can see this.\" line, moved from app.hushgram.extension.instagram to app.morphe.extension.hushthreads with Threads' names, its five groups and the four switches that change what Threads tells Meta."
+      "changes": "HushGram's category chips, category tiles, the main page's grid of category cards, page hero, the ? behind a switch's description, the sheet it opens and the red \"Meta can see this.\" line, moved from app.hushgram.extension.instagram to app.morphe.extension.hushthreads with Threads' names, its five groups and the four switches that change what Threads tells Meta. The grid's cards open the category pages and carry the colored category tiles."
     },
     {
       "paths": [

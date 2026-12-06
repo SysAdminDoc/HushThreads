@@ -102,10 +102,10 @@ public class SettingsNavigationTest {
 
     /**
      * The main page with nothing paused or waiting: five group names over the eleven categories,
-     * then Report a problem, Show all settings as a list, Export and Import, If your account gets
-     * suspended, Support HushThreads and the build line.
+     * then Report a problem, Show all settings as a list, Show categories as a grid, Export and
+     * Import, If your account gets suspended, Support HushThreads and the build line.
      */
-    private static final int HOME_ROWS = 23;
+    private static final int HOME_ROWS = 24;
 
     /** The Comments link says what its page holds, as Privacy's and Downloads' do. */
     @Test public void theCommentsLinkSaysWhatItsPageHolds() {
@@ -161,8 +161,8 @@ public class SettingsNavigationTest {
 
     /**
      * The categories sit under five names, each on a coloured 30 dp tile, and the main page's own
-     * rows follow: Report a problem orange, the list view grey, Export and Import green, If your
-     * account gets suspended red and Support HushThreads pink, over the build line.
+     * rows follow: Report a problem orange, the list and grid views grey, Export and Import green,
+     * If your account gets suspended red and Support HushThreads pink, over the build line.
      */
     @Test public void theMainPageGroupsItsCategoriesAndEndsWithItsOwnRows() {
         Object[][] expected = {
@@ -174,6 +174,7 @@ public class SettingsNavigationTest {
                 {"App"}, {"section_Updates", CategoryTiles.TEAL}, {"section_Set when you patched", CategoryTiles.PURPLE},
                 {"section_Pause, backup and diagnostics", CategoryTiles.GREEN}, {"section_About", CategoryTiles.INDIGO},
                 {SettingsNavigation.REPORT, CategoryTiles.ORANGE}, {SettingsNavigation.LIST_TOGGLE, CategoryTiles.GREY},
+                {SettingsNavigation.GRID_TOGGLE, CategoryTiles.GREY},
         };
         for (int i = 0; i < expected.length; i++) {
             Preference row = (Preference) list().getItemAtPosition(i);

@@ -349,6 +349,10 @@ Stays on, since it's the only way left into these settings.	Bleibt an, weil es d
 Show all settings as a list	Alle Einstellungen als Liste zeigen
 # context: the button under search while that list shows, back to the category cards
 Show settings by category	Einstellungen nach Kategorie zeigen
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	Kategorien als Raster anzeigen
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	Kategorien als Zeilen anzeigen
 # context: what a screen reader says about the If your account gets suspended row while its steps show
 Expanded	Ausgeklappt
 # context: what a screen reader says about the If your account gets suspended row while its steps are hidden

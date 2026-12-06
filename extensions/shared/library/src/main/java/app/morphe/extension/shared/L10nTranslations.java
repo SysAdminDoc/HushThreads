@@ -57,7 +57,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildAr() {
-        Map<String, String> table = new HashMap<>(812);
+        Map<String, String> table = new HashMap<>(816);
         fillAr0(table);
         fillAr1(table);
         fillAr2(table);
@@ -667,6 +667,10 @@ public final class L10nTranslations {
                 "\u062a\u0645\u062a \u0625\u0632\u0627\u0644\u0629 \u0639\u0646\u0635\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629");
         table.put("Show all settings as a list",
                 "\u0625\u0638\u0647\u0627\u0631 \u062c\u0645\u064a\u0639 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0643\u0642\u0627\u0626\u0645\u0629");
+        table.put("Show categories as a grid",
+                "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0641\u0626\u0627\u062a \u0643\u0634\u0628\u0643\u0629");
+        table.put("Show categories as rows",
+                "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0641\u0626\u0627\u062a \u0643\u0635\u0641\u0648\u0641");
         table.put("Show description",
                 "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0648\u0635\u0641");
         table.put("Show settings by category",
@@ -677,13 +681,13 @@ public final class L10nTranslations {
                 "\u064a\u0639\u0631\u0636 \u0646\u0635 Threads \u0641\u064a \u0645\u0644\u0641 \u0627\u0644\u062e\u0637 \u0627\u0644\u0630\u064a \u062a\u062e\u062a\u0627\u0631\u0647 \u0623\u062f\u0646\u0627\u0647. \u062a\u062d\u062a\u0641\u0638 \u0627\u0644\u0623\u064a\u0642\u0648\u0646\u0627\u062a \u0628\u062e\u0637\u0647\u0627 \u0627\u0644\u062e\u0627\u0635. \u0623\u0639\u062f \u062a\u0634\u063a\u064a\u0644 Threads \u0644\u0631\u0624\u064a\u0629 \u0627\u0644\u062a\u063a\u064a\u064a\u0631.");
         table.put("Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.",
                 "\u064a\u0639\u0631\u0636 \u0634\u0639\u0627\u0631 HushThreads \u0623\u0639\u0644\u0649 \u062e\u0644\u0627\u0635\u062a\u0643 \u0628\u062f\u0644\u0627\u064b \u0645\u0646 \u0634\u0639\u0627\u0631 Threads. \u0644\u0627 \u064a\u062f\u0648\u0631 \u0623\u062b\u0646\u0627\u0621 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u062e\u0644\u0627\u0635\u0629. \u0623\u0639\u062f \u062a\u0634\u063a\u064a\u0644 Threads \u0644\u0631\u0624\u064a\u0629 \u0627\u0644\u062a\u063a\u064a\u064a\u0631.");
+    }
+
+    private static void fillAr5(Map<String, String> table) {
         table.put("Smallest",
                 "\u0627\u0644\u0623\u0635\u063a\u0631");
         table.put("Some Threads screens check who signed the app and fail on a patched one. This fix makes them open again.",
                 "\u062a\u062a\u062d\u0642\u0642 \u0628\u0639\u0636 \u0634\u0627\u0634\u0627\u062a Threads \u0645\u0646 \u0627\u0644\u062c\u0647\u0629 \u0627\u0644\u062a\u064a \u0648\u0642\u0651\u0639\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u062a\u0641\u0634\u0644 \u0645\u0639 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0645\u0639\u062f\u0651\u0644. \u0647\u0630\u0627 \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u064a\u062c\u0639\u0644\u0647\u0627 \u062a\u064f\u0641\u062a\u062d \u0645\u062c\u062f\u062f\u064b\u0627.");
-    }
-
-    private static void fillAr5(Map<String, String> table) {
         table.put("Source code and issues",
                 "\u0627\u0644\u0634\u064a\u0641\u0631\u0629 \u0627\u0644\u0645\u0635\u062f\u0631\u064a\u0629 \u0648\u0627\u0644\u0645\u0634\u0643\u0644\u0627\u062a");
         table.put("Spam replies by words or links",
@@ -800,13 +804,13 @@ public final class L10nTranslations {
                 "\u062a\u064f\u062b\u0628\u062a \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0628\u062c\u0627\u0646\u0628 Threads \u0643\u062a\u0637\u0628\u064a\u0642 \u062e\u0627\u0635 \u0628\u0647\u0627\u060c \u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 \u062e\u0627\u0635 \u0628\u0647\u0627.");
         table.put("This page is already at its defaults.",
                 "\u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062d\u0629 \u0639\u0644\u0649 \u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0647\u0627 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a\u0629 \u0628\u0627\u0644\u0641\u0639\u0644.");
+    }
+
+    private static void fillAr6(Map<String, String> table) {
         table.put("This page is back to its defaults.",
                 "\u0639\u0627\u062f\u062a \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062d\u0629 \u0625\u0644\u0649 \u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0647\u0627 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a\u0629.");
         table.put("This phone has no file picker, so there's no way to choose a file here.",
                 "\u0644\u0627 \u064a\u062d\u062a\u0648\u064a \u0647\u0630\u0627 \u0627\u0644\u0647\u0627\u062a\u0641 \u0639\u0644\u0649 \u0645\u0646\u062a\u0642\u064a \u0645\u0644\u0641\u0627\u062a\u060c \u0644\u0630\u0627 \u0644\u0627 \u062a\u0648\u062c\u062f \u0637\u0631\u064a\u0642\u0629 \u0644\u0627\u062e\u062a\u064a\u0627\u0631 \u0645\u0644\u0641 \u0647\u0646\u0627.");
-    }
-
-    private static void fillAr6(Map<String, String> table) {
         table.put("Threads accepts security certificates you added to your phone. Its own checks on Meta's certificates are unchanged, so a proxy still can't read most of its traffic.",
                 "\u064a\u0642\u0628\u0644 Threads \u0634\u0647\u0627\u062f\u0627\u062a \u0627\u0644\u0623\u0645\u0627\u0646 \u0627\u0644\u062a\u064a \u0623\u0636\u0641\u062a\u0647\u0627 \u0625\u0644\u0649 \u0647\u0627\u062a\u0641\u0643. \u0644\u0645 \u062a\u062a\u063a\u064a\u0631 \u0641\u062d\u0648\u0635\u0627\u062a\u0647 \u0627\u0644\u062e\u0627\u0635\u0629 \u0644\u0634\u0647\u0627\u062f\u0627\u062a Meta\u060c \u0644\u0630\u0644\u0643 \u0644\u0627 \u064a\u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646 \u0627\u0644\u0648\u0643\u064a\u0644 \u0642\u0631\u0627\u0621\u0629 \u0645\u0639\u0638\u0645 \u062d\u0631\u0643\u0629 \u0627\u0644\u0645\u0631\u0648\u0631.");
         table.put("Threads can't read your phone's advertising ID. The permission for it is gone from this build.",
@@ -902,7 +906,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildDe() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillDe0(table);
         fillDe1(table);
         fillDe2(table);
@@ -1472,6 +1476,10 @@ public final class L10nTranslations {
                 "Eintrag im Teilen-Men\u00fc entfernt");
         table.put("Show all settings as a list",
                 "Alle Einstellungen als Liste zeigen");
+        table.put("Show categories as a grid",
+                "Kategorien als Raster anzeigen");
+        table.put("Show categories as rows",
+                "Kategorien als Zeilen anzeigen");
         table.put("Show description",
                 "Beschreibung anzeigen");
         table.put("Show settings by category",
@@ -1522,13 +1530,13 @@ public final class L10nTranslations {
                 "Entfernt den Gef\u00e4llt-mir-Button samt Zahl unter Beitr\u00e4gen und Antworten. Starte Threads neu, damit die \u00c4nderung greift.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Entfernt den roten Punkt oder die Zahl vom Aktivit\u00e4ts-Tab, damit neue Antworten und Likes kein Badge anzeigen. Nachrichten behalten ihres. Starte Threads neu, damit die \u00c4nderung greift.");
+    }
+
+    private static void fillDe5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "Entfernt den Antworten-Button samt Zahl unter Beitr\u00e4gen und Antworten. Starte Threads neu, damit die \u00c4nderung greift.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "Entfernt den Reposten-Button samt Zahl unter Beitr\u00e4gen und Antworten. Starte Threads neu, damit die \u00c4nderung greift.");
-    }
-
-    private static void fillDe5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Entfernt den Speichern-Button unter Beitr\u00e4gen und Antworten, damit du ihn nicht aus Versehen antippst. Starte Threads neu, damit die \u00c4nderung greift.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -1645,13 +1653,13 @@ public final class L10nTranslations {
                 "Updates");
         table.put("Use the HushThreads logo",
                 "HushThreads-Logo verwenden");
+    }
+
+    private static void fillDe6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Eigenen Zertifikaten wird vertraut");
         table.put("Version",
                 "Version");
-    }
-
-    private static void fillDe6(Map<String, String> table) {
         table.put("Version %1$s",
                 "Version %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -1707,7 +1715,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildEs() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillEs0(table);
         fillEs1(table);
         fillEs2(table);
@@ -2277,6 +2285,10 @@ public final class L10nTranslations {
                 "Entrada del men\u00fa para compartir eliminada");
         table.put("Show all settings as a list",
                 "Mostrar todos los ajustes en una lista");
+        table.put("Show categories as a grid",
+                "Mostrar las categor\u00edas en cuadr\u00edcula");
+        table.put("Show categories as rows",
+                "Mostrar las categor\u00edas en filas");
         table.put("Show description",
                 "Mostrar descripci\u00f3n");
         table.put("Show settings by category",
@@ -2327,13 +2339,13 @@ public final class L10nTranslations {
                 "Quita el bot\u00f3n de me gusta de las publicaciones y respuestas, junto con su contador. Reinicia Threads para ver el cambio.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Quita el punto rojo o el n\u00famero de la pesta\u00f1a Actividad, para que las nuevas respuestas y los me gusta no muestren un indicador. Los mensajes conservan el suyo. Reinicia Threads para ver el cambio.");
+    }
+
+    private static void fillEs5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "Quita el bot\u00f3n de responder de las publicaciones y respuestas, junto con su contador. Reinicia Threads para ver el cambio.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "Quita el bot\u00f3n de republicar de las publicaciones y respuestas, junto con su contador. Reinicia Threads para ver el cambio.");
-    }
-
-    private static void fillEs5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Quita el bot\u00f3n de guardar de las publicaciones y respuestas, para que no lo toques sin querer. Reinicia Threads para ver el cambio.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -2450,13 +2462,13 @@ public final class L10nTranslations {
                 "Actualizaciones");
         table.put("Use the HushThreads logo",
                 "Usar el logotipo de HushThreads");
+    }
+
+    private static void fillEs6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Certificados del usuario de confianza");
         table.put("Version",
                 "Versi\u00f3n");
-    }
-
-    private static void fillEs6(Map<String, String> table) {
         table.put("Version %1$s",
                 "Versi\u00f3n %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -2512,7 +2524,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIn() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillIn0(table);
         fillIn1(table);
         fillIn2(table);
@@ -3082,6 +3094,10 @@ public final class L10nTranslations {
                 "Entri lembar bagikan dihapus");
         table.put("Show all settings as a list",
                 "Tampilkan semua pengaturan sebagai daftar");
+        table.put("Show categories as a grid",
+                "Tampilkan kategori sebagai kisi");
+        table.put("Show categories as rows",
+                "Tampilkan kategori sebagai baris");
         table.put("Show description",
                 "Tampilkan deskripsi");
         table.put("Show settings by category",
@@ -3132,13 +3148,13 @@ public final class L10nTranslations {
                 "Menghapus tombol suka beserta jumlahnya dari postingan dan balasan. Mulai ulang Threads untuk melihat perubahannya.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Menghapus titik merah atau angka dari tab Aktivitas, jadi balasan dan suka baru tidak menampilkan lencana. Pesan tetap memiliki lencananya. Mulai ulang Threads untuk melihat perubahannya.");
+    }
+
+    private static void fillIn5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "Menghapus tombol balas beserta jumlahnya dari postingan dan balasan. Mulai ulang Threads untuk melihat perubahannya.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "Menghapus tombol posting ulang beserta jumlahnya dari postingan dan balasan. Mulai ulang Threads untuk melihat perubahannya.");
-    }
-
-    private static void fillIn5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Menghapus tombol simpan dari postingan dan balasan agar tidak tersentuh tanpa sengaja. Mulai ulang Threads untuk melihat perubahannya.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -3255,13 +3271,13 @@ public final class L10nTranslations {
                 "Pembaruan");
         table.put("Use the HushThreads logo",
                 "Gunakan logo HushThreads");
+    }
+
+    private static void fillIn6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Sertifikat pengguna dipercaya");
         table.put("Version",
                 "Versi");
-    }
-
-    private static void fillIn6(Map<String, String> table) {
         table.put("Version %1$s",
                 "Versi %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -3317,7 +3333,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIt() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillIt0(table);
         fillIt1(table);
         fillIt2(table);
@@ -3887,6 +3903,10 @@ public final class L10nTranslations {
                 "Voce del menu di condivisione rimossa");
         table.put("Show all settings as a list",
                 "Mostra tutte le impostazioni come elenco");
+        table.put("Show categories as a grid",
+                "Mostra le categorie come griglia");
+        table.put("Show categories as rows",
+                "Mostra le categorie come righe");
         table.put("Show description",
                 "Mostra descrizione");
         table.put("Show settings by category",
@@ -3937,13 +3957,13 @@ public final class L10nTranslations {
                 "Toglie il pulsante Mi piace dai post e dalle risposte, insieme al suo conteggio. Riavvia Threads per vedere la modifica.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Toglie il punto rosso o il numero dalla scheda Attivit\u00e0, cos\u00ec le nuove risposte e i Mi piace non mostrano un badge. I messaggi tengono il loro. Riavvia Threads per vedere la modifica.");
+    }
+
+    private static void fillIt5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "Toglie il pulsante Rispondi dai post e dalle risposte, insieme al suo conteggio. Riavvia Threads per vedere la modifica.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "Toglie il pulsante Ripubblica dai post e dalle risposte, insieme al suo conteggio. Riavvia Threads per vedere la modifica.");
-    }
-
-    private static void fillIt5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Toglie il pulsante Salva dai post e dalle risposte, cos\u00ec non lo tocchi per sbaglio. Riavvia Threads per vedere la modifica.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -4060,13 +4080,13 @@ public final class L10nTranslations {
                 "Aggiornamenti");
         table.put("Use the HushThreads logo",
                 "Usa il logo di HushThreads");
+    }
+
+    private static void fillIt6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Certificati utente considerati attendibili");
         table.put("Version",
                 "Versione");
-    }
-
-    private static void fillIt6(Map<String, String> table) {
         table.put("Version %1$s",
                 "Versione %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -4122,7 +4142,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildKo() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillKo0(table);
         fillKo1(table);
         fillKo2(table);
@@ -4692,6 +4712,10 @@ public final class L10nTranslations {
                 "\uacf5\uc720 \uc2dc\ud2b8 \ud56d\ubaa9 \uc81c\uac70\ub428");
         table.put("Show all settings as a list",
                 "\ubaa8\ub4e0 \uc124\uc815\uc744 \ubaa9\ub85d\uc73c\ub85c \ubcf4\uae30");
+        table.put("Show categories as a grid",
+                "\uce74\ud14c\uace0\ub9ac\ub97c \uaca9\uc790\ub85c \ubcf4\uae30");
+        table.put("Show categories as rows",
+                "\uce74\ud14c\uace0\ub9ac\ub97c \ubaa9\ub85d\uc73c\ub85c \ubcf4\uae30");
         table.put("Show description",
                 "\uc124\uba85 \ubcf4\uae30");
         table.put("Show settings by category",
@@ -4742,13 +4766,13 @@ public final class L10nTranslations {
                 "\uac8c\uc2dc\ubb3c\uacfc \ub2f5\uae00\uc5d0\uc11c \uc88b\uc544\uc694 \ubc84\ud2bc\uacfc \uadf8 \uc218\ub97c \uc81c\uac70\ud569\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "\ud65c\ub3d9 \ud0ed\uc758 \ube68\uac04 \uc810\uc774\ub098 \uc22b\uc790\ub97c \uc5c6\uc560\uc11c \uc0c8 \ub2f5\uae00\uacfc \uc88b\uc544\uc694\uc5d0 \ubc30\uc9c0\uac00 \ud45c\uc2dc\ub418\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4. \uba54\uc2dc\uc9c0\ub294 \ubc30\uc9c0\ub97c \uc720\uc9c0\ud569\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
+    }
+
+    private static void fillKo5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "\uac8c\uc2dc\ubb3c\uacfc \ub2f5\uae00\uc5d0\uc11c \ub2f5\uae00 \ubc84\ud2bc\uacfc \uadf8 \uc218\ub97c \uc81c\uac70\ud569\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "\uac8c\uc2dc\ubb3c\uacfc \ub2f5\uae00\uc5d0\uc11c \ub9ac\ud3ec\uc2a4\ud2b8 \ubc84\ud2bc\uacfc \uadf8 \uc218\ub97c \uc81c\uac70\ud569\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
-    }
-
-    private static void fillKo5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "\uc2e4\uc218\ub85c \ub204\ub974\uc9c0 \uc54a\ub3c4\ub85d \uac8c\uc2dc\ubb3c\uacfc \ub2f5\uae00\uc5d0\uc11c \uc800\uc7a5 \ubc84\ud2bc\uc744 \uc81c\uac70\ud569\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -4865,13 +4889,13 @@ public final class L10nTranslations {
                 "\uc5c5\ub370\uc774\ud2b8");
         table.put("Use the HushThreads logo",
                 "HushThreads \ub85c\uace0 \uc0ac\uc6a9");
+    }
+
+    private static void fillKo6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "\uc0ac\uc6a9\uc790 \uc778\uc99d\uc11c \uc2e0\ub8b0\ub428");
         table.put("Version",
                 "\ubc84\uc804");
-    }
-
-    private static void fillKo6(Map<String, String> table) {
         table.put("Version %1$s",
                 "\ubc84\uc804 %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -4927,7 +4951,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildPt_rBR() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillPt_rBR0(table);
         fillPt_rBR1(table);
         fillPt_rBR2(table);
@@ -5497,6 +5521,10 @@ public final class L10nTranslations {
                 "Entrada do menu de compartilhamento removida");
         table.put("Show all settings as a list",
                 "Mostrar todas as configura\u00e7\u00f5es em lista");
+        table.put("Show categories as a grid",
+                "Mostrar categorias em grade");
+        table.put("Show categories as rows",
+                "Mostrar categorias em linhas");
         table.put("Show description",
                 "Mostrar descri\u00e7\u00e3o");
         table.put("Show settings by category",
@@ -5547,13 +5575,13 @@ public final class L10nTranslations {
                 "Remove o bot\u00e3o de curtir dos posts e respostas, junto com a contagem. Reinicie o Threads para ver a mudan\u00e7a.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Tira o ponto vermelho ou o n\u00famero da aba Atividade, para que novas respostas e curtidas n\u00e3o mostrem um selo. As mensagens mant\u00eam o delas. Reinicie o Threads para ver a mudan\u00e7a.");
+    }
+
+    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "Remove o bot\u00e3o de responder dos posts e respostas, junto com a contagem. Reinicie o Threads para ver a mudan\u00e7a.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "Remove o bot\u00e3o de repostar dos posts e respostas, junto com a contagem. Reinicie o Threads para ver a mudan\u00e7a.");
-    }
-
-    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Remove o bot\u00e3o de salvar dos posts e respostas, para voc\u00ea n\u00e3o tocar nele sem querer. Reinicie o Threads para ver a mudan\u00e7a.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -5670,13 +5698,13 @@ public final class L10nTranslations {
                 "Atualiza\u00e7\u00f5es");
         table.put("Use the HushThreads logo",
                 "Usar o logotipo do HushThreads");
+    }
+
+    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Certificados do usu\u00e1rio confi\u00e1veis");
         table.put("Version",
                 "Vers\u00e3o");
-    }
-
-    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("Version %1$s",
                 "Vers\u00e3o %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -5732,7 +5760,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildRu() {
-        Map<String, String> table = new HashMap<>(792);
+        Map<String, String> table = new HashMap<>(796);
         fillRu0(table);
         fillRu1(table);
         fillRu2(table);
@@ -6322,6 +6350,10 @@ public final class L10nTranslations {
                 "\u041f\u0443\u043d\u043a\u0442 \u0432 \u043c\u0435\u043d\u044e \u00ab\u041f\u043e\u0434\u0435\u043b\u0438\u0442\u044c\u0441\u044f\u00bb \u0443\u0434\u0430\u043b\u0435\u043d");
         table.put("Show all settings as a list",
                 "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0432\u0441\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0441\u043f\u0438\u0441\u043a\u043e\u043c");
+        table.put("Show categories as a grid",
+                "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438 \u0441\u0435\u0442\u043a\u043e\u0439");
+        table.put("Show categories as rows",
+                "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438 \u0441\u0442\u0440\u043e\u043a\u0430\u043c\u0438");
         table.put("Show description",
                 "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435");
         table.put("Show settings by category",
@@ -6352,13 +6384,13 @@ public final class L10nTranslations {
                 "\u041e\u0441\u0442\u0430\u0435\u0442\u0441\u044f \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044b\u043c, \u043f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u044d\u0442\u043e \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0432\u0448\u0438\u0439\u0441\u044f \u043f\u0443\u0442\u044c \u043a \u044d\u0442\u0438\u043c \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u043c.");
         table.put("Stop analytics uploads",
                 "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0443 \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0438");
+    }
+
+    private static void fillRu5(Map<String, String> table) {
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "\u041d\u0435 \u0434\u0430\u0435\u0442 \u0431\u043e\u043b\u044c\u0448\u0438\u043d\u0441\u0442\u0432\u0443 \u043e\u0442\u0447\u0435\u0442\u043e\u0432 \u043e\u0431 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 \u0434\u043e\u0439\u0442\u0438 \u0434\u043e Meta. \u041d\u0435\u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u0441\u0435 \u0436\u0435 \u043c\u043e\u0433\u0443\u0442 \u043f\u0440\u043e\u0439\u0442\u0438. \u0412\u044b\u043a\u043b\u044e\u0447\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0442\u044c \u0438\u0445 \u043a\u0430\u043a \u0440\u0430\u043d\u044c\u0448\u0435.");
         table.put("Suggested accounts in your feed",
                 "\u0420\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0435\u043c\u044b\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u044b \u0432 \u043b\u0435\u043d\u0442\u0435");
-    }
-
-    private static void fillRu5(Map<String, String> table) {
         table.put("Support HushThreads",
                 "\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u0430\u0442\u044c HushThreads");
         table.put("Supported links",
@@ -6475,13 +6507,13 @@ public final class L10nTranslations {
                 "\u0414\u043b\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f \u043d\u0430 Android 9 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044e Threads \u043d\u0443\u0436\u043d\u043e \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435 \u00ab\u0425\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435\u00bb. \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e \u0432 \u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f\u0445 \u043e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438 Threads \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u044f\u00bb, \u0437\u0430\u0442\u0435\u043c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.");
         table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
                 "Threads \u0432\u0438\u0434\u0438\u0442 SIM-\u043a\u0430\u0440\u0442\u0443 \u0438 \u0441\u0435\u0442\u044c \u043a\u0430\u043a \u0440\u0435\u0433\u0438\u043e\u043d, \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0439 \u043d\u0438\u0436\u0435. Meta \u0432\u0441\u0435 \u0440\u0430\u0432\u043d\u043e \u043c\u043e\u0436\u0435\u0442 \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c\u0441\u044f \u043d\u0430 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
+    }
+
+    private static void fillRu6(Map<String, String> table) {
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
                 "\u0412\u0435\u0431-\u0430\u0434\u0440\u0435\u0441\u0430 Threads \u0432\u044b\u0431\u0440\u0430\u043d\u044b \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445 Android, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u0438\u0445 \u0441\u0441\u044b\u043b\u043a\u0438 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0437\u0434\u0435\u0441\u044c.");
         table.put("Tracking in links and analytics uploads",
                 "\u041e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0432 \u0441\u0441\u044b\u043b\u043a\u0430\u0445 \u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0438");
-    }
-
-    private static void fillRu6(Map<String, String> table) {
         table.put("Try a different word or clear the search.",
                 "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u043e\u0435 \u0441\u043b\u043e\u0432\u043e \u0438\u043b\u0438 \u043e\u0447\u0438\u0441\u0442\u0438\u0442\u0435 \u043f\u043e\u0438\u0441\u043a.");
         table.put("Try again, or go back to Threads.",
@@ -6557,7 +6589,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildTr() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillTr0(table);
         fillTr1(table);
         fillTr2(table);
@@ -7127,6 +7159,10 @@ public final class L10nTranslations {
                 "Payla\u015f\u0131m men\u00fcs\u00fc giri\u015fi kald\u0131r\u0131ld\u0131");
         table.put("Show all settings as a list",
                 "T\u00fcm ayarlar\u0131 liste olarak g\u00f6ster");
+        table.put("Show categories as a grid",
+                "Kategorileri \u0131zgara olarak g\u00f6ster");
+        table.put("Show categories as rows",
+                "Kategorileri sat\u0131r olarak g\u00f6ster");
         table.put("Show description",
                 "A\u00e7\u0131klamay\u0131 g\u00f6ster");
         table.put("Show settings by category",
@@ -7177,13 +7213,13 @@ public final class L10nTranslations {
                 "G\u00f6nderilerdeki ve yan\u0131tlardaki be\u011fen d\u00fc\u011fmesini say\u0131s\u0131yla birlikte kald\u0131r\u0131r. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "Etkinlik sekmesindeki k\u0131rm\u0131z\u0131 noktay\u0131 veya say\u0131y\u0131 kald\u0131r\u0131r, b\u00f6ylece yeni yan\u0131tlar ve be\u011feniler rozet g\u00f6stermez. Mesajlar kendi rozetini korur. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
+    }
+
+    private static void fillTr5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "G\u00f6nderilerdeki ve yan\u0131tlardaki yan\u0131tla d\u00fc\u011fmesini say\u0131s\u0131yla birlikte kald\u0131r\u0131r. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "G\u00f6nderilerdeki ve yan\u0131tlardaki yeniden payla\u015f d\u00fc\u011fmesini say\u0131s\u0131yla birlikte kald\u0131r\u0131r. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
-    }
-
-    private static void fillTr5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "Yanl\u0131\u015fl\u0131kla dokunmaman i\u00e7in g\u00f6nderilerdeki ve yan\u0131tlardaki kaydet d\u00fc\u011fmesini kald\u0131r\u0131r. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -7300,13 +7336,13 @@ public final class L10nTranslations {
                 "G\u00fcncellemeler");
         table.put("Use the HushThreads logo",
                 "HushThreads logosunu kullan");
+    }
+
+    private static void fillTr6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "Kullan\u0131c\u0131 sertifikalar\u0131na g\u00fcveniliyor");
         table.put("Version",
                 "S\u00fcr\u00fcm");
-    }
-
-    private static void fillTr6(Map<String, String> table) {
         table.put("Version %1$s",
                 "S\u00fcr\u00fcm %1$s");
         table.put("Version %1$s for Threads %2$s",
@@ -7362,7 +7398,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildZh_rTW() {
-        Map<String, String> table = new HashMap<>(772);
+        Map<String, String> table = new HashMap<>(776);
         fillZh_rTW0(table);
         fillZh_rTW1(table);
         fillZh_rTW2(table);
@@ -7932,6 +7968,10 @@ public final class L10nTranslations {
                 "\u5df2\u79fb\u9664\u5206\u4eab\u9762\u677f\u9805\u76ee");
         table.put("Show all settings as a list",
                 "\u4ee5\u6e05\u55ae\u986f\u793a\u6240\u6709\u8a2d\u5b9a");
+        table.put("Show categories as a grid",
+                "\u4ee5\u683c\u72c0\u986f\u793a\u5206\u985e");
+        table.put("Show categories as rows",
+                "\u4ee5\u5217\u986f\u793a\u5206\u985e");
         table.put("Show description",
                 "\u986f\u793a\u8aaa\u660e");
         table.put("Show settings by category",
@@ -7982,13 +8022,13 @@ public final class L10nTranslations {
                 "\u79fb\u9664\u8cbc\u6587\u548c\u56de\u8986\u4e0a\u7684\u8b9a\u6309\u9215\u53ca\u5176\u6578\u5b57\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
         table.put("Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.",
                 "\u79fb\u9664\u300c\u52d5\u614b\u300d\u5206\u9801\u4e0a\u7684\u7d05\u9ede\u6216\u6578\u5b57\uff0c\u65b0\u7684\u56de\u8986\u548c\u8b9a\u5c31\u4e0d\u6703\u986f\u793a\u5fbd\u7ae0\u3002\u8a0a\u606f\u6703\u4fdd\u7559\u81ea\u5df1\u7684\u5fbd\u7ae0\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
+    }
+
+    private static void fillZh_rTW5(Map<String, String> table) {
         table.put("Takes the reply button off posts and replies, with its count. Restart Threads to see the change.",
                 "\u79fb\u9664\u8cbc\u6587\u548c\u56de\u8986\u4e0a\u7684\u56de\u8986\u6309\u9215\u53ca\u5176\u6578\u5b57\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "\u79fb\u9664\u8cbc\u6587\u548c\u56de\u8986\u4e0a\u7684\u8f49\u767c\u6309\u9215\u53ca\u5176\u6578\u5b57\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
-    }
-
-    private static void fillZh_rTW5(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "\u79fb\u9664\u8cbc\u6587\u548c\u56de\u8986\u4e0a\u7684\u5132\u5b58\u6309\u9215\uff0c\u4ee5\u514d\u8aa4\u89f8\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
@@ -8105,13 +8145,13 @@ public final class L10nTranslations {
                 "\u66f4\u65b0");
         table.put("Use the HushThreads logo",
                 "\u4f7f\u7528 HushThreads \u6a19\u8a8c");
+    }
+
+    private static void fillZh_rTW6(Map<String, String> table) {
         table.put("User certificates trusted",
                 "\u4fe1\u4efb\u4f7f\u7528\u8005\u6191\u8b49");
         table.put("Version",
                 "\u7248\u672c");
-    }
-
-    private static void fillZh_rTW6(Map<String, String> table) {
         table.put("Version %1$s",
                 "\u7248\u672c %1$s");
         table.put("Version %1$s for Threads %2$s",

@@ -349,6 +349,10 @@ Stays on, since it's the only way left into these settings.	Bu ayarlara açılan
 Show all settings as a list	Tüm ayarları liste olarak göster
 # context: the button under search while that list shows, back to the category cards
 Show settings by category	Ayarları kategoriye göre göster
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	Kategorileri ızgara olarak göster
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	Kategorileri satır olarak göster
 # context: what a screen reader says about the If your account gets suspended row while its steps show
 Expanded	Genişletildi
 # context: what a screen reader says about the If your account gets suspended row while its steps are hidden

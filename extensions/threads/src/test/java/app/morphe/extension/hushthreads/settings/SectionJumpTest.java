@@ -76,7 +76,8 @@ public class SectionJumpTest {
                 "# Media and storage", "Downloads",
                 "# Look", "Appearance",
                 "# App", "Updates", "Set when you patched", "Pause, backup and diagnostics", "About",
-                SettingsNavigation.REPORT, SettingsNavigation.LIST_TOGGLE, "action_export_settings", "action_import_settings",
+                SettingsNavigation.REPORT, SettingsNavigation.LIST_TOGGLE, SettingsNavigation.GRID_TOGGLE,
+                "action_export_settings", "action_import_settings",
                 SettingsNavigation.SUSPENDED, HushThreadsPreferenceFragment.SUPPORT, "build"), rows);
         assertEquals(page.sections().size(), 11);
         assertFalse(rows.contains("More settings"));

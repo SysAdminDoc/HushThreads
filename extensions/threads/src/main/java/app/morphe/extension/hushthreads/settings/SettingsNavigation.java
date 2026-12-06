@@ -52,10 +52,11 @@ import app.morphe.extension.shared.settings.preference.ReopenSettingsAfterRestar
 
 /**
  * A view of the complete preference model. The main page shows the categories as rows on cards in
- * groups, then Report a problem, the long list, Export and Import, what to do if your account gets
- * suspended and Support HushThreads. A tap on a category opens its page, with chips for the other
- * categories under the search. Filtering never removes preferences from their screen, so imports,
- * dependencies, persistence and restart notices still reach every page.
+ * groups, or as a grid of tiles, then Report a problem, the long list and the grid on one small
+ * card, Export and Import, what to do if your account gets suspended and Support HushThreads. A
+ * tap on a category opens its page, with chips for the other categories under the search.
+ * Filtering never removes preferences from their screen, so imports, dependencies, persistence and
+ * restart notices still reach every page.
  */
 @SuppressWarnings("deprecation")
 final class SettingsNavigation extends BaseAdapter {
@@ -68,14 +69,17 @@ final class SettingsNavigation extends BaseAdapter {
     static final String REPORT = "action_report_problem";
     /** On the main page: every setting on one long list, under its category's name. */
     static final String LIST_TOGGLE = "action_show_as_list";
+    /** On the main page, under the long list's row: the categories as tiles ({@link CategoryGrid}), or as rows again. */
+    static final String GRID_TOGGLE = "action_show_as_grid";
     /** On a category page, under its rows: its switches back the way they started, with Undo. */
     static final String RESET = "action_reset_page";
     /** If your account gets suspended, on the main page, and the help link that opens under it. */
     static final String SUSPENDED = "action_if_suspended";
     static final String SUSPENDED_HELP = "action_if_suspended_help";
-    /** Where the list or category choice is kept: a way of looking, so no backup carries it. */
+    /** Where the list, grid or category choice is kept: a way of looking, so no backup carries it. */
     static final String VIEW_STORE = "hushthreads_settings_view";
     static final String LIST_VIEW = "list";
+    static final String GRID_VIEW = "grid";
     private final HushThreadsPreferenceFragment page;
     private final SettingsDialog host;
     private final ListView list;
@@ -85,12 +89,19 @@ final class SettingsNavigation extends BaseAdapter {
     private final List<Preference> visible = new ArrayList<>();
     /** Every section's rows on the one page under their headings, instead of the categories. */
     private boolean listMode;
+    /** The main page's categories as tiles, in place of their rows and group names. */
+    private boolean gridMode;
     /** The names over the main page's groups of categories. */
     private final Preference[] groupLabels = new Preference[CategoryTiles.GROUPS];
     /** One per group, so a group's categories share one card. */
     private final Object[] groupCards = new Object[CategoryTiles.GROUPS];
     private final Preference report;
     private final HushThreadsPreferenceFragment.Row listToggle;
+    private final HushThreadsPreferenceFragment.Row gridToggle;
+    /** The one row that holds every category's tile while the grid shows. */
+    private final CategoryGrid grid;
+    /** The category whose tile takes a screen reader's focus when Back brings the grid back. */
+    @Nullable private String focusTile;
     private final HushThreadsPreferenceFragment.Row suspended;
     /** What to do when the account is suspended, open in place under its row. */
     private final List<Preference> suspendedSteps = new ArrayList<>();
@@ -152,7 +163,9 @@ final class SettingsNavigation extends BaseAdapter {
         list = page.getView().findViewById(android.R.id.list);
         source = screen.getRootAdapter();
         Context context = screen.getContext();
-        listMode = context.getSharedPreferences(VIEW_STORE, Context.MODE_PRIVATE).getBoolean(LIST_VIEW, false);
+        android.content.SharedPreferences looks = context.getSharedPreferences(VIEW_STORE, Context.MODE_PRIVATE);
+        listMode = looks.getBoolean(LIST_VIEW, false);
+        gridMode = looks.getBoolean(GRID_VIEW, false);
         // Stable English route IDs survive a locale change; the displayed names are localized.
         String feedDetail = PatchFamily.HIDE_SUGGESTED_USERS.inBuild()
                 ? (PatchFamily.HIDE_ADS.inBuild() ? L10n.t("Ads and suggested accounts in your feed")
@@ -191,6 +204,14 @@ final class SettingsNavigation extends BaseAdapter {
         // A tap changes the page at once, so the row goes without a chevron.
         listToggle.actsAtOnce = true;
         listToggle.setOnPreferenceClickListener(ignored -> { showAsList(true); return true; });
+        gridToggle = (HushThreadsPreferenceFragment.Row) link(context, L10n.t("Show categories as a grid"), null,
+                SettingsIcons.LAYOUT, CategoryTiles.GREY);
+        gridToggle.setKey(GRID_TOGGLE);
+        // It changes the page at once too, and says what the next tap shows.
+        gridToggle.actsAtOnce = true;
+        gridToggle.setOnPreferenceClickListener(ignored -> { showAsGrid(!gridMode); return true; });
+        labelGridToggle();
+        grid = new CategoryGrid(context, this::navigate);
         suspended = (HushThreadsPreferenceFragment.Row) link(context, L10n.t("If your account gets suspended"),
                 L10n.t("What to do and how to appeal"), SettingsIcons.ABOUT, CategoryTiles.RED);
         suspended.setKey(SUSPENDED);
@@ -326,6 +347,35 @@ final class SettingsNavigation extends BaseAdapter {
         showAt(0, 0);
     }
 
+    boolean gridMode() {
+        return gridMode;
+    }
+
+    /**
+     * Shows the main page's categories as tiles ([grid]) or as rows on their group cards, and keeps
+     * the choice for the next time the screen opens, as the list view is kept. The switch's own row
+     * stays where it was on the screen, so the person sees what changed above it.
+     */
+    void showAsGrid(boolean grid) {
+        if (gridMode == grid) return;
+        int at = visible.indexOf(gridToggle);
+        View bound = at < 0 ? null : list.getChildAt(at - list.getFirstVisiblePosition());
+        int top = bound == null ? 0 : bound.getTop();
+        gridMode = grid;
+        screen.getContext().getSharedPreferences(VIEW_STORE, Context.MODE_PRIVATE).edit().putBoolean(GRID_VIEW, grid).apply();
+        labelGridToggle();
+        refocus = gridToggle;
+        rebuild();
+        if (bound != null) showAt(visible.indexOf(gridToggle), top);
+    }
+
+    /** The grid's switch names what a tap shows: the tiles, or the rows back. */
+    private void labelGridToggle() {
+        gridToggle.setTitle(gridMode ? L10n.t("Show categories as rows") : L10n.t("Show categories as a grid"));
+        gridToggle.setIcon(SettingsIcons.icon(screen.getContext(), gridMode ? SettingsIcons.MENU : SettingsIcons.LAYOUT,
+                android.graphics.Color.WHITE));
+    }
+
     /** A section, found by the title its category was given, so a renamed category needs its title changed here too. */
     private void section(String id, String title, @Nullable String detail) {
         for (Preference candidate : page.sections()) {
@@ -369,7 +419,11 @@ final class SettingsNavigation extends BaseAdapter {
         }
         query = "";
         route = target == null ? "" : destination;
-        refocus = target != null ? target.hero : section(from) != null ? section(from).link : null;
+        Section came = section(from);
+        // Back to the grid puts focus on the tile of the page it came from, as it does on its row.
+        boolean tiles = gridMode && !listMode;
+        refocus = target != null ? target.hero : came == null ? null : tiles ? grid : came.link;
+        focusTile = target == null && came != null && tiles ? came.id : null;
         host.hideUndo();
         rebuild();
         showPage();
@@ -740,6 +794,18 @@ final class SettingsNavigation extends BaseAdapter {
                     visible.add(section.category);
                     for (int i = 0; i < section.category.getPreferenceCount(); i++) visible.add(section.category.getPreference(i));
                 }
+            } else if (gridMode) {
+                // One tile per category, in the order the group cards list them, standing in for
+                // both the rows and the groups' names.
+                List<CategoryGrid.Tile> tiles = new ArrayList<>();
+                for (int group = 0; group < CategoryTiles.GROUPS; group++) {
+                    for (Section section : sections) {
+                        if (CategoryTiles.groupOf(section.id) != group) continue;
+                        tiles.add(new CategoryGrid.Tile(section.id, section.link.getTitle(), section.link.getSummary()));
+                    }
+                }
+                grid.show(tiles);
+                visible.add(grid);
             } else {
                 for (int group = 0; group < CategoryTiles.GROUPS; group++) {
                     boolean labelled = false;
@@ -754,6 +820,7 @@ final class SettingsNavigation extends BaseAdapter {
             visible.add(report);
             if (!listMode) {
                 visible.add(listToggle);
+                visible.add(gridToggle);
                 visible.addAll(page.backupRows());
             }
             visible.add(suspended);
@@ -812,7 +879,7 @@ final class SettingsNavigation extends BaseAdapter {
     /** Keeps the same row in view when notices or live rows change above it. */
     private void keepPlace(Preference anchor, int position, int offset) {
         String pageWas = rebuiltPage;
-        rebuiltPage = route + '\n' + query + '\n' + listMode + '\n' + suspendedOpen;
+        rebuiltPage = route + '\n' + query + '\n' + listMode + '\n' + gridMode + '\n' + suspendedOpen;
         if (!rebuiltPage.equals(pageWas) || anchor == null || position < 0) return;
         int next = visible.indexOf(anchor);
         // At the very top, a new notice is allowed to appear. A scrolled list keeps its row and offset.
@@ -892,11 +959,13 @@ final class SettingsNavigation extends BaseAdapter {
         if (item == refocus) {
             refocus = null;
             // Posted from the new row, it runs after this layout has put the row in the window.
-            View focus = item instanceof Hero ? row.findViewWithTag(PageHero.NAME) : row;
+            View focus = item instanceof Hero ? row.findViewWithTag(PageHero.NAME)
+                    : item == grid ? CategoryGrid.tileOf(row, focusTile) : row;
             View target = focus == null ? row : focus;
             row.post(() -> target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
         }
-        if (item instanceof Hero || item instanceof GroupLabel) return row;
+        // The grid's tiles are cards of their own, on the page between the cards above and below.
+        if (item instanceof Hero || item instanceof GroupLabel || item == grid) return row;
         // A heading is drawn on the page itself, over the cards it names.
         if (!(item instanceof HushThreadsPreferenceFragment.Subheading) && !(item instanceof PreferenceCategory)) {
             Object group = group(item);
@@ -1024,16 +1093,18 @@ final class SettingsNavigation extends BaseAdapter {
     private int dp(int value) { return Math.round(value * screen.getContext().getResources().getDisplayMetrics().density); }
 
     /**
-     * The rows that share one card: a group's categories, a section's rows, Export with Import,
-     * and If your account gets suspended with what opens under it. Anything else stands alone.
+     * The rows that share one card: a group's categories, a section's rows, the list and grid
+     * switches, Export with Import, and If your account gets suspended with what opens under it.
+     * Anything else stands alone.
      */
     Object group(Preference item) {
         String id = linkId(item);
         if (id != null) return groupCards[CategoryTiles.groupOf(id)];
         if (item == suspended || suspendedSteps.contains(item) || item == suspendedHelp) return suspended;
+        if (item == listToggle || item == gridToggle) return listToggle;
         if (item == screen.getPreference(0) || item == buildDetails || item == reset) return item;
         if (item instanceof HushThreadsPreferenceFragment.Subheading || item instanceof GroupLabel) return item;
-        if (item == report || item == listToggle || item == supportProject) return item;
+        if (item == report || item == supportProject || item == grid) return item;
         if (item.getParent() != null) return item.getParent();
         return sections;
     }

@@ -350,6 +350,10 @@ Stays on, since it's the only way left into these settings.	이 설정에 들어
 Show all settings as a list	모든 설정을 목록으로 보기
 # context: the button under search while that list shows, back to the category cards
 Show settings by category	카테고리별로 설정 보기
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	카테고리를 격자로 보기
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	카테고리를 목록으로 보기
 # context: what a screen reader says about the If your account gets suspended row while its steps show
 Expanded	펼쳐짐
 # context: what a screen reader says about the If your account gets suspended row while its steps are hidden
