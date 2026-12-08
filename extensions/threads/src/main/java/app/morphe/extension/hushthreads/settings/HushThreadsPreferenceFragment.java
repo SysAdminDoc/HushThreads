@@ -524,6 +524,11 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             posts.addPreference(toggle(context, Settings.EXACT_POST_TIMES, L10n.t("Show the date and time"),
                     L10n.t("Posts and replies show the date and time they went up instead of 3h or 2d, "
                         + "in your phone's 12 or 24-hour format.")));
+            SwitchPreference keepShort = toggle(context, Settings.EXACT_POST_TIMES_KEEP_SHORT, L10n.t("Keep 3h or 2d too"),
+                    L10n.t("With the switch above on, posts from the past week show 3h or 2d next to the date "
+                        + "and time. Older posts show just the date and time."));
+            posts.addPreference(keepShort);
+            keepShort.setDependency(Settings.EXACT_POST_TIMES.key);
         }
 
         if (build.contains(PatchFamily.HIDE_POST_BUTTONS)) {
@@ -1206,6 +1211,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.FULL_SIZE_PROFILE_PICTURES) icon = SettingsIcons.PERSON;
         else if (setting == Settings.COPY_TEXT) icon = SettingsIcons.CHAT;
         else if (setting == Settings.EXACT_POST_TIMES) icon = SettingsIcons.CALENDAR;
+        else if (setting == Settings.EXACT_POST_TIMES_KEEP_SHORT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.HIDE_LIKE_BUTTON) icon = SettingsIcons.HEART;
         else if (setting == Settings.HIDE_REPLY_BUTTON) icon = SettingsIcons.CHAT;
         else if (setting == Settings.HIDE_REPOST_BUTTON) icon = SettingsIcons.UPDATES;

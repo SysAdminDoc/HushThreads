@@ -85,7 +85,7 @@ public enum PatchFamily {
     FULL_SIZE_PROFILE_PICTURES(FamilyNames.FULL_SIZE_PROFILE_PICTURES, "fullSizeProfilePictures", null,
             Settings.FULL_SIZE_PROFILE_PICTURES),
     EXACT_POST_TIMES(FamilyNames.EXACT_POST_TIMES, "exactPostTimes", null,
-            Settings.EXACT_POST_TIMES),
+            Settings.EXACT_POST_TIMES, Settings.EXACT_POST_TIMES_KEEP_SHORT),
     FILTER_COMMENTS(FamilyNames.FILTER_COMMENTS, "filterComments", null,
             Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS),
     // A manifest can't be switched at run time: the permission is gone from the APK whether or not

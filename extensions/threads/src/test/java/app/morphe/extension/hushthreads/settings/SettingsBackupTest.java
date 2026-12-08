@@ -193,7 +193,7 @@ public class SettingsBackupTest {
                 Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                 Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES,
                 Settings.FULL_SIZE_PROFILE_PICTURES,
-                Settings.EXACT_POST_TIMES,
+                Settings.EXACT_POST_TIMES, Settings.EXACT_POST_TIMES_KEEP_SHORT,
                 Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,
                 Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON,
                 Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS, Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE,

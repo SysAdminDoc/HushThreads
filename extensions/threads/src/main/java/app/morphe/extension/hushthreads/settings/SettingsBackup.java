@@ -98,6 +98,7 @@ public final class SettingsBackup {
             Settings.HIDE_GHOST_POST_BUBBLES,
             Settings.FULL_SIZE_PROFILE_PICTURES,
             Settings.EXACT_POST_TIMES,
+            Settings.EXACT_POST_TIMES_KEEP_SHORT,
             Settings.HIDE_LIKE_BUTTON,
             Settings.HIDE_REPLY_BUTTON,
             Settings.HIDE_REPOST_BUTTON,

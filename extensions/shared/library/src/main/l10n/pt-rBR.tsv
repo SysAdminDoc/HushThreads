@@ -314,6 +314,9 @@ Holding a post's text opens Copy text, on an opened post too, so you get the who
 Copy text and exact post times	Copiar texto e horário exato das publicações
 Show the date and time	Mostrar a data e a hora
 Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.	Publicações e respostas mostram a data e a hora em que foram publicadas, em vez de há quanto tempo, no formato de 12 ou 24 horas do seu celular.
+# context: Show exact post times, second switch: its title and summary, under Show the date and time. 3h and 2d stand for the short "how long ago" Threads shows on a post; say it the way this language's Threads does, or describe it.
+Keep 3h or 2d too	Mostrar também há quanto tempo
+With the switch above on, posts from the past week show 3h or 2d next to the date and time. Older posts show just the date and time.	Com a opção acima ativada, publicações da última semana mostram há quanto tempo foram publicadas ao lado da data e da hora. As mais antigas mostram só a data e a hora.
 # Report a problem: the main page row and its summary. A tap opens a new GitHub bug report in the browser.
 Report a problem	Relatar um problema
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Abre um relato no GitHub com suas versões e configurações já preenchidas. Conte o que aconteceu.

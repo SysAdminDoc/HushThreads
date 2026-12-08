@@ -216,7 +216,7 @@ public class SwitchHelpTest {
             off.recycle();
             on.recycle();
         }
-        assertEquals(24, count);
+        assertEquals(25, count);
         assertNull(SettingPictures.view(controller.get(), Settings.SANITIZE_SHARING_LINKS.key, "Clean shared links"));
         assertNull(SettingPictures.view(controller.get(), null, "Nothing"));
     }

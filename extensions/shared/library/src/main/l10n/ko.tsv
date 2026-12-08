@@ -318,6 +318,9 @@ Holding a post's text opens Copy text, on an opened post too, so you get the who
 Copy text and exact post times	텍스트 복사와 정확한 게시 시간
 Show the date and time	날짜와 시간 표시
 Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.	게시물과 답글에 3시간이나 2일 대신 게시된 날짜와 시간이 휴대전화의 12시간 또는 24시간 형식으로 표시됩니다.
+# context: Show exact post times, second switch: its title and summary, under Show the date and time. 3h and 2d stand for the short "how long ago" Threads shows on a post; say it the way this language's Threads does, or describe it.
+Keep 3h or 2d too	3시간이나 2일도 함께 표시
+With the switch above on, posts from the past week show 3h or 2d next to the date and time. Older posts show just the date and time.	위 스위치가 켜져 있으면 지난 일주일 동안의 게시물에 날짜와 시간 옆에 3시간이나 2일이 함께 표시됩니다. 그보다 오래된 게시물에는 날짜와 시간만 표시됩니다.
 # Report a problem: the main page row and its summary. A tap opens a new GitHub bug report in the browser.
 Report a problem	문제 신고하기
 Opens a GitHub report with your versions and settings filled in. Add what happened.	버전과 설정이 미리 채워진 GitHub 신고를 엽니다. 무슨 일이 있었는지 적어 주세요.

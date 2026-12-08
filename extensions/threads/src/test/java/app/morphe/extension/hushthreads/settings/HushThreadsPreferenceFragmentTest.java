@@ -365,6 +365,10 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Show the date and time", String.valueOf(page.findPreference(Settings.EXACT_POST_TIMES.key).getTitle()));
             assertEquals("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's "
                 + "12 or 24-hour format.", String.valueOf(page.findPreference(Settings.EXACT_POST_TIMES.key).getSummary()));
+            assertEquals("Keep 3h or 2d too", String.valueOf(page.findPreference(Settings.EXACT_POST_TIMES_KEEP_SHORT.key).getTitle()));
+            assertEquals("With the switch above on, posts from the past week show 3h or 2d next to the date and time. "
+                + "Older posts show just the date and time.",
+                    String.valueOf(page.findPreference(Settings.EXACT_POST_TIMES_KEEP_SHORT.key).getSummary()));
             // Each post button has its own switch under Posts, right after the post times.
             String[][] buttons = {
                 {Settings.HIDE_LIKE_BUTTON.key, "Hide the like button",
@@ -417,6 +421,8 @@ public class HushThreadsPreferenceFragmentTest {
             }
             // The time limit holds until someone lifts it.
             assertFalse(((SwitchPreference) page.findPreference(Settings.RETURN_REFRESH_NO_LIMIT.key)).isChecked());
+            // Threads' own 3h or 2d stays gone until someone asks for it back.
+            assertFalse(((SwitchPreference) page.findPreference(Settings.EXACT_POST_TIMES_KEEP_SHORT.key)).isChecked());
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             for (Preference row : rows) {

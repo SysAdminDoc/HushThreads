@@ -304,6 +304,9 @@ Holding a post's text opens Copy text, on an opened post too, so you get the who
 Copy text and exact post times	Копирование текста и точное время публикаций
 Show the date and time	Показывать дату и время
 Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.	Публикации и ответы показывают дату и время появления вместо «3 ч» или «2 д», в 12-часовом или 24-часовом формате телефона.
+# context: Show exact post times, second switch: its title and summary, under Show the date and time. 3h and 2d stand for the short "how long ago" Threads shows on a post; say it the way this language's Threads does, or describe it.
+Keep 3h or 2d too	Оставлять и «3 ч» или «2 д»
+With the switch above on, posts from the past week show 3h or 2d next to the date and time. Older posts show just the date and time.	Если включен переключатель выше, у публикаций за последнюю неделю рядом с датой и временем остается «3 ч» или «2 д». У более старых публикаций показываются только дата и время.
 Report a problem	Сообщить о проблеме
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Открывает форму сообщения об ошибке на GitHub с уже заполненными версиями и настройками. Опишите, что произошло.
 Instagram won't open posts here	Instagram не открывает публикации здесь

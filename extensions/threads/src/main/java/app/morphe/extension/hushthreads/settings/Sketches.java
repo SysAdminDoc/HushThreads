@@ -62,6 +62,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_GHOST_POST_BUBBLES, Sketches::ghostBubbles);
         put(sketches, Settings.FULL_SIZE_PROFILE_PICTURES, Sketches::fullSizePicture);
         put(sketches, Settings.EXACT_POST_TIMES, Sketches::postTimes);
+        put(sketches, Settings.EXACT_POST_TIMES_KEEP_SHORT, Sketches::postTimesBeside);
         put(sketches, Settings.HIDE_LIKE_BUTTON, (p, on) -> actionButton(p, on, 0));
         put(sketches, Settings.HIDE_REPLY_BUTTON, (p, on) -> actionButton(p, on, 1));
         put(sketches, Settings.HIDE_REPOST_BUTTON, (p, on) -> actionButton(p, on, 2));
@@ -367,6 +368,30 @@ final class Sketches {
             float y = 0.11f + i * 0.2f;
             p.post(y, 4, quiet);
             p.text(on ? 0.5f : 0.8f, y + 0.015f, on ? 0.42f : 0.12f, p.palette.changed);
+        }
+        tabs(p, -1, 0);
+    }
+
+    /**
+     * Three posts with the date and time on. On, the two recent ones also show a short time and a
+     * dot in front of it. The last is more than a week old and shows the date and time alone.
+     */
+    private static void postTimesBeside(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        top(p, quiet);
+        for (int i = 0; i < 3; i++) {
+            float y = 0.11f + i * 0.2f;
+            // A post with a shorter name, so the short time fits in front of the date and time.
+            p.dot(0.12f, y + 0.035f, 0.06f, quiet);
+            p.text(0.24f, y + 0.015f, 0.2f, quiet);
+            p.text(0.24f, y + 0.05f, 0.6f, quiet);
+            p.text(0.24f, y + 0.08f, 0.5f, quiet);
+            for (int action = 0; action < 4; action++) p.ring(0.28f + action * 0.14f, y + 0.13f, 0.035f, quiet);
+            p.text(0.58f, y + 0.015f, 0.36f, p.palette.mid);
+            if (on && i < 2) {
+                p.text(0.47f, y + 0.015f, 0.06f, p.palette.changed);
+                p.dot(0.555f, y + 0.026f, 0.008f, p.palette.changed);
+            }
         }
         tabs(p, -1, 0);
     }

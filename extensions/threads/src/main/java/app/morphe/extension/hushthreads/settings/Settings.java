@@ -283,6 +283,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_exact_post_times", FALSE);
 
     /**
+     * With {@link #EXACT_POST_TIMES} on, a post from the past week keeps Threads' "3h" or "2d" in
+     * front of the date and time, and an older one shows the date and time alone
+     * ({@link app.morphe.extension.hushthreads.feed.PostTime#recent}). Read each time a header is
+     * drawn, so no restart is needed.
+     */
+    public static final BooleanSetting EXACT_POST_TIMES_KEEP_SHORT =
+            new BooleanSetting("hushthreads_exact_post_times_keep_short", FALSE);
+
+    /**
      * Once a day, when Threads starts, ask api.github.com whether a newer HushThreads release is
      * out, and say so on the settings screen ({@link ReleaseCheck}). It's the settings entry's own
      * switch rather than a patch's, so every build has it ({@link PatchFamily#ENTRY_SWITCHES}). Off

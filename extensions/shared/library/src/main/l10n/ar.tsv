@@ -335,6 +335,9 @@ Holding a post's text opens Copy text, on an opened post too, so you get the who
 Copy text and exact post times	نسخ النص وأوقات المنشورات الدقيقة
 Show the date and time	إظهار التاريخ والوقت
 Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.	تُظهر المنشورات والردود التاريخ والوقت الذي نُشرت فيه بدلاً من 3h أو 2d، بتنسيق 12 أو 24 ساعة الخاص بهاتفك.
+# context: Show exact post times, second switch: its title and summary, under Show the date and time. 3h and 2d stand for the short "how long ago" Threads shows on a post; say it the way this language's Threads does, or describe it.
+Keep 3h or 2d too	إبقاء 3h أو 2d أيضًا
+With the switch above on, posts from the past week show 3h or 2d next to the date and time. Older posts show just the date and time.	مع تشغيل المفتاح أعلاه، تُظهر المنشورات من الأسبوع الماضي 3h أو 2d بجانب التاريخ والوقت. تُظهر المنشورات الأقدم التاريخ والوقت فقط.
 # Report a problem: the main page row and its summary. A tap opens a new GitHub bug report in the browser.
 Report a problem	الإبلاغ عن مشكلة
 Opens a GitHub report with your versions and settings filled in. Add what happened.	يفتح تقرير GitHub مع تعبئة إصداراتك وإعداداتك. أضف ما حدث.

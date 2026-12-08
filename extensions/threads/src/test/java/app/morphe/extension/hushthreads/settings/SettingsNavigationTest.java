@@ -87,6 +87,8 @@ public class SettingsNavigationTest {
         Settings.SANITIZE_SHARING_LINKS.resetToDefault();
         Settings.BLOCK_RETURN_REFRESH.resetToDefault();
         Settings.RETURN_REFRESH_NO_LIMIT.resetToDefault();
+        Settings.EXACT_POST_TIMES.resetToDefault();
+        Settings.EXACT_POST_TIMES_KEEP_SHORT.resetToDefault();
         Settings.PURE_BLACK.resetToDefault();
         Settings.HIDE_INSTAGRAM_BUTTON.resetToDefault();
         Settings.HIDE_GHOST_POST_BUBBLES.resetToDefault();
@@ -465,6 +467,24 @@ public class SettingsNavigationTest {
         ShadowLooper.idleMainLooper();
         assertFalse(noLimit.isEnabled());
         assertTrue(Settings.RETURN_REFRESH_NO_LIMIT.savedValue());
+    }
+
+    @Test public void keepingTheShortTimeFollowsTheDateAndTimeSwitchWithoutLosingItsChoice() {
+        Settings.EXACT_POST_TIMES.save(false);
+        Settings.EXACT_POST_TIMES_KEEP_SHORT.save(true);
+        recreate();
+        page.navigation.open(page.findPreference(Settings.EXACT_POST_TIMES.key));
+        Preference keepShort = page.findPreference(Settings.EXACT_POST_TIMES_KEEP_SHORT.key);
+        assertFalse(keepShort.isEnabled());
+        assertTrue(((SwitchPreference) keepShort).isChecked());
+        tap(Settings.EXACT_POST_TIMES.key);
+        ShadowLooper.idleMainLooper();
+        assertTrue(keepShort.isEnabled());
+        assertTrue(Settings.EXACT_POST_TIMES_KEEP_SHORT.savedValue());
+        tap(Settings.EXACT_POST_TIMES.key);
+        ShadowLooper.idleMainLooper();
+        assertFalse(keepShort.isEnabled());
+        assertTrue(Settings.EXACT_POST_TIMES_KEEP_SHORT.savedValue());
     }
 
     /**

@@ -1116,7 +1116,7 @@
     },
     {
       "name": "Show exact post times",
-      "description": "Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. Good if you want to know exactly when something was posted. Starts off. Turn it on in HushThreads settings > Posts.",
+      "description": "Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. A second switch keeps 3h or 2d next to it for posts from the past week. Good if you want to know exactly when something was posted. Starts off. Turn it on in HushThreads settings > Posts.",
       "category": "Interface",
       "use": true,
       "dependencies": [

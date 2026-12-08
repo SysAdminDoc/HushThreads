@@ -218,9 +218,14 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_POST_BUTTONS, Arrays.asList(
                 () -> !PostButtons.showLike(), () -> !PostButtons.showReply(), () -> !PostButtons.showRepost(),
                 () -> !PostButtons.showShare(), () -> !PostButtons.showSave()));
-        // A post header's time is written out in full instead of left to Threads.
-        probes.put(PatchFamily.EXACT_POST_TIMES, Collections.singletonList(
-                () -> PostTime.exact(RuntimeEnvironment.getApplication(), 1_700_000_000d) != null));
+        // A post header's time is written out in full instead of left to Threads. With the second
+        // switch on too, Threads writes its own first and the date and time go in place of an
+        // older post's date and beside a recent post's "1h".
+        probes.put(PatchFamily.EXACT_POST_TIMES, Arrays.asList(
+                () -> PostTime.exact(RuntimeEnvironment.getApplication(), 1_700_000_000d) != null
+                        || !"Nov 14, 2023".equals(PostTime.older("Nov 14, 2023")),
+                () -> PostTime.exact(RuntimeEnvironment.getApplication(), java.lang.System.currentTimeMillis() / 1000d - 3600) != null
+                        || !"1h".equals(PostTime.recent("1h"))));
         // A reply carrying a listed domain is taken out of the list Threads would parse.
         probes.put(PatchFamily.FILTER_COMMENTS, Collections.singletonList(() -> {
             CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn");
