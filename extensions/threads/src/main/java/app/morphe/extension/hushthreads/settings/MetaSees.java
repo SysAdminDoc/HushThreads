@@ -45,6 +45,8 @@ final class MetaSees {
             Settings.DISABLE_SCREENSHOT_DETECTION,
             // A made-up SIM and network region in what Threads sends.
             Settings.SPOOF_SIM_REGION,
+            // Search no longer tells Meta's servers which results you open.
+            Settings.DONT_SAVE_RECENT_SEARCHES,
             // Asks Meta's servers for larger photos than the screen would.
             Settings.MAX_IMAGE_QUALITY);
 

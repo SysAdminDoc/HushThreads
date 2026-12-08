@@ -78,6 +78,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean dontSaveRecentSearches() {
+        return false;
+    }
+
     public static boolean pureBlack() {
         return false;
     }

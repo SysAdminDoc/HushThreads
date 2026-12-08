@@ -284,6 +284,9 @@ Hide screenshots from Threads	Скрывать скриншоты от Threads
 Threads isn't told when you take a screenshot, so it can't log it or react to it.	Threads не узнает, когда вы делаете скриншот, поэтому не может его записать или на него отреагировать.
 Spoof SIM region	Подмена региона SIM
 Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.	Threads видит SIM-карту и сеть как регион, выбранный ниже. Meta все равно может ориентироваться на подключение и аккаунт. Перезапустите Threads, чтобы увидеть изменение.
+# context: Don't save recent searches: the Privacy switch and its summary. Recent is the list of recent searches under Search's search field; it's described here, not quoted, since its live label wasn't read in this language.
+Don't save recent searches	Не сохранять недавние запросы
+Accounts and words you search for stay out of your Recent list, in Search and in messages. Searches already there stay until you clear them.	Аккаунты и слова, которые вы ищете, не попадают в список недавних запросов ни в поиске, ни в сообщениях. Запросы, которые там уже есть, остаются, пока вы их не очистите.
 SIM region	Регион SIM
 Full size photos	Фото в полном размере
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	Фото загружаются в самом большом размере, который есть у Threads, а не в подобранном под экран. Они четче, но расходуют больше трафика.

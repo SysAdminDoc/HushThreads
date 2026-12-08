@@ -370,7 +370,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                 || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
-                || build.contains(PatchFamily.SPOOF_SIM_REGION)) {
+                || build.contains(PatchFamily.SPOOF_SIM_REGION) || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
             PreferenceCategory privacy = category(screen, L10n.t("Privacy"));
             if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS)) {
                 privacy.addPreference(toggle(context, Settings.SANITIZE_SHARING_LINKS,
@@ -416,6 +416,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                         L10n.t("Threads sees your SIM and network as the region picked below. Meta can still go by "
                             + "your connection and your account. Restart Threads to see the change.")));
                 privacy.addPreference(SimRegionRows.regionRow(context));
+            }
+            if (build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
+                // Read on each search, so no restart line.
+                privacy.addPreference(toggle(context, Settings.DONT_SAVE_RECENT_SEARCHES,
+                        L10n.t("Don't save recent searches"),
+                        L10n.t("Accounts and words you search for stay out of your Recent list, in Search and in "
+                            + "messages. Searches already there stay until you clear them.")));
             }
         }
 
@@ -1199,6 +1206,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.DISABLE_ANALYTICS) icon = SettingsIcons.ANALYTICS;
         else if (setting == Settings.DISABLE_SCREENSHOT_DETECTION) icon = SettingsIcons.SCREENSHOT;
         else if (setting == Settings.SPOOF_SIM_REGION) icon = SettingsIcons.SIM_CARD;
+        else if (setting == Settings.DONT_SAVE_RECENT_SEARCHES) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
         else if (setting == Settings.PURE_BLACK) icon = SettingsIcons.MOON;
         else if (setting == Settings.HEADER_LOGO) icon = SettingsIcons.APPEARANCE;

@@ -133,6 +133,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_spoof_sim_region", FALSE, true);
 
     /**
+     * A search result you open or a word you search for isn't added to Search's Recent list, in
+     * Search or in messages, and Meta's servers aren't told about it
+     * ({@link app.morphe.extension.hushthreads.search.RecentSearches}). Searches already there stay.
+     * Each search reads it, so no restart is needed.
+     */
+    public static final BooleanSetting DONT_SAVE_RECENT_SEARCHES =
+            new BooleanSetting("hushthreads_dont_save_recent_searches", FALSE);
+
+    /**
      * Dark mode's background is pure black instead of Threads' dark gray. Threads builds its colors
      * once a start, so a change waits for a restart.
      */

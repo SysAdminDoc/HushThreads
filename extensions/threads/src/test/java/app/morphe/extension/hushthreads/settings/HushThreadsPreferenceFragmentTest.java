@@ -92,6 +92,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.DISABLE_ANALYTICS, "Stop analytics uploads");
         ROW_TITLES.put(PatchFamily.SCREENSHOT_DETECTION, "Hide screenshots from Threads");
         ROW_TITLES.put(PatchFamily.SPOOF_SIM_REGION, "Spoof SIM region");
+        ROW_TITLES.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, "Don't save recent searches");
         ROW_TITLES.put(PatchFamily.SAVE_MEDIA, "Save photos and videos");
         ROW_TITLES.put(PatchFamily.PURE_BLACK, "Pure black dark mode");
         ROW_TITLES.put(PatchFamily.HEADER_LOGO, "Use the HushThreads logo");
@@ -221,7 +222,7 @@ public class HushThreadsPreferenceFragmentTest {
                 }
                 if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                         || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
-                        || build.contains(PatchFamily.SPOOF_SIM_REGION)) {
+                        || build.contains(PatchFamily.SPOOF_SIM_REGION) || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
                     expected.add("Privacy");
                 }
                 if (build.contains(PatchFamily.FILTER_COMMENTS)) expected.add("Comments");
@@ -317,6 +318,11 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals(app.morphe.extension.shared.L10n.isolate("United States"), String.valueOf(region.getSummary()));
             assertEquals(app.morphe.extension.hushthreads.misc.SimRegions.REGIONS.length, region.getEntries().length);
             assertEquals("Cancel", String.valueOf(region.getNegativeButtonText()));
+            // Read each time a search would be saved, so its summary carries no restart line.
+            assertEquals("Don't save recent searches", String.valueOf(page.findPreference(Settings.DONT_SAVE_RECENT_SEARCHES.key).getTitle()));
+            assertEquals("Accounts and words you search for stay out of your Recent list, in Search and in messages. "
+                + "Searches already there stay until you clear them.",
+                    String.valueOf(page.findPreference(Settings.DONT_SAVE_RECENT_SEARCHES.key).getSummary()));
             assertEquals("Pure black dark mode", String.valueOf(page.findPreference(Settings.PURE_BLACK.key).getTitle()));
             assertEquals("Dark mode uses true black instead of dark gray. Turn on dark mode in Threads to see it. "
                 + "Restart Threads to see the change.",
@@ -407,10 +413,11 @@ public class HushThreadsPreferenceFragmentTest {
             // The ones that joined it later start off, so a default build looks like Threads, and so
             // do Hide the Instagram button, Hide the Create group button, Hide the Activity badge,
             // Floating tab bar, Hide ghost post bubbles,
-            // Disable swipe to Search, Show exact post times, Full size profile pictures and the post
-            // buttons, which came after.
+            // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
+            // buttons and Don't save recent searches, which came after.
             for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
+                    Settings.DONT_SAVE_RECENT_SEARCHES,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                     Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,

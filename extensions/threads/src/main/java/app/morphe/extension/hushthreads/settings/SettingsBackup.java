@@ -88,6 +88,7 @@ public final class SettingsBackup {
             Settings.DISABLE_ANALYTICS,
             Settings.DISABLE_SCREENSHOT_DETECTION,
             Settings.SPOOF_SIM_REGION,
+            Settings.DONT_SAVE_RECENT_SEARCHES,
             Settings.PURE_BLACK,
             Settings.HEADER_LOGO,
             Settings.CUSTOM_FONT,

@@ -54,6 +54,7 @@ import app.morphe.extension.hushthreads.profile.GhostPostBubbles;
 import app.morphe.extension.hushthreads.profile.InstagramButton;
 import app.morphe.extension.hushthreads.profile.ProfilePictureForTests;
 import app.morphe.extension.hushthreads.profile.ProfileSuggestions;
+import app.morphe.extension.hushthreads.search.RecentSearches;
 import app.morphe.extension.hushthreads.search.SearchSuggestions;
 import app.morphe.extension.hushthreads.share.CreateGroupButton;
 import app.morphe.extension.hushthreads.tabs.ActivityBadgeForTests;
@@ -226,6 +227,8 @@ public class PausedHooksTest {
                         || !"Nov 14, 2023".equals(PostTime.older("Nov 14, 2023")),
                 () -> PostTime.exact(RuntimeEnvironment.getApplication(), java.lang.System.currentTimeMillis() / 1000d - 3600) != null
                         || !"1h".equals(PostTime.recent("1h"))));
+        // A search result you open stays out of Recent, on the phone and on Meta's side.
+        probes.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, Collections.singletonList(() -> !RecentSearches.keep()));
         // A reply carrying a listed domain is taken out of the list Threads would parse.
         probes.put(PatchFamily.FILTER_COMMENTS, Collections.singletonList(() -> {
             CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn");
