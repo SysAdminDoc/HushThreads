@@ -1182,6 +1182,24 @@ public class SettingsNavigationTest {
     }
 
     /**
+     * Search reads each row's patch name in Morphe Manager too, so the name a patch was picked by
+     * finds its switch where the row words it another way, and a row that hangs off a switch
+     * takes that switch's patch name.
+     */
+    @Test public void searchFindsARowByItsPatchName() {
+        EditText search = findSearch(dialog.getView());
+        search.setText("exact");
+        assertTrue("Show exact post times finds Show the date and time", contains(Settings.EXACT_POST_TIMES.key));
+        assertFalse(contains(Settings.COPY_TEXT.key));
+        search.setText("exact post times");
+        assertTrue(contains(Settings.EXACT_POST_TIMES.key));
+        search.setText("filter");
+        assertTrue(contains(app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key));
+        search.setText("exact filter");
+        assertFalse(contains(Settings.EXACT_POST_TIMES.key));
+    }
+
+    /**
      * On the S22 with TalkBack, typing a search said only "Edit box": the list changed without a
      * word. The count now sits in a polite live region, written once the typing settles.
      */
