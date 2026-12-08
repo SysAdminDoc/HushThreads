@@ -204,6 +204,10 @@ Full size profile pictures	프로필 사진 원본 크기로 보기
 A profile picture you open on a profile shows full size, where you can zoom in and save it, instead of the small circle.	프로필에서 연 프로필 사진이 작은 원 대신 원본 크기로 표시되어 확대하고 저장할 수 있습니다.
 Close	닫기
 Couldn't load the picture. Try again in a moment.	사진을 불러오지 못했습니다. 잠시 후 다시 시도하세요.
+Copy username	사용자 이름 복사
+Copy bio	소개 복사
+Username copied	사용자 이름을 복사했습니다
+Bio copied	소개를 복사했습니다
 Turn features on or off	기능 켜기 또는 끄기
 # Fotos und Videos speichern
 %1$d saved in lower quality than on Threads.	%1$d개가 Threads보다 낮은 화질로 저장되었습니다.

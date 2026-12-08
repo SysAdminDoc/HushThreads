@@ -184,6 +184,19 @@ public class SaveTextL10nTest {
         assertTrue("past two lines: " + tooLong, tooLong.isEmpty());
     }
 
+    /** Copying a username or bio from a full size profile picture fits the same two lines, in every language. */
+    @Test
+    public void everyProfileCopyToastFitsTwoLinesInEveryLanguage() {
+        List<String> tooLong = new ArrayList<>();
+        for (String language : new String[] { "en", "ar", "de", "es", "in", "it", "ko", "pt-rBR", "ru", "tr", "zh-rTW" }) {
+            RuntimeEnvironment.setQualifiers(language);
+            for (String toast : new String[] { L10n.t(context, "Username copied"), L10n.t(context, "Bio copied") }) {
+                if (toastLines(toast) > 2) tooLong.add(language + ": " + toast);
+            }
+        }
+        assertTrue("past two lines: " + tooLong, tooLong.isEmpty());
+    }
+
     /**
      * The lines a toast takes, wrapped by word at 34 characters. An S22 (384 dp wide, font scale 1)
      * cut a toast's second line at "This network's proxy asks for a p…", 34 characters and the

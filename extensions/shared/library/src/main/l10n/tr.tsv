@@ -203,6 +203,10 @@ Full size profile pictures	Tam boyutlu profil fotoğrafları
 A profile picture you open on a profile shows full size, where you can zoom in and save it, instead of the small circle.	Bir profilde açtığın profil fotoğrafı küçük daire yerine tam boyutta açılır, yakınlaştırıp kaydedebilirsin.
 Close	Kapat
 Couldn't load the picture. Try again in a moment.	Fotoğraf yüklenemedi. Biraz sonra tekrar dene.
+Copy username	Kullanıcı adını kopyala
+Copy bio	Biyografiyi kopyala
+Username copied	Kullanıcı adı kopyalandı
+Bio copied	Biyografi kopyalandı
 Turn features on or off	Özellikleri aç veya kapat
 # Fotoğrafları ve videoları kaydetme
 %1$d saved in lower quality than on Threads.	%1$d öğe Threads'tekinden daha düşük kalitede kaydedildi.

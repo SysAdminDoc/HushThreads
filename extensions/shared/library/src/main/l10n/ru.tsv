@@ -202,6 +202,10 @@ Full size profile pictures	Фото профиля в полном размер�
 A profile picture you open on a profile shows full size, where you can zoom in and save it, instead of the small circle.	Открытое в профиле фото показывается в полном размере вместо маленького кружка, и его можно увеличить и сохранить.
 Close	Закрыть
 Couldn't load the picture. Try again in a moment.	Не удалось загрузить фото. Попробуйте чуть позже.
+Copy username	Копировать имя пользователя
+Copy bio	Копировать описание
+Username copied	Имя пользователя скопировано
+Bio copied	Описание скопировано
 Turn features on or off	Включение и отключение функций
 %1$d saved in lower quality than on Threads.	Сохранено в качестве ниже, чем в Threads: %1$d.
 %1$d saves stopped. Reopen the post and save again.	Остановлено сохранений: %1$d. Откройте публикацию и повторите.

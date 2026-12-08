@@ -133,6 +133,10 @@ class FullSizeProfilePictureFixtureTest {
             assertEquals(where, listOf(models.data(user), hd.toString()), calls("hdPicture"))
             assertEquals(where, listOf(models.data(user), regular.toString()), calls("picture"))
             assertEquals(where, listOf(models.data(user), name.toString()), calls("username"))
+            // The bio is a read of its own, off the same data as the username.
+            val bio = models.field(user, "biography")
+            assertEquals(where, "Ljava/lang/String;", bio.type)
+            assertEquals(where, listOf(models.data(user), bio.toString()), calls("biography"))
             assertEquals(where, listOf("$PROFILE_PIC_URL_INFO->getUrl()Ljava/lang/String;"), calls("hdUrl"))
             assertEquals(where, listOf("$IMAGE_URL->getUrl()Ljava/lang/String;"), calls("pictureUrl"))
             assertEquals(where, listOf("Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;"), calls("dismiss"))

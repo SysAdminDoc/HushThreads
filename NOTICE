@@ -48,6 +48,9 @@ pull request #31, with the idea taken from HushGram's share sheet group
 buttons. The Arabic translation was contributed by hamedhani1998.
 Filter comments, and its reading of a reply's link preview, were contributed
 by Cuhosuaxemay in pull requests #21 and #35.
+The Copy username and Copy bio buttons on a full size profile picture take
+their idea from gnadgnaoh's NexAlloy-XES, which offers both next to its own
+full size view. None of its code is used.
 
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads
@@ -60,6 +63,7 @@ by Cuhosuaxemay in pull requests #21 and #35.
   FroggoMorphePatches         https://github.com/SapitoSucio/FroggoMorphePatches
   morphe-patches (zeldrisho)  https://github.com/zeldrisho/morphe-patches
   ThreadsHideAds (MrxSiN)     https://github.com/MrxSiN/ThreadsHideAds
+  NexAlloy-XES (gnadgnaoh)    https://github.com/gnadgnaoh/NexAlloy-XES
   tiktok-patches-for-morphe   https://github.com/icysymmetra/tiktok-patches-for-morphe
   De-Vanced                   https://github.com/RookieEnough/De-Vanced
   morphe-patches              https://github.com/MorpheApp/morphe-patches

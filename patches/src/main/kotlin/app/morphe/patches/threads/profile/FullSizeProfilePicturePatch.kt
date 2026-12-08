@@ -52,7 +52,7 @@ private const val FUNCTION0 = "Lkotlin/jvm/functions/Function0;"
 private const val STRING = "Ljava/lang/String;"
 
 /** The stubs in [PROFILE_MODEL] the patch writes, each found before anything changes. */
-private val STUBS = listOf("session", "userCache", "cachedUser", "hdPicture", "picture", "username", "hdUrl", "pictureUrl", "dismiss")
+private val STUBS = listOf("session", "userCache", "cachedUser", "hdPicture", "picture", "username", "biography", "hdUrl", "pictureUrl", "dismiss")
 
 /**
  * Threads' enlarged profile picture: [method], its Compose composer at declared parameter
@@ -80,8 +80,8 @@ internal class FocusedPicture(
  * open, it answers false and Threads draws its circle.
  *
  * The extension's [PROFILE_MODEL] stubs get bodies making the same calls Threads makes: the session
- * read, the user cache for that session and its user by id, and the user's picture fields, read by
- * the hash of their names. The function is found by its trace note, and has to take exactly one
+ * read, the user cache for that session and its user by id, and the user's picture fields, username
+ * and bio, read by the hash of their names. The function is found by its trace note, and has to take exactly one
  * String, exactly one callback and one composer whose session read it makes once. Anything missing
  * or doubled is refused before anything changes.
  */
@@ -215,6 +215,7 @@ internal fun BytecodePatchContext.profileModel(picture: FocusedPicture): () -> U
     val hd = user.read(modelField(PATCH, user, "hd_profile_pic_url_info", PROFILE_PIC_URL_INFO), "p0")
     val regular = user.read(modelField(PATCH, user, "profile_pic_url", IMAGE_URL), "p0")
     val username = user.read(modelField(PATCH, user, "username", STRING), "p0")
+    val biography = user.read(modelField(PATCH, user, "biography", STRING), "p0")
     listOf(PROFILE_PIC_URL_INFO, IMAGE_URL).forEach { type ->
         val definition = classDefBy(type)
         if (!AccessFlags.INTERFACE.isSet(definition.accessFlags)) throw PatchException("$PATCH: $type is no longer an interface")
@@ -265,6 +266,7 @@ internal fun BytecodePatchContext.profileModel(picture: FocusedPicture): () -> U
         stub("hdPicture", user.type, hd)
         stub("picture", user.type, regular)
         stub("username", user.type, username)
+        stub("biography", user.type, biography)
         call("hdUrl", PROFILE_PIC_URL_INFO, "invoke-interface { p0 }, $PROFILE_PIC_URL_INFO->getUrl()$STRING")
         call("pictureUrl", IMAGE_URL, "invoke-interface { p0 }, $IMAGE_URL->getUrl()$STRING")
         writeStub(PROFILE_MODEL, "dismiss", 1, """
