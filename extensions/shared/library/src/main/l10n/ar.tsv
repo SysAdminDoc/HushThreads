@@ -416,13 +416,16 @@ Custom font	خط مخصص
 Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.	يعرض نص Threads في ملف الخط الذي تختاره أدناه. تحتفظ الأيقونات بخطها الخاص. أعد تشغيل Threads لرؤية التغيير.
 Font file	ملف الخط
 No font picked yet. Pick a .ttf or .otf file.	لم يتم اختيار خط بعد. اختر ملف .ttf أو .otf.
-A font file is picked. Tap to pick another.	تم اختيار ملف خط. انقر لاختيار ملف آخر.
-%1$s is picked. Tap to pick another.	تم اختيار %1$s. انقر لاختيار ملف آخر.
+A font file is picked. Tap to pick another, or hold to remove it.	تم اختيار ملف خط. انقر لاختيار ملف آخر، أو اضغط مطولًا لإزالته.
+%1$s is picked. Tap to pick another, or hold to remove it.	تم اختيار %1$s. انقر لاختيار ملف آخر، أو اضغط مطولًا لإزالته.
 Copying the font file	جارٍ نسخ ملف الخط
 Font file saved. Restart Threads to see it.	تم حفظ ملف الخط. أعد تشغيل Threads لرؤيته.
 Font file saved. Turn on Custom font to use it.	تم حفظ ملف الخط. قم بتشغيل الخط المخصص لاستخدامه.
 That file is too large to be a font. Nothing was changed.	هذا الملف كبير جدًا ليكون خطًا. لم يتم تغيير أي شيء.
 That isn't a font file Android can use. Nothing was changed.	هذا ليس ملف خط يمكن لـ Android استخدامه. لم يتم تغيير أي شيء.
+Font file removed. Restart Threads to see the change.	تمت إزالة ملف الخط. أعد تشغيل Threads لرؤية التغيير.
+Font file removed.	تمت إزالة ملف الخط.
+Couldn't remove the font file. Try again.	تعذّرت إزالة ملف الخط. حاول مرة أخرى.
 Hide the Create group button	إخفاء زر «إنشاء مجموعة»
 Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.	عند اختيار شخصين أو أكثر في قائمة المشاركة، يظهر «إرسال بشكل منفصل» فقط، بدون «إنشاء مجموعة». لا يزال بإمكانك بدء مجموعة من رسائلك.
 Hide interest prompts	إخفاء أسئلة الاهتمام

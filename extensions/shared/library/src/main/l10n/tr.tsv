@@ -398,13 +398,16 @@ Custom font	Özel yazı tipi
 Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.	Threads'teki yazıları aşağıda seçtiğin yazı tipi dosyasıyla gösterir. Simgeler kendi yazı tiplerini korur. Değişikliği görmek için Threads'i yeniden başlat.
 Font file	Yazı tipi dosyası
 No font picked yet. Pick a .ttf or .otf file.	Henüz yazı tipi seçilmedi. Bir .ttf veya .otf dosyası seç.
-A font file is picked. Tap to pick another.	Bir yazı tipi dosyası seçili. Başkasını seçmek için dokun.
-%1$s is picked. Tap to pick another.	%1$s seçili. Başkasını seçmek için dokun.
+A font file is picked. Tap to pick another, or hold to remove it.	Bir yazı tipi dosyası seçili. Başkasını seçmek için dokun, kaldırmak için basılı tut.
+%1$s is picked. Tap to pick another, or hold to remove it.	%1$s seçili. Başkasını seçmek için dokun, kaldırmak için basılı tut.
 Copying the font file	Yazı tipi dosyası kopyalanıyor
 Font file saved. Restart Threads to see it.	Yazı tipi dosyası kaydedildi. Görmek için Threads'i yeniden başlat.
 Font file saved. Turn on Custom font to use it.	Yazı tipi dosyası kaydedildi. Kullanmak için Özel yazı tipi'ni aç.
 That file is too large to be a font. Nothing was changed.	Bu dosya bir yazı tipi olamayacak kadar büyük. Hiçbir şey değiştirilmedi.
 That isn't a font file Android can use. Nothing was changed.	Bu, Android'in kullanabileceği bir yazı tipi dosyası değil. Hiçbir şey değiştirilmedi.
+Font file removed. Restart Threads to see the change.	Yazı tipi dosyası kaldırıldı. Threads'i yeniden başlat.
+Font file removed.	Yazı tipi dosyası kaldırıldı.
+Couldn't remove the font file. Try again.	Yazı tipi dosyası kaldırılamadı. Tekrar dene.
 Hide interest prompts	İlgi sorularını gizle
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Bir gönderiyle ilgilenip ilgilenmediğinizi veya arama sonuçlarının alakalı olup olmadığını soran kartları kaldırır. Sizin yerinize hiçbir şey yanıtlanmaz.
 Hide the Activity badge	Etkinlik rozetini gizle

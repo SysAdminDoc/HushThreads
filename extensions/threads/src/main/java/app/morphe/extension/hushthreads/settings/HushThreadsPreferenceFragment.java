@@ -1090,12 +1090,15 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 + "then Open by default."));
     }
 
-    /** What the font file row says when nothing is running: the picked file's name, or how to pick one. */
+    /**
+     * What the font file row says when nothing is running: the picked file's name and how to remove
+     * it, or how to pick one.
+     */
     static String fontFileSummary(Context context) {
         String name = CustomFont.keptName(context);
         if (name == null) return L10n.t("No font picked yet. Pick a .ttf or .otf file.");
-        if (name.isEmpty()) return L10n.t("A font file is picked. Tap to pick another.");
-        return L10n.f("%1$s is picked. Tap to pick another.", L10n.isolate(name));
+        if (name.isEmpty()) return L10n.t("A font file is picked. Tap to pick another, or hold to remove it.");
+        return L10n.f("%1$s is picked. Tap to pick another, or hold to remove it.", L10n.isolate(name));
     }
 
     /**
@@ -1473,7 +1476,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         }
     }
 
-    /** Export settings or Import settings. */
+    /** Export settings, Import settings or Font file. */
     static final class BackupRow extends SettingsBackupPreference {
         BackupRow(HushThreadsPreferenceFragment page, Context context, int action, String title, String summary) {
             super(page, context, action, title, summary);
@@ -1520,7 +1523,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 info.setClickable(true);
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
             }
-            // The list is long-clickable for the one row that hides on a press and hold, and it
+            // The list is long-clickable for the rows with a press and hold of their own, and it
             // hands that to every row it describes. Only a row with a long press keeps it.
             boolean holds = preference.isEnabled() && longPressOf(preference) != null;
             info.setLongClickable(holds);
@@ -1560,6 +1563,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         @Nullable
         static Runnable longPressOf(Object preference) {
+            if (preference instanceof SettingsBackupPreference) return ((SettingsBackupPreference) preference).longPress();
             return preference instanceof Row ? ((Row) preference).longPress : null;
         }
 

@@ -399,13 +399,16 @@ Custom font	Carattere personalizzato
 Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.	Mostra il testo di Threads con il file di carattere che scegli qui sotto. Le icone mantengono il loro carattere. Riavvia Threads per vedere la modifica.
 Font file	File del carattere
 No font picked yet. Pick a .ttf or .otf file.	Nessun carattere scelto. Scegli un file .ttf o .otf.
-A font file is picked. Tap to pick another.	È stato scelto un file di carattere. Tocca per sceglierne un altro.
-%1$s is picked. Tap to pick another.	Hai scelto %1$s. Tocca per sceglierne un altro.
+A font file is picked. Tap to pick another, or hold to remove it.	È stato scelto un file di carattere. Tocca per sceglierne un altro o tieni premuto per rimuoverlo.
+%1$s is picked. Tap to pick another, or hold to remove it.	Hai scelto %1$s. Tocca per sceglierne un altro o tieni premuto per rimuoverlo.
 Copying the font file	Copia del file del carattere
 Font file saved. Restart Threads to see it.	File del carattere salvato. Riavvia Threads per vederlo.
 Font file saved. Turn on Custom font to use it.	File del carattere salvato. Attiva Carattere personalizzato per usarlo.
 That file is too large to be a font. Nothing was changed.	Quel file è troppo grande per essere un carattere. Non è cambiato nulla.
 That isn't a font file Android can use. Nothing was changed.	Quello non è un file di carattere che Android può usare. Non è cambiato nulla.
+Font file removed. Restart Threads to see the change.	File del carattere rimosso. Riavvia Threads per vederlo.
+Font file removed.	File del carattere rimosso.
+Couldn't remove the font file. Try again.	Impossibile rimuovere il file del carattere. Riprova.
 Hide interest prompts	Nascondi le domande di interesse
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Toglie le schede che chiedono se un post ti interessa o se i risultati di ricerca erano pertinenti. Non viene risposto nulla al posto tuo.
 Hide the Activity badge	Nascondi il badge di Attività

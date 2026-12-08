@@ -395,13 +395,16 @@ Custom font	Fonte personalizada
 Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.	Mostra o texto do Threads com o arquivo de fonte que você escolher abaixo. Os ícones mantêm a própria fonte. Reinicie o Threads para ver a mudança.
 Font file	Arquivo de fonte
 No font picked yet. Pick a .ttf or .otf file.	Nenhuma fonte escolhida ainda. Escolha um arquivo .ttf ou .otf.
-A font file is picked. Tap to pick another.	Há um arquivo de fonte escolhido. Toque para escolher outro.
-%1$s is picked. Tap to pick another.	%1$s está escolhido. Toque para escolher outro.
+A font file is picked. Tap to pick another, or hold to remove it.	Há um arquivo de fonte escolhido. Toque para escolher outro ou mantenha pressionado para remover.
+%1$s is picked. Tap to pick another, or hold to remove it.	%1$s está escolhido. Toque para escolher outro ou mantenha pressionado para remover.
 Copying the font file	Copiando o arquivo de fonte
 Font file saved. Restart Threads to see it.	Arquivo de fonte salvo. Reinicie o Threads para ver.
 Font file saved. Turn on Custom font to use it.	Arquivo de fonte salvo. Ative Fonte personalizada para usar.
 That file is too large to be a font. Nothing was changed.	Esse arquivo é grande demais para ser uma fonte. Nada foi alterado.
 That isn't a font file Android can use. Nothing was changed.	Esse não é um arquivo de fonte que o Android consiga usar. Nada foi alterado.
+Font file removed. Restart Threads to see the change.	Arquivo de fonte removido. Reinicie o Threads para ver.
+Font file removed.	Arquivo de fonte removido.
+Couldn't remove the font file. Try again.	Não foi possível remover o arquivo de fonte. Tente de novo.
 Hide interest prompts	Ocultar perguntas de interesse
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Remove os cards que perguntam se você tem interesse em um post ou se os resultados da pesquisa foram relevantes. Nada é respondido por você.
 Hide the Activity badge	Ocultar o selo de Atividade

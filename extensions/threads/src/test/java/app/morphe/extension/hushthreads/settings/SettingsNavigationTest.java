@@ -768,6 +768,57 @@ public class SettingsNavigationTest {
     }
 
     /**
+     * A kept font comes off with a press and hold on Font file, at once and with a toast. The row
+     * reads as unset again and offers no press and hold, and with Custom font on a restart is owed.
+     */
+    @Test public void holdingFontFileRemovesTheKeptFont() {
+        Context fontContext = controller.get();
+        try {
+            app.morphe.extension.hushthreads.theme.CustomFontForTests.keepNamed(fontContext, "Inter.ttf");
+            Settings.CUSTOM_FONT.save(true);
+            recreate();
+            page.navigation.navigate("Appearance");
+            Preference fontRow = page.findPreference("action_font_file");
+            assertEquals(L10n.isolate("Inter.ttf") + " is picked. Tap to pick another, or hold to remove it.",
+                    String.valueOf(fontRow.getSummary()));
+            int at = position("action_font_file");
+            View fontView = list().getAdapter().getView(at, null, list());
+            AccessibilityNodeInfo fontNode = fontView.createAccessibilityNodeInfo();
+            assertTrue("a screen reader isn't offered the press and hold",
+                    fontNode.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK));
+            ShadowToast.reset();
+
+            assertTrue(list().getOnItemLongClickListener().onItemLongClick(list(), fontView, at, list().getItemIdAtPosition(at)));
+            ShadowLooper.idleMainLooper();
+
+            assertNull(app.morphe.extension.hushthreads.theme.CustomFont.keptName(fontContext));
+            assertEquals("No font picked yet. Pick a .ttf or .otf file.", String.valueOf(fontRow.getSummary()));
+            assertEquals("Font file removed. Restart Threads to see the change.", ShadowToast.getTextOfLatestToast());
+            assertTrue(AbstractPreferenceFragment.restartPending.contains(SettingsBackupPreference.FONT_FILE_CHANGE));
+            assertTrue(fontRow.isEnabled());
+            assertNull("nothing kept, yet a press and hold", HushThreadsPreferenceFragment.RowSemantics.longPressOf(fontRow));
+            assertFalse(list().getOnItemLongClickListener().onItemLongClick(list(), fontView, at, list().getItemIdAtPosition(at)));
+
+            // Off, the font only goes: nothing waits for a restart.
+            AbstractPreferenceFragment.restartPending.clear();
+            app.morphe.extension.hushthreads.theme.CustomFontForTests.keepNamed(fontContext, "Inter.ttf");
+            Settings.CUSTOM_FONT.save(false);
+            recreate();
+            page.navigation.navigate("Appearance");
+            at = position("action_font_file");
+            fontView = list().getAdapter().getView(at, null, list());
+            assertTrue(list().getOnItemLongClickListener().onItemLongClick(list(), fontView, at, list().getItemIdAtPosition(at)));
+            ShadowLooper.idleMainLooper();
+            assertNull(app.morphe.extension.hushthreads.theme.CustomFont.keptName(fontContext));
+            assertEquals("Font file removed.", ShadowToast.getTextOfLatestToast());
+            assertFalse(AbstractPreferenceFragment.restartPending.contains(SettingsBackupPreference.FONT_FILE_CHANGE));
+        } finally {
+            Settings.CUSTOM_FONT.resetToDefault();
+            app.morphe.extension.hushthreads.theme.CustomFontForTests.reset();
+        }
+    }
+
+    /**
      * Tap to apply changes is the same green in every look, #2E7D32, with its white bold words in
      * the middle at better than 4.5:1, 56 dp tall at least.
      */
