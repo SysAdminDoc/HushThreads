@@ -92,6 +92,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.EXTERNAL_BROWSER, "Open links in your browser");
         ROW_TITLES.put(PatchFamily.DISABLE_ANALYTICS, "Stop analytics uploads");
         ROW_TITLES.put(PatchFamily.SCREENSHOT_DETECTION, "Hide screenshots from Threads");
+        ROW_TITLES.put(PatchFamily.STRIP_PHOTO_METADATA, "Remove location from photos");
         ROW_TITLES.put(PatchFamily.SPOOF_SIM_REGION, "Spoof SIM region");
         ROW_TITLES.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, "Don't save recent searches");
         ROW_TITLES.put(PatchFamily.SAVE_MEDIA, "Save photos and videos");
@@ -225,7 +226,8 @@ public class HushThreadsPreferenceFragmentTest {
                 }
                 if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                         || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
-                        || build.contains(PatchFamily.SPOOF_SIM_REGION) || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
+                        || build.contains(PatchFamily.STRIP_PHOTO_METADATA) || build.contains(PatchFamily.SPOOF_SIM_REGION)
+                        || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
                     expected.add("Privacy");
                 }
                 if (build.contains(PatchFamily.FILTER_COMMENTS)) expected.add("Comments");
@@ -312,6 +314,10 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Hide screenshots from Threads", String.valueOf(page.findPreference(Settings.DISABLE_SCREENSHOT_DETECTION.key).getTitle()));
             assertEquals("Threads isn't told when you take a screenshot, so it can't log it or react to it.",
                     String.valueOf(page.findPreference(Settings.DISABLE_SCREENSHOT_DETECTION.key).getSummary()));
+            assertEquals("Remove location from photos", String.valueOf(page.findPreference(Settings.STRIP_PHOTO_METADATA.key).getTitle()));
+            assertEquals("Photos you post go up without the GPS location and camera details saved in them. The picture "
+                + "itself doesn't change.",
+                    String.valueOf(page.findPreference(Settings.STRIP_PHOTO_METADATA.key).getSummary()));
             // Threads keeps what it read of the SIM for a whole start, so the summary carries the restart line.
             assertEquals("Spoof SIM region", String.valueOf(page.findPreference(Settings.SPOOF_SIM_REGION.key).getTitle()));
             assertEquals("Threads sees your SIM and network as the region picked below. Meta can still go by your "
@@ -421,11 +427,12 @@ public class HushThreadsPreferenceFragmentTest {
             // do Hide the Instagram button, Hide the Create group button, Hide the Activity badge,
             // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
-            // buttons and Don't save recent searches, which came after, and Play videos once.
+            // buttons and Don't save recent searches, which came after, Play videos once and Remove
+            // location from photos.
             for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
-                    Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
-                    Settings.DONT_SAVE_RECENT_SEARCHES,
+                    Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
+                    Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                     Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,

@@ -490,6 +490,18 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/JpegScrubber.java",
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/PhotoMetadata.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/misc/photometadata/**"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Strip photo location and camera data: both photo uploaders hand the extension their file's path first thing and upload the copy it answers, a JPEG walked segment by segment with its Exif cut to the orientation and its XMP, IPTC, comments, multi-picture index and trailer left out. The reader of a photo's camera details asks first and returns an empty map, and the two GPS coordinates of the Exif reader pass through the extension before they're stored. Found by reading 458 with no outside code. The idea came from KazeXor's kazexor-patches."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/SimRegion.java",
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/SimRegions.java",
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/SimRegionRows.java",

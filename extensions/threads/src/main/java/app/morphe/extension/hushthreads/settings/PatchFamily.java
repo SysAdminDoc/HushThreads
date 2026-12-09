@@ -61,6 +61,8 @@ public enum PatchFamily {
             Settings.DISABLE_ANALYTICS),
     SCREENSHOT_DETECTION(FamilyNames.SCREENSHOT_DETECTION, "disableScreenshotDetection", null,
             Settings.DISABLE_SCREENSHOT_DETECTION),
+    STRIP_PHOTO_METADATA(FamilyNames.STRIP_PHOTO_METADATA, "stripPhotoMetadata", null,
+            Settings.STRIP_PHOTO_METADATA),
     SPOOF_SIM_REGION(FamilyNames.SPOOF_SIM_REGION, "spoofSimRegion", null,
             Settings.SPOOF_SIM_REGION),
     DONT_SAVE_RECENT_SEARCHES(FamilyNames.DONT_SAVE_RECENT_SEARCHES, "dontSaveRecentSearches", null,

@@ -306,6 +306,8 @@ The name under the app's icon.	الاسم أسفل أيقونة التطبيق.
 the new app name	اسم التطبيق الجديد
 Hide screenshots from Threads	إخفاء لقطات الشاشة عن Threads
 Threads isn't told when you take a screenshot, so it can't log it or react to it.	لا يتم إخبار Threads عندما تلتقط لقطة شاشة، لذلك لا يمكنه تسجيلها أو التفاعل معها.
+Remove location from photos	إزالة الموقع من الصور
+Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.	تُرفع الصور التي تنشرها بدون موقع GPS وتفاصيل الكاميرا المحفوظة فيها. الصورة نفسها لا تتغير.
 Spoof SIM region	ادعاء منطقة SIM
 Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.	يرى Threads شريحة SIM والشبكة كمنطقة مختارة أدناه. لا يزال بإمكان Meta الاعتماد على اتصالك وحسابك. أعد تشغيل Threads لرؤية التغيير.
 # context: Don't save recent searches: the Privacy switch and its summary. Recent is the list of recent searches under Search's search field; it's described here, not quoted, since its live label wasn't read in this language.

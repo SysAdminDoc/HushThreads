@@ -108,6 +108,7 @@ body:
         - Spoof SIM region
         - Save photos and videos
         - Show exact post times
+        - Strip photo location and camera data
         - Trust user-added certificates
     validations:
       required: true

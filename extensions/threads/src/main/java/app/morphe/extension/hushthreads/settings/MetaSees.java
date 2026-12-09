@@ -43,6 +43,8 @@ final class MetaSees {
             Settings.DISABLE_ANALYTICS,
             // Threads isn't told about screenshots, so it sends no record of them.
             Settings.DISABLE_SCREENSHOT_DETECTION,
+            // Posted photos arrive with only an orientation tag and the post without camera details.
+            Settings.STRIP_PHOTO_METADATA,
             // A made-up SIM and network region in what Threads sends.
             Settings.SPOOF_SIM_REGION,
             // Search no longer tells Meta's servers which results you open.

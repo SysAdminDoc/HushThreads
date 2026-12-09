@@ -288,6 +288,8 @@ The name under the app's icon.	Uygulama simgesinin altındaki ad.
 the new app name	yeni uygulama adı
 Hide screenshots from Threads	Ekran görüntülerini Threads'ten gizle
 Threads isn't told when you take a screenshot, so it can't log it or react to it.	Ekran görüntüsü aldığında Threads'e haber verilmez, bu yüzden onu kaydedemez ya da ona tepki veremez.
+Remove location from photos	Fotoğraflardan konumu kaldır
+Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.	Paylaştığın fotoğraflar, içlerinde kayıtlı GPS konumu ve kamera bilgileri olmadan yüklenir. Fotoğrafın kendisi değişmez.
 Spoof SIM region	SIM bölgesini taklit et
 Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.	Threads, SIM'ini ve ağını aşağıda seçilen bölgeye aitmiş gibi görür. Meta yine de bağlantına ve hesabına bakabilir. Değişikliği görmek için Threads'i yeniden başlat.
 # context: Don't save recent searches: the Privacy switch and its summary. Recent is the list of recent searches under Search's search field; it's described here, not quoted, since its live label wasn't read in this language.

@@ -57,7 +57,8 @@ which found that Threads' old notification sign-up makes its PendingIntent
 with no mutability flag. None of Reseam's code is used.
 Disable video looping is forked from KazeXor's patch of the same name in
 Threads X0R, which found the video player's setLooping and asks about it
-first thing.
+first thing. Strip photo location and camera data takes only its idea from
+KazeXor's patches. None of that code is used.
 
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads

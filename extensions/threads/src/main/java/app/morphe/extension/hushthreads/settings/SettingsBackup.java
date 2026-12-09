@@ -88,6 +88,7 @@ public final class SettingsBackup {
             Settings.OPEN_LINKS_EXTERNALLY,
             Settings.DISABLE_ANALYTICS,
             Settings.DISABLE_SCREENSHOT_DETECTION,
+            Settings.STRIP_PHOTO_METADATA,
             Settings.SPOOF_SIM_REGION,
             Settings.DONT_SAVE_RECENT_SEARCHES,
             Settings.PURE_BLACK,

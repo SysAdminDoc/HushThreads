@@ -78,6 +78,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean stripPhotoMetadata() {
+        return false;
+    }
+
     public static boolean spoofSimRegion() {
         return false;
     }

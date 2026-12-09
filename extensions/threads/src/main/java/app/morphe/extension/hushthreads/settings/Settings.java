@@ -131,6 +131,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_disable_screenshot_detection", FALSE);
 
     /**
+     * Photos you post reach Meta without the location and camera details saved in them: a JPEG is
+     * uploaded as a copy without its Exif, XMP and the rest, orientation kept, and the camera
+     * details and GPS position Threads reads when a photo is added to a post are left out
+     * ({@link app.morphe.extension.hushthreads.misc.PhotoMetadata}).
+     */
+    public static final BooleanSetting STRIP_PHOTO_METADATA =
+            new BooleanSetting("hushthreads_strip_photo_metadata", FALSE);
+
+    /**
      * Threads' reads of the SIM's and the network's country, network code and carrier answer the
      * region picked in {@link app.morphe.extension.hushthreads.misc.SimRegions#REGION}
      * ({@link app.morphe.extension.hushthreads.misc.SimRegion}). Threads keeps what it read for the

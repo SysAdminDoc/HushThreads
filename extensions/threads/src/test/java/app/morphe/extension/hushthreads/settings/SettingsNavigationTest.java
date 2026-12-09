@@ -1338,10 +1338,10 @@ public class SettingsNavigationTest {
         recreate();
         assertEquals("Privacy", page.navigation.route());
         assertTrue(contains(Settings.SANITIZE_SHARING_LINKS.key));
-        // Privacy includes its six switches, the SIM region under Spoof SIM region and the address
+        // Privacy includes its seven switches, the SIM region under Spoof SIM region and the address
         // coverage disclosed by this build, under its name and over Reset to defaults.
-        assertEquals(8, categoryCount("Privacy"));
-        assertEquals(1 + 8 + 1, list().getCount());
+        assertEquals(9, categoryCount("Privacy"));
+        assertEquals(1 + 9 + 1, list().getCount());
         assertTrue(titles().contains("Analytics address coverage"));
         findSearch(dialog.getView()).setText("shared links");
         recreate();

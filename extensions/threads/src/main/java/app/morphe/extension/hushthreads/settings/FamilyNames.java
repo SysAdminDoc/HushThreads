@@ -31,6 +31,7 @@ public final class FamilyNames {
     public static final String EXTERNAL_BROWSER = "Open links in browser";
     public static final String DISABLE_ANALYTICS = "Disable analytics";
     public static final String SCREENSHOT_DETECTION = "Disable screenshot detection";
+    public static final String STRIP_PHOTO_METADATA = "Strip photo location and camera data";
     public static final String SPOOF_SIM_REGION = "Spoof SIM region";
     public static final String DONT_SAVE_RECENT_SEARCHES = "Don't save recent searches";
     public static final String PURE_BLACK = "Pure black dark mode";

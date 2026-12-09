@@ -49,6 +49,8 @@ import app.morphe.extension.hushthreads.feed.VideoLooping;
 import app.morphe.extension.hushthreads.misc.Analytics;
 import app.morphe.extension.hushthreads.misc.ExternalBrowser;
 import app.morphe.extension.hushthreads.misc.LinkCleaner;
+import app.morphe.extension.hushthreads.misc.PhotoMetadata;
+import app.morphe.extension.hushthreads.misc.PhotoMetadataForTests;
 import app.morphe.extension.hushthreads.misc.ScreenshotDetection;
 import app.morphe.extension.hushthreads.misc.SimRegion;
 import app.morphe.extension.hushthreads.profile.GhostPostBubbles;
@@ -187,6 +189,12 @@ public class PausedHooksTest {
         // A new picture in the photo library or a screenshot folder never reaches Threads' watchers.
         probes.put(PatchFamily.SCREENSHOT_DETECTION, Arrays.asList(
                 ScreenshotDetection::ignoresChange, ScreenshotDetection::ignoresScreenshotFile));
+        // A photo added to a post gets no camera details or GPS position, and a JPEG carrying them
+        // is uploaded as a copy without them.
+        probes.put(PatchFamily.STRIP_PHOTO_METADATA, Arrays.asList(
+                PhotoMetadata::skipsCameraData,
+                () -> PhotoMetadata.photoLocation(27.1d) == null,
+                PhotoMetadataForTests::uploadsACopy));
         // A German SIM's country, network code and carrier id come back as the chosen region's.
         probes.put(PatchFamily.SPOOF_SIM_REGION, Arrays.asList(
                 () -> !"de".equals(SimRegion.countryIso("de")),
