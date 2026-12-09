@@ -16,6 +16,7 @@ Changes in the source build, then released versions.
 * **Tooling:** A new test fails the build if a patch calls one of the floating-point Math functions that Morphe Manager's own Java gets wrong on 32-bit ARM phones. None does today: Pure black's color math is plain arithmetic, which that Java gets right. Bouncy Castle moved to 1.87, Guava to 33.8.0, Gson to 2.15.0, AndroidX annotation to 1.11.0 and Maven's version comparator to 3.10.2, with the dependency checksums refreshed to match.
 * **Docs:** The two settings screenshots in the README show the new look now, the main page with its category cards and the Privacy page. They were still the old fold-open layout.
 * **Tooling:** The save tests run Threads at target SDK 37 now, the level it has targeted since 454. They still said 36.
+* **Tooling:** The source audit reads Awesome Morphe again after that index moved its data into new files, and it knows Codeberg and Reseam's own git server when a directory or registry points there. An adopted source now has to show two patched Threads APKs in the release receipt, and one that patches Instagram alone can be recorded when HushThreads ships its code.
 
 ## 0.0.19 (2026-12-05)
 
