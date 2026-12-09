@@ -24,6 +24,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The source census is current again (2026-12-08). It records four more Threads sources and rules out four, and the README counts 17 other sources now.
 * **Tooling:** HushGram is in the source ledger as an adopted source, since HushThreads ships code ported from it. KazeXor Patches is too, for `Disable video looping`. Reseam's entry notes the idea behind `Fix notification setup crash`, and none of its code is used.
 * **Tooling:** The device scripts check for a phone call before every tap, key, app start and install on a leased phone, the whole-app walk included. They wait while telecom lists a call or the audio mode isn't normal, and a tap or key also needs Threads in front. A call that stays on stops the run, so the walk can't land on an incoming call card, and it can run on a phone that carries a work line.
+* **Tooling:** A release's build stage tags the commit only in the local checkout now. The tag reaches GitHub at publish, after the whole-app walk of that bundle is accepted, so a walk that turns up a problem moves a tag nobody has seen yet.
 
 ## 0.0.19 (2026-12-05)
 
