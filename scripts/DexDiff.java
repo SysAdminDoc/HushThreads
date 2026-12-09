@@ -2117,7 +2117,7 @@ public class DexDiff {
     private static final String MEDIA_EXT = "Lcom/instagram/feed/media/MediaExtKt;";
     private static final String FILTER_PAGE = ADS + "filter(Ljava/util/List;)Ljava/util/List;";
     private static final String PERMALINK_ADS = ADS + "permalinkAds(Ljava/util/List;)Ljava/util/List;";
-    private static final String PERMALINK_AD_FETCHER = "Lcom/instagram/barcelona/sponsored/permalink/ThreadsPermalinkAdFetcher;";
+    private static final String PERMALINK_ADS_SOURCE = "Lcom/instagram/barcelona/sponsored/permalink/data/remote/RestPermalinkAdsRemoteDataSource;";
     private static final String CLEAN_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->sanitizeShared(Ljava/lang/String;)Ljava/lang/String;";
     private static final String POST_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->postLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;";
     private static final String REMEMBER_POST = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberPost(Ljava/lang/Object;Ljava/lang/Object;)V";
@@ -2601,7 +2601,7 @@ public class DexDiff {
      * new-instance would skip the hook, so featureBody wants every way in to land on the hook.
      */
     private static void featurePermalinkAds(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
-        Method fetch = featureTarget(clean, m -> m.getDefiningClass().equals(PERMALINK_AD_FETCHER)
+        Method fetch = featureTarget(clean, m -> m.getDefiningClass().equals(PERMALINK_ADS_SOURCE)
                 && holds(m, "text_feed/threads_permalink_ads/"), "opened post ad fetcher");
         List<Instruction> body = instructions(fetch);
         List<Integer> sites = new ArrayList<>();
@@ -3635,40 +3635,57 @@ public class DexDiff {
     }
 
     private static final String RELATED_THREADS = "Lapp/morphe/extension/hushthreads/comments/SuggestedThreads;->relatedThreads(Ljava/util/List;)Ljava/util/List;";
-    /** What the reply parser builds each suggested thread's row from. Threads keeps this name. */
-    private static final String RELATED_THREAD = "Lcom/instagram/api/schemas/RelatedThreadIntf;";
+
+    /** What the query fetching an opened post's suggested threads logs when it fails. */
+    private static final String RELATED_THREADS_QUERY_FAILED = "Permalink chaining query failed";
 
     /**
      * Hide suggested users on an opened post: the reply parser hands relatedThreads() the list it
      * just read off the answer, once, right after that read's move-result-object, and walks what
      * comes back in the same register. Since 455 the suggested threads also come from a query of
-     * their own, and the one collector whose emit builds the parser's row (on 455 the class holding
-     * the permalink repository) hands relatedThreads() the answer's List right after its iget-object, keeping
-     * what comes back in the same register. Checked where this build's extension carries the call;
-     * an older one has none, and a build without that collector has the parser's call alone.
+     * their own: its emit, the one logging its failure, builds an answer and hands it on, and the one
+     * collector whose emit first casts to that answer hands relatedThreads() the answer's List right
+     * after its iget-object, keeping what comes back in the same register. Checked where this build's
+     * extension carries the call; an older one has none, and a build without that query has the
+     * parser's call alone.
      */
     private static void featureRelatedThreads(Map<String, List<Method>> clean, Map<String, List<Method>> patched,
             File cleanApk) throws Exception {
         if (!patched.containsKey(RELATED_THREADS)) return;
         Method parser = featureRepliesParser(clean);
-        List<String> rows = new ArrayList<>();
-        for (Instruction i : instructions(parser)) {
-            if (!isStaticInvoke(i.getOpcode()) || !(((ReferenceInstruction) i).getReference() instanceof MethodReference call)) continue;
-            if (call.getParameterTypes().size() == 1 && call.getParameterTypes().get(0).toString().equals(RELATED_THREAD)
-                    && call.getReturnType().startsWith("L")) rows.add(call.getReturnType());
-        }
-        String row = featureOne(rows, "row the opened post's parse makes of a related thread");
-        List<String> collectors = new ArrayList<>();
+        List<Method> emits = new ArrayList<>();
         MultiDexContainer<? extends DexFile> dex = DexFileFactory.loadDexContainer(cleanApk, Opcodes.getDefault());
         for (String entry : dex.getDexEntryNames()) for (ClassDef cd : dex.getEntry(entry).getDexFile().getClasses()) {
-            // 455's collector held the permalink repository; 456 moved it to a class of its own.
             if (cd.getType().startsWith(OWN)) continue;
             for (Method m : cd.getMethods()) {
-                if (!m.getName().equals("emit") || !m.getReturnType().equals("Ljava/lang/Object;") || m.getParameterTypes().size() != 2) continue;
-                if (instructions(m).stream().anyMatch(i -> i.getOpcode() == Opcode.NEW_INSTANCE && reference(i).equals(row))) {
-                    collectors.add(featureSig(m));
+                if (m.getName().equals("emit") && m.getReturnType().equals("Ljava/lang/Object;") && m.getParameterTypes().size() == 2) emits.add(m);
+            }
+        }
+        List<Method> queries = emits.stream().filter(m -> holds(m, RELATED_THREADS_QUERY_FAILED)).toList();
+        requireFeature(queries.size() <= 1, "fetched suggested threads have " + queries.size() + " queries");
+        Set<String> answers = new TreeSet<>();
+        for (Method query : queries) {
+            List<Instruction> body = instructions(query);
+            for (int n = 0; n < body.size(); n++) {
+                Instruction i = body.get(n);
+                if (i.getOpcode() != Opcode.INVOKE_INTERFACE && i.getOpcode() != Opcode.INVOKE_INTERFACE_RANGE) continue;
+                if (!(((ReferenceInstruction) i).getReference() instanceof MethodReference call) || !call.getName().equals("emit")
+                        || call.getParameterTypes().size() != 2 || !call.getReturnType().equals("Ljava/lang/Object;")) continue;
+                int[] passed = invokeRegisters(i);
+                if (passed.length < 2) continue;
+                for (int back = n - 1; back >= 0; back--) {
+                    Instruction w = body.get(back);
+                    if (!w.getOpcode().setsRegister() || !(w instanceof OneRegisterInstruction) || registerA(w) != passed[1]) continue;
+                    if (w.getOpcode() == Opcode.NEW_INSTANCE) answers.add(reference(w));
+                    break;
                 }
             }
+        }
+        requireFeature(queries.isEmpty() || answers.size() == 1, "fetched suggested threads' query hands on " + answers);
+        List<String> collectors = new ArrayList<>();
+        for (Method m : emits) {
+            String cast = instructions(m).stream().filter(i -> i.getOpcode() == Opcode.CHECK_CAST).map(DexDiff::reference).findFirst().orElse("");
+            if (answers.contains(cast)) collectors.add(featureSig(m));
         }
         requireFeature(collectors.size() <= 1, "fetched suggested threads have " + collectors.size() + " collectors: " + collectors);
         Map<String, Integer> hosts = new TreeMap<>(Map.of(featureSig(parser), 1));
@@ -4808,15 +4825,18 @@ public class DexDiff {
      * Open links in browser: Threads' browser launcher asks the extension first. Its first seven
      * instructions copy this into a local, read the context and the link from the launcher's fields,
      * call the extension, and return when the link went out. A kept link falls through to the stock
-     * launcher, unchanged.
+     * launcher, unchanged. 458 moves the launcher's work into a static method that takes the
+     * launcher first, and the hook goes in the one instance method of its class that runs it; the
+     * fields are still read off the work.
      */
     private static void featureBrowser(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         // 456 on, the launcher takes a boolean, so this sits below the parameters' words.
-        Method stock = featureTarget(clean, m -> !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("V")
-                && holds(m, LAUNCHER_MESSAGE), "browser launcher");
+        Method work = featureTarget(clean, m -> m.getReturnType().equals("V") && holds(m, LAUNCHER_MESSAGE)
+                && (!AccessFlags.STATIC.isSet(m.getAccessFlags()) || browserTakesItself(m)), "browser launcher");
+        Method stock = browserEntry(clean, work);
         int locals = featureThis(stock);
-        String linkField = featureLauncherLink(stock);
-        String contextField = featureOne(instructions(stock).stream().filter(i -> i instanceof ReferenceInstruction r
+        String linkField = featureLauncherLink(work);
+        String contextField = featureOne(instructions(work).stream().filter(i -> i instanceof ReferenceInstruction r
                 && r.getReference() instanceof FieldReference f && f.getType().equals("Landroid/content/Context;")).map(DexDiff::reference).distinct().toList(),
                 "browser launcher's context field");
         Method actual = featureMethod(patched, featureSig(stock));
@@ -4836,8 +4856,9 @@ public class DexDiff {
         Layout layout = new Layout(actual.getImplementation());
         requireFeature(browserDestination(layout, 5) == 7, "a link that stays doesn't fall through to the launcher");
         featureBody(stock, actual, 7, Map.of(), OPEN_LINK);
+        if (work != stock) featureBody(work, featureMethod(patched, featureSig(work)), 0, Map.of(), "");
         Map<String, Integer> expected = new HashMap<>(Map.of(featureSig(stock), 1));
-        BrowserSites direct = featureBrowserSites(clean, stock);
+        BrowserSites direct = featureBrowserSites(clean, work);
         for (BrowserSite site : direct.hooks()) {
             Method changed = featureMethod(patched, featureSig(site.stock()));
             int size = featureBrowserGuard(site, changed, instructions(changed));
@@ -4847,6 +4868,21 @@ public class DexDiff {
         }
         for (Method kept : direct.kept()) featureBody(kept, featureMethod(patched, featureSig(kept)), 0, Map.of(), "");
         featureHostCalls(patched, OPEN_LINK, expected);
+    }
+
+    /** 458's launcher work: a static method that takes its own class first. */
+    private static boolean browserTakesItself(Method m) {
+        return AccessFlags.STATIC.isSet(m.getAccessFlags()) && !m.getParameterTypes().isEmpty()
+                && m.getParameterTypes().get(0).toString().equals(m.getDefiningClass());
+    }
+
+    /** Where the launcher's callers go in: the launcher, or for 458's static work, the one instance method of its class that runs it. */
+    private static Method browserEntry(Map<String, List<Method>> clean, Method work) {
+        if (!browserTakesItself(work)) return work;
+        String sig = featureSig(work);
+        return featureOne(clean.values().stream().flatMap(List::stream).filter(m -> m.getDefiningClass().equals(work.getDefiningClass())
+                && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("V")
+                && !callSites(instructions(m), sig).isEmpty()).toList(), "browser launcher's own method that runs its work");
     }
 
     /**
@@ -4906,7 +4942,7 @@ public class DexDiff {
         List<Instruction> requested = instructions(request);
         Method constructor = featureOne(everything.stream().filter(m -> m.getDefiningClass().equals(launcherClass) && m.getName().equals("<init>")).toList(),
                 "browser launcher's constructor");
-        featureOne(callSites(requested, featureSig(launcher)), "ad web launcher request");
+        featureOne(callSites(requested, featureSig(browserEntry(clean, launcher))), "ad web launcher request");
         int requestAt = featureOne(callSites(requested, featureSig(constructor)), "ad web launcher construction");
         List<Instruction> building = instructions(constructor);
         String linkField = featureLauncherLink(launcher);
@@ -4947,8 +4983,9 @@ public class DexDiff {
     /**
      * The media viewer's swipe up on an ad, a coroutine reading its context and state from its own
      * fields. It opens the web link of a call to action past the check that its destination is the
-     * web, then loads true with a const/4 right before its state setter. An ad with no web link jumps
-     * past the const to the setter, which then runs with the flag the viewer computed earlier.
+     * web, then loads true with a const/4 right before its state setter (458 loads the state between
+     * the two). An ad with no web link jumps past the const, so the setter runs with the flag the
+     * viewer computed earlier.
      */
     private static BrowserSite featureBrowserMedia(Method media, String target, String webField) {
         List<Instruction> body = instructions(media);
@@ -4974,20 +5011,32 @@ public class DexDiff {
         requireFeature(context >= 0 && body.get(context).getOpcode() == Opcode.IGET_OBJECT
                 && ((FieldReference) ((ReferenceInstruction) body.get(context)).getReference()).getType().equals("Landroid/content/Context;")
                 && flow.parameterOnEveryPath(context, ((TwoRegisterInstruction) body.get(context)).getRegisterB(), self), "media browser uses the wrong Context");
-        int setter = featureOne(java.util.stream.IntStream.range(1, body.size() - 2).boxed().filter(n -> body.get(n - 1).getOpcode() == Opcode.CONST_4
-                && body.get(n) instanceof ReferenceInstruction r && r.getReference() instanceof MethodReference set
+        // 458 loads the state into the setter's register between the const and the setter.
+        int setter = featureOne(java.util.stream.IntStream.range(2, body.size() - 2).boxed().filter(n -> body.get(n) instanceof ReferenceInstruction r
+                && r.getReference() instanceof MethodReference set
                 && set.getParameterTypes().equals(List.of(BROWSER_STATE, "Z"))
-                && body.get(n + 1).getOpcode() == Opcode.SGET_OBJECT && body.get(n + 2).getOpcode() == Opcode.RETURN_OBJECT).toList(), "media opened state completion");
-        int done = setter - 1;
+                && body.get(n + 1).getOpcode() == Opcode.SGET_OBJECT && body.get(n + 2).getOpcode() == Opcode.RETURN_OBJECT
+                && (body.get(n - 1).getOpcode() == Opcode.CONST_4 || browserStateLoad(body, n) && body.get(n - 2).getOpcode() == Opcode.CONST_4)).toList(),
+                "media opened state completion");
+        int done = body.get(setter - 1).getOpcode() == Opcode.CONST_4 ? setter - 1 : setter - 2;
         int[] set = invokeRegisters(body.get(setter));
-        requireFeature(((WideLiteralInstruction) body.get(done)).getWideLiteral() == 1 && registerA(body.get(done)) == set[1], "media opened state completion doesn't set true");
-        int state = browserOrigin(flow, at, set[0]);
-        requireFeature(state >= 0 && state == browserOrigin(flow, done, set[0])
+        int held = done == setter - 1 ? set[0] : ((TwoRegisterInstruction) body.get(setter - 1)).getRegisterB();
+        requireFeature(((WideLiteralInstruction) body.get(done)).getWideLiteral() == 1 && registerA(body.get(done)) == set[1] && held != set[1],
+                "media opened state completion doesn't set true");
+        int state = browserOrigin(flow, at, held);
+        requireFeature(state >= 0 && state == browserOrigin(flow, done, held)
                 && body.get(state).getOpcode() == Opcode.IGET_OBJECT
                 && ((FieldReference) ((ReferenceInstruction) body.get(state)).getReference()).getType().equals(BROWSER_STATE)
                 && flow.parameterOnEveryPath(state, ((TwoRegisterInstruction) body.get(state)).getRegisterB(), self), "media completion state is not initialized before the handoff");
-        requireFeature(failed == setter, "media no-open tail changed");
+        requireFeature(failed == done + 1, "media no-open tail changed");
         return new BrowserSite(media, at, done, args[0], args[5], null);
+    }
+
+    /** Whether the instruction before the setter at [setter] moves an object into the setter's state register. */
+    private static boolean browserStateLoad(List<Instruction> body, int setter) {
+        Opcode opcode = body.get(setter - 1).getOpcode();
+        return (opcode == Opcode.MOVE_OBJECT || opcode == Opcode.MOVE_OBJECT_FROM16 || opcode == Opcode.MOVE_OBJECT_16)
+                && registerA(body.get(setter - 1)) == invokeRegisters(body.get(setter))[0];
     }
 
     /** Checks the hook in front of [site]'s stock instruction and answers how many instructions it takes. */
@@ -5124,10 +5173,10 @@ public class DexDiff {
 
     /**
      * Block background-return feed refresh: each of Threads' four return checks asks the extension
-     * once, where its answer is made. The hot-start decision asks first thing and answers null when
-     * the feed is held. The reset to main feed, the warm-start check and For you's swap hand their
-     * own answer to the extension right before it's returned, stored or joined, so every path to
-     * that answer goes through the hook.
+     * once, where its answer is made. The hot-start helper asks right before it stores its decision
+     * and stores null instead when the feed is held. The reset to main feed, the warm-start check and
+     * For you's swap hand their own answer to the extension right before it's returned, stored or
+     * joined, so every path to that answer goes through the hook.
      */
     private static void featureReturnRefresh(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         for (Map.Entry<String, ReturnSite> e : featureReturnSites(clean).entrySet()) {
@@ -5135,25 +5184,30 @@ public class DexDiff {
             featureBody(site.stock, featureMethod(patched, featureSig(site.stock)), 0, Map.of(site.at, site.register), e.getKey());
             featureHostCalls(patched, e.getKey(), Map.of(featureSig(site.stock), 1));
         }
-        Method stock = featureHotStartDecision(clean);
-        Method actual = featureMethod(patched, featureSig(stock));
-        List<Instruction> body = instructions(actual);
-        int locals = stock.getImplementation().getRegisterCount() - stock.getParameterTypes().stream().mapToInt(DexDiff::slots).sum();
-        requireFeature(AccessFlags.STATIC.isSet(stock.getAccessFlags()) && body.size() > 5 && isStaticInvoke(body.get(0).getOpcode())
-                && reference(body.get(0)).equals(HOLD_HOT_START) && invokeRegisters(body.get(0)).length == 0
-                && body.get(1).getOpcode() == Opcode.MOVE_RESULT && body.get(2).getOpcode() == Opcode.IF_EQZ
-                && featureLiteral(body.get(3), 0) && body.get(4).getOpcode() == Opcode.RETURN_OBJECT,
-                "hot-start decision hook is missing");
-        int held = ((OneRegisterInstruction) body.get(1)).getRegisterA();
-        requireFeature(held < locals && ((OneRegisterInstruction) body.get(2)).getRegisterA() == held
-                && ((OneRegisterInstruction) body.get(3)).getRegisterA() == held
-                && ((OneRegisterInstruction) body.get(4)).getRegisterA() == held, "hot-start decision hook uses the wrong register");
-        Layout layout = new Layout(actual.getImplementation());
-        requireFeature(layout.addresses.get(2) + ((OffsetInstruction) body.get(2)).getCodeOffset() == layout.addresses.get(5),
-                "a return the extension doesn't hold doesn't fall through to the hot-start decision");
-        featureBody(stock, actual, 5, Map.of(), HOLD_HOT_START);
-        featureHostCalls(patched, HOLD_HOT_START, Map.of(featureSig(stock), 1));
+        HotStartStore site = featureHotStartStore(clean);
+        Method actual = featureMethod(patched, featureSig(site.method()));
+        FeatureInsert hook = (body, at) -> {
+            requireFeature(at + 4 < body.size() && isStaticInvoke(body.get(at).getOpcode())
+                    && reference(body.get(at)).equals(HOLD_HOT_START) && invokeRegisters(body.get(at)).length == 0
+                    && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && body.get(at + 2).getOpcode() == Opcode.IF_EQZ
+                    && (featureLiteral(body.get(at + 3), 0) || body.get(at + 3).getOpcode() == Opcode.CONST_16
+                            && ((WideLiteralInstruction) body.get(at + 3)).getWideLiteral() == 0),
+                    "hot-start decision hook is missing at instruction " + at);
+            int held = ((OneRegisterInstruction) body.get(at + 1)).getRegisterA();
+            requireFeature(held != site.register() && held != site.holder()
+                    && ((OneRegisterInstruction) body.get(at + 2)).getRegisterA() == held
+                    && ((OneRegisterInstruction) body.get(at + 3)).getRegisterA() == site.register(),
+                    "hot-start decision hook uses the wrong register");
+            requireFeature(((OffsetInstruction) body.get(at + 2)).getCodeOffset() == body.get(at + 2).getCodeUnits() + body.get(at + 3).getCodeUnits(),
+                    "a return the extension doesn't hold doesn't go on to the hot-start decision's store");
+            return 4;
+        };
+        featureBody(site.method(), actual, 0, Map.of(), HOLD_HOT_START, null, Map.of(site.store(), hook));
+        featureHostCalls(patched, HOLD_HOT_START, Map.of(featureSig(site.method()), 1));
     }
+
+    /** The hot-start helper's store of its decision: the [store] in [method] writing [register] into the wrapper part in [holder]. */
+    private record HotStartStore(Method method, int store, int register, int holder) {}
 
     /** The three return checks that hand the extension their own answer, by the call each one makes. */
     private static Map<String, ReturnSite> featureReturnSites(Map<String, List<Method>> clean) {
@@ -5246,24 +5300,31 @@ public class DexDiff {
     }
 
     /**
-     * The hot-start decision. It has no string of its own: BarcelonaActivity's handler of it is the
-     * one method there holding badge_decision, and onStart makes it with one static call answering
-     * the handler's parameter type, from a helper, the last surface and two times.
+     * The hot-start decision's store. The decision has no string of its own: BarcelonaActivity's
+     * handler of it is the one method there holding badge_decision, and its one parameter is the
+     * decision. Since 458 onStart reads it back from a wrapper one call answers; that call's method
+     * makes the decision and stores it into the wrapper with its one write of the decision's type.
      */
-    private static Method featureHotStartDecision(Map<String, List<Method>> clean) {
+    private static HotStartStore featureHotStartStore(Map<String, List<Method>> clean) {
         Method handler = featureTarget(clean, m -> m.getDefiningClass().equals(BARCELONA_ACTIVITY) && m.getReturnType().equals("V")
                 && m.getParameterTypes().size() == 1 && holds(m, BADGE_DECISION), "hot-start handler");
         String decision = handler.getParameterTypes().get(0).toString();
         Method onStart = featureTarget(clean, m -> m.getDefiningClass().equals(BARCELONA_ACTIVITY) && m.getName().equals("onStart")
                 && m.getParameterTypes().isEmpty(), "BarcelonaActivity.onStart");
-        String call = featureOne(instructions(onStart).stream().filter(i -> isStaticInvoke(i.getOpcode()))
-                .map(i -> (MethodReference) ((ReferenceInstruction) i).getReference())
-                .filter(r -> r.getReturnType().equals(decision) && r.getParameterTypes().size() == 4
-                        && r.getParameterTypes().get(0).toString().startsWith("L")
-                        && r.getParameterTypes().get(1).toString().equals("Ljava/lang/String;")
-                        && r.getParameterTypes().get(2).toString().equals("J") && r.getParameterTypes().get(3).toString().equals("J"))
-                .map(DexDiff::featureSig).distinct().toList(), "onStart's hot-start decision");
-        return featureMethod(clean, call);
+        List<String> calls = instructions(onStart).stream()
+                .filter(i -> i instanceof ReferenceInstruction && ((ReferenceInstruction) i).getReference() instanceof MethodReference)
+                .map(i -> featureSig((MethodReference) ((ReferenceInstruction) i).getReference())).distinct().toList();
+        List<HotStartStore> stores = new ArrayList<>();
+        for (String call : calls) for (Method m : clean.getOrDefault(call, List.of())) {
+            List<Instruction> body = instructions(m);
+            for (int k = 0; k < body.size(); k++) {
+                if (body.get(k).getOpcode() != Opcode.IPUT_OBJECT
+                        || !((FieldReference) ((ReferenceInstruction) body.get(k)).getReference()).getType().equals(decision)) continue;
+                TwoRegisterInstruction store = (TwoRegisterInstruction) body.get(k);
+                stores.add(new HotStartStore(m, k, store.getRegisterA(), store.getRegisterB()));
+            }
+        }
+        return featureOne(stores, "hot-start helper's store of its decision");
     }
 
     private static boolean featureLiteral(Instruction i, long value) {
@@ -5280,8 +5341,14 @@ public class DexDiff {
     /** A direct or forwarded call's actual play and mask registers, with PostVideo's default; play is -1 behind a pinned flag. */
     private record VideoCall(int play, int mask, PlayDefault fallback) {}
 
-    /** PostVideo or a checked shortened overload and the parameters it passes through; play is -1 where it pins the flag to false. */
-    private record VideoTarget(Method method, int play, PlayDefault fallback) {}
+    /**
+     * PostVideo or a checked shortened overload and the parameters it passes through; play is -1
+     * where it pins the flag to false. One that pins the mask too is hooked [inside], on its own
+     * call at [insideCall], and its callers stay as they were.
+     */
+    private record VideoTarget(Method method, int play, PlayDefault fallback, int insideCall, VideoCall inside) {
+        VideoTarget(Method method, int play, PlayDefault fallback) { this(method, play, fallback, -1, null); }
+    }
 
     /**
      * PostVideo's play flag: the [parameter] it plays by, which PostVideo reads from [register] at
@@ -5303,8 +5370,9 @@ public class DexDiff {
      * flag's register, and nothing may read either after the call. Behind 454's forwarder, which
      * pins the flag to false, a mask with the default's bit asks about the default's 1 and hands
      * PostVideo the mask with or without that bit by the answer, and a mask without it stays as it
-     * is. PostVideo, its playback effect and the full-screen viewer keep their stock bodies, so the
-     * viewer plays as it always has.
+     * is. A forwarder that pins the mask too gets that hook in front of its own call, and its callers
+     * keep their stock bodies. PostVideo, its playback effect and the full-screen viewer keep theirs,
+     * so the viewer plays as it always has.
      */
     private static void featureVideoAutoplay(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         VideoSites sites = featureVideoSites(clean);
@@ -5509,6 +5577,13 @@ public class DexDiff {
                     if (!isStaticInvoke(body.get(k).getOpcode())) continue;
                     VideoTarget target = targets.get(reference(body.get(k)));
                     if (target == null) continue;
+                    if (target.inside() != null) {
+                        // Asked inside the forwarder, once for every caller, so the caller keeps its stock body.
+                        calls.computeIfAbsent(m, unused -> new TreeMap<>());
+                        calls.computeIfAbsent(target.method(), unused -> new TreeMap<>()).put(target.insideCall(), target.inside());
+                        found++;
+                        continue;
+                    }
                     int[] arguments = invokeRegisters(body.get(k));
                     int play = target.play() < 0 ? -1 : arguments[featureVideoOffset(target.method(), target.play())];
                     int mask = target.fallback() == null ? -1 : arguments[featureVideoOffset(target.method(), target.fallback().mask())];
@@ -5523,13 +5598,15 @@ public class DexDiff {
             if (holdsNote(m, MEDIA_VIEWER_NOTE) && instructions(m).stream().anyMatch(i -> isStaticInvoke(i.getOpcode()) && targets.containsKey(reference(i)))) viewers.add(m);
         }
         requireFeature(!viewers.isEmpty(), "no call to PostVideo holds \"" + MEDIA_VIEWER_NOTE + "\"");
-        List<Method> forwarders = targets.values().stream().map(VideoTarget::method).filter(m -> m != postVideo).toList();
+        List<Method> forwarders = targets.values().stream().filter(t -> t.inside() == null).map(VideoTarget::method).filter(m -> m != postVideo).toList();
         return new VideoSites(postVideo, effect, flag, forwarders, calls, viewers);
     }
 
     /**
      * 451's embeds call a shortened overload that only fills omitted arguments and forwards. 454's
-     * has no play flag of its own: it pins PostVideo's to false, and its target's play is -1.
+     * has no play flag of its own: it pins PostVideo's to false, and its target's play is -1. 458's
+     * trend preview goes through one that pins the mask as well, to a constant with the default's
+     * bit, so that forwarder's own call is the one hooked.
      */
     private static Map<String, VideoTarget> featureVideoTargets(Map<String, List<Method>> clean, Method postVideo, PlayFlag flag) {
         String post = featureSig(postVideo);
@@ -5555,6 +5632,17 @@ public class DexDiff {
             // 454's overload pins the flag to false, which leaves playing to the default whenever the caller's mask has its bit.
             requireFeature(pinned == null || (fallback != null && fallback.value() == 1 && pinned == 0),
                     featureSig(m) + " pins PostVideo's play flag to " + pinned);
+            if (pinned != null) {
+                int maskRegister = invokeRegisters(body.get(call))[featureVideoOffset(postVideo, fallback.mask())];
+                int[] masked = new FeatureFlow(m).origin(call, maskRegister);
+                if (masked != null && masked[0] >= 0 && featureConstant(body.get(masked[0]))) {
+                    long mask = ((WideLiteralInstruction) body.get(masked[0])).getWideLiteral();
+                    requireFeature((mask & fallback.bit()) != 0, featureSig(m) + " pins PostVideo's mask to " + mask + ", which never plays");
+                    requireFeature(targets.put(featureSig(m), new VideoTarget(m, -1, null, call, new VideoCall(-1, maskRegister, fallback))) == null,
+                            "duplicate PostVideo forwarder " + featureSig(m));
+                    continue;
+                }
+            }
             int play = pinned != null ? -1 : featureVideoForwarded(m, call, postVideo, flag.parameter(), "Z");
             PlayDefault passed = fallback == null ? null : new PlayDefault(featureVideoForwarded(m, call, postVideo, fallback.mask(), "I"), fallback.bit(), fallback.value());
             requireFeature(targets.put(featureSig(m), new VideoTarget(m, play, passed)) == null, "duplicate PostVideo forwarder " + featureSig(m));
@@ -6273,8 +6361,9 @@ public class DexDiff {
 
     /**
      * The HushThreads row in Threads' settings. The settings list asks ThreadsSettingsRow.add once,
-     * right before the goto that ends its More settings case, on the composer that case starts its
-     * group on, with the list otherwise stock and every branch to that goto landing on the call.
+     * right before the goto that ends its More settings case (or the case's own call of a shortened
+     * row, where it makes one), on the composer that case starts its group on, with the list
+     * otherwise stock and every branch to that instruction landing on the call.
      * showRow calls Threads' Accounts Center row with that composer, the modifier the case's run
      * passes Threads' own row, the title, subtitle, click and icon, and three zeros, and nothing else.
      * The click is a kotlin Function0, which Threads' row takes. Both of Threads' rows stay stock,
@@ -6598,7 +6687,8 @@ public class DexDiff {
      * that switches and calls the settings row. It switches on the ordinal of an entry enum whose
      * static initializer names MORE, and that case starts its group on the composer once and runs
      * straight to a goto, reached by no branch, onto a run that calls the settings row with that
-     * composer copied in and a modifier read from a static field.
+     * composer copied in and a modifier read from a static field. 458's ARMv7 build has the case read
+     * the modifier and call a shortened overload of the row itself, and the hook goes before that call.
      */
     private static SettingsRowSites featureSettingsRowSites(Map<String, List<Method>> clean) {
         Method row = featureTarget(clean, m -> holdsNote(m, SETTINGS_ROW_NOTE), "Threads' settings row");
@@ -6648,29 +6738,49 @@ public class DexDiff {
             for (int target : next) requireFeature(target <= caseAt || target > gotoAt,
                     "Threads' settings list branches into its " + MORE_ENTRY + " case, from instruction " + n);
         }
-        int tailAt = flow.layout.addresses.indexOf(flow.layout.addresses.get(gotoAt) + ((OffsetInstruction) body.get(gotoAt)).getCodeOffset());
-        requireFeature(tailAt >= 0, "Threads' " + MORE_ENTRY + " case's goto lands between instructions");
-        int callAt = tailAt;
-        while (callAt < body.size() && !(body.get(callAt) instanceof OffsetInstruction) && body.get(callAt).getOpcode().canContinue()
-                && !reference(body.get(callAt)).equals(rowSig)) callAt++;
-        requireFeature(callAt < body.size() && isStaticInvoke(body.get(callAt).getOpcode()) && reference(body.get(callAt)).equals(rowSig),
-                "Threads' " + MORE_ENTRY + " case reaches something other than the settings row first");
+        // 458's ARMv7 build draws the case's row with a shortened overload of the row, called from the
+        // case itself, which copies its five parameters into the row's call beside literals. The hook
+        // goes in front of that call there.
+        List<Integer> shortened = new ArrayList<>();
+        for (int k = caseAt; k < gotoAt; k++) {
+            if (isStaticInvoke(body.get(k).getOpcode()) && reference(body.get(k)).startsWith(row.getDefiningClass() + "->")
+                    && !reference(body.get(k)).equals(rowSig)) shortened.add(k);
+        }
+        requireFeature(shortened.size() <= 1, "Threads' " + MORE_ENTRY + " case calls " + shortened.size() + " other methods of the settings row's class");
+        int shortAt = shortened.isEmpty() ? -1 : shortened.get(0);
+        int hookAt = shortAt < 0 ? gotoAt : shortAt;
+        List<Integer> path = new ArrayList<>();
+        int[] arguments;
+        if (shortAt < 0) {
+            int tailAt = flow.layout.addresses.indexOf(flow.layout.addresses.get(gotoAt) + ((OffsetInstruction) body.get(gotoAt)).getCodeOffset());
+            requireFeature(tailAt >= 0, "Threads' " + MORE_ENTRY + " case's goto lands between instructions");
+            int callAt = tailAt;
+            while (callAt < body.size() && !(body.get(callAt) instanceof OffsetInstruction) && body.get(callAt).getOpcode().canContinue()
+                    && !reference(body.get(callAt)).equals(rowSig)) callAt++;
+            requireFeature(callAt < body.size() && isStaticInvoke(body.get(callAt).getOpcode()) && reference(body.get(callAt)).equals(rowSig),
+                    "Threads' " + MORE_ENTRY + " case reaches something other than the settings row first");
+            for (int k = caseAt; k < gotoAt; k++) path.add(k);
+            for (int k = tailAt; k < callAt; k++) path.add(k);
+            arguments = invokeRegisters(body.get(callAt));
+        } else {
+            featureShortenedRow(clean, row, reference(body.get(shortAt)));
+            for (int k = caseAt; k < shortAt; k++) path.add(k);
+            // Only the composer and the modifier are read below, and the overload takes both first.
+            arguments = invokeRegisters(body.get(shortAt));
+        }
 
         // The composer: the one call the case makes on the composer's type, starting its group, and
-        // nothing writes it again before the goto, where the hook reads it.
+        // nothing writes it again before the hook reads it.
         String composerType = params.get(0);
         int startAt = featureOne(java.util.stream.IntStream.range(caseAt, gotoAt).boxed()
                 .filter(k -> body.get(k).getOpcode() == Opcode.INVOKE_INTERFACE && reference(body.get(k)).startsWith(composerType + "->")).toList(),
                 "the " + MORE_ENTRY + " case's call on its composer");
+        requireFeature(startAt < hookAt, "Threads' " + MORE_ENTRY + " case draws its row before it starts its group");
         int composer = invokeRegisters(body.get(startAt))[0];
-        requireFeature(featureLastWrite(body, gotoAt, composer) < startAt, "Threads' " + MORE_ENTRY + " case overwrites its composer, v" + composer);
+        requireFeature(featureLastWrite(body, hookAt, composer) < startAt, "Threads' " + MORE_ENTRY + " case overwrites its composer, v" + composer);
 
         // The row's composer is copied from that register, and its modifier comes, through copies,
-        // from a static field the shared run reads.
-        List<Integer> path = new ArrayList<>();
-        for (int k = caseAt; k < gotoAt; k++) path.add(k);
-        for (int k = tailAt; k < callAt; k++) path.add(k);
-        int[] arguments = invokeRegisters(body.get(callAt));
+        // from a static field the shared run reads (or the case itself, where it calls the overload).
         if (arguments[0] == composer) {
             // Up to 455 the shared run copies the composer into the call's first register; 456 keeps it there the whole way.
             requireFeature(featureLastWrite(body, path, path.size(), composer) < startAt - caseAt,
@@ -6690,9 +6800,47 @@ public class DexDiff {
             if (!ROW_ARGUMENT_MOVES.contains(modifier.getOpcode())) break;
             register = ((TwoRegisterInstruction) modifier).getRegisterB();
         }
-        requireFeature(modifier.getOpcode() == Opcode.SGET_OBJECT && at >= gotoAt - caseAt,
+        requireFeature(modifier.getOpcode() == Opcode.SGET_OBJECT && (shortAt >= 0 || at >= gotoAt - caseAt),
                 "Threads' settings row isn't passed a modifier from a static field the shared run reads");
-        return new SettingsRowSites(list, gotoAt, composer, row, accounts, reference(modifier));
+        return new SettingsRowSites(list, hookAt, composer, row, accounts, reference(modifier));
+    }
+
+    /**
+     * Refuses [signature] unless it is a shortened overload of the settings row [row]: a static void
+     * method of the row's class taking the composer, the modifier, the click, the label and the icon,
+     * whose body copies them into one range call of the row as its arguments 0, 1, 3, 4 and 5, with
+     * literals for the Integer, the changed and defaults words and the badge, then returns.
+     */
+    private static void featureShortenedRow(Map<String, List<Method>> clean, Method row, String signature) {
+        Method overload = featureMethod(clean, signature);
+        List<String> params = row.getParameterTypes().stream().map(CharSequence::toString).toList();
+        requireFeature(AccessFlags.STATIC.isSet(overload.getAccessFlags()) && overload.getReturnType().equals("V")
+                && overload.getParameterTypes().stream().map(CharSequence::toString).toList().equals(List.of(params.get(0), params.get(1), FUNCTION0, "I", "I")),
+                "Threads' " + MORE_ENTRY + " case calls " + signature + ", which isn't a shortened settings row");
+        List<Instruction> body = instructions(overload).stream().filter(i -> i.getOpcode() != Opcode.NOP).toList();
+        int callAt = body.size() - 2;
+        requireFeature(callAt >= 0 && body.get(callAt + 1).getOpcode() == Opcode.RETURN_VOID
+                && body.get(callAt).getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(body.get(callAt)).equals(featureSig(row))
+                && body.subList(0, callAt).stream().allMatch(i -> !(i instanceof OffsetInstruction) && i.getOpcode().canContinue()
+                        && !(i instanceof ReferenceInstruction r && r.getReference() instanceof MethodReference)),
+                signature + " doesn't just call the settings row");
+        int[] passed = invokeRegisters(body.get(callAt));
+        int first = overload.getImplementation().getRegisterCount() - 5;
+        int[] fromParameter = {0, 1, -1, 2, 3, 4, -1, -1, -1};
+        for (int argument = 0; argument < passed.length; argument++) {
+            int register = passed[argument], before = callAt, at;
+            while ((at = featureLastWrite(body, before, register)) >= 0 && ROW_ARGUMENT_MOVES.contains(body.get(at).getOpcode())) {
+                register = ((TwoRegisterInstruction) body.get(at)).getRegisterB();
+                before = at;
+            }
+            if (fromParameter[argument] >= 0) {
+                requireFeature(at < 0 && register == first + fromParameter[argument],
+                        signature + " doesn't hand the settings row its parameter " + fromParameter[argument] + " as argument " + argument);
+            } else {
+                requireFeature(at >= 0 && body.get(at) instanceof NarrowLiteralInstruction && body.get(at).getOpcode().name.startsWith("const"),
+                        signature + " passes the settings row's argument " + argument + " from no literal");
+            }
+        }
     }
 
     /** The narrow and object copies the settings row's arguments are followed back through. */
@@ -6801,7 +6949,7 @@ public class DexDiff {
         for (String callee : List.of(HOLD_HOT_START, RESET_TO_FEED, WARM_START, CACHED_POSTS)) featureHostCalls(patched, callee, Map.of());
         Set<String> hooked = new HashSet<>();
         for (ReturnSite site : featureReturnSites(clean).values()) hooked.add(featureSig(site.stock));
-        hooked.add(featureSig(featureHotStartDecision(clean)));
+        hooked.add(featureSig(featureHotStartStore(clean).method()));
         featurePreserveTargets(clean, patched, m -> hooked.contains(featureSig(m)));
     }
 
@@ -7721,7 +7869,7 @@ public class DexDiff {
                 featurePreserveTargets(clean, patched, m -> m.getDefiningClass().equals(MEDIA)
                         || m.getReturnType().equals("Z") && instructions(m).stream().anyMatch(i -> i instanceof WideLiteralInstruction
                                 && (int) ((WideLiteralInstruction) i).getWideLiteral() == 0x8669a9b0)
-                        || m.getDefiningClass().equals(PERMALINK_AD_FETCHER));
+                        || m.getDefiningClass().equals(PERMALINK_ADS_SOURCE));
                 featureHostCalls(patched, PERMALINK_ADS, Map.of());
                 break;
             case "sanitizeSharingLinks":
@@ -7736,7 +7884,7 @@ public class DexDiff {
                 featureHostCalls(patched, OPEN_LINK, Map.of());
                 Method browserLauncher = featureTarget(clean, m -> holds(m, LAUNCHER_MESSAGE), "omitted browser launcher");
                 BrowserSites browsers = featureBrowserSites(clean, browserLauncher);
-                Set<String> browserMethods = new HashSet<>(List.of(featureSig(browserLauncher)));
+                Set<String> browserMethods = new HashSet<>(List.of(featureSig(browserLauncher), featureSig(browserEntry(clean, browserLauncher))));
                 for (BrowserSite site : browsers.hooks()) browserMethods.add(featureSig(site.stock()));
                 for (Method kept : browsers.kept()) browserMethods.add(featureSig(kept));
                 featurePreserveTargets(clean, patched, m -> browserMethods.contains(featureSig(m)));

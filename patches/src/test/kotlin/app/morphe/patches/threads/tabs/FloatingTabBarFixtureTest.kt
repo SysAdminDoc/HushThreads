@@ -48,7 +48,7 @@ import java.io.File
  * right before checking it, the overlaid bar's color and modifier go through the extension right
  * before Threads uses them, each tab's modifier goes through it with whether it's the tab you're on,
  * and the extension's four stubs are written to call Threads' own padding, graphics layer,
- * background and rounded shape. What 512708508 holds was read off by hand.
+ * background and rounded shape. What 512814873 holds was read off by hand.
  */
 class FloatingTabBarFixtureTest {
     @Test
@@ -303,17 +303,17 @@ class FloatingTabBarFixtureTest {
     )
 
     private companion object {
-        /** What 512708508 holds, read off by hand from its dex. */
+        /** What 512814873 holds, read off by hand from its dex. */
         val BY_HAND = mapOf(
-            "512708508" to Hand(
-                screen = "LX/1mK;", gate = 891, gateRegister = 120,
-                content = "LX/7dI;", background = 1058, colorRegister = 10, barCall = 1155, barModifierRegister = 51,
-                loop = "LX/1yB;", buttonCall = 290, tabModifierRegister = 22, selectedRegister = 31,
-                modifier = "LX/4uC;", shape = "LX/4uH;",
-                padding = "LX/1xl;->A0J(LX/4uC;FF)LX/4uC;",
-                layer = "LX/0b2;->A02(LX/4uC;LX/4uH;FFFFFFFIIJZ)LX/4uC;",
-                layerMask = 0x7e7df,
-                paint = "LX/0aV;->A01(LX/4uC;LX/4uH;J)LX/4uC;",
+            "512814873" to Hand(
+                screen = "LX/02hC;", gate = 878, gateRegister = 119,
+                content = "LX/08jq;", background = 1133, colorRegister = 6, barCall = 1230, barModifierRegister = 48,
+                loop = "LX/02vZ;", buttonCall = 290, tabModifierRegister = 22, selectedRegister = 31,
+                modifier = "LX/00QR;", shape = "LX/00UT;",
+                padding = "LX/02vV;->A0J(LX/00QR;FF)LX/00QR;",
+                layer = "LX/00nH;->A02(LX/00QR;LX/00UT;FFFFFFFIIJZ)LX/00QR;",
+                layerMask = 0xfe7df,
+                paint = "LX/00mz;->A01(LX/00QR;LX/00UT;J)LX/00QR;",
             ),
         )
 

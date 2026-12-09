@@ -57,11 +57,6 @@ internal const val TDS_SPACING = "Lcom/instagram/barcelona/tds/tokens/TdsSpacing
 /** The test tag Threads gives its bottom bar, held only by the function that draws it. */
 internal const val BOTTOM_BAR_TAG = "tabs_bottom_bar"
 
-/** The start of the kept names of the lambdas the tabs screen makes. */
-internal const val TABS_SCREEN_LAMBDA = "Lcom/instagram/barcelona/mainactivity/tabsscreen/BarcelonaMainTabsScreenKt\$BarcelonaMainTabsScreen\$"
-
-private const val MUTABLE_STATE = "Landroidx/compose/runtime/MutableState;"
-private const val JAVA_STRING = "Ljava/lang/String;"
 private const val JAVA_OBJECT = "Ljava/lang/Object;"
 
 /**
@@ -308,7 +303,7 @@ internal fun BytecodePatchContext.floatingTabBarSites(): FloatingTabBarSites {
         it.name == "full" && it.type == shape && AccessFlags.STATIC.isSet(it.accessFlags)
     } ?: throw PatchException("$FLOATING_PATCH: $TDS_SHAPE has no static shape named full")
 
-    val (screen, gate) = collapseGate()
+    val (screen, gate) = collapseGate(content)
     val gateRegister = (screen.code()[gate] as OneRegisterInstruction).registerA
 
     val loop = tabLoop(bar, modifier)
@@ -513,12 +508,13 @@ private fun Method.requireUnreadAfter(index: Int, registers: Set<Int>, what: Str
 /**
  * The tabs screen's check that makes the bar's hiding state, or leaves it null: a static call
  * answering that state, a null loaded, an `if-eqz` on Threads' flag over a move of the state. The
- * state's type is the one the screen hands a kept lambda of its own, with a MutableState and a String.
+ * state's type is one the screen hands the lambda it makes of [content], the overlaid bar's own
+ * (458 merges the screen's smaller lambdas into shared classes, so their types say nothing).
  * The flag also has to reach the screen's content unchanged, where it lays the bar over the screen.
  */
-private fun BytecodePatchContext.collapseGate(): Pair<Method, Int> {
+private fun BytecodePatchContext.collapseGate(content: Method): Pair<Method, Int> {
     val screens = classesNoted(TABS_NOTE).flatMap { it.methods }.distinctBy { it.descriptor() }.filter { it.holdsNote(TABS_NOTE) }
-    val gates = screens.flatMap { screen -> screen.collapseGates().map { screen to it } }
+    val gates = screens.flatMap { screen -> screen.collapseGates(content.definingClass).map { screen to it } }
     val (screen, gate) = gates.singleOrPatchException("$FLOATING_PATCH: the tabs screen's check that makes the bar's hiding state")
     screen.requireStraightInto(gate, "the check of the bar's hiding state")
     val code = screen.code()
@@ -539,20 +535,14 @@ private fun BytecodePatchContext.collapseGate(): Pair<Method, Int> {
 }
 
 /** The `if-eqz` instructions in this tabs screen that keep the bar's hiding state or leave it null. */
-private fun Method.collapseGates(): List<Int> {
+private fun Method.collapseGates(content: String): List<Int> {
     val code = code()
-    val states = code.mapNotNull { instruction ->
+    val states = code.flatMap { instruction ->
         val made = instruction.takeIf { it.opcode == Opcode.INVOKE_DIRECT || it.opcode == Opcode.INVOKE_DIRECT_RANGE }
-            ?.getReference<MethodReference>() ?: return@mapNotNull null
-        val takes = made.parameters()
-        if (made.name != "<init>" || !made.definingClass.startsWith(TABS_SCREEN_LAMBDA) || takes.size != 4 ||
-            takes[0] != MUTABLE_STATE || takes[2] != JAVA_STRING
-        ) {
-            return@mapNotNull null
-        }
-        takes[1]
+            ?.getReference<MethodReference>()
+        if (made == null || made.name != "<init>" || made.definingClass != content) emptyList() else made.parameters()
     }.toSet()
-    val state = states.singleOrNull() ?: return emptyList()
+    if (states.isEmpty()) return emptyList()
     val flow = ControlFlow.of(this)
     return (3 until code.size - 1).filter { at ->
         val test = code[at]
@@ -561,7 +551,7 @@ private fun Method.collapseGates(): List<Int> {
         test.opcode == Opcode.IF_EQZ && empty.opcode in CONSTANTS && (empty as NarrowLiteralInstruction).narrowLiteral == 0 &&
             keep.opcode in OBJECT_MOVES && (keep as TwoRegisterInstruction).registerA == (empty as OneRegisterInstruction).registerA &&
             code[at - 2].opcode == Opcode.MOVE_RESULT_OBJECT && (code[at - 2] as OneRegisterInstruction).registerA == keep.registerB &&
-            code[at - 3].staticCall()?.returnType == state &&
+            code[at - 3].staticCall()?.returnType?.let { it in states } == true &&
             flow.normal[at].toSet() == setOf(at + 1, at + 2)
     }
 }
@@ -578,7 +568,8 @@ private class TabLoop(
 /**
  * The tab button's call in the lambda the bottom [bar] makes for its tabs: the one call of the
  * function carrying [BDS_TAB_BAR_BUTTON] from the classes the bar makes. The button's last
- * parameter has to be whether it's the tab you're on, worked out only by Kotlin's `areEqual`.
+ * parameter has to be whether it's the tab you're on, worked out only by Kotlin's `areEqual` or,
+ * as 458 does, by `Object.equals`.
  */
 private fun BytecodePatchContext.tabLoop(bar: Method, modifier: String): TabLoop {
     val button = classesNoted(BDS_TAB_BAR_BUTTON)
@@ -607,12 +598,13 @@ private fun BytecodePatchContext.tabLoop(bar: Method, modifier: String): TabLoop
     val selected = passed[button.slotOf(takes.lastIndex)]
     val writes = code.indices.filter { code[it].writes(selected) }
     val fromEqual = writes.isNotEmpty() && writes.all { at ->
-        at > 0 && code[at].opcode == Opcode.MOVE_RESULT && code[at - 1].staticCall()?.let {
+        at > 0 && code[at].opcode == Opcode.MOVE_RESULT && (code[at - 1].staticCall()?.let {
             it.name == "areEqual" && it.parameters() == listOf(JAVA_OBJECT, JAVA_OBJECT) && it.returnType == "Z"
-        } == true
+        } == true || code[at - 1].takeIf { it.opcode == Opcode.INVOKE_VIRTUAL }?.getReference<MethodReference>()
+            ?.toString() == "$JAVA_OBJECT->equals($JAVA_OBJECT)Z")
     }
     if (!fromEqual) {
-        throw PatchException("$FLOATING_PATCH: the tab button's selected flag v$selected in ${loop.descriptor()} isn't only an areEqual")
+        throw PatchException("$FLOATING_PATCH: the tab button's selected flag v$selected in ${loop.descriptor()} isn't only an areEqual or equals")
     }
     requireByteRegister(tabModifier, "the tab's modifier")
     loop.requireStraightInto(call, "the call of the tab button")
