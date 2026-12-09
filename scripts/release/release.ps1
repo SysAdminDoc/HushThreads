@@ -179,7 +179,6 @@ function Push-Main {
 
 function Invoke-Gradle {
     param([Parameter(Mandatory = $true)][string[]]$Tasks)
-    Set-GitHubPackagesCredential
     $wrapper = $env:HUSHTHREADS_BUILD_WRAPPER
     if ($wrapper -and -not (Test-Path -LiteralPath $wrapper -PathType Leaf)) {
         throw "HUSHTHREADS_BUILD_WRAPPER names $wrapper, which is not there."
@@ -324,7 +323,7 @@ function Assert-AssetSums {
 # The hook imports these from the user's registry the same way: a shell opened before they were
 # set doesn't have them. What this run sets or imports is put back at the end, so the shell isn't
 # left at release priority or holding a token it didn't have.
-$touched = @('HUSHTHREADS_FIXTURE_DIR', 'HUSHTHREADS_BUILD_WRAPPER', 'HUSHTHREADS_DESKTOP_JAR', 'HUSHTHREADS_WORKDIR', 'HUSHTHREADS_PYTHON', 'HUSHTHREADS_BUNDLE_SIGNING_KEY', 'BUILD_QUEUE_SCRIPT', 'BUILD_QUEUE_PRIORITY', 'GITHUB_ACTOR', 'GITHUB_TOKEN')
+$touched = @('HUSHTHREADS_FIXTURE_DIR', 'HUSHTHREADS_BUILD_WRAPPER', 'HUSHTHREADS_DESKTOP_JAR', 'HUSHTHREADS_WORKDIR', 'HUSHTHREADS_PYTHON', 'HUSHTHREADS_BUNDLE_SIGNING_KEY', 'BUILD_QUEUE_SCRIPT', 'BUILD_QUEUE_PRIORITY')
 $before = @{}
 foreach ($name in $touched) { $before[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {

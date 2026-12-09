@@ -189,7 +189,7 @@ Use [Issues](https://github.com/SysAdminDoc/HushThreads/issues) for bugs and [Di
 
 ## Building and checking
 
-You need JDK 21, the Android SDK and PowerShell 7.5 or newer (Windows PowerShell 5.1 works too). Set `JAVA_HOME` and `ANDROID_HOME`, or set the SDK in `local.properties`. GitHub Packages needs `GITHUB_ACTOR` and `GITHUB_TOKEN` with `read:packages`.
+You need JDK 21, the Android SDK and PowerShell 7.5 or newer (Windows PowerShell 5.1 works too). Set `JAVA_HOME` and `ANDROID_HOME`, or set the SDK in `local.properties`. No GitHub token is needed, since everything comes from Maven Central, Google, the Gradle Plugin Portal and JitPack.
 
 The checked-in wrapper uses Gradle 9.8.1. Release checks examine that build-tool version separately from the libraries carried in the bundle.
 

@@ -18,14 +18,8 @@ pluginManagement {
         if (allowLocalPlugins) mavenLocal()
         gradlePluginPortal()
         google()
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-            credentials {
-                username = providers.gradleProperty("gpr.user").getOrElse(System.getenv("GITHUB_ACTOR"))
-                password = providers.gradleProperty("gpr.key").getOrElse(System.getenv("GITHUB_TOKEN"))
-            }
-        }
+        // No GitHub Packages here: plugin 2.3.0 is on the Gradle Plugin Portal, and the patcher
+        // comes from Maven Central (see the registry removal after the settings block).
         // baksmali and smali come from a source build, resolved as com.github.MorpheApp.smali
         // rather than from Maven Central. The comment used to name iBotPeaches/smali, which the
         // build stopped using when the patches plugin switched forks at 1.3.2.
@@ -44,9 +38,8 @@ pluginManagement {
 // settings classpath doesn't force a Kotlin version. 1.3.4 brought 2.4.10, inside it, and was
 // forced to 2.4.20 here. 2.2.0 moved the Android Gradle plugin from 9.1.0 to 9.5.3. 2.3.0 changed
 // the plugin ID from app.morphe.patches to software.morphe.patches and comes from the Gradle Plugin
-// Portal. It still reads the patcher from the catalog's app.morphe:morphe-patcher library entry,
-// which resolves from GitHub Packages with the credentials below.
-// gradle/verification-metadata.xml says which version actually resolved.
+// Portal. The patcher is the catalog's io.github.morpheapp:morphe-patcher library entry, from
+// Maven Central. gradle/verification-metadata.xml says which version actually resolved.
 //
 // The same classpath brings Bouncy Castle 1.80.2, by way of the patcher's 1.77 pin, the plugin's
 // own 1.77 and the 1.80.2 that AGP 9.5.3's build tools ask for: 1.77 is inside all seven
@@ -139,6 +132,16 @@ if (!allowMavenLocal) {
     localRepositories.forEach { repository ->
         dependencyResolutionManagement.repositories.remove(repository)
     }
+}
+
+// The settings plugin (2.3.0 too) still adds MorpheApp's GitHub Packages registry, with a token from
+// GITHUB_TOKEN or gpr.key. Nothing resolves from it since the patcher moved to Maven Central, so it
+// goes, and a build needs no GitHub credentials at all.
+val gitHubPackages = dependencyResolutionManagement.repositories.filter { repository ->
+    repository is MavenArtifactRepository && repository.url.host == "maven.pkg.github.com"
+}
+gitHubPackages.forEach { repository ->
+    dependencyResolutionManagement.repositories.remove(repository)
 }
 
 include(":patches:stub")
