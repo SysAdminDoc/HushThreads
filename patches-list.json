@@ -388,7 +388,7 @@
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
-          "457.0.0.57.74"
+          "458.0.0.54.164"
         ]
       },
       "compatibility": [
@@ -403,7 +403,7 @@
           ],
           "targets": [
             {
-              "version": "457.0.0.57.74",
+              "version": "458.0.0.54.164",
               "experimental": false,
               "versionCodes": null
             }
