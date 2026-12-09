@@ -26,6 +26,7 @@ Changes in the source build, then released versions.
 * **Tooling:** HushGram is in the source ledger as an adopted source, since HushThreads ships code ported from it. KazeXor Patches is too, for `Disable video looping`. Reseam's entry notes the idea behind `Fix notification setup crash`, and none of its code is used.
 * **Tooling:** The device scripts check for a phone call before every tap, key, app start and install on a leased phone, the whole-app walk included. They wait while telecom lists a call or the audio mode isn't normal, and a tap or key also needs Threads in front. A call that stays on stops the run, so the walk can't land on an incoming call card, and it can run on a phone that carries a work line.
 * **Tooling:** A release's build stage tags the commit only in the local checkout now. The tag reaches GitHub at publish, after the whole-app walk of that bundle is accepted, so a walk that turns up a problem moves a tag nobody has seen yet.
+* **Tooling:** The final APK check caught up with Threads 458. It finds a post and a user through 458's renamed models, follows the feed merge's extra parameter, and takes both lambdas Copy text hooks there. Six of its feature checks had failed on 458 because they still looked for 457's shapes, while the patches themselves were fine.
 
 ## 0.0.19 (2026-12-05)
 
