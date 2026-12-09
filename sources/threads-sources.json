@@ -1512,7 +1512,7 @@
       },
       "contaminatedBy": null,
       "disposition": "behavior-only",
-      "reason": "The bundle Reseam Manager ships with, for many apps. Its own forge, git.reseam.app, is where Jman's registry finds it, and this GitHub copy carries the same commits. AGPL-3.0, so behavior only. Threads came in 8266a6b (2026-10-29) with Hide ads and a settings row, then Fix push registration crash (ef515d9, 2026-11-20) and Disable video autoplay (8ec7df4, 2026-11-24). The push fix calls a helper in shared/meta that its Instagram, Facebook and Messenger patches use too. HushThreads already has Hide ads, Disable video autoplay, its own settings entry and Restore screens on re-signed builds. The push fix makes the PendingIntent that Meta's instance ID request builds for Play services immutable, since Android 12 and later refuse one without a mutability flag. Whether Threads 457 hits that on a patched build is a lead, not yet checked.",
+      "reason": "The bundle Reseam Manager ships with, for many apps. Its own forge, git.reseam.app, is where Jman's registry finds it, and this GitHub copy carries the same commits. AGPL-3.0, so behavior only. Threads came in 8266a6b (2026-10-29) with Hide ads and a settings row, then Fix push registration crash (ef515d9, 2026-11-20) and Disable video autoplay (8ec7df4, 2026-11-24). The push fix calls a helper in shared/meta that its Instagram, Facebook and Messenger patches use too. HushThreads already has Hide ads, Disable video autoplay, its own settings entry and Restore screens on re-signed builds. The push fix makes the PendingIntent that Meta's instance ID request builds for Play services immutable, since Android 12 and later refuse one without a mutability flag. Threads 458 builds it with flags 0 (read 2026-12-09), so HushThreads' own Fix notification setup crash does the same, and NOTICE credits Reseam for the idea. None of its code is used, so it stays behavior-only.",
       "archived": false,
       "forks": [
         "asmodeus-oos/patches",
@@ -1645,8 +1645,17 @@
         "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
       },
       "contaminatedBy": null,
-      "disposition": "candidate",
-      "reason": "KazeXor Patches, a bundle for many apps whose Threads X0R suite (5879b0b, 2026-12-06) starts from HushThreads: its Threads files keep HushThreads' notices under app.zaxor names, and its NOTICE credits HushThreads, Hushfacebook and HushGram. 69 Threads patches for 457.0.0.57.74, 37 of them not in HushThreads. Read on 2026-12-08 for leads: Custom share domain, the DM read receipt and typing switches and Hide Meta AI prompts are already on HushThreads' roadmap. Hide feed trends & promo cards, Filter feed posts, Default home feed, Disable video looping, Strip photo EXIF & GPS on upload and High-quality photo uploads are new leads. Most of the rest are app-wide display and system tweaks with no Threads boundary of their own. Its patch names are recorded with a colon where it uses a dash. No code has been adopted.",
+      "disposition": "adopted",
+      "adopted": {
+        "commit": "ffe474f064a020dca3267d448805b3d9e64f50ed",
+        "fixtures": {
+          "builds": [
+            "458.0.0.54.164"
+          ],
+          "receipt": null
+        }
+      },
+      "reason": "KazeXor Patches, a bundle for many apps whose Threads X0R suite (5879b0b, 2026-12-06) starts from HushThreads: its Threads files keep HushThreads' notices under app.zaxor names, and its NOTICE credits HushThreads, Hushfacebook and HushGram. 69 Threads patches for 457.0.0.57.74, 37 of them not in HushThreads. Read on 2026-12-08 for leads: Custom share domain, the DM read receipt and typing switches and Hide Meta AI prompts are already on HushThreads' roadmap. Hide feed trends & promo cards, Filter feed posts, Default home feed, Strip photo EXIF & GPS on upload and High-quality photo uploads are new leads. Most of the rest are app-wide display and system tweaks with no Threads boundary of their own. Its patch names are recorded with a colon where it uses a dash. Adopted 2026-12-09: Disable video looping is ported from it at ffe474f, with its rule in provenance.json, and NOTICE names it. The receipt that proves it on 458's fixtures is the next release's, the first to carry it, so it's filled in then.",
       "archived": false,
       "forks": [
         "XuanKyUEL/kazexor-patches",

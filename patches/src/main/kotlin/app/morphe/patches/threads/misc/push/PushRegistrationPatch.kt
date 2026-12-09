@@ -2,7 +2,7 @@
  * Copyright 2026 HushThreads contributors
  * https://github.com/SysAdminDoc/HushThreads
  *
- * The fix follows an idea in Reseam's patches (AGPL-3.0), https://github.com/Reseam/patches.
+ * The fix follows an idea in Reseam's patches (Reseam/patches on GitHub, AGPL-3.0).
  * None of its code is used. Read on 457 and 458 (2026-12-08).
  */
 package app.morphe.patches.threads.misc.push
