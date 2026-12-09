@@ -57,7 +57,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildAr() {
-        Map<String, String> table = new HashMap<>(844);
+        Map<String, String> table = new HashMap<>(848);
         fillAr0(table);
         fillAr1(table);
         fillAr2(table);
@@ -553,15 +553,17 @@ public final class L10nTranslations {
                 "\u0639\u0646\u062f \u0627\u062e\u062a\u064a\u0627\u0631 \u0634\u062e\u0635\u064a\u0646 \u0623\u0648 \u0623\u0643\u062b\u0631 \u0641\u064a \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629\u060c \u064a\u0638\u0647\u0631 \u00ab\u0625\u0631\u0633\u0627\u0644 \u0628\u0634\u0643\u0644 \u0645\u0646\u0641\u0635\u0644\u00bb \u0641\u0642\u0637\u060c \u0628\u062f\u0648\u0646 \u00ab\u0625\u0646\u0634\u0627\u0621 \u0645\u062c\u0645\u0648\u0639\u0629\u00bb. \u0644\u0627 \u064a\u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646\u0643 \u0628\u062f\u0621 \u0645\u062c\u0645\u0648\u0639\u0629 \u0645\u0646 \u0631\u0633\u0627\u0626\u0644\u0643.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\u0635\u0648\u0631\u0629: %1$s\u060c %2$s\u060c \u062b\u0645 %3$s");
+        table.put("Play videos once",
+                "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629");
         table.put("Posts",
                 "\u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
                 "\u062a\u064f\u0638\u0647\u0631 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a \u0648\u0627\u0644\u0631\u062f\u0648\u062f \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0648\u0627\u0644\u0648\u0642\u062a \u0627\u0644\u0630\u064a \u0646\u064f\u0634\u0631\u062a \u0641\u064a\u0647 \u0628\u062f\u0644\u0627\u064b \u0645\u0646 3h \u0623\u0648 2d\u060c \u0628\u062a\u0646\u0633\u064a\u0642 12 \u0623\u0648 24 \u0633\u0627\u0639\u0629 \u0627\u0644\u062e\u0627\u0635 \u0628\u0647\u0627\u062a\u0641\u0643.");
-        table.put("Privacy",
-                "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629");
     }
 
     private static void fillAr4(Map<String, String> table) {
+        table.put("Privacy",
+                "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629");
         table.put("Pure black dark mode",
                 "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062f\u0627\u0643\u0646 \u0627\u0644\u0623\u0633\u0648\u062f \u0627\u0644\u0646\u0642\u064a");
         table.put("Puts HushThreads settings in the menu you get by holding Threads' icon. Off, it leaves that menu.",
@@ -680,11 +682,11 @@ public final class L10nTranslations {
                 "\u062a\u0645 \u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a. \u062a\u063a\u064a\u0651\u0631 %1$d \u0645\u0641\u062a\u0627\u062d.");
         table.put("Settings restored.",
                 "\u062a\u0645\u062a \u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a.");
-        table.put("Settings row in Threads' settings",
-                "\u0635\u0641 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a Threads");
     }
 
     private static void fillAr5(Map<String, String> table) {
+        table.put("Settings row in Threads' settings",
+                "\u0635\u0641 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a Threads");
         table.put("Settings shortcut on the app icon",
                 "\u0627\u062e\u062a\u0635\u0627\u0631 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0639\u0644\u0649 \u0623\u064a\u0642\u0648\u0646\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642");
         table.put("Share sheet entry removed",
@@ -803,11 +805,11 @@ public final class L10nTranslations {
                 "\u0627\u0644\u0627\u0633\u0645 \u0623\u0633\u0641\u0644 \u0623\u064a\u0642\u0648\u0646\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642.");
         table.put("The newest HushThreads release is %1$s.",
                 "\u0623\u062d\u062f\u062b \u0625\u0635\u062f\u0627\u0631 \u0645\u0646 HushThreads \u0647\u0648 %1$s.");
-        table.put("The proxy wants a password. Try another network.",
-                "\u064a\u0631\u064a\u062f \u0627\u0644\u0648\u0643\u064a\u0644 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631. \u062c\u0631\u0628 \u0634\u0628\u0643\u0629 \u0623\u062e\u0631\u0649.");
     }
 
     private static void fillAr6(Map<String, String> table) {
+        table.put("The proxy wants a password. Try another network.",
+                "\u064a\u0631\u064a\u062f \u0627\u0644\u0648\u0643\u064a\u0644 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631. \u062c\u0631\u0628 \u0634\u0628\u0643\u0629 \u0623\u062e\u0631\u0649.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "\u062a\u0639\u0630\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0625\u0639\u062f\u0627\u062f \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b. \u064a\u062a\u0645 \u0639\u0631\u0636 \u0642\u064a\u0645\u062a\u0647 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629.");
         table.put("The settings file was saved, but it doesn't read back as what was written. Save it again as a new file.",
@@ -892,6 +894,8 @@ public final class L10nTranslations {
                 "\u0645\u0642\u0627\u0637\u0639 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0641\u064a \u062e\u0644\u0627\u0635\u062a\u0643");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\u062a\u0646\u062a\u0638\u0631 \u0645\u0642\u0627\u0637\u0639 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0641\u064a \u062e\u0644\u0627\u0635\u062a\u0643 \u0646\u0642\u0631\u0629 \u0628\u062f\u0644\u064b\u0627 \u0645\u0646 \u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u0645\u0631\u064a\u0631.");
+        table.put("Videos stop at the end instead of starting over.",
+                "\u064a\u062a\u0648\u0642\u0641 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0639\u0646\u062f \u0646\u0647\u0627\u064a\u062a\u0647 \u0628\u062f\u0644\u064b\u0627 \u0645\u0646 \u0627\u0644\u0628\u062f\u0621 \u0645\u0646 \u062c\u062f\u064a\u062f.");
         table.put("What to do and how to appeal",
                 "\u0645\u0627 \u0627\u0644\u0630\u064a \u062a\u0641\u0639\u0644\u0647 \u0648\u0643\u064a\u0641 \u062a\u0642\u062f\u0651\u0645 \u0637\u0639\u0646\u064b\u0627");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -924,13 +928,13 @@ public final class L10nTranslations {
                 "\u0625\u0635\u0644\u0627\u062d \u0625\u0639\u062f\u0627\u062f \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a");
         table.put("the raised version code",
                 "\u0631\u0645\u0632 \u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u0645\u0631\u0641\u0648\u0639");
+    }
+
+    private static void fillAr7(Map<String, String> table) {
         table.put("the re-signed build fix",
                 "\u0625\u0635\u0644\u0627\u062d \u0627\u0644\u0628\u0646\u0627\u0621 \u0627\u0644\u0645\u0639\u0627\u062f \u062a\u0648\u0642\u064a\u0639\u0647");
         table.put("the removed advertising ID permission",
                 "\u0625\u0630\u0646 \u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0627\u0644\u0630\u064a \u062a\u0645\u062a \u0625\u0632\u0627\u0644\u062a\u0647");
-    }
-
-    private static void fillAr7(Map<String, String> table) {
         table.put("the removed share sheet entry",
                 "\u0639\u0646\u0635\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u0630\u064a \u062a\u0645\u062a \u0625\u0632\u0627\u0644\u062a\u0647");
         table.put("the user certificate trust",
@@ -938,7 +942,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildDe() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillDe0(table);
         fillDe1(table);
         fillDe2(table);
@@ -1401,6 +1405,8 @@ public final class L10nTranslations {
                 "W\u00e4hlst du im Teilen-Men\u00fc zwei oder mehr Personen aus, gibt es nur noch \u201eSeparat senden\u201c, ohne \u201eGruppe erstellen\u201c. Eine Gruppe kannst du weiterhin in deinen Nachrichten starten.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Bild: %1$s, %2$s, dann %3$s");
+        table.put("Play videos once",
+                "Videos nur einmal abspielen");
         table.put("Posts",
                 "Beitr\u00e4ge");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -1437,11 +1443,11 @@ public final class L10nTranslations {
                 "Starte Threads neu, um diese \u00c4nderung zu \u00fcbernehmen");
         table.put("Restore diagnostic data",
                 "Diagnosedaten wiederherstellen");
-        table.put("Resume",
-                "Fortsetzen");
     }
 
     private static void fillDe4(Map<String, String> table) {
+        table.put("Resume",
+                "Fortsetzen");
         table.put("Retry",
                 "Erneut versuchen");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -1560,11 +1566,11 @@ public final class L10nTranslations {
                 "Bleibt w\u00e4hrend der Pause aktiv");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Bleibt an, weil es der letzte Weg zu diesen Einstellungen ist.");
-        table.put("Stop analytics uploads",
-                "Analyse-Uploads stoppen");
     }
 
     private static void fillDe5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Analyse-Uploads stoppen");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "H\u00e4lt die meisten Nutzungsberichte von Meta fern. Einige k\u00f6nnen trotzdem durchkommen. Schalte das aus, um sie wie zuvor zu senden.");
         table.put("Suggested accounts in your feed",
@@ -1683,11 +1689,11 @@ public final class L10nTranslations {
                 "Threads erf\u00e4hrt nicht, wenn du einen Screenshot machst, und kann ihn daher weder protokollieren noch darauf reagieren.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Threads braucht unter Android 9 die Speicher-Berechtigung, um zu speichern. Schalte sie in den App-Infos von Threads unter Berechtigungen ein und speichere dann noch einmal.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads sieht deine SIM und dein Netz als die unten gew\u00e4hlte Region. Meta kann sich weiterhin an deiner Verbindung und deinem Konto orientieren. Starte Threads neu, damit die \u00c4nderung greift.");
     }
 
     private static void fillDe6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads sieht deine SIM und dein Netz als die unten gew\u00e4hlte Region. Meta kann sich weiterhin an deiner Verbindung und deinem Konto orientieren. Starte Threads neu, damit die \u00c4nderung greift.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Die \u00e4ltere Art, wie sich Threads f\u00fcr Benachrichtigungen anmeldet, konnte unter Android 12 und neuer abst\u00fcrzen. Dieser Fix verhindert den Absturz.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -1732,6 +1738,8 @@ public final class L10nTranslations {
                 "Videos in deinem Feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Videos in deinem Feed warten auf ein Tippen, statt beim Scrollen abzuspielen.");
+        table.put("Videos stop at the end instead of starting over.",
+                "Videos halten am Ende an, statt von vorn zu beginnen.");
         table.put("What to do and how to appeal",
                 "Was du tun kannst und wie du Einspruch einlegst");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -1775,7 +1783,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildEs() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillEs0(table);
         fillEs1(table);
         fillEs2(table);
@@ -2238,6 +2246,8 @@ public final class L10nTranslations {
                 "Al elegir dos o m\u00e1s personas en el men\u00fa de compartir, solo aparece Enviar por separado, sin Crear grupo. Puedes seguir creando un grupo desde tus mensajes.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Imagen: %1$s, %2$s y luego %3$s");
+        table.put("Play videos once",
+                "Reproducir videos una vez");
         table.put("Posts",
                 "Publicaciones");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -2274,11 +2284,11 @@ public final class L10nTranslations {
                 "Reinicia Threads para aplicar este cambio");
         table.put("Restore diagnostic data",
                 "Restaurar datos de diagn\u00f3stico");
-        table.put("Resume",
-                "Reanudar");
     }
 
     private static void fillEs4(Map<String, String> table) {
+        table.put("Resume",
+                "Reanudar");
         table.put("Retry",
                 "Reintentar");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -2397,11 +2407,11 @@ public final class L10nTranslations {
                 "Se mantiene durante la pausa");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Sigue activado porque es la \u00fanica forma que queda de entrar en esta configuraci\u00f3n.");
-        table.put("Stop analytics uploads",
-                "Detener el env\u00edo de anal\u00edticas");
     }
 
     private static void fillEs5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Detener el env\u00edo de anal\u00edticas");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "Evita que la mayor\u00eda de los informes de uso lleguen a Meta. Algunos a\u00fan pueden pasar. Desact\u00edvalo para enviarlos como antes.");
         table.put("Suggested accounts in your feed",
@@ -2520,11 +2530,11 @@ public final class L10nTranslations {
                 "Threads no se entera cuando haces una captura de pantalla, as\u00ed que no puede registrarla ni reaccionar a ella.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "En Android 9, Threads necesita el permiso de Almacenamiento para guardar. Act\u00edvalo en la informaci\u00f3n de la app de Threads, en Permisos, y vuelve a guardar.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads ve tu SIM y tu red como de la regi\u00f3n elegida abajo. Meta todav\u00eda puede guiarse por tu conexi\u00f3n y tu cuenta. Reinicia Threads para ver el cambio.");
     }
 
     private static void fillEs6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads ve tu SIM y tu red como de la regi\u00f3n elegida abajo. Meta todav\u00eda puede guiarse por tu conexi\u00f3n y tu cuenta. Reinicia Threads para ver el cambio.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "La forma antigua en que Threads se registra para recibir notificaciones pod\u00eda cerrarse en Android 12 y versiones posteriores. Este arreglo lo evita.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -2569,6 +2579,8 @@ public final class L10nTranslations {
                 "Videos de tu feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Los videos de tu feed esperan a que los toques en lugar de reproducirse mientras te desplazas.");
+        table.put("Videos stop at the end instead of starting over.",
+                "Los videos se detienen al final en lugar de empezar de nuevo.");
         table.put("What to do and how to appeal",
                 "Qu\u00e9 hacer y c\u00f3mo apelar");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -2612,7 +2624,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIn() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillIn0(table);
         fillIn1(table);
         fillIn2(table);
@@ -3075,6 +3087,8 @@ public final class L10nTranslations {
                 "Saat memilih dua orang atau lebih di lembar bagikan, hanya ada Kirim secara terpisah, tanpa Buat grup. Anda tetap bisa membuat grup dari pesan Anda.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Gambar: %1$s, %2$s, lalu %3$s");
+        table.put("Play videos once",
+                "Putar video sekali");
         table.put("Posts",
                 "Postingan");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -3111,11 +3125,11 @@ public final class L10nTranslations {
                 "Mulai ulang Threads untuk menerapkan perubahan ini");
         table.put("Restore diagnostic data",
                 "Pulihkan data diagnostik");
-        table.put("Resume",
-                "Lanjutkan");
     }
 
     private static void fillIn4(Map<String, String> table) {
+        table.put("Resume",
+                "Lanjutkan");
         table.put("Retry",
                 "Coba lagi");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -3234,11 +3248,11 @@ public final class L10nTranslations {
                 "Tetap aktif saat dijeda");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Tetap aktif karena ini satu-satunya jalan yang tersisa ke pengaturan ini.");
-        table.put("Stop analytics uploads",
-                "Hentikan unggahan analitik");
     }
 
     private static void fillIn5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Hentikan unggahan analitik");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "Menghentikan sebagian besar laporan penggunaan agar tidak sampai ke Meta. Beberapa mungkin masih lolos. Matikan untuk mengirimnya seperti semula.");
         table.put("Suggested accounts in your feed",
@@ -3357,11 +3371,11 @@ public final class L10nTranslations {
                 "Threads tidak diberi tahu saat kamu mengambil tangkapan layar, jadi tidak bisa mencatat atau menanggapinya.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Di Android 9, Threads memerlukan izin Penyimpanan untuk menyimpan. Aktifkan di info aplikasi Threads pada bagian Izin, lalu simpan lagi.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads melihat SIM dan jaringan Anda sebagai wilayah yang dipilih di bawah. Meta masih bisa berpatokan pada koneksi dan akun Anda. Mulai ulang Threads untuk melihat perubahannya.");
     }
 
     private static void fillIn6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads melihat SIM dan jaringan Anda sebagai wilayah yang dipilih di bawah. Meta masih bisa berpatokan pada koneksi dan akun Anda. Mulai ulang Threads untuk melihat perubahannya.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Cara lama Threads mendaftar notifikasi bisa membuatnya mogok di Android 12 dan yang lebih baru. Perbaikan ini mencegahnya.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -3406,6 +3420,8 @@ public final class L10nTranslations {
                 "Video di feed Anda");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Video di feed Anda menunggu diketuk, bukan diputar saat Anda menggulir.");
+        table.put("Videos stop at the end instead of starting over.",
+                "Video berhenti di akhir, tidak diulang dari awal.");
         table.put("What to do and how to appeal",
                 "Apa yang harus dilakukan dan cara mengajukan banding");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -3449,7 +3465,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIt() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillIt0(table);
         fillIt1(table);
         fillIt2(table);
@@ -3912,6 +3928,8 @@ public final class L10nTranslations {
                 "Scegliendo due o pi\u00f9 persone nel menu di condivisione, compare solo Invia separatamente, senza Crea gruppo. Puoi sempre creare un gruppo dai tuoi messaggi.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Immagine: %1$s, %2$s, poi %3$s");
+        table.put("Play videos once",
+                "Riproduci i video una volta");
         table.put("Posts",
                 "Post");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -3948,11 +3966,11 @@ public final class L10nTranslations {
                 "Riavvia Threads per applicare questa modifica");
         table.put("Restore diagnostic data",
                 "Ripristina i dati diagnostici");
-        table.put("Resume",
-                "Riprendi");
     }
 
     private static void fillIt4(Map<String, String> table) {
+        table.put("Resume",
+                "Riprendi");
         table.put("Retry",
                 "Riprova");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -4071,11 +4089,11 @@ public final class L10nTranslations {
                 "Resta attivo in pausa");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Resta attivo, perch\u00e9 \u00e8 l'unico modo rimasto per entrare in queste impostazioni.");
-        table.put("Stop analytics uploads",
-                "Blocca l'invio dei dati di analisi");
     }
 
     private static void fillIt5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Blocca l'invio dei dati di analisi");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "Impedisce alla maggior parte dei report di utilizzo di raggiungere Meta. Alcuni potrebbero comunque passare. Disattivalo per inviarli come prima.");
         table.put("Suggested accounts in your feed",
@@ -4194,11 +4212,11 @@ public final class L10nTranslations {
                 "Threads non viene avvisato quando fai uno screenshot, quindi non pu\u00f2 registrarlo n\u00e9 reagire.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Su Android 9 Threads ha bisogno del permesso Archiviazione per salvare. Attivalo nelle informazioni dell'app Threads, in Autorizzazioni, poi salva di nuovo.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads vede la tua SIM e la tua rete come della regione scelta qui sotto. Meta pu\u00f2 ancora basarsi sulla tua connessione e sul tuo account. Riavvia Threads per vedere la modifica.");
     }
 
     private static void fillIt6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads vede la tua SIM e la tua rete come della regione scelta qui sotto. Meta pu\u00f2 ancora basarsi sulla tua connessione e sul tuo account. Riavvia Threads per vedere la modifica.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Il vecchio modo in cui Threads si registra alle notifiche poteva andare in crash su Android 12 e versioni successive. Questa correzione lo evita.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -4243,6 +4261,8 @@ public final class L10nTranslations {
                 "Video nel tuo feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "I video nel feed aspettano un tocco invece di partire mentre scorri.");
+        table.put("Videos stop at the end instead of starting over.",
+                "I video si fermano alla fine invece di ricominciare.");
         table.put("What to do and how to appeal",
                 "Cosa fare e come presentare ricorso");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -4286,7 +4306,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildKo() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillKo0(table);
         fillKo1(table);
         fillKo2(table);
@@ -4749,6 +4769,8 @@ public final class L10nTranslations {
                 "\uacf5\uc720 \uc2dc\ud2b8\uc5d0\uc11c \ub450 \uba85 \uc774\uc0c1\uc744 \uc120\ud0dd\ud558\uba74 \uadf8\ub8f9 \ub9cc\ub4e4\uae30 \uc5c6\uc774 \ub530\ub85c \ubcf4\ub0b4\uae30\ub9cc \ud45c\uc2dc\ub429\ub2c8\ub2e4. \uadf8\ub8f9\uc740 \uba54\uc2dc\uc9c0\uc5d0\uc11c \uacc4\uc18d \ub9cc\ub4e4 \uc218 \uc788\uc2b5\ub2c8\ub2e4.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\uadf8\ub9bc: %1$s, %2$s, \uadf8\ub2e4\uc74c %3$s");
+        table.put("Play videos once",
+                "\ub3d9\uc601\uc0c1 \ud55c \ubc88\ub9cc \uc7ac\uc0dd");
         table.put("Posts",
                 "\uac8c\uc2dc\ubb3c");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -4785,11 +4807,11 @@ public final class L10nTranslations {
                 "\uc774 \ubcc0\uacbd \uc0ac\ud56d\uc744 \uc801\uc6a9\ud558\ub824\uba74 Threads \ub2e4\uc2dc \uc2dc\uc791");
         table.put("Restore diagnostic data",
                 "\uc9c4\ub2e8 \ub370\uc774\ud130 \ubcf5\uc6d0");
-        table.put("Resume",
-                "\uc7ac\uac1c");
     }
 
     private static void fillKo4(Map<String, String> table) {
+        table.put("Resume",
+                "\uc7ac\uac1c");
         table.put("Retry",
                 "\ub2e4\uc2dc \uc2dc\ub3c4");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -4908,11 +4930,11 @@ public final class L10nTranslations {
                 "\uc77c\uc2dc \uc815\uc9c0 \uc911\uc5d0 \uc720\uc9c0\ub418\ub294 \uae30\ub2a5");
         table.put("Stays on, since it's the only way left into these settings.",
                 "\uc774 \uc124\uc815\uc5d0 \ub4e4\uc5b4\uc62c \uc218 \uc788\ub294 \ub9c8\uc9c0\ub9c9 \ubc29\ubc95\uc774\ubbc0\ub85c \ucf1c\uc9c4 \uc0c1\ud0dc\ub85c \uc720\uc9c0\ub429\ub2c8\ub2e4.");
-        table.put("Stop analytics uploads",
-                "\ubd84\uc11d \ub370\uc774\ud130 \uc804\uc1a1 \uc911\uc9c0");
     }
 
     private static void fillKo5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "\ubd84\uc11d \ub370\uc774\ud130 \uc804\uc1a1 \uc911\uc9c0");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "\ub300\ubd80\ubd84\uc758 \uc0ac\uc6a9 \ubcf4\uace0\uc11c\uac00 Meta\uc5d0 \uc804\ub2ec\ub418\uc9c0 \uc54a\uac8c \ud569\ub2c8\ub2e4. \uc77c\ubd80\ub294 \uc5ec\uc804\ud788 \uc804\ub2ec\ub420 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc774\uc804\ucc98\ub7fc \ubcf4\ub0b4\ub824\uba74 \ub044\uc138\uc694.");
         table.put("Suggested accounts in your feed",
@@ -5031,11 +5053,11 @@ public final class L10nTranslations {
                 "\uc2a4\ud06c\ub9b0\uc0f7\uc744 \ucc0d\uc5b4\ub3c4 Threads\uc5d0 \uc54c\ub824\uc9c0\uc9c0 \uc54a\uc73c\ubbc0\ub85c \uae30\ub85d\ud558\uac70\ub098 \ubc18\uc751\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Android 9\uc5d0\uc11c \uc800\uc7a5\ud558\ub824\uba74 Threads\uc5d0 \uc800\uc7a5\uacf5\uac04 \uad8c\ud55c\uc774 \ud544\uc694\ud569\ub2c8\ub2e4. Threads \uc571 \uc815\ubcf4\uc758 \uad8c\ud55c\uc5d0\uc11c \ucf20 \ub2e4\uc74c \ub2e4\uc2dc \uc800\uc7a5\ud558\uc138\uc694.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads\uac00 SIM\uacfc \ub124\ud2b8\uc6cc\ud06c\ub97c \uc544\ub798\uc5d0\uc11c \uace0\ub978 \uc9c0\uc5ed\uc73c\ub85c \uc778\uc2dd\ud569\ub2c8\ub2e4. Meta\ub294 \uc5ec\uc804\ud788 \uc5f0\uacb0\uacfc \uacc4\uc815\uc73c\ub85c \uc704\uce58\ub97c \ud310\ub2e8\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
     }
 
     private static void fillKo6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads\uac00 SIM\uacfc \ub124\ud2b8\uc6cc\ud06c\ub97c \uc544\ub798\uc5d0\uc11c \uace0\ub978 \uc9c0\uc5ed\uc73c\ub85c \uc778\uc2dd\ud569\ub2c8\ub2e4. Meta\ub294 \uc5ec\uc804\ud788 \uc5f0\uacb0\uacfc \uacc4\uc815\uc73c\ub85c \uc704\uce58\ub97c \ud310\ub2e8\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ubcc0\uacbd \uc0ac\ud56d\uc744 \ubcf4\ub824\uba74 Threads\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uc138\uc694.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Threads\uc758 \uc608\uc804 \uc54c\ub9bc \ub4f1\ub85d \ubc29\uc2dd\uc740 Android 12 \uc774\uc0c1\uc5d0\uc11c \uc571\uc744 \uba48\ucd94\uac8c \ud560 \uc218 \uc788\uc5c8\uc2b5\ub2c8\ub2e4. \uc774 \uc218\uc815\uc73c\ub85c \uadf8 \ubb38\uc81c\uac00 \uc0dd\uae30\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -5080,6 +5102,8 @@ public final class L10nTranslations {
                 "\ud53c\ub4dc\uc758 \ub3d9\uc601\uc0c1");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\ud53c\ub4dc\uc758 \ub3d9\uc601\uc0c1\uc774 \uc2a4\ud06c\ub864\ud560 \ub54c \uc790\ub3d9\uc73c\ub85c \uc7ac\uc0dd\ub418\uc9c0 \uc54a\uace0 \ud0ed\ud560 \ub54c\uae4c\uc9c0 \uae30\ub2e4\ub9bd\ub2c8\ub2e4.");
+        table.put("Videos stop at the end instead of starting over.",
+                "\ub3d9\uc601\uc0c1\uc774 \ucc98\uc74c\ubd80\ud130 \ub2e4\uc2dc \uc7ac\uc0dd\ub418\uc9c0 \uc54a\uace0 \ub05d\uc5d0\uc11c \uba48\ucda5\ub2c8\ub2e4.");
         table.put("What to do and how to appeal",
                 "\ud574\uc57c \ud560 \uc77c\uacfc \uc774\uc758 \uc81c\uae30 \ubc29\ubc95");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -5123,7 +5147,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildPt_rBR() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillPt_rBR0(table);
         fillPt_rBR1(table);
         fillPt_rBR2(table);
@@ -5586,6 +5610,8 @@ public final class L10nTranslations {
                 "Ao escolher duas ou mais pessoas no menu de compartilhamento, s\u00f3 aparece Enviar separadamente, sem Criar grupo. Voc\u00ea ainda pode criar um grupo nas suas mensagens.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Imagem: %1$s, %2$s e depois %3$s");
+        table.put("Play videos once",
+                "Reproduzir v\u00eddeos uma vez");
         table.put("Posts",
                 "Publica\u00e7\u00f5es");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -5622,11 +5648,11 @@ public final class L10nTranslations {
                 "Reinicie o Threads para aplicar esta altera\u00e7\u00e3o");
         table.put("Restore diagnostic data",
                 "Restaurar dados de diagn\u00f3stico");
-        table.put("Resume",
-                "Retomar");
     }
 
     private static void fillPt_rBR4(Map<String, String> table) {
+        table.put("Resume",
+                "Retomar");
         table.put("Retry",
                 "Tentar novamente");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -5745,11 +5771,11 @@ public final class L10nTranslations {
                 "O que continua ativo na pausa");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Fica ligado porque \u00e9 o \u00fanico caminho que resta para estas configura\u00e7\u00f5es.");
-        table.put("Stop analytics uploads",
-                "Parar o envio de dados de an\u00e1lise");
     }
 
     private static void fillPt_rBR5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Parar o envio de dados de an\u00e1lise");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "Impede que a maioria dos relat\u00f3rios de uso chegue \u00e0 Meta. Alguns ainda podem passar. Desligue para envi\u00e1-los como antes.");
         table.put("Suggested accounts in your feed",
@@ -5868,11 +5894,11 @@ public final class L10nTranslations {
                 "O Threads n\u00e3o fica sabendo quando voc\u00ea faz uma captura de tela, ent\u00e3o n\u00e3o pode registr\u00e1-la nem reagir a ela.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "No Android 9, o Threads precisa da permiss\u00e3o de Armazenamento para salvar. Ative-a nas informa\u00e7\u00f5es do app Threads, em Permiss\u00f5es, e salve de novo.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "O Threads v\u00ea seu chip e sua rede como da regi\u00e3o escolhida abaixo. A Meta ainda pode se basear na sua conex\u00e3o e na sua conta. Reinicie o Threads para ver a mudan\u00e7a.");
     }
 
     private static void fillPt_rBR6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "O Threads v\u00ea seu chip e sua rede como da regi\u00e3o escolhida abaixo. A Meta ainda pode se basear na sua conex\u00e3o e na sua conta. Reinicie o Threads para ver a mudan\u00e7a.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "O jeito antigo do Threads de se registrar para notifica\u00e7\u00f5es podia travar no Android 12 e vers\u00f5es mais novas. Esta corre\u00e7\u00e3o evita isso.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -5917,6 +5943,8 @@ public final class L10nTranslations {
                 "V\u00eddeos do seu feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Os v\u00eddeos do seu feed esperam um toque em vez de come\u00e7ar a tocar enquanto voc\u00ea rola a tela.");
+        table.put("Videos stop at the end instead of starting over.",
+                "Os v\u00eddeos param no fim em vez de recome\u00e7ar.");
         table.put("What to do and how to appeal",
                 "O que fazer e como recorrer");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -5960,7 +5988,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildRu() {
-        Map<String, String> table = new HashMap<>(824);
+        Map<String, String> table = new HashMap<>(828);
         fillRu0(table);
         fillRu1(table);
         fillRu2(table);
@@ -6439,6 +6467,8 @@ public final class L10nTranslations {
                 "\u0415\u0441\u043b\u0438 \u0432\u044b\u0431\u0440\u0430\u0442\u044c \u0434\u0432\u0443\u0445 \u0438\u043b\u0438 \u0431\u043e\u043b\u044c\u0448\u0435 \u0447\u0435\u043b\u043e\u0432\u0435\u043a \u0432 \u043c\u0435\u043d\u044e \u00ab\u041f\u043e\u0434\u0435\u043b\u0438\u0442\u044c\u0441\u044f\u00bb, \u043e\u0441\u0442\u0430\u043d\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u00ab\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u043f\u043e \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u0438\u00bb, \u0431\u0435\u0437 \u00ab\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0433\u0440\u0443\u043f\u043f\u0443\u00bb. \u0413\u0440\u0443\u043f\u043f\u0443 \u043f\u043e-\u043f\u0440\u0435\u0436\u043d\u0435\u043c\u0443 \u043c\u043e\u0436\u043d\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0432 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u0445.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\u041a\u0430\u0440\u0442\u0438\u043d\u043a\u0430: %1$s, %2$s, \u0437\u0430\u0442\u0435\u043c %3$s");
+        table.put("Play videos once",
+                "\u0412\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u044c \u0432\u0438\u0434\u0435\u043e \u043e\u0434\u0438\u043d \u0440\u0430\u0437");
         table.put("Posts",
                 "\u041f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -6459,11 +6489,11 @@ public final class L10nTranslations {
                 "\u0423\u0434\u0430\u043b\u044f\u0442\u044c \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0438\u0437 \u0441\u0441\u044b\u043b\u043e\u043a \u0434\u043b\u044f \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438");
         table.put("Removes the cards that suggest accounts to follow, in your feed and on profiles. Normal posts and reposts stay.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438 \u0441 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0430\u0446\u0438\u044f\u043c\u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u0432 \u043b\u0435\u043d\u0442\u0435 \u0438 \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u044f\u0445. \u041e\u0431\u044b\u0447\u043d\u044b\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438 \u0438 \u0440\u0435\u043f\u043e\u0441\u0442\u044b \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f.");
-        table.put("Reopen the post and save again.",
-                "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.");
     }
 
     private static void fillRu4(Map<String, String> table) {
+        table.put("Reopen the post and save again.",
+                "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.");
         table.put("Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.",
                 "\u041e\u0442\u0432\u0435\u0442\u044b, \u0441\u043e\u0432\u043f\u0430\u0434\u0430\u044e\u0449\u0438\u0435 \u0441 \u0448\u0430\u0431\u043b\u043e\u043d\u0430\u043c\u0438 \u043d\u0438\u0436\u0435, \u0443\u0431\u0438\u0440\u0430\u044e\u0442\u0441\u044f \u0438\u0437 \u043e\u0442\u0432\u0435\u0442\u043e\u0432 \u043a \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u0441\u043f\u0430\u043c \u043d\u0435 \u043f\u043e\u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f. \u041e\u0442\u0432\u0435\u0442 \u0438 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u043d\u044b\u0435 \u043f\u043e\u0434 \u043d\u0438\u043c \u043e\u0442\u0432\u0435\u0442\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u044e\u0442\u0441\u044f \u0438 \u0443\u0431\u0438\u0440\u0430\u044e\u0442\u0441\u044f \u0432\u043c\u0435\u0441\u0442\u0435. \u041e\u0431\u044b\u0447\u043d\u044b\u0435 \u043e\u0442\u0432\u0435\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442 \u0441\u0432\u043e\u0439 \u043f\u043e\u0440\u044f\u0434\u043e\u043a.");
         table.put("Replies with a web link are left out, whatever the patterns say. Add a bare site name such as shopee.vn as a pattern.",
@@ -6582,11 +6612,11 @@ public final class L10nTranslations {
                 "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c \u0434\u0430\u0442\u0443 \u0438 \u0432\u0440\u0435\u043c\u044f");
         table.put("Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.",
                 "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u0442\u0435\u043a\u0441\u0442 Threads \u0448\u0440\u0438\u0444\u0442\u043e\u043c \u0438\u0437 \u0444\u0430\u0439\u043b\u0430, \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u043e\u0433\u043e \u043d\u0438\u0436\u0435. \u0417\u043d\u0430\u0447\u043a\u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442 \u0441\u0432\u043e\u0439 \u0448\u0440\u0438\u0444\u0442. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
-        table.put("Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.",
-                "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u043b\u043e\u0433\u043e\u0442\u0438\u043f HushThreads \u0432\u0432\u0435\u0440\u0445\u0443 \u043b\u0435\u043d\u0442\u044b \u0432\u043c\u0435\u0441\u0442\u043e \u043b\u043e\u0433\u043e\u0442\u0438\u043f\u0430 Threads. \u041e\u043d \u043d\u0435 \u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044f \u043f\u0440\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0438 \u043b\u0435\u043d\u0442\u044b. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
     }
 
     private static void fillRu5(Map<String, String> table) {
+        table.put("Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.",
+                "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u043b\u043e\u0433\u043e\u0442\u0438\u043f HushThreads \u0432\u0432\u0435\u0440\u0445\u0443 \u043b\u0435\u043d\u0442\u044b \u0432\u043c\u0435\u0441\u0442\u043e \u043b\u043e\u0433\u043e\u0442\u0438\u043f\u0430 Threads. \u041e\u043d \u043d\u0435 \u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044f \u043f\u0440\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0438 \u043b\u0435\u043d\u0442\u044b. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
         table.put("Smallest",
                 "\u041c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u0440\u0430\u0437\u043c\u0435\u0440");
         table.put("Some Threads screens check who signed the app and fail on a patched one. This fix makes them open again.",
@@ -6705,11 +6735,11 @@ public final class L10nTranslations {
                 "\u042d\u0442\u0430 \u0441\u0431\u043e\u0440\u043a\u0430 \u043d\u0435 \u0437\u0430\u043f\u0438\u0441\u0430\u043b\u0430, \u043a\u0430\u043a\u0438\u0435 \u0442\u0438\u043f\u044b \u043e\u0442\u0447\u0435\u0442\u043e\u0432 \u043e\u043d\u0430 \u043e\u0445\u0432\u0430\u0442\u044b\u0432\u0430\u0435\u0442. \u041f\u0440\u043e\u043f\u0430\u0442\u0447\u0438\u0442\u0435 \u0437\u0430\u043d\u043e\u0432\u043e, \u0447\u0442\u043e\u0431\u044b \u0438\u0445 \u0443\u0432\u0438\u0434\u0435\u0442\u044c.");
         table.put("This copy installs beside Threads as an app of its own, with its own sign-in.",
                 "\u042d\u0442\u0430 \u043a\u043e\u043f\u0438\u044f \u0443\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u0440\u044f\u0434\u043e\u043c \u0441 Threads \u043a\u0430\u043a \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e\u0435 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0441\u043e \u0441\u0432\u043e\u0438\u043c \u0432\u0445\u043e\u0434\u043e\u043c \u0432 \u0430\u043a\u043a\u0430\u0443\u043d\u0442.");
-        table.put("This page is already at its defaults.",
-                "\u041d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435 \u0443\u0436\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \u043f\u043e \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044e.");
     }
 
     private static void fillRu6(Map<String, String> table) {
+        table.put("This page is already at its defaults.",
+                "\u041d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435 \u0443\u0436\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \u043f\u043e \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044e.");
         table.put("This page is back to its defaults.",
                 "\u041d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435 \u0441\u043d\u043e\u0432\u0430 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \u043f\u043e \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044e.");
         table.put("This phone has no file picker, so there's no way to choose a file here.",
@@ -6774,6 +6804,8 @@ public final class L10nTranslations {
                 "\u0412\u0438\u0434\u0435\u043e \u0432 \u043b\u0435\u043d\u0442\u0435");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\u0412\u0438\u0434\u0435\u043e \u0432 \u043b\u0435\u043d\u0442\u0435 \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u044e\u0442\u0441\u044f \u043f\u043e \u043d\u0430\u0436\u0430\u0442\u0438\u044e, \u0430 \u043d\u0435 \u043f\u0440\u0438 \u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0435.");
+        table.put("Videos stop at the end instead of starting over.",
+                "\u0412\u0438\u0434\u0435\u043e \u043e\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u0432 \u043a\u043e\u043d\u0446\u0435, \u0430 \u043d\u0435 \u043d\u0430\u0447\u0438\u043d\u0430\u0435\u0442\u0441\u044f \u0437\u0430\u043d\u043e\u0432\u043e.");
         table.put("What to do and how to appeal",
                 "\u0427\u0442\u043e \u0434\u0435\u043b\u0430\u0442\u044c \u0438 \u043a\u0430\u043a \u043f\u043e\u0434\u0430\u0442\u044c \u0430\u043f\u0435\u043b\u043b\u044f\u0446\u0438\u044e");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -6817,7 +6849,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildTr() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillTr0(table);
         fillTr1(table);
         fillTr2(table);
@@ -7280,6 +7312,8 @@ public final class L10nTranslations {
                 "Payla\u015f\u0131m sayfas\u0131nda iki veya daha fazla ki\u015fi se\u00e7ti\u011finde yaln\u0131zca Ayr\u0131 olarak g\u00f6nder \u00e7\u0131kar, Grup olu\u015ftur \u00e7\u0131kmaz. Mesajlar\u0131ndan yine grup ba\u015flatabilirsin.");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Resim: %1$s, %2$s, sonra %3$s");
+        table.put("Play videos once",
+                "Videolar\u0131 bir kez oynat");
         table.put("Posts",
                 "G\u00f6nderiler");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -7316,11 +7350,11 @@ public final class L10nTranslations {
                 "Bu de\u011fi\u015fikli\u011fi uygulamak i\u00e7in Threads'i yeniden ba\u015flat");
         table.put("Restore diagnostic data",
                 "Tan\u0131lama verilerini geri y\u00fckle");
-        table.put("Resume",
-                "Devam et");
     }
 
     private static void fillTr4(Map<String, String> table) {
+        table.put("Resume",
+                "Devam et");
         table.put("Retry",
                 "Yeniden dene");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -7439,11 +7473,11 @@ public final class L10nTranslations {
                 "Duraklat\u0131lsa da devrede kal\u0131r");
         table.put("Stays on, since it's the only way left into these settings.",
                 "Bu ayarlara a\u00e7\u0131lan son yol oldu\u011fu i\u00e7in a\u00e7\u0131k kal\u0131r.");
-        table.put("Stop analytics uploads",
-                "Analiz y\u00fcklemelerini durdur");
     }
 
     private static void fillTr5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "Analiz y\u00fcklemelerini durdur");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "Kullan\u0131m raporlar\u0131n\u0131n \u00e7o\u011funun Meta'ya ula\u015fmas\u0131n\u0131 engeller. Baz\u0131lar\u0131 yine de ge\u00e7ebilir. Eskisi gibi g\u00f6ndermek i\u00e7in kapat.");
         table.put("Suggested accounts in your feed",
@@ -7562,11 +7596,11 @@ public final class L10nTranslations {
                 "Ekran g\u00f6r\u00fcnt\u00fcs\u00fc ald\u0131\u011f\u0131nda Threads'e haber verilmez, bu y\u00fczden onu kaydedemez ya da ona tepki veremez.");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Android 9'da Threads'in kaydetmek i\u00e7in Depolama iznine ihtiyac\u0131 var. Threads'in uygulama bilgilerinde \u0130zinler b\u00f6l\u00fcm\u00fcnden bu izni a\u00e7, sonra tekrar kaydet.");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads, SIM'ini ve a\u011f\u0131n\u0131 a\u015fa\u011f\u0131da se\u00e7ilen b\u00f6lgeye aitmi\u015f gibi g\u00f6r\u00fcr. Meta yine de ba\u011flant\u0131na ve hesab\u0131na bakabilir. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
     }
 
     private static void fillTr6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads, SIM'ini ve a\u011f\u0131n\u0131 a\u015fa\u011f\u0131da se\u00e7ilen b\u00f6lgeye aitmi\u015f gibi g\u00f6r\u00fcr. Meta yine de ba\u011flant\u0131na ve hesab\u0131na bakabilir. De\u011fi\u015fikli\u011fi g\u00f6rmek i\u00e7in Threads'i yeniden ba\u015flat.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Threads'in bildirimlere kaydolurken kulland\u0131\u011f\u0131 eski yol Android 12 ve sonras\u0131nda \u00e7\u00f6kmeye yol a\u00e7abiliyordu. Bu d\u00fczeltme bunu \u00f6nler.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -7611,6 +7645,8 @@ public final class L10nTranslations {
                 "Ak\u0131\u015ftaki videolar");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Ak\u0131\u015ftaki videolar, kayd\u0131r\u0131rken kendili\u011finden oynamak yerine dokunman\u0131 bekler.");
+        table.put("Videos stop at the end instead of starting over.",
+                "Videolar ba\u015ftan ba\u015flamak yerine sonunda durur.");
         table.put("What to do and how to appeal",
                 "Ne yapmal\u0131 ve nas\u0131l itiraz edilir");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
@@ -7654,7 +7690,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildZh_rTW() {
-        Map<String, String> table = new HashMap<>(804);
+        Map<String, String> table = new HashMap<>(808);
         fillZh_rTW0(table);
         fillZh_rTW1(table);
         fillZh_rTW2(table);
@@ -8117,6 +8153,8 @@ public final class L10nTranslations {
                 "\u5728\u5206\u4eab\u9762\u677f\u9078\u53d6\u5169\u4eba\u4ee5\u4e0a\u6642\uff0c\u53ea\u6703\u986f\u793a\u300c\u500b\u5225\u767c\u9001\u300d\uff0c\u4e0d\u6703\u51fa\u73fe\u300c\u5efa\u7acb\u7fa4\u7d44\u300d\u3002\u4f60\u4ecd\u7136\u53ef\u4ee5\u5f9e\u8a0a\u606f\u4e2d\u5efa\u7acb\u7fa4\u7d44\u3002");
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\u5716\u7247\uff1a%1$s\uff0c%2$s\uff0c\u7136\u5f8c %3$s");
+        table.put("Play videos once",
+                "\u5f71\u7247\u53ea\u64ad\u653e\u4e00\u6b21");
         table.put("Posts",
                 "\u8cbc\u6587");
         table.put("Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format.",
@@ -8153,11 +8191,11 @@ public final class L10nTranslations {
                 "\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u5957\u7528\u6b64\u8b8a\u66f4");
         table.put("Restore diagnostic data",
                 "\u9084\u539f\u8a3a\u65b7\u8cc7\u6599");
-        table.put("Resume",
-                "\u7e7c\u7e8c");
     }
 
     private static void fillZh_rTW4(Map<String, String> table) {
+        table.put("Resume",
+                "\u7e7c\u7e8c");
         table.put("Retry",
                 "\u91cd\u8a66");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
@@ -8276,11 +8314,11 @@ public final class L10nTranslations {
                 "\u66ab\u505c\u6642\u4ecd\u4fdd\u7559");
         table.put("Stays on, since it's the only way left into these settings.",
                 "\u56e0\u70ba\u9019\u662f\u9032\u5165\u9019\u4e9b\u8a2d\u5b9a\u50c5\u5269\u7684\u65b9\u5f0f\uff0c\u6240\u4ee5\u6703\u4fdd\u6301\u958b\u555f\u3002");
-        table.put("Stop analytics uploads",
-                "\u505c\u6b62\u4e0a\u50b3\u5206\u6790\u8cc7\u6599");
     }
 
     private static void fillZh_rTW5(Map<String, String> table) {
+        table.put("Stop analytics uploads",
+                "\u505c\u6b62\u4e0a\u50b3\u5206\u6790\u8cc7\u6599");
         table.put("Stops most usage reports from reaching Meta. Some may still get through. Turn this off to send them as before.",
                 "\u963b\u6b62\u5927\u90e8\u5206\u4f7f\u7528\u5831\u544a\u50b3\u9001\u81f3 Meta\uff0c\u4f46\u4ecd\u53ef\u80fd\u6709\u5c11\u90e8\u5206\u9001\u51fa\u3002\u95dc\u9589\u6b64\u9078\u9805\u5373\u53ef\u6062\u5fa9\u50b3\u9001\u3002");
         table.put("Suggested accounts in your feed",
@@ -8399,11 +8437,11 @@ public final class L10nTranslations {
                 "\u622a\u5716\u6642\u4e0d\u6703\u901a\u77e5 Threads\uff0c\u56e0\u6b64\u5b83\u7121\u6cd5\u8a18\u9304\u6216\u56de\u61c9\u622a\u5716\u3002");
         table.put("Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "Android 9 \u4e0a\u7684 Threads \u9700\u8981\u300c\u5132\u5b58\u7a7a\u9593\u300d\u6b0a\u9650\u624d\u80fd\u5132\u5b58\u3002\u8acb\u5728 Threads \u7684\u300c\u61c9\u7528\u7a0b\u5f0f\u8cc7\u8a0a\u300d\uff1e\u300c\u6b0a\u9650\u300d\u4e2d\u958b\u555f\uff0c\u518d\u6b21\u5132\u5b58\u3002");
-        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
-                "Threads \u6703\u628a\u4f60\u7684 SIM \u5361\u548c\u7db2\u8def\u8996\u70ba\u4e0b\u65b9\u6240\u9078\u7684\u5730\u5340\u3002Meta \u4ecd\u53ef\u80fd\u4f9d\u4f60\u7684\u9023\u7dda\u548c\u5e33\u865f\u5224\u65b7\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
     }
 
     private static void fillZh_rTW6(Map<String, String> table) {
+        table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
+                "Threads \u6703\u628a\u4f60\u7684 SIM \u5361\u548c\u7db2\u8def\u8996\u70ba\u4e0b\u65b9\u6240\u9078\u7684\u5730\u5340\u3002Meta \u4ecd\u53ef\u80fd\u4f9d\u4f60\u7684\u9023\u7dda\u548c\u5e33\u865f\u5224\u65b7\u3002\u91cd\u65b0\u555f\u52d5 Threads \u4ee5\u67e5\u770b\u8b8a\u66f4\u3002");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "Threads \u8f03\u820a\u7684\u901a\u77e5\u8a3b\u518a\u65b9\u5f0f\u5728 Android 12 \u4ee5\u4e0a\u7248\u672c\u53ef\u80fd\u6703\u7576\u6a5f\u3002\u6b64\u4fee\u6b63\u53ef\u9632\u6b62\u7576\u6a5f\u3002");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
@@ -8448,6 +8486,8 @@ public final class L10nTranslations {
                 "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u5f71\u7247");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u5f71\u7247\u6703\u7b49\u5f85\u4f60\u8f15\u89f8\uff0c\u4e0d\u6703\u5728\u6372\u52d5\u6642\u81ea\u52d5\u64ad\u653e\u3002");
+        table.put("Videos stop at the end instead of starting over.",
+                "\u5f71\u7247\u64ad\u5b8c\u6703\u505c\u5728\u7d50\u5c3e\uff0c\u4e0d\u6703\u91cd\u65b0\u958b\u59cb\u64ad\u653e\u3002");
         table.put("What to do and how to appeal",
                 "\u8a72\u600e\u9ebc\u505a\u53ca\u5982\u4f55\u7533\u8a34");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",

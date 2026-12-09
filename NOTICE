@@ -55,6 +55,9 @@ full size view. None of its code is used.
 Fix notification setup crash follows Reseam's Fix push registration crash,
 which found that Threads' old notification sign-up makes its PendingIntent
 with no mutability flag. None of Reseam's code is used.
+Disable video looping is forked from KazeXor's patch of the same name in
+Threads X0R, which found the video player's setLooping and asks about it
+first thing.
 
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads
@@ -68,6 +71,7 @@ with no mutability flag. None of Reseam's code is used.
   morphe-patches (zeldrisho)  https://github.com/zeldrisho/morphe-patches
   ThreadsHideAds (MrxSiN)     https://github.com/MrxSiN/ThreadsHideAds
   NexAlloy-XES (gnadgnaoh)    https://github.com/gnadgnaoh/SexAlloy
+  KazeXor Patches             https://github.com/k4z3x0r/kazexor-patches
   Reseam patches              https://github.com/Reseam/patches
   tiktok-patches-for-morphe   https://github.com/icysymmetra/tiktok-patches-for-morphe
   De-Vanced                   https://github.com/RookieEnough/De-Vanced
@@ -77,9 +81,9 @@ with no mutability flag. None of Reseam's code is used.
 
 Hushfacebook, HushGram, HushPinterest, NikolaJyun's HushThreads fork,
 Andrew Liang's patches, FroggoMorphePatches, zeldrisho's patches, MrxSiN's
-ThreadsHideAds and De-Vanced are licensed under the GNU General Public
-License v3.0. Reseam's patches are under the GNU Affero General Public
-License v3.0.
+ThreadsHideAds, KazeXor's patches and De-Vanced are licensed under the GNU
+General Public License v3.0. Reseam's patches are under the GNU Affero
+General Public License v3.0.
 Files that came from another project keep a "Forked from" line naming it and
 the commit they came from, and provenance.json records every rule.
 

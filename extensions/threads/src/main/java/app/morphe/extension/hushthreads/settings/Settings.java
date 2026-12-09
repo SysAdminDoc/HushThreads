@@ -80,6 +80,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_disable_video_autoplay", FALSE);
 
     /**
+     * Videos play once: a video that reaches its end stops there instead of starting over
+     * ({@link app.morphe.extension.hushthreads.feed.VideoLooping}).
+     */
+    public static final BooleanSetting DISABLE_VIDEO_LOOPING =
+            new BooleanSetting("hushthreads_disable_video_looping", FALSE);
+
+    /**
      * Photos load at the largest size the server sent instead of the one closest to the screen's
      * width ({@link app.morphe.extension.hushthreads.feed.ImageQuality}).
      */

@@ -49,6 +49,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_SUGGESTED_THREADS, (p, on) -> insertInFeed(p, on, Sketches::suggestedThreads));
         put(sketches, Settings.HIDE_INTEREST_PROMPTS, (p, on) -> insertInFeed(p, on, Sketches::interests));
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
+        put(sketches, Settings.DISABLE_VIDEO_LOOPING, Sketches::looping);
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
         put(sketches, Settings.FILTER_COMMENTS, (p, on) -> replies(p, on, false));
         put(sketches, Settings.HIDE_COMMENT_LINKS, (p, on) -> replies(p, on, true));
@@ -171,6 +172,29 @@ final class Sketches {
         } else {
             p.box(0.27f, 0.54f, 0.62f, 0.012f, 0.01f, p.palette.quiet);
             p.box(0.27f, 0.54f, 0.36f, 0.012f, 0.01f, accent);
+        }
+        p.post(0.62f, 4, quiet);
+        tabs(p, -1, 0);
+    }
+
+    /**
+     * A feed video at its end. Off, it circles back to the start: a loop over the picture and the
+     * bar running again from the left. On, it rests on its last frame with the bar full.
+     */
+    private static void looping(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        top(p, quiet);
+        p.dot(0.12f, 0.145f, 0.06f, quiet);
+        p.text(0.24f, 0.125f, 0.3f, quiet);
+        p.box(0.24f, 0.17f, 0.68f, 0.4f, 0.05f, p.palette.quieter);
+        int accent = p.palette.changed;
+        p.box(0.27f, 0.54f, 0.62f, 0.012f, 0.01f, quiet);
+        if (on) {
+            p.box(0.27f, 0.54f, 0.62f, 0.012f, 0.01f, p.palette.mid);
+        } else {
+            p.ring(0.58f, 0.37f, 0.08f, accent);
+            p.dot(0.66f, 0.37f, 0.025f, accent);
+            p.box(0.27f, 0.54f, 0.1f, 0.012f, 0.01f, accent);
         }
         p.post(0.62f, 4, quiet);
         tabs(p, -1, 0);

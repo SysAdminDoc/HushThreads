@@ -82,6 +82,7 @@ body:
         - Disable screenshot detection
         - Disable swipe to Search
         - Disable video autoplay
+        - Disable video looping
         - Don't save recent searches
         - Filter comments
         - Fix notification setup crash

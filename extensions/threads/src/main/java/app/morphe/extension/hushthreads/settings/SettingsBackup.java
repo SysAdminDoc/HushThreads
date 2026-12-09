@@ -81,6 +81,7 @@ public final class SettingsBackup {
             Settings.BLOCK_RETURN_REFRESH,
             Settings.RETURN_REFRESH_NO_LIMIT,
             Settings.DISABLE_VIDEO_AUTOPLAY,
+            Settings.DISABLE_VIDEO_LOOPING,
             Settings.MAX_IMAGE_QUALITY,
             Settings.DISABLE_SWIPE_TO_SEARCH,
             Settings.SANITIZE_SHARING_LINKS,

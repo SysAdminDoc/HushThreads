@@ -85,6 +85,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_SUGGESTED_USERS, "Hide suggested users");
         ROW_TITLES.put(PatchFamily.RETURN_REFRESH, "Keep feed position on return");
         ROW_TITLES.put(PatchFamily.VIDEO_AUTOPLAY, "Tap to play videos");
+        ROW_TITLES.put(PatchFamily.VIDEO_LOOPING, "Play videos once");
         ROW_TITLES.put(PatchFamily.MAX_IMAGE_QUALITY, "Full size photos");
         ROW_TITLES.put(PatchFamily.SWIPE_TO_SEARCH, "No swipe into Search");
         ROW_TITLES.put(PatchFamily.SANITIZE_SHARING_LINKS, "Remove tracking from shared links");
@@ -218,6 +219,7 @@ public class HushThreadsPreferenceFragmentTest {
                 if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                         || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
+                        || build.contains(PatchFamily.VIDEO_LOOPING)
                         || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
                     expected.add("Feed");
                 }
@@ -288,6 +290,9 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Tap to play videos", String.valueOf(page.findPreference(Settings.DISABLE_VIDEO_AUTOPLAY.key).getTitle()));
             assertEquals("Videos in your feed wait for a tap instead of playing as you scroll.",
                     String.valueOf(page.findPreference(Settings.DISABLE_VIDEO_AUTOPLAY.key).getSummary()));
+            assertEquals("Play videos once", String.valueOf(page.findPreference(Settings.DISABLE_VIDEO_LOOPING.key).getTitle()));
+            assertEquals("Videos stop at the end instead of starting over.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_VIDEO_LOOPING.key).getSummary()));
             assertEquals("Full size photos", String.valueOf(page.findPreference(Settings.MAX_IMAGE_QUALITY.key).getTitle()));
             assertEquals("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                     String.valueOf(page.findPreference(Settings.MAX_IMAGE_QUALITY.key).getSummary()));
@@ -416,8 +421,9 @@ public class HushThreadsPreferenceFragmentTest {
             // do Hide the Instagram button, Hide the Create group button, Hide the Activity badge,
             // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
-            // buttons and Don't save recent searches, which came after.
+            // buttons and Don't save recent searches, which came after, and Play videos once.
             for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
+                    Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.SPOOF_SIM_REGION,
                     Settings.DONT_SAVE_RECENT_SEARCHES,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,

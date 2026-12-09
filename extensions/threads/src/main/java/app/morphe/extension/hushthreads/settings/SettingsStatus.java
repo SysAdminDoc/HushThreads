@@ -41,6 +41,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean disableVideoLooping() {
+        return false;
+    }
+
     public static boolean maxImageQuality() {
         return false;
     }

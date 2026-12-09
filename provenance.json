@@ -914,6 +914,18 @@
       ],
       "license": "GPL-3.0-only",
       "changes": "Fix notification setup crash: the one PendingIntent.getBroadcast call in Threads' legacy Firebase push sign-up, found by the placeholder package its Intent is aimed at, sent to a stand-in that adds FLAG_IMMUTABLE and makes the same call. The idea is Reseam/patches' Fix push registration crash (AGPL-3.0). No code from it is used."
+    },
+    {
+      "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/feed/VideoLooping.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/feed/looping/DisableVideoLoopingPatch.kt"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/k4z3x0r/kazexor-patches",
+      "commit": "ffe474f064a020dca3267d448805b3d9e64f50ed",
+      "via": [],
+      "license": "GPL-3.0",
+      "changes": "Disable video looping, renamed for HushThreads: the video player's setLooping found by its two trace strings and its shape instead of a fingerprint, each answer counted for the diagnostic report, Pause and safe mode hand looping back to Threads, and the MediaPlayer reroute left out, since none of Threads' MediaPlayer loops plays a post's video."
     }
   ]
 }

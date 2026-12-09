@@ -47,6 +47,8 @@ public enum PatchFamily {
             Settings.BLOCK_RETURN_REFRESH, Settings.RETURN_REFRESH_NO_LIMIT),
     VIDEO_AUTOPLAY(FamilyNames.VIDEO_AUTOPLAY, "disableVideoAutoplay", null,
             Settings.DISABLE_VIDEO_AUTOPLAY),
+    VIDEO_LOOPING(FamilyNames.VIDEO_LOOPING, "disableVideoLooping", null,
+            Settings.DISABLE_VIDEO_LOOPING),
     MAX_IMAGE_QUALITY(FamilyNames.MAX_IMAGE_QUALITY, "maxImageQuality", null,
             Settings.MAX_IMAGE_QUALITY),
     SWIPE_TO_SEARCH(FamilyNames.SWIPE_TO_SEARCH, "disableSwipeToSearch", null,

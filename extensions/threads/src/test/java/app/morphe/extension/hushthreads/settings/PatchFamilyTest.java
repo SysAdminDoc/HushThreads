@@ -147,13 +147,13 @@ public class PatchFamilyTest {
     /**
      * The patches that joined the default selection from the opt-in list start with every switch
      * off, so a build patched with the defaults acts as Threads does until a switch is turned on.
-     * Spoof SIM region, HushThreads header logo, Custom font and Don't save recent searches were
-     * never opt-in, and start off for the same reason.
+     * Spoof SIM region, HushThreads header logo, Custom font, Don't save recent searches and Disable
+     * video looping were never opt-in, and start off for the same reason.
      */
     @Test
     public void thePatchesThatJoinedTheDefaultSelectionStartWithEverySwitchOff() {
         Set<PatchFamily> joined = EnumSet.of(PatchFamily.RETURN_REFRESH, PatchFamily.VIDEO_AUTOPLAY,
-                PatchFamily.MAX_IMAGE_QUALITY, PatchFamily.SCREENSHOT_DETECTION, PatchFamily.SPOOF_SIM_REGION,
+                PatchFamily.VIDEO_LOOPING, PatchFamily.MAX_IMAGE_QUALITY, PatchFamily.SCREENSHOT_DETECTION, PatchFamily.SPOOF_SIM_REGION,
                 PatchFamily.DONT_SAVE_RECENT_SEARCHES,
                 PatchFamily.PURE_BLACK, PatchFamily.HEADER_LOGO, PatchFamily.CUSTOM_FONT);
         for (PatchFamily family : joined) {
@@ -257,11 +257,11 @@ public class PatchFamilyTest {
                 "Hide ads: on (hushthreads_hide_ads=on)",
                 "Sanitize sharing links: disabled by its switch (hushthreads_sanitize_sharing_links=off)",
                 "Remove the advertising ID: no switch, stays in while paused: the removed advertising ID permission",
-                "not in this build: Hide suggested users, Hide interest prompts, Block background-return feed refresh, Disable video autoplay, Max image quality, Disable swipe to Search, Open links in browser, "
+                "not in this build: Hide suggested users, Hide interest prompts, Block background-return feed refresh, Disable video autoplay, Disable video looping, Max image quality, Disable swipe to Search, Open links in browser, "
                         + "Disable analytics, Disable screenshot detection, Spoof SIM region, Don't save recent searches, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, Hide the Create group button, Hide the Activity badge, Floating tab bar, Hide ghost post bubbles, Hide post buttons, Full size profile pictures, Show exact post times, Filter comments, Restore screens on re-signed builds, Fix notification setup crash, Change version code, Remove share targets, Trust user-added certificates, "
                         + "Change package name, Change app name, Custom launcher icon",
                 "left out of Manager's default selection: Hide suggested users, Hide interest prompts, Block background-return feed refresh, "
-                        + "Disable video autoplay, Max image quality, Disable swipe to Search, Open links in browser, Disable analytics, Disable "
+                        + "Disable video autoplay, Disable video looping, Max image quality, Disable swipe to Search, Open links in browser, Disable analytics, Disable "
                         + "screenshot detection, Spoof SIM region, Don't save recent searches, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, "
                         + "Hide the Create group button, Hide the Activity badge, Floating tab bar, Hide ghost post bubbles, Hide post buttons, Full size profile pictures, Show exact post times, Filter comments, Restore screens on re-signed builds, "
                         + "Fix notification setup crash"),

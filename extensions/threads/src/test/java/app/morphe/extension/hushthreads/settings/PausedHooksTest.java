@@ -45,6 +45,7 @@ import app.morphe.extension.hushthreads.feed.PostTime;
 import app.morphe.extension.hushthreads.feed.ReturnRefresh;
 import app.morphe.extension.hushthreads.feed.SwipeToSearch;
 import app.morphe.extension.hushthreads.feed.VideoAutoplay;
+import app.morphe.extension.hushthreads.feed.VideoLooping;
 import app.morphe.extension.hushthreads.misc.Analytics;
 import app.morphe.extension.hushthreads.misc.ExternalBrowser;
 import app.morphe.extension.hushthreads.misc.LinkCleaner;
@@ -152,6 +153,8 @@ public class PausedHooksTest {
                 }));
         // A feed video Threads would play by itself waits for a tap.
         probes.put(PatchFamily.VIDEO_AUTOPLAY, Collections.singletonList(() -> !VideoAutoplay.play(true)));
+        // A video Threads would loop stops at its end.
+        probes.put(PatchFamily.VIDEO_LOOPING, Collections.singletonList(() -> !VideoLooping.loop(true)));
         // The photo size chooser aims past the screen's width.
         probes.put(PatchFamily.MAX_IMAGE_QUALITY, Collections.singletonList(() -> ImageQuality.targetWidth(1080) != 1080));
         // A home screen Threads would build with Search a swipe away is built with the feed alone.

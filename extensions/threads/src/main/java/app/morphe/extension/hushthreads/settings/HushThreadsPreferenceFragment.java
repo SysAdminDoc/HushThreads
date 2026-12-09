@@ -320,6 +320,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                 || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
+                || build.contains(PatchFamily.VIDEO_LOOPING)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
             PreferenceCategory feed = category(screen, L10n.t("Feed"));
             if (build.contains(PatchFamily.HIDE_ADS)) feed.addPreference(toggle(context, Settings.HIDE_ADS, L10n.t("Hide ads"),
@@ -356,6 +357,10 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             if (build.contains(PatchFamily.VIDEO_AUTOPLAY)) {
                 feed.addPreference(toggle(context, Settings.DISABLE_VIDEO_AUTOPLAY, L10n.t("Tap to play videos"),
                         L10n.t("Videos in your feed wait for a tap instead of playing as you scroll.")));
+            }
+            if (build.contains(PatchFamily.VIDEO_LOOPING)) {
+                feed.addPreference(toggle(context, Settings.DISABLE_VIDEO_LOOPING, L10n.t("Play videos once"),
+                        L10n.t("Videos stop at the end instead of starting over.")));
             }
             if (build.contains(PatchFamily.MAX_IMAGE_QUALITY)) {
                 feed.addPreference(toggle(context, Settings.MAX_IMAGE_QUALITY, L10n.t("Full size photos"),
@@ -1208,7 +1213,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_INTEREST_PROMPTS) icon = SettingsIcons.HELP;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
-        else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DOWNLOAD_COMPATIBLE) icon = SettingsIcons.PLAY;
+        else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DISABLE_VIDEO_LOOPING
+                || setting == Settings.DOWNLOAD_COMPATIBLE) icon = SettingsIcons.PLAY;
         else if (setting == Settings.MAX_IMAGE_QUALITY) icon = SettingsIcons.PHOTO;
         else if (setting == Settings.DISABLE_SWIPE_TO_SEARCH) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.SANITIZE_SHARING_LINKS) icon = SettingsIcons.LINKS;

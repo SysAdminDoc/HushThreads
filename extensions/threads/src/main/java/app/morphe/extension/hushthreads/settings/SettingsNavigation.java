@@ -173,7 +173,8 @@ final class SettingsNavigation extends BaseAdapter {
                 : L10n.t("Suggested accounts in your feed"))
                 : PatchFamily.HIDE_ADS.inBuild() ? L10n.t("Sponsored posts in For you and Following")
                 : PatchFamily.RETURN_REFRESH.inBuild() ? L10n.t("Where you left off in your feed")
-                : PatchFamily.VIDEO_AUTOPLAY.inBuild() ? L10n.t("Videos in your feed")
+                : PatchFamily.VIDEO_AUTOPLAY.inBuild() || PatchFamily.VIDEO_LOOPING.inBuild()
+                ? L10n.t("Videos in your feed")
                 : L10n.t("Sponsored posts in For you and Following");
         // What Threads users change most comes first within each group.
         section("Feed", L10n.t("Feed"), feedDetail);
