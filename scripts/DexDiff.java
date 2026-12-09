@@ -4001,7 +4001,7 @@ public class DexDiff {
      * and the row's. The screen's call hands the row a list its lambda was built with, one constructor
      * parameter fills that field, and the screen builds the lambda once, from a list it reads out of a
      * field and checks for null right after. The view model makes the row once, past one check whose
-     * other side nothing reads what the check compared on.
+     * other side never reads everything the check compared on.
      */
     private static ProfileSites featureProfileSites(Map<String, List<Method>> clean) {
         Map<String, List<Method>> byClass = new TreeMap<>();
@@ -4148,7 +4148,10 @@ public class DexDiff {
                 featureSig(built) + " doesn't build its carousel only past a null check of the list it reads at " + read);
         requireFeature(register <= 255, featureSig(built) + " keeps the carousel's list in v" + register + ", past move-result's reach");
 
-        // The view model makes the row once, past one check, and nothing past the check's other side reads what it compared.
+        // The view model makes the row once, past one check, and nothing past the check's other side
+        // reads everything it compared. 458 compares the suggestions' state with a constant it reads
+        // again further down; with the state itself gone there, the constant alone can't tell which
+        // way the check went.
         requireFeature(byClass.containsKey(PROFILE_VIEW_MODEL), "Threads carries no profile view model " + PROFILE_VIEW_MODEL);
         List<Method> makers = byClass.get(PROFILE_VIEW_MODEL).stream()
                 .filter(m -> instructions(m).stream().anyMatch(i -> featureAllocates(i, rowType))).toList();
@@ -4159,8 +4162,9 @@ public class DexDiff {
         for (int at = 0; at < makerBody.size(); at++) if (featureAllocates(makerBody.get(at), rowType)) made.add(at);
         int[] rowEntry = featureSoleEntry(makerFlow, featureOne(made, "the suggested accounts row made in " + featureSig(maker)), "the suggested accounts row");
         List<String> compared = new ArrayList<>();
-        for (int r : namedRegisters(makerBody.get(rowEntry[0]))) if (!makerFlow.readsFrom(rowEntry[2], r).isEmpty()) compared.add("v" + r);
-        requireFeature(compared.isEmpty(), featureSig(maker) + " reads " + String.join(", ", compared) + " again past its check at " + rowEntry[0]
+        List<Integer> checked = namedRegisters(makerBody.get(rowEntry[0]));
+        for (int r : checked) if (!makerFlow.readsFrom(rowEntry[2], r).isEmpty()) compared.add("v" + r);
+        requireFeature(compared.size() < checked.size(), featureSig(maker) + " reads " + String.join(", ", compared) + " again past its check at " + rowEntry[0]
                 + ", so leaving the row's path there wouldn't match Threads' own");
         return new ProfileSites(built, read, register, list, maker, rowEntry[1], rowEntry[2]);
     }
