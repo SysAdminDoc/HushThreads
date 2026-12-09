@@ -107,6 +107,7 @@ public final class SettingsBackup {
             Settings.HIDE_REPOST_BUTTON,
             Settings.HIDE_SHARE_BUTTON,
             Settings.HIDE_SAVE_BUTTON,
+            Settings.HOLD_TO_REPOST,
             Settings.FILTER_COMMENTS,
             Settings.HIDE_COMMENT_LINKS,
             Settings.SAVE_MEDIA,

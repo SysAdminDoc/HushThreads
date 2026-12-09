@@ -290,6 +290,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_save_button", FALSE, true);
 
     /**
+     * Holding the repost button under a post reposts it the way the repost menu's Repost row does,
+     * instead of starting a quote ({@link app.morphe.extension.hushthreads.feed.HoldToRepost}). The
+     * hold reads it each time, so a change applies to the next hold.
+     */
+    public static final BooleanSetting HOLD_TO_REPOST =
+            new BooleanSetting("hushthreads_hold_to_repost", FALSE);
+
+    /**
      * Holding a post's text opens Threads' Copy text sheet, on an opened post too, in place of a
      * press that does nothing or Threads' word selection
      * ({@link app.morphe.extension.hushthreads.feed.CopyText}). The settings patch carries its

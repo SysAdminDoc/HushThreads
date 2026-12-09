@@ -563,6 +563,11 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                     L10n.t("Takes the save button off posts and replies, so you can't tap it by mistake. "
                         + "Restart Threads to see the change.")));
         }
+        if (build.contains(PatchFamily.HOLD_TO_REPOST)) {
+            posts.addPreference(toggle(context, Settings.HOLD_TO_REPOST, L10n.t("Hold to repost"),
+                    L10n.t("Holding the repost button reposts right away instead of starting a quote. "
+                        + "Tapping it works as before.")));
+        }
 
         // In every build: Android checks Threads' links against Meta's signing key, which no
         // re-signed build has, whatever its patches.
@@ -1249,6 +1254,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_REPOST_BUTTON) icon = SettingsIcons.UPDATES;
         else if (setting == Settings.HIDE_SHARE_BUTTON) icon = SettingsIcons.SHARE;
         else if (setting == Settings.HIDE_SAVE_BUTTON) icon = SettingsIcons.BOOKMARK;
+        else if (setting == Settings.HOLD_TO_REPOST) icon = SettingsIcons.UPDATES;
         else if (setting == Settings.CHECK_FOR_RELEASES) icon = SettingsIcons.UPDATES;
         mark(preference, icon);
         return preference;

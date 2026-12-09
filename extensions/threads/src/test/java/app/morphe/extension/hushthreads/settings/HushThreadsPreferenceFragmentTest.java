@@ -106,6 +106,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
+        ROW_TITLES.put(PatchFamily.HOLD_TO_REPOST, "Hold to repost");
         ROW_TITLES.put(PatchFamily.FULL_SIZE_PROFILE_PICTURES, "Full size profile pictures");
         ROW_TITLES.put(PatchFamily.EXACT_POST_TIMES, "Show the date and time");
         ROW_TITLES.put(PatchFamily.FILTER_COMMENTS, "Filter comments");
@@ -406,6 +407,10 @@ public class HushThreadsPreferenceFragmentTest {
                 assertEquals(button[1], String.valueOf(page.findPreference(button[0]).getTitle()));
                 assertEquals(button[2], String.valueOf(page.findPreference(button[0]).getSummary()));
             }
+            // Read on each hold, so its summary carries no restart line.
+            assertEquals("Hold to repost", String.valueOf(page.findPreference(Settings.HOLD_TO_REPOST.key).getTitle()));
+            assertEquals("Holding the repost button reposts right away instead of starting a quote. Tapping it works "
+                + "as before.", String.valueOf(page.findPreference(Settings.HOLD_TO_REPOST.key).getSummary()));
             // A reply is matched with the posts shown under it, and a bare domain with no path isn't
             // a link, so both summaries say so.
             assertEquals("Replies matching the patterns below are left out of a post's replies, so a spam reply never "
@@ -427,8 +432,8 @@ public class HushThreadsPreferenceFragmentTest {
             // do Hide the Instagram button, Hide the Create group button, Hide the Activity badge,
             // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
-            // buttons and Don't save recent searches, which came after, Play videos once and Remove
-            // location from photos.
+            // buttons and Don't save recent searches, which came after, Play videos once, Remove
+            // location from photos and Hold to repost.
             for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
@@ -438,7 +443,7 @@ public class HushThreadsPreferenceFragmentTest {
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,
                     Settings.EXACT_POST_TIMES, Settings.FULL_SIZE_PROFILE_PICTURES, Settings.HIDE_LIKE_BUTTON,
                     Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON, Settings.HIDE_SHARE_BUTTON,
-                    Settings.HIDE_SAVE_BUTTON)) {
+                    Settings.HIDE_SAVE_BUTTON, Settings.HOLD_TO_REPOST)) {
                 assertFalse(setting.key, ((SwitchPreference) page.findPreference(setting.key)).isChecked());
             }
             // The time limit holds until someone lifts it.

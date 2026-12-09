@@ -88,6 +88,8 @@ public enum PatchFamily {
     HIDE_POST_BUTTONS(FamilyNames.HIDE_POST_BUTTONS, "hidePostButtons", null,
             Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,
             Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON),
+    HOLD_TO_REPOST(FamilyNames.HOLD_TO_REPOST, "holdToRepost", null,
+            Settings.HOLD_TO_REPOST),
     FULL_SIZE_PROFILE_PICTURES(FamilyNames.FULL_SIZE_PROFILE_PICTURES, "fullSizeProfilePictures", null,
             Settings.FULL_SIZE_PROFILE_PICTURES),
     EXACT_POST_TIMES(FamilyNames.EXACT_POST_TIMES, "exactPostTimes", null,

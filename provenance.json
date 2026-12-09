@@ -444,6 +444,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/feed/HoldToRepost.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/feed/holdrepost/HoldToRepostPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hold to repost: the repost button's hold asks the extension first thing, and while the switch is on the extension reposts through the repost menu's own model, built by the menu's own factory, or opens the menu where it would do more than repost. Found by reading the repost button's handler, the repost menu and its model in 458, with no outside code."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/profile/ProfileSuggestions.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/ProfileSuggestedUsers.kt"
       ],

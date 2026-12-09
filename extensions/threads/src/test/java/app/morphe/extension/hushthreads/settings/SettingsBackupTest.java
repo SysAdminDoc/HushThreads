@@ -197,7 +197,7 @@ public class SettingsBackupTest {
                 Settings.FULL_SIZE_PROFILE_PICTURES,
                 Settings.EXACT_POST_TIMES, Settings.EXACT_POST_TIMES_KEEP_SHORT,
                 Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,
-                Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON,
+                Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON, Settings.HOLD_TO_REPOST,
                 Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS, Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE,
                 Settings.COPY_TEXT),
                 SettingsBackup.ALLOWLIST);

@@ -411,6 +411,9 @@ Hide the share button	إخفاء زر المشاركة
 Takes the share button off posts and replies. Restart Threads to see the change.	يزيل زر المشاركة من المنشورات والردود. أعد تشغيل Threads لرؤية التغيير.
 Hide the save button	إخفاء زر الحفظ
 Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.	يزيل زر الحفظ من المنشورات والردود، حتى لا تنقر عليه بالخطأ. أعد تشغيل Threads لرؤية التغيير.
+# context: Hold to repost: the Posts switch and its summary. Holding (a long press on) the repost button under a post reposts it at once instead of opening the quote composer; a tap still opens the repost menu.
+Hold to repost	الضغط مطولًا لإعادة النشر
+Holding the repost button reposts right away instead of starting a quote. Tapping it works as before.	الضغط مطولًا على زر إعادة النشر يعيد نشر المنشور فورًا بدلًا من بدء اقتباس. النقر عليه يعمل كما كان.
 # The header logo switch under Appearance, then the row under Set when you patched for the launcher icon, and the launcher icon as one item of the list of what stays while HushThreads is paused
 Use the HushThreads logo	استخدام شعار HushThreads
 Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.	يعرض شعار HushThreads أعلى خلاصتك بدلاً من شعار Threads. لا يدور أثناء تحديث الخلاصة. أعد تشغيل Threads لرؤية التغيير.

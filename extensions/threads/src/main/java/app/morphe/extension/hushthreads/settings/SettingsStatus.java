@@ -126,6 +126,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean holdToRepost() {
+        return false;
+    }
+
     public static boolean fullSizeProfilePictures() {
         return false;
     }

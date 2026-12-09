@@ -393,6 +393,9 @@ Hide the share button	Paylaş düğmesini gizle
 Takes the share button off posts and replies. Restart Threads to see the change.	Gönderilerdeki ve yanıtlardaki paylaş düğmesini kaldırır. Değişikliği görmek için Threads'i yeniden başlat.
 Hide the save button	Kaydet düğmesini gizle
 Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.	Yanlışlıkla dokunmaman için gönderilerdeki ve yanıtlardaki kaydet düğmesini kaldırır. Değişikliği görmek için Threads'i yeniden başlat.
+# context: Hold to repost: the Posts switch and its summary. Holding (a long press on) the repost button under a post reposts it at once instead of opening the quote composer; a tap still opens the repost menu.
+Hold to repost	Basılı tutarak yeniden paylaş
+Holding the repost button reposts right away instead of starting a quote. Tapping it works as before.	Yeniden paylaş düğmesini basılı tutmak, alıntı başlatmak yerine hemen yeniden paylaşır. Dokunmak eskisi gibi çalışır.
 # The header logo switch under Appearance, then the row under Set when you patched for the launcher icon, and the launcher icon as one item of the list of what stays while HushThreads is paused
 Use the HushThreads logo	HushThreads logosunu kullan
 Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.	Akışının üstünde Threads logosu yerine HushThreads logosunu gösterir. Akış yenilenirken dönmez. Değişikliği görmek için Threads'i yeniden başlat.

@@ -38,6 +38,7 @@ import app.morphe.extension.hushthreads.comments.CommentSettings;
 import app.morphe.extension.hushthreads.comments.SuggestedThreads;
 import app.morphe.extension.hushthreads.download.SavesForTests;
 import app.morphe.extension.hushthreads.feed.CopyText;
+import app.morphe.extension.hushthreads.feed.HoldToRepost;
 import app.morphe.extension.hushthreads.feed.ImageQuality;
 import app.morphe.extension.hushthreads.feed.InterestPrompts;
 import app.morphe.extension.hushthreads.feed.PostButtons;
@@ -230,6 +231,9 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_POST_BUTTONS, Arrays.asList(
                 () -> !PostButtons.showLike(), () -> !PostButtons.showReply(), () -> !PostButtons.showRepost(),
                 () -> !PostButtons.showShare(), () -> !PostButtons.showSave()));
+        // A hold on the repost button that Threads would quote is taken instead of quoting.
+        probes.put(PatchFamily.HOLD_TO_REPOST, Collections.singletonList(
+                () -> HoldToRepost.hold(new Object(), null, "1", true, false)));
         // A post header's time is written out in full instead of left to Threads. With the second
         // switch on too, Threads writes its own first and the date and time go in place of an
         // older post's date and beside a recent post's "1h".

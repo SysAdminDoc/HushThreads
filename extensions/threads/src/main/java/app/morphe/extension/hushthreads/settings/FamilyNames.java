@@ -43,6 +43,7 @@ public final class FamilyNames {
     public static final String FLOATING_TAB_BAR = "Floating tab bar";
     public static final String HIDE_GHOST_POST_BUBBLES = "Hide ghost post bubbles";
     public static final String HIDE_POST_BUTTONS = "Hide post buttons";
+    public static final String HOLD_TO_REPOST = "Hold to repost";
     public static final String FULL_SIZE_PROFILE_PICTURES = "Full size profile pictures";
     public static final String EXACT_POST_TIMES = "Show exact post times";
     public static final String SAVE_MEDIA = "Save photos and videos";
