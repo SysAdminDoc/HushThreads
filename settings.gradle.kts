@@ -38,11 +38,14 @@ pluginManagement {
     }
 }
 
-// app.morphe:morphe-patches-gradle-plugin 2.2.0 (like 2.1.0) brings kotlin-gradle-plugin 2.4.21
-// as a runtimeElements dependency, outside CVE-2026-53914 (GHSA-r937-wjx7-w2jp, the Kotlin build
-// cache's deserialisation flaw, fixed in 2.4.20), so the settings classpath doesn't force a
-// Kotlin version. 1.3.4 brought 2.4.10, inside it, and was forced to 2.4.20 here. 2.2.0 also
-// moves the Android Gradle plugin from 9.1.0 to 9.5.3.
+// software.morphe:morphe-patches-gradle-plugin 2.3.0 (like 2.2.0 and 2.1.0) brings
+// kotlin-gradle-plugin 2.4.21 as a runtimeElements dependency, outside CVE-2026-53914
+// (GHSA-r937-wjx7-w2jp, the Kotlin build cache's deserialisation flaw, fixed in 2.4.20), so the
+// settings classpath doesn't force a Kotlin version. 1.3.4 brought 2.4.10, inside it, and was
+// forced to 2.4.20 here. 2.2.0 moved the Android Gradle plugin from 9.1.0 to 9.5.3. 2.3.0 changed
+// the plugin ID from app.morphe.patches to software.morphe.patches and comes from the Gradle Plugin
+// Portal. It still reads the patcher from the catalog's app.morphe:morphe-patcher library entry,
+// which resolves from GitHub Packages with the credentials below.
 // gradle/verification-metadata.xml says which version actually resolved.
 //
 // The same classpath brings Bouncy Castle 1.80.2, by way of the patcher's 1.77 pin, the plugin's
@@ -69,7 +72,7 @@ pluginManagement {
 // GHSA-v5x9-67m3-7m56 (CVE-2026-118042, hash flooding in HashBiMap and LinkedHashMultimap, 13.0 to
 // 33.7.2), and everything before 33.7.2 inside GHSA-xxph-c9ww-hj94 (CVE-2026-102554,
 // deserializing a CompactHashMap, CompactHashSet or MapMakerInternalMap can allocate without bound).
-// The Morphe plugin 2.2.0 asks for 33.8.0-jre itself; the Android plugin's tools still ask for older
+// The Morphe plugin 2.3.0 asks for 33.8.0-jre itself; the Android plugin's tools still ask for older
 // releases. A constraint is a floor rather than a force, so a plugin that later asks for a newer Guava
 // gets it. :patches pins the same 33.8.0-jre through gradle/libs.versions.toml; move both together,
 // and take this out once every plugin asks for a fixed version. Gradle keeps its own embedded Guava
@@ -110,7 +113,7 @@ val allowMavenLocal = providers.gradleProperty("allowMavenLocal")
     .getOrElse(false)
 
 plugins {
-    id("app.morphe.patches") version "2.2.0"
+    id("software.morphe.patches") version "2.3.0"
 }
 
 settings {
@@ -282,7 +285,7 @@ fun buildClasspathGuavaLoads(): List<Map<String, Any?>> {
     } catch (missing: LinkageError) {
         null
     }
-    val loaders = linkedMapOf("app.morphe.patches plugin" to plugins.findPlugin("app.morphe.patches")?.javaClass?.classLoader,
+    val loaders = linkedMapOf("software.morphe.patches plugin" to plugins.findPlugin("software.morphe.patches")?.javaClass?.classLoader,
         "Android Gradle plugin" to android)
     val classes = listOf("com.google.common.collect.CompactHashMap", "com.google.common.collect.CompactHashSet",
         "com.google.common.collect.MapMakerInternalMap")

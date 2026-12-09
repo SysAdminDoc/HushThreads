@@ -4405,5 +4405,18 @@
             <sha256 value="2773b0e948964d21e37b0e1dcf39025e627b873e0ce6aa2a47e23c374303e0c4" origin="Maven Central, matched the published .sha256 on 2026-09-15 for the Robolectric 4.17 move"/>
          </artifact>
       </component>
+      <component group="software.morphe" name="morphe-patches-gradle-plugin" version="2.3.0">
+         <artifact name="morphe-patches-gradle-plugin-2.3.0.jar">
+            <sha256 value="ab80d1936724f7ea4f77cb2752fc6d1a905291e64a4ddeb0e47ddd9ce85b6b2b" origin="plugins.gradle.org published .sha1 and maven.pkg.github.com published .sha256, verified 2026-12-09"/>
+         </artifact>
+         <artifact name="morphe-patches-gradle-plugin-2.3.0.module">
+            <sha256 value="72711e43aeba67818a97cda6b37f0b2d8daef81deac0354ae017f35e9ba82866" origin="plugins.gradle.org published .sha1 and maven.pkg.github.com published .sha256, verified 2026-12-09"/>
+         </artifact>
+      </component>
+      <component group="software.morphe.patches" name="software.morphe.patches.gradle.plugin" version="2.3.0">
+         <artifact name="software.morphe.patches.gradle.plugin-2.3.0.pom">
+            <sha256 value="29279af491aaa6f9c0a9933968f24bbecea0b4eb6cf3e1848fa7805939cda151" origin="plugins.gradle.org published .sha1, verified 2026-12-09"/>
+         </artifact>
+      </component>
    </components>
 </verification-metadata>
