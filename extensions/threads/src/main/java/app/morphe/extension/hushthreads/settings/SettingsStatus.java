@@ -134,6 +134,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean fixPushRegistration() {
+        return false;
+    }
+
     public static boolean versionCode() {
         return false;
     }

@@ -450,3 +450,6 @@ It may ask for a video selfie or a photo of your ID. That's Meta's normal check.
 Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	기다리는 동안 새 계정을 만들지 말고, 돈을 받고 계정을 되찾아 주겠다는 사람은 무시하세요.
 When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	다시 로그인되면, 위험을 다시 감수하고 싶지 않을 경우 빨간 ! 표시가 있는 스위치를 끄세요.
 Open Threads' help page	Threads 고객 센터 열기
+Notification setup fix	알림 설정 수정
+Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.	Threads의 예전 알림 등록 방식은 Android 12 이상에서 앱을 멈추게 할 수 있었습니다. 이 수정으로 그 문제가 생기지 않습니다.
+the notification setup fix	알림 설정 수정

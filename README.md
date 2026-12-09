@@ -84,7 +84,7 @@ On a new phone, import the key before you patch anything. Reinstalling Manager o
 
 ## Patches
 
-HushThreads has 35 patches. Morphe Manager's default selection has all but six: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets` and `Trust user-added certificates`. Those six change Threads when you patch and have no switch to undo them. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
+HushThreads has 36 patches. Morphe Manager's default selection has all but six: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets` and `Trust user-added certificates`. Those six change Threads when you patch and have no switch to undo them. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
 
 | Patch | What it does |
 |---|---|
@@ -100,6 +100,7 @@ HushThreads has 35 patches. Morphe Manager's default selection has all but six: 
 | `Disable video autoplay` | Videos in your feed wait for a tap instead of playing as you scroll. Good for a calmer feed and less data use. Starts off. Turn it on in HushThreads settings > Feed. |
 | `Don't save recent searches` | Accounts and words you search for stay out of your Recent list, in Search and in messages, and Threads stops telling Meta which results you open. Searches already there stay until you clear them. Good if you share your phone or would rather not keep a search history. Starts off. Turn it on in HushThreads settings > Privacy. |
 | `Filter comments` | Leaves out the replies to a post that match words or domains you list, such as the shop link a spam reply ends with, before Threads shows them. A second switch under it also hides any reply with a web link. The replies that stay keep their order. Starts off. Turn it on and add your list in HushThreads settings > Comments. |
+| `Fix notification setup crash` | Stops a crash Threads can hit on Android 12 and later when it signs up for notifications the old way, which it only does when Google Play services is very old or turns down the newer way. Notifications work as before. Works as soon as you patch it in, with no switch. |
 | `Floating tab bar` | Turns the tab bar at the bottom into a rounded, see-through bar that floats over your feed, with a soft shadow and a highlight behind the tab you're on. It slides away as you scroll down and comes back when you scroll up. Its colors follow light mode, dark mode and `Pure black dark mode`. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Full size profile pictures` | Opens a profile picture full size when you tap it on a profile, so you can zoom in and save it, instead of Threads' small circle. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide ads` | Removes sponsored posts from your feed and from under the posts you open before Threads shows them, so they leave no gap. On by default. Turn it off in HushThreads settings > Feed. |

@@ -94,6 +94,8 @@ public enum PatchFamily {
     // HushThreads is paused.
     REMOVE_AD_ID(FamilyNames.REMOVE_AD_ID, "removeAdId", "the removed advertising ID permission"),
     RESTORE_TRUST(FamilyNames.RESTORE_TRUST, "restoreTrust", "the re-signed build fix"),
+    // The push sign-up's call is rewritten in the APK, so a pause can't bring the crash back.
+    PUSH_REGISTRATION(FamilyNames.PUSH_REGISTRATION, "fixPushRegistration", "the notification setup fix"),
     VERSION_CODE(FamilyNames.VERSION_CODE, "versionCode", "the raised version code"),
     REMOVE_SHARE_TARGETS(FamilyNames.REMOVE_SHARE_TARGETS, "removeShareTargets", "the removed share sheet entry"),
     TRUST_USER_CERTIFICATES(FamilyNames.TRUST_USER_CERTIFICATES, "trustUserCertificates", "the user certificate trust"),

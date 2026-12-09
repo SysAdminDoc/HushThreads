@@ -451,3 +451,6 @@ It may ask for a video selfie or a photo of your ID. That's Meta's normal check.
 Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	等待期間不要建立新帳號，也別理會任何聲稱可以收費幫你找回帳號的人。
 When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	恢復使用後，如果不想再冒險，請關閉標有紅色 ! 的開關。
 Open Threads' help page	開啟 Threads 說明頁面
+Notification setup fix	通知設定修正
+Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.	Threads 較舊的通知註冊方式在 Android 12 以上版本可能會當機。此修正可防止當機。
+the notification setup fix	通知設定修正

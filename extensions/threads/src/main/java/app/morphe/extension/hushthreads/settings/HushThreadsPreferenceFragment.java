@@ -578,6 +578,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         ReleaseCheck.watch(this);
 
         if (build.contains(PatchFamily.REMOVE_AD_ID) || build.contains(PatchFamily.RESTORE_TRUST)
+                || build.contains(PatchFamily.PUSH_REGISTRATION)
                 || build.contains(PatchFamily.VERSION_CODE) || build.contains(PatchFamily.REMOVE_SHARE_TARGETS)
                 || build.contains(PatchFamily.TRUST_USER_CERTIFICATES)
                 || build.contains(PatchFamily.CHANGE_PACKAGE_NAME) || build.contains(PatchFamily.CHANGE_APP_NAME)
@@ -609,6 +610,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 patched.addPreference(mark(info(context, L10n.t("Re-signed build fix"),
                         L10n.t("Some Threads screens check who signed the app and fail on a patched one. This fix "
                             + "makes them open again.")),
+                        SettingsIcons.BUILD));
+            }
+            if (build.contains(PatchFamily.PUSH_REGISTRATION)) {
+                patched.addPreference(mark(info(context, L10n.t("Notification setup fix"),
+                        L10n.t("Threads' older way of signing up for notifications could crash on Android 12 and "
+                            + "later. This fix stops that crash.")),
                         SettingsIcons.BUILD));
             }
             if (build.contains(PatchFamily.VERSION_CODE)) {

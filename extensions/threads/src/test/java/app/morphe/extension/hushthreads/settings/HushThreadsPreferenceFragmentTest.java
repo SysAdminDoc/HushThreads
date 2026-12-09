@@ -109,6 +109,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.FILTER_COMMENTS, "Filter comments");
         ROW_TITLES.put(PatchFamily.REMOVE_AD_ID, "Advertising ID removed");
         ROW_TITLES.put(PatchFamily.RESTORE_TRUST, "Re-signed build fix");
+        ROW_TITLES.put(PatchFamily.PUSH_REGISTRATION, "Notification setup fix");
         ROW_TITLES.put(PatchFamily.VERSION_CODE, "Version code raised");
         ROW_TITLES.put(PatchFamily.REMOVE_SHARE_TARGETS, "Share sheet entry removed");
         ROW_TITLES.put(PatchFamily.TRUST_USER_CERTIFICATES, "User certificates trusted");
@@ -238,6 +239,7 @@ public class HushThreadsPreferenceFragmentTest {
                 }
                 expected.addAll(EVERY_BUILD.subList(0, 3));
                 if (build.contains(PatchFamily.REMOVE_AD_ID) || build.contains(PatchFamily.RESTORE_TRUST)
+                        || build.contains(PatchFamily.PUSH_REGISTRATION)
                         || build.contains(PatchFamily.VERSION_CODE) || build.contains(PatchFamily.REMOVE_SHARE_TARGETS)
                         || build.contains(PatchFamily.TRUST_USER_CERTIFICATES)
                         || build.contains(PatchFamily.CHANGE_PACKAGE_NAME) || build.contains(PatchFamily.CHANGE_APP_NAME)

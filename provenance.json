@@ -901,6 +901,19 @@
       "via": [],
       "license": "GPL-3.0-only",
       "changes": "Compose source notes: Threads 456 strips the note strings the patches used to find their composables, so this reads the group key its trace calls still carry and looks it up in a table of the notes each key had in 455."
+    },
+    {
+      "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/PushRegistration.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/misc/push/PushRegistrationPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [
+        "https://github.com/Reseam/patches"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "Fix notification setup crash: the one PendingIntent.getBroadcast call in Threads' legacy Firebase push sign-up, found by the placeholder package its Intent is aimed at, sent to a stand-in that adds FLAG_IMMUTABLE and makes the same call. The idea is Reseam/patches' Fix push registration crash (AGPL-3.0). No code from it is used."
     }
   ]
 }

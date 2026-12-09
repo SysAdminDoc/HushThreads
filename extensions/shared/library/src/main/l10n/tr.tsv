@@ -449,3 +449,6 @@ It may ask for a video selfie or a photo of your ID. That's Meta's normal check.
 Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Beklerken yeni hesap açma ve hesabını para karşılığında geri getirmeyi teklif eden herkesi görmezden gel.
 When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Tekrar girdiğinde, yeniden risk almak istemiyorsan kırmızı ! ile işaretli anahtarları kapat.
 Open Threads' help page	Threads yardım sayfasını aç
+Notification setup fix	Bildirim kurulumu düzeltmesi
+Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.	Threads'in bildirimlere kaydolurken kullandığı eski yol Android 12 ve sonrasında çökmeye yol açabiliyordu. Bu düzeltme bunu önler.
+the notification setup fix	bildirim kurulumu düzeltmesi

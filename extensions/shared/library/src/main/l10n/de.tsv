@@ -449,3 +449,6 @@ It may ask for a video selfie or a photo of your ID. That's Meta's normal check.
 Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Erstelle kein neues Konto, während du wartest, und ignoriere alle, die anbieten, dein Konto gegen Geld zurückzuholen.
 When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Wenn du wieder drin bist, schalte die Schalter mit einem roten ! aus, falls du es nicht noch einmal riskieren möchtest.
 Open Threads' help page	Hilfeseite von Threads öffnen
+Notification setup fix	Fix für die Benachrichtigungseinrichtung
+Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.	Die ältere Art, wie sich Threads für Benachrichtigungen anmeldet, konnte unter Android 12 und neuer abstürzen. Dieser Fix verhindert den Absturz.
+the notification setup fix	der Fix für die Benachrichtigungseinrichtung

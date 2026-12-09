@@ -84,6 +84,7 @@ body:
         - Disable video autoplay
         - Don't save recent searches
         - Filter comments
+        - Fix notification setup crash
         - Floating tab bar
         - Full size profile pictures
         - Hide ads
