@@ -2,7 +2,7 @@
 
 Changes in the source build, then released versions.
 
-## Unreleased
+## 0.0.20 (2026-12-09)
 
 * HushThreads now patches Threads 458.0.0.54.164 only, on all ten APKMirror variants (arm64-v8a, armeabi-v7a, x86_64 and x86). Update Threads to 458 before you patch. v0.0.19 is the last release for 457.0.0.57.74. The HushThreads row in Threads' own settings is there on the armeabi-v7a build too, where 458 draws that row through a shorter call.
 * `Disable video autoplay` also holds the videos on discovery cards. In 458 those play through a shortcut that pins autoplay on, which the patch now asks about too.
