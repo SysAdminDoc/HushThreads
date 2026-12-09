@@ -1730,6 +1730,114 @@
       "contentHashes": [],
       "mirrors": [],
       "lastChecked": "2026-12-08"
+    },
+    {
+      "id": "hushgram",
+      "repository": "https://github.com/SysAdminDoc/HushGram",
+      "lineage": "hushgram",
+      "upstream": null,
+      "kind": "morphe-patches",
+      "packages": [
+        "com.instagram.android"
+      ],
+      "targetVersions": {},
+      "features": [
+        "Change version code",
+        "Crash report",
+        "Settings screen design",
+        "Save photos and videos",
+        "Don't save recent searches"
+      ],
+      "branches": [
+        {
+          "name": "main",
+          "commit": "5f960411e7a774d76e7d8babb6f2acd1f6676cb2",
+          "head": "7eaaf4c0127d5e267a33302f8ddd68dcc62aac10",
+          "headChecked": "2026-12-08"
+        }
+      ],
+      "watchPaths": [
+        "extensions/shared/library/src/main/java/app/hushgram/extension/shared/settings/preference/JavaCrashReport.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/download",
+        "patches/src/main/kotlin/app/morphe/patches/instagram/download/MediaBridges.kt",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/VersionCode.java",
+        "patches/src/main/kotlin/app/morphe/patches/instagram/misc/versioncode",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/CategoryGrid.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/CategoryStrip.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/CategoryTiles.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/DescriptionInfo.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/HelpSheet.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/MetaSees.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/PageHero.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/explore/RecentSearches.java",
+        "patches/src/main/kotlin/app/morphe/patches/instagram/explore/recent"
+      ],
+      "license": {
+        "spdx": "GPL-3.0",
+        "url": "https://github.com/SysAdminDoc/HushGram/blob/7eaaf4c0127d5e267a33302f8ddd68dcc62aac10/LICENSE",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      },
+      "contaminatedBy": null,
+      "disposition": "adopted",
+      "adopted": {
+        "commit": "5641a2aeaae11d76075392148a5f43b5ac610783",
+        "fixtures": {
+          "builds": [
+            "457.0.0.57.74"
+          ],
+          "receipt": "https://github.com/SysAdminDoc/HushThreads/releases/download/v0.0.19/release-receipt-0.0.19.json"
+        }
+      },
+      "reason": "HushThreads' Instagram sibling, by the same maintainer. It patches Instagram only, and it's here because HushThreads ships code ported from it, each port with its own rule in provenance.json: the save engine and its Downloads rows (539b646), Change version code (b0a3eca), the crash report (19c6709), the settings screen's category cards, tiles, page hero and description sheet (5641a2a), and Don't save recent searches (da5815b). The watched paths are the HushGram files those ports came from, so a change there is one to look at for HushThreads. Fixture evidence is the v0.0.19 release receipt, which applied every patch to all ten Threads 457 variants.",
+      "archived": false,
+      "forks": [
+        "ayush-xyton/HushGram",
+        "harshvardhand/HushGram_kk",
+        "titosalah/HushGram",
+        "Hiiva/HushGram",
+        "jizzy002/HushGram",
+        "Zeeshanli/HushGram",
+        "MANCrimSon/HushGram",
+        "rocknexus/HushGram-x",
+        "rajaganapathy2000/HushGram",
+        "hisham099/HushGram",
+        "wiwek13/HushGram",
+        "hamedhani1998/HushGram",
+        "rajsahin9000-afk/HushGram",
+        "OtakuArab/HushGram",
+        "AAK1767/HushGram17",
+        "abyssano78/HushGram",
+        "vivovivo1232456-web/HushGram",
+        "MangaThatsFine/HushGram",
+        "Piracola/HushGram",
+        "mooreliving777/HushGram",
+        "Srijal-SS/Instagram-Plus",
+        "wizzwuz/HushGram",
+        "guntherdonar/HushGram",
+        "ggafoor/HushGram",
+        "patriziomoscogiuri3-source/HushGram",
+        "Fexture69/HushGram",
+        "Tajlmao/HushGram",
+        "Rocky0-0/Instagram-Ultimate",
+        "xbmcals/HushGram",
+        "snowyegret23/HushGram",
+        "FarhanZafarr-9/InstaPrime",
+        "Maiiiry/HushGram",
+        "JhouHank/HushGram",
+        "argus2968/HushGram",
+        "meraz9000/HushGram",
+        "huiopwakanda-sudo/HushGram",
+        "ViictorNunes/HushGram",
+        "ozeroztas/HushGram",
+        "ReiZyuki/HushGram",
+        "princeahmedbd/InstaGram",
+        "Aholicknight/HushGram",
+        "sherifrahim/HushGram",
+        "BlackGold8282/HushGram"
+      ],
+      "contentHashes": [],
+      "mirrors": [],
+      "lastChecked": "2026-12-08"
     }
   ],
   "outOfScope": [
