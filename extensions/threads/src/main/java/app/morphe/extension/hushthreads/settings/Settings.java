@@ -238,6 +238,18 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SAVE_MEDIA =
             new BooleanSetting("hushthreads_save_media", TRUE);
 
+    /** Include a video's post details in a neighboring UTF-8 text file. */
+    public static final BooleanSetting SAVE_POST_USERNAME =
+            new BooleanSetting("hushthreads_save_post_username", TRUE);
+
+    /** Include the post's text and caption in a neighboring text file. */
+    public static final BooleanSetting SAVE_POST_DESCRIPTION =
+            new BooleanSetting("hushthreads_save_post_description", TRUE);
+
+    /** Include replies Threads has already loaded; no extra requests are made. */
+    public static final BooleanSetting SAVE_POST_COMMENTS =
+            new BooleanSetting("hushthreads_save_post_comments", FALSE);
+
     /**
      * Video saves keep to what other apps open: H.264 video with AAC-LC or HE-AAC sound, within the
      * quality a save asks for

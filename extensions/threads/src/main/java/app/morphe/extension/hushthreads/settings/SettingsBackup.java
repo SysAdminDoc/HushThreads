@@ -111,6 +111,9 @@ public final class SettingsBackup {
             Settings.FILTER_COMMENTS,
             Settings.HIDE_COMMENT_LINKS,
             Settings.SAVE_MEDIA,
+            Settings.SAVE_POST_USERNAME,
+            Settings.SAVE_POST_DESCRIPTION,
+            Settings.SAVE_POST_COMMENTS,
             Settings.DOWNLOAD_COMPATIBLE,
             Settings.COPY_TEXT));
 

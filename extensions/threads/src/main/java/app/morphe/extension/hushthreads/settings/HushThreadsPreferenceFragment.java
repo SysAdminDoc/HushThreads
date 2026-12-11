@@ -461,6 +461,19 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             downloads.addPreference(toggle(context, Settings.SAVE_MEDIA, L10n.t("Save photos and videos"),
                     L10n.t("Adds Save to a post's menu. A post with several photos or videos saves them all. Off or "
                         + "paused, you get Threads' normal menu.")));
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_USERNAME, L10n.t("Include post username"),
+                    L10n.t("Writes the post author's @handle to a UTF-8 text file beside each saved video.")));
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_DESCRIPTION, L10n.t("Include post description"),
+                    L10n.t("Writes the post text and caption to the same text file.")));
+            SwitchPreference comments = toggle(context, Settings.SAVE_POST_COMMENTS, L10n.t("Include replies"),
+                    L10n.t("Adds replies Threads has already loaded, in its returned order. No extra requests are made."));
+            downloads.addPreference(comments);
+            ListPreference commentLimit = SaveSettingsRows.commentLimitRow(context);
+            downloads.addPreference(commentLimit);
+            commentLimit.setDependency(Settings.SAVE_POST_COMMENTS.key);
+            ListPreference replyDepth = SaveSettingsRows.replyDepthRow(context);
+            downloads.addPreference(replyDepth);
+            replyDepth.setDependency(Settings.SAVE_POST_COMMENTS.key);
             // Every save reads it, so it's here above the quality it keeps within.
             downloads.addPreference(toggle(context, Settings.DOWNLOAD_COMPATIBLE, L10n.t("Save videos other apps can open"),
                     L10n.t("Helps if WhatsApp, an editor like CapCut or InShot, or a gallery plays your saved video "

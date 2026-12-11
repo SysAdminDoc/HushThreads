@@ -65,6 +65,7 @@ public class PostSaveTest {
     private final CountDownLatch release = new CountDownLatch(1);
     /** What the gallery received, by the row's id. */
     private final Map<Long, ByteArrayOutputStream> files = new HashMap<>();
+    private final Map<Long, ByteArrayOutputStream> sidecarFiles = new HashMap<>();
     private final List<String> paths = new ArrayList<>();
 
     @Before public void setUp() throws Exception {
@@ -84,6 +85,10 @@ public class PostSaveTest {
             Shadows.shadowOf(context.getContentResolver()).registerOutputStream(gallery.videoUri(id), bytes);
             Shadows.shadowOf(context.getContentResolver()).registerOutputStream(
                     ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id), bytes);
+            ByteArrayOutputStream sidecar = new ByteArrayOutputStream();
+            sidecarFiles.put(id, sidecar);
+            Shadows.shadowOf(context.getContentResolver()).registerOutputStream(
+                    ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id), sidecar);
         }
         SaveLeftovers.forgetSweepForTests();
         PostSave.reader = FAKE;
@@ -100,6 +105,9 @@ public class PostSaveTest {
         MediaSave.policyForTests = null;
         MediaSave.detailsForTests = null;
         Settings.SAVE_MEDIA.resetToDefault();
+        Settings.SAVE_POST_USERNAME.resetToDefault();
+        Settings.SAVE_POST_DESCRIPTION.resetToDefault();
+        Settings.SAVE_POST_COMMENTS.resetToDefault();
         PauseForTests.resume();
         Utils.awaitBackgroundTasksForTests();
         SaveLeftovers.forgetSweepForTests();
@@ -193,8 +201,9 @@ public class PostSaveTest {
 
         assertEquals(Collections.singletonList("3401 instagram_poster"), saved);
         assertEquals(1, server.hits("/linked-save.mp4"));
-        assertEquals(1, gallery.rows.size());
+        assertEquals("the video and its metadata sidecar", 2, gallery.rows.size());
         assertTrue(name(gallery.rows.get(1L)), name(gallery.rows.get(1L)).matches("TH_VID_\\d{8}_\\d{6}\\.mp4"));
+        assertTrue(name(gallery.rows.get(2L)), name(gallery.rows.get(2L)).endsWith(".txt"));
         assertArrayEquals(body(true, "/linked-save.mp4"), files.get(1L).toByteArray());
     }
 
@@ -307,6 +316,39 @@ public class PostSaveTest {
         assertTrue(ShadowToast.getTextOfLatestToast(), ShadowToast.getTextOfLatestToast().startsWith("Saved to "));
     }
 
+    @Test public void aVideoGetsItsEnabledPostMetadataBesideItAndTheTogglesStaySeparate() throws Exception {
+        Settings.SAVE_POST_USERNAME.save(true);
+        Settings.SAVE_POST_DESCRIPTION.save(true);
+        Settings.SAVE_POST_COMMENTS.save(false);
+        Post post = video("3602_77", "/metadata.mp4");
+        post.owner = "poster";
+        post.text = "post text";
+        post.caption = "post caption";
+
+        PostSave.save(context, post);
+        waitForSaves();
+
+        String videoName = name(gallery.rows.get(1L));
+        String sidecarName = name(gallery.rows.get(2L));
+        assertTrue(videoName, videoName.endsWith(".mp4"));
+        assertEquals(videoName.substring(0, videoName.lastIndexOf('.')) + ".txt", sidecarName);
+        String sidecar = new String(sidecarFiles.get(2L).toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(sidecar, sidecar.contains("poster"));
+        assertTrue(sidecar, sidecar.contains("post text"));
+        assertTrue(sidecar, sidecar.contains("post caption"));
+
+        Settings.SAVE_POST_USERNAME.save(false);
+        Post second = video("3603_77", "/metadata-no-user.mp4");
+        second.owner = "hidden";
+        second.text = "description stays";
+        PostSave.save(context, second);
+        waitForSaves();
+
+        String withoutUser = new String(sidecarFiles.get(4L).toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        assertFalse(withoutUser, withoutUser.contains("hidden"));
+        assertTrue(withoutUser, withoutUser.contains("description stays"));
+    }
+
     @Test public void aTapSavesNothingWithTheSwitchOffOrPausedAndSaysSoWhenTheReadFails() throws Exception {
         Post post = carousel("3701_77", photo("3702_77", "/a.jpg"), photo("3703_77", "/b.jpg"));
         int toasts = ShadowToast.shownToastCount();
@@ -339,6 +381,42 @@ public class PostSaveTest {
         assertEquals(names.toString(), 2, names.size());
         assertTrue(names.toString(), names.get(0).endsWith("_3801_01.jpg"));
         assertTrue("the last page keeps its place: " + names, names.get(1).endsWith("_3801_04.jpg"));
+    }
+
+    @Test @Config(sdk = 28)
+    public void android9VideoMetadataIsWrittenBesideTheVideo() throws Exception {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(
+                android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        String folderName = "ThreadsMetadataTest";
+        SaveSettings.SAVE_FOLDER.save(folderName);
+        java.io.File folder = new java.io.File(
+                android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES),
+                folderName);
+        if (folder.exists()) for (java.io.File file : folder.listFiles()) file.delete();
+
+        Post post = video("3604_77", "/metadata-android9.mp4");
+        post.owner = "legacy_author";
+        post.text = "legacy post text";
+        try {
+            PostSave.save(context, post);
+            waitForSaves();
+
+            java.io.File[] saved = folder.listFiles();
+            assertEquals("the video and its sidecar", 2, saved == null ? 0 : saved.length);
+            java.io.File sidecar = null;
+            for (java.io.File file : saved) if (file.getName().endsWith(".txt")) sidecar = file;
+            assertNotNull("no text sidecar", sidecar);
+            String text = new String(java.nio.file.Files.readAllBytes(sidecar.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(text, text.contains("legacy_author"));
+            assertTrue(text, text.contains("legacy post text"));
+        } finally {
+            if (folder.listFiles() != null) {
+                for (java.io.File file : folder.listFiles()) file.delete();
+            }
+            folder.delete();
+            SaveSettings.SAVE_FOLDER.resetToDefault();
+        }
     }
 
     /**
@@ -463,6 +541,8 @@ public class PostSaveTest {
         List<MediaSave.Rendition> videos;
         String manifest;
         List<MediaSave.Rendition> pictures;
+        String text;
+        String caption;
         boolean hasInfo;
         Post linked;
         boolean hasShare;
@@ -509,6 +589,8 @@ public class PostSaveTest {
         @Override public Object owner(Object media) { return ((Post) media).owner; }
         @Override public Long takenAt(Object media) { return ((Post) media).takenAt; }
         @Override public String username(Object user) { return (String) user; }
+        @Override public String postText(Object media) { return ((Post) media).text; }
+        @Override public String postCaption(Object media) { return ((Post) media).caption; }
         @Override public Object textPostInfo(Object media) { return ((Post) media).hasInfo ? media : null; }
         @Override public Object linkedInlineMedia(Object info) { return ((Post) info).linked; }
         @Override public Object shareInfo(Object info) { return ((Post) info).hasShare ? info : null; }

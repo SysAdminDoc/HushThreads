@@ -30,6 +30,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -80,6 +81,7 @@ final class MediaStoreWriter implements Downloader.Sink {
     private Uri item;
     private OutputStream stream;
     private String location;
+    private String mediaDisplayName;
 
     /** Android 9 only: the folder, the hidden file being written, and the name it takes when done. */
     private File legacyFolder;
@@ -185,7 +187,8 @@ final class MediaStoreWriter implements Downloader.Sink {
             : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
 
         ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name(mime, collection));
+        mediaDisplayName = name(mime, collection);
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, mediaDisplayName);
         values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         // No leading slash. MediaStore checks this against its own directory names.
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, location);
@@ -235,6 +238,7 @@ final class MediaStoreWriter implements Downloader.Sink {
         legacyMime = mime;
 
         File finished = unused(folder, name(mime, null));
+        mediaDisplayName = finished.getName();
         // The final name may be the same for concurrent saves. Reserve a different hidden file
         // atomically for each writer, so a second open or Cancel cannot touch the first one's bytes.
         File work = File.createTempFile(LEGACY_PENDING_PREFIX, ".tmp", folder);
@@ -259,15 +263,121 @@ final class MediaStoreWriter implements Downloader.Sink {
 
         if (legacyWork != null) {
             commitLegacy();
-            return;
+        } else {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            if (context.getContentResolver().update(item, values, null, null) != 1) {
+                throw new IOException("the gallery did not publish the pending entry");
+            }
+            SaveLeftovers.settled(context, item);
         }
+        writeSidecar();
+    }
 
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.IS_PENDING, 0);
-        if (context.getContentResolver().update(item, values, null, null) != 1) {
-            throw new IOException("the gallery did not publish the pending entry");
+    /** Writes the requested video metadata beside the completed video; failure never removes the video. */
+    private void writeSidecar() {
+        if (!video) return;
+        String text = details.sidecarText();
+        if (text == null) return;
+        try {
+            String name = sidecarName();
+            if (legacyStorage()) writeLegacySidecar(name, text);
+            else writeMediaStoreSidecar(name, text);
+        } catch (Throwable t) {
+            Logger.diagnosticError(DiagnosticCategory.DOWNLOADS, SOURCE,
+                    () -> "the video was saved, but its text sidecar could not be written", t);
         }
-        SaveLeftovers.settled(context, item);
+    }
+
+    private String sidecarName() {
+        String name = mediaDisplayName;
+        if (legacyFile != null) name = legacyFile.getName();
+        else if (item != null) {
+            try (Cursor cursor = context.getContentResolver().query(item,
+                    new String[] { MediaStore.MediaColumns.DISPLAY_NAME }, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    String actual = cursor.getString(0);
+                    if (actual != null && !actual.isEmpty()) name = actual;
+                }
+            } catch (Throwable ignored) {
+                // The name chosen before insert is still a safe fallback; MediaStore numbers races.
+            }
+        }
+        if (name == null || name.isEmpty()) name = "TH_VID";
+        int extension = name.lastIndexOf('.');
+        String stem = extension > 0 ? name.substring(0, extension) : name;
+        return stem + ".txt";
+    }
+
+    /** Android 9: write the sidecar as a hidden, tracked file and publish it by rename. */
+    private void writeLegacySidecar(String name, String text) throws IOException {
+        if (!mayWrite(context)) throw new IOException("Android 9 storage permission was removed");
+        File work = File.createTempFile(LEGACY_PENDING_PREFIX, ".tmp", legacyFolder);
+        Uri pending = Uri.fromFile(work);
+        if (!SaveLeftovers.pending(context, pending)) {
+            work.delete();
+            throw new IOException("the list of pending gallery rows could not hold the sidecar");
+        }
+        boolean committed = false;
+        File target = null;
+        try {
+            try (FileOutputStream output = new FileOutputStream(work)) {
+                output.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            synchronized (LEGACY_COMMIT_LOCK) {
+                target = unused(legacyFolder, name);
+                if (!work.renameTo(target)) throw new IOException("the sidecar could not take its name");
+            }
+            committed = true;
+        } finally {
+            if (!committed) {
+                if (!work.exists() || work.delete()) SaveLeftovers.settled(context, pending);
+            }
+        }
+        SaveLeftovers.settled(context, pending);
+        try {
+            MediaScannerConnection.scanFile(context, new String[] { target.getPath() },
+                    new String[] { "text/plain" }, null);
+        } catch (Throwable t) {
+            Logger.diagnosticError(DiagnosticCategory.DOWNLOADS, SOURCE,
+                    () -> "could not tell the gallery about the text sidecar", t);
+        }
+    }
+
+    /** Android 10+: publish text in the same MediaStore directory as the video. */
+    private void writeMediaStoreSidecar(String name, String text) throws IOException {
+        ContentResolver resolver = context.getContentResolver();
+        Uri collection = MediaStore.Files.getContentUri("external");
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, location);
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri row = resolver.insert(collection, values);
+        if (row == null) throw new IOException("the gallery refused a text sidecar");
+        if (!SaveLeftovers.pending(context, row)) {
+            if (resolver.delete(row, null, null) > 0) SaveLeftovers.settled(context, row);
+            throw new IOException("the list of pending gallery rows could not hold the sidecar");
+        }
+        boolean published = false;
+        try {
+            try (OutputStream output = resolver.openOutputStream(row, "w")) {
+                if (output == null) throw new IOException("the gallery gave no way to write the sidecar");
+                output.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            ContentValues ready = new ContentValues();
+            ready.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            if (resolver.update(row, ready, null, null) != 1) {
+                throw new IOException("the gallery did not publish the text sidecar");
+            }
+            published = true;
+        } finally {
+            if (!published) {
+                if (resolver.delete(row, null, null) > 0) SaveLeftovers.settled(context, row);
+            } else {
+                SaveLeftovers.settled(context, row);
+            }
+        }
     }
 
     /** Android 9: the finished file takes its name, never over another's, and the scanner is told. */

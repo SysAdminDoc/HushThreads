@@ -138,20 +138,32 @@ class FilterCommentsFixtureTest {
             filterCommentsPatch.execute(context)
 
             val patched = context.mutable(stock).body()
-            assertEquals(where, stockBody.size + 2, patched.size)
-            // The range form, which reaches a list held above v15.
-            val hook = patched[site + 2] as RegisterRangeInstruction
+            assertEquals(where, stockBody.size + 3, patched.size)
+            // Capture the response's root, then filter the list Threads iterates.
+            val capture = patched[site + 2] as RegisterRangeInstruction
+            assertEquals(where, Opcode.INVOKE_STATIC_RANGE, capture.opcode)
+            assertEquals(where, "$COMMENTS->captureResponse(Ljava/lang/Object;)V", capture.getReference<MethodReference>().toString())
+            val hook = patched[site + 3] as RegisterRangeInstruction
             assertEquals(where, Opcode.INVOKE_STATIC_RANGE, hook.opcode)
             assertEquals(where, FILTER, hook.getReference<MethodReference>().toString())
             assertEquals(where, 1, hook.registerCount)
             assertEquals(where, list, hook.startRegister)
-            assertEquals(where, Opcode.MOVE_RESULT_OBJECT, patched[site + 3].opcode)
-            assertEquals(where, list, (patched[site + 3] as OneRegisterInstruction).registerA)
+            assertEquals(where, Opcode.MOVE_RESULT_OBJECT, patched[site + 4].opcode)
+            assertEquals(where, list, (patched[site + 4] as OneRegisterInstruction).registerA)
             assertEquals(where, stockBody.take(site + 2).map { it.kind() }, patched.take(site + 2).map { it.kind() })
-            assertEquals(where, stockBody.drop(site + 2).map { it.kind() }, patched.drop(site + 4).map { it.kind() })
+            assertEquals(where, stockBody.drop(site + 2).map { it.kind() }, patched.drop(site + 5).map { it.kind() })
             // What the parse iterates and casts is now the list the extension handed back.
-            assertEquals(where, THREAD, patched.castsEntriesTo(site + 3))
+            assertEquals(where, THREAD, patched.castsEntriesTo(site + 4))
 
+            val responseRoot = classes.getValue(REPLIES_RESPONSE).methods.single {
+                it.parameterTypes.isEmpty() && it.returnType == THREAD
+            }
+            val threadId = classes.getValue(THREAD).methods.single {
+                it.name == "getId" && it.parameterTypes.isEmpty() && it.returnType == STRING
+            }
+            assertEquals(where, listOf("$REPLIES_RESPONSE->${responseRoot.name}()$THREAD",
+                "$THREAD->${threadId.name}()$STRING"), context.stubCalls("repliesRootId"))
+            assertEquals(where, listOf("$THREAD->${threadId.name}()$STRING"), context.stubCalls("threadId"))
             assertEquals(where, listOf("$THREAD->${threadList.name}()$LIST"), context.stubCalls("threadItems"))
             assertEquals(where, listOf("$THREAD_ITEM->${itemMedia.name}()$post"), context.stubCalls("itemMedia"))
             assertEquals(

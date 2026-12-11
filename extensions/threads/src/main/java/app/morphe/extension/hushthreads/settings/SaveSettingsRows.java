@@ -78,6 +78,30 @@ final class SaveSettingsRows {
         return row;
     }
 
+    static ListPreference commentLimitRow(Context context) {
+        ReplyChoiceRow row = new ReplyChoiceRow(context, false);
+        row.setKey(SaveSettings.COMMENT_LIMIT.key);
+        row.setTitle(L10n.t("Maximum replies"));
+        row.setDialogTitle(L10n.t("Maximum replies"));
+        row.setNegativeButtonText(L10n.t("Cancel"));
+        row.setEntries(new CharSequence[]{"25", "50", "100", "200", "500"});
+        row.setEntryValues(new CharSequence[]{"25", "50", "100", "200", "500"});
+        row.setValue(String.valueOf(SaveSettings.COMMENT_LIMIT.savedValue()));
+        return row;
+    }
+
+    static ListPreference replyDepthRow(Context context) {
+        ReplyChoiceRow row = new ReplyChoiceRow(context, true);
+        row.setKey(SaveSettings.REPLY_DEPTH.key);
+        row.setTitle(L10n.t("Reply depth"));
+        row.setDialogTitle(L10n.t("Reply depth"));
+        row.setNegativeButtonText(L10n.t("Cancel"));
+        row.setEntries(new CharSequence[]{L10n.t("Top-level replies only"), "1", "2", "3", "4", "5"});
+        row.setEntryValues(new CharSequence[]{"0", "1", "2", "3", "4", "5"});
+        row.setValue(String.valueOf(SaveSettings.REPLY_DEPTH.savedValue()));
+        return row;
+    }
+
     /** What the list shows for [quality]: a word for the two ends, the label itself between them. */
     static String qualityLabel(DownloadQuality quality) {
         switch (quality) {
@@ -553,6 +577,49 @@ final class SaveSettingsRows {
             super.showDialog(state);
             if (getDialog() instanceof AlertDialog) ScreenColors.dialog((AlertDialog) getDialog());
             fitAboveKeyboard(getDialog());
+        }
+    }
+
+    /** The reply count and nesting rows share a summary and dialog style. */
+    static final class ReplyChoiceRow extends ListPreference {
+        private final boolean depth;
+
+        ReplyChoiceRow(Context context, boolean depth) {
+            super(context);
+            this.depth = depth;
+        }
+
+        @Override
+        public void setValue(String value) {
+            super.setValue(value);
+            showSummary();
+        }
+
+        private void showSummary() {
+            int value;
+            try {
+                value = Integer.parseInt(getValue());
+            } catch (RuntimeException ignored) {
+                value = depth ? SaveSettings.REPLY_DEPTH.savedValue() : SaveSettings.COMMENT_LIMIT.savedValue();
+            }
+            setSummary(depth
+                    ? value == 0 ? L10n.t("Only top-level replies are included.")
+                        : L10n.f("Include replies up to depth %1$d below each top-level reply.", value)
+                    : L10n.f("Keep up to %1$d replies in Threads' returned order. No extra requests are made.", value));
+        }
+
+        @Override
+        protected void onBindView(View view) {
+            super.onBindView(view);
+            HushThreadsPreferenceFragment.showAllText(view);
+            ScreenColors.row(view, this);
+            view.setAccessibilityDelegate(new HushThreadsPreferenceFragment.RowSemantics(this, Button.class));
+        }
+
+        @Override
+        protected void showDialog(Bundle state) {
+            super.showDialog(state);
+            if (getDialog() instanceof AlertDialog) ScreenColors.dialog((AlertDialog) getDialog());
         }
     }
 

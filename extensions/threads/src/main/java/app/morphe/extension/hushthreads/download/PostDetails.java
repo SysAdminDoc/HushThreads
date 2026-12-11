@@ -37,11 +37,28 @@ public final class PostDetails {
     /** When the post went up, or null when unknown. */
     public final Date posted;
 
+    /** The post author's unmodified handle for a sidecar, or null when disabled or unknown. */
+    public final String username;
+
+    /** The post's text and caption for a sidecar, or null when disabled or empty. */
+    public final String description;
+
+    /** The selected, already-loaded replies for a sidecar, or null when disabled or empty. */
+    public final String comments;
+
     PostDetails(String videoId, String owner, Date posted) {
+        this(videoId, owner, posted, null, null, null);
+    }
+
+    private PostDetails(String videoId, String owner, Date posted, String username,
+            String description, String comments) {
         this.videoId = videoId;
         String clean = owner == null ? "" : SaveFolder.clean(owner, FileNameTemplate.MAX_OWNER_CODE_POINTS);
         this.owner = clean.isEmpty() ? null : clean;
         this.posted = posted;
+        this.username = emptyToNull(username);
+        this.description = emptyToNull(description);
+        this.comments = emptyToNull(comments);
     }
 
     /** A save that knows the media's id and nothing else. */
@@ -55,6 +72,12 @@ public final class PostDetails {
      * the pk before the underscore is the media's own number, so that's the one kept.
      */
     public static PostDetails of(String mediaId, String owner, Date posted) {
+        return of(mediaId, owner, posted, null, null, null);
+    }
+
+    /** The post's file-name values and the optional text sidecar contents. */
+    public static PostDetails of(String mediaId, String owner, Date posted, String username,
+            String description, String comments) {
         String id = mediaId;
         if (id != null) {
             int underscore = id.indexOf('_');
@@ -63,8 +86,29 @@ public final class PostDetails {
                 id = id.substring(0, underscore);
             }
         }
-        if (id == null && owner == null && posted == null) return NONE;
-        return new PostDetails(id, owner, posted);
+        if (id == null && owner == null && posted == null && username == null
+                && description == null && comments == null) return NONE;
+        return new PostDetails(id, owner, posted, username, description, comments);
+    }
+
+    /** The sidecar's plain-text sections, or null when every section is empty or disabled. */
+    public String sidecarText() {
+        if (username == null && description == null && comments == null) return null;
+        StringBuilder text = new StringBuilder();
+        if (username != null) text.append("Username: @").append(username).append('\n');
+        if (description != null) {
+            if (text.length() != 0) text.append('\n');
+            text.append("Description:\n").append(description).append('\n');
+        }
+        if (comments != null) {
+            if (text.length() != 0) text.append('\n');
+            text.append("Comments:\n").append(comments).append('\n');
+        }
+        return text.toString();
+    }
+
+    private static String emptyToNull(String value) {
+        return value == null || value.trim().isEmpty() ? null : value;
     }
 
     public boolean hasVideoId() {

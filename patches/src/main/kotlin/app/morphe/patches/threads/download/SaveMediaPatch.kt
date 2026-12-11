@@ -14,6 +14,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.threads.comments.filterCommentsPatch
 import app.morphe.patches.threads.feed.Reaching
 import app.morphe.patches.threads.feed.reaching
 import app.morphe.patches.threads.feed.writes
@@ -106,6 +107,7 @@ val saveMediaPatch = bytecodePatch(
     category("Downloads")
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
+    dependsOn(filterCommentsPatch)
     compatibleWith(*AppCompatibilities.threads())
 
     execute {

@@ -8,6 +8,7 @@
 package app.morphe.extension.hushthreads.download;
 
 import app.morphe.extension.shared.settings.EnumSetting;
+import app.morphe.extension.shared.settings.IntegerSetting;
 import app.morphe.extension.shared.settings.StringSetting;
 
 /**
@@ -44,4 +45,10 @@ public final class SaveSettings {
      */
     public static final StringSetting FILENAME_TEMPLATE =
             new StringSetting("hushthreads_filename_template", FileNameTemplate.DEFAULT);
+    public static final IntegerSetting COMMENT_LIMIT =
+            new IntegerSetting("hushthreads_save_comment_limit", 100).withRange(1, 500);
+
+    /** Reply levels below a top-level reply to include. Zero exports top-level replies only. */
+    public static final IntegerSetting REPLY_DEPTH =
+            new IntegerSetting("hushthreads_save_reply_depth", 1).withRange(0, 5);
 }
