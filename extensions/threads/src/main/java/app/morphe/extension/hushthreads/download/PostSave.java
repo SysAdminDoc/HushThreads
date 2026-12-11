@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import app.morphe.extension.hushthreads.comments.CommentFilter;
 import app.morphe.extension.hushthreads.settings.FamilyNames;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.shared.L10n;
@@ -78,6 +79,10 @@ public final class PostSave {
 
         String username(Object user);
 
+        String postText(Object media);
+
+        String postCaption(Object media);
+
         Object textPostInfo(Object media);
 
         Object linkedInlineMedia(Object info);
@@ -108,6 +113,8 @@ public final class PostSave {
         @Override public Object owner(Object media) { return InstagramMedia.owner(media); }
         @Override public Long takenAt(Object media) { return InstagramMedia.takenAt(media); }
         @Override public String username(Object user) { return InstagramMedia.username(user); }
+        @Override public String postText(Object media) { return InstagramMedia.postText(media); }
+        @Override public String postCaption(Object media) { return InstagramMedia.postCaption(media); }
         @Override public Object textPostInfo(Object media) { return InstagramMedia.textPostInfo(media); }
         @Override public Object linkedInlineMedia(Object info) { return InstagramMedia.linkedInlineMedia(info); }
         @Override public Object shareInfo(Object info) { return InstagramMedia.shareInfo(info); }
@@ -202,8 +209,9 @@ public final class PostSave {
 
     /** A post of one photo or video: a save of its own, which names the folder it went to. */
     private static boolean saveOne(Reader read, Context context, Object page, Object post) {
-        PostDetails details = details(read, page, post);
-        switch (kind(read, page)) {
+        Kind kind = kind(read, page);
+        PostDetails details = details(read, page, post, kind == Kind.VIDEO);
+        switch (kind) {
             case VIDEO: {
                 List<MediaSave.Rendition> renditions = renditions(read, page);
                 String manifest = read.dashManifest(page);
@@ -236,9 +244,9 @@ public final class PostSave {
             switch (kind(read, page)) {
                 case VIDEO:
                     return new MediaSave.Item(true, renditions(read, page), read.dashManifest(page),
-                            details(read, page, post));
+                            details(read, page, post, true));
                 case PHOTO:
-                    return new MediaSave.Item(false, pictures(read, page), null, details(read, page, post));
+                    return new MediaSave.Item(false, pictures(read, page), null, details(read, page, post, false));
                 default:
                     return new MediaSave.Item(false, null, null, null);
             }
@@ -347,14 +355,37 @@ public final class PostSave {
      * id, and takes the poster and the day from the post when it doesn't list them.
      */
     static PostDetails details(Reader read, Object page, Object post) {
+        return details(read, page, post, kind(read, page) == Kind.VIDEO);
+    }
+
+    private static PostDetails details(Reader read, Object page, Object post, boolean video) {
         Object user = read.owner(page);
         if (user == null && page != post) user = read.owner(post);
         Long takenAt = read.takenAt(page);
         if ((takenAt == null || takenAt <= 0) && page != post) takenAt = read.takenAt(post);
         String id = read.mediaId(page);
         if (id == null && page != post) id = read.mediaId(post);
-        return PostDetails.of(id, user == null ? null : read.username(user),
-                takenAt == null || takenAt <= 0 ? null : new Date(takenAt * 1000L));
+        String owner = user == null ? null : read.username(user);
+        String username = video && Settings.SAVE_POST_USERNAME.get() ? owner : null;
+        String description = null;
+        String comments = null;
+        if (video && Settings.SAVE_POST_DESCRIPTION.get()) {
+            description = description(read.postText(post), read.postCaption(post));
+        }
+        if (video && Settings.SAVE_POST_COMMENTS.get()) {
+            comments = CommentFilter.commentsForPost(id, SaveSettings.COMMENT_LIMIT.get(),
+                    SaveSettings.REPLY_DEPTH.get(), Settings.SAVE_POST_USERNAME.get());
+        }
+        return PostDetails.of(id, owner, takenAt == null || takenAt <= 0 ? null : new Date(takenAt * 1000L),
+                username, description, comments);
+    }
+
+    private static String description(String text, String caption) {
+        String first = text == null ? "" : text.trim();
+        String second = caption == null ? "" : caption.trim();
+        if (first.isEmpty()) return second.isEmpty() ? null : second;
+        if (second.isEmpty() || first.equals(second)) return first;
+        return first + "\n\n" + second;
     }
 
     private static int orZero(Integer value) {

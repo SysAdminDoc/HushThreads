@@ -8,10 +8,15 @@ package app.morphe.extension.hushthreads.comments;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
+import app.morphe.extension.hushthreads.download.InstagramMedia;
 import app.morphe.extension.hushthreads.settings.FamilyNames;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.shared.Logger;
@@ -34,7 +39,108 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * The typed methods at the bottom answer nothing here; unpatched, every reply stays.
  */
 public final class CommentFilter {
+    private static final int MAX_CACHED_ROOTS = 32;
+    private static final int MAX_CACHED_REPLIES = 500;
+    private static final int MAX_REPLY_CHARACTERS = 2048;
+
+    private static final ThreadLocal<String> RESPONSE_ROOT = new ThreadLocal<>();
+    private static final Object LOADED_LOCK = new Object();
+    private static final LinkedHashMap<String, LinkedHashMap<String, LoadedReply>> LOADED_REPLIES =
+            new LinkedHashMap<>(16, 0.75f, true);
+
     private CommentFilter() {}
+
+    private static final class LoadedReply {
+        final String id;
+        final String username;
+        final String text;
+
+        LoadedReply(String id, String username, String text) {
+            this.id = id;
+            this.username = username;
+            this.text = text;
+        }
+    }
+
+    /**
+     * Called immediately before Threads parses a replies response. The patch writes the response's
+     * root thread id into this reader. The matching filter call on the same parser thread consumes
+     * it, so concurrent replies for two posts never share a root id.
+     */
+    public static void captureResponse(Object response) {
+        try {
+            RESPONSE_ROOT.remove();
+            if (!Utils.settingsReady() || !Settings.SAVE_POST_COMMENTS.get()) return;
+            String root = repliesRootId(response);
+            if (root != null && !root.isEmpty()) RESPONSE_ROOT.set(postKey(root));
+        } catch (Throwable t) {
+            RESPONSE_ROOT.remove();
+            HookStatus.threw(FamilyNames.FILTER_COMMENTS, "reply export root", t);
+        }
+    }
+
+    /** Replies already loaded by Threads for [postId], bounded to [maximum] items and [depth]. */
+    public static String commentsForPost(String postId, int maximum, int depth, boolean includeUsernames) {
+        try {
+            if (postId == null || postId.isEmpty()) return null;
+            StringBuilder result = new StringBuilder();
+            int[] remaining = {Math.max(1, Math.min(MAX_CACHED_REPLIES, maximum))};
+            Set<String> emitted = new HashSet<>();
+            synchronized (LOADED_LOCK) {
+                appendReplies(result, postKey(postId), 0, Math.max(0, Math.min(5, depth)),
+                        remaining, includeUsernames, emitted);
+            }
+            return result.length() == 0 ? null : result.toString();
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.FILTER_COMMENTS, "reply export", t);
+            return null;
+        }
+    }
+
+    private static void appendReplies(StringBuilder out, String parent, int level, int maxDepth,
+            int[] remaining, boolean includeUsernames, Set<String> emitted) {
+        if (level > maxDepth || remaining[0] <= 0) return;
+        Map<String, LoadedReply> replies = LOADED_REPLIES.get(parent);
+        if (replies == null) return;
+        for (LoadedReply reply : replies.values()) {
+            if (remaining[0] <= 0) return;
+            if (!emitted.add(reply.id)) continue;
+            if (out.length() > 0) out.append('\n');
+            indent(out, level);
+            out.append("- ");
+            if (includeUsernames && reply.username != null && !reply.username.isEmpty()) {
+                out.append('@').append(reply.username).append(": ");
+            }
+            out.append(reply.text.replace("\r\n", "\n")
+                    .replace("\n", "\n" + indentation(level + 1) + "  "));
+            remaining[0]--;
+            appendReplies(out, reply.id, level + 1, maxDepth, remaining, includeUsernames, emitted);
+        }
+    }
+
+    private static void indent(StringBuilder text, int level) {
+        for (int i = 0; i < level; i++) text.append("  ");
+    }
+
+    private static String indentation(int level) {
+        StringBuilder text = new StringBuilder(level * 2);
+        indent(text, level);
+        return text.toString();
+    }
+
+    private static String postKey(String id) {
+        int underscore = id.indexOf('_');
+        if (underscore > 0 && digits(id, 0, underscore) && digits(id, underscore + 1, id.length())) {
+            return id.substring(0, underscore);
+        }
+        return id;
+    }
+
+    private static boolean digits(String value, int start, int end) {
+        if (start == end) return false;
+        for (int i = start; i < end; i++) if (value.charAt(i) < '0' || value.charAt(i) > '9') return false;
+        return true;
+    }
 
     /**
      * Whether the text carries a web link: a scheme, a www. host, or a bare domain with a path. A
@@ -51,7 +157,57 @@ public final class CommentFilter {
      * wrong. Never throws.
      */
     public static List<?> filter(List<?> replies) {
+        String root = RESPONSE_ROOT.get();
+        RESPONSE_ROOT.remove();
+        captureReplies(root, replies);
         return filter(replies, CommentFilter::textOf);
+    }
+
+    private static void captureReplies(String root, List<?> replies) {
+        try {
+            if (root == null || replies == null || replies.isEmpty()) return;
+            LinkedHashMap<String, LoadedReply> captured = new LinkedHashMap<>();
+            for (Object reply : replies) {
+                if (reply == null || captured.size() >= MAX_CACHED_REPLIES) break;
+                String id = threadId(reply);
+                String text = textOf(reply);
+                if (id == null || id.isEmpty() || text == null || text.trim().isEmpty()) continue;
+                id = postKey(id);
+                if (text.length() > MAX_REPLY_CHARACTERS) text = text.substring(0, MAX_REPLY_CHARACTERS);
+                captured.put(id, new LoadedReply(id, usernameOf(reply), text));
+            }
+            if (captured.isEmpty()) return;
+            synchronized (LOADED_LOCK) {
+                LinkedHashMap<String, LoadedReply> existing = LOADED_REPLIES.computeIfAbsent(root,
+                        ignored -> new LinkedHashMap<>());
+                for (LoadedReply reply : captured.values()) {
+                    if (existing.containsKey(reply.id)) existing.put(reply.id, reply);
+                    else if (existing.size() < MAX_CACHED_REPLIES) existing.put(reply.id, reply);
+                }
+                while (LOADED_REPLIES.size() > MAX_CACHED_ROOTS) {
+                    LOADED_REPLIES.remove(LOADED_REPLIES.keySet().iterator().next());
+                }
+            }
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.FILTER_COMMENTS, "replies export", t);
+        }
+    }
+
+    private static String usernameOf(Object reply) {
+        try {
+            Object items = threadItems(reply);
+            if (!(items instanceof List)) return null;
+            for (Object item : (List<?>) items) {
+                Object media = itemMedia(item);
+                if (media == null) continue;
+                Object user = InstagramMedia.owner(media);
+                String username = InstagramMedia.username(user);
+                if (username != null && !username.isEmpty()) return username;
+            }
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.FILTER_COMMENTS, "reply export username", t);
+        }
+        return null;
     }
 
     /** How a reply's text is read: Threads' own post model in the app, a stand-in in tests. */
@@ -168,6 +324,16 @@ public final class CommentFilter {
      * The posts a reply carries, in order: a reply's own text is the text of the post inside it.
      * The patch writes the read of the reply's list in.
      */
+    /** The id of a reply thread. The patch writes Threads' kept {@code getId()} accessor in. */
+    static String threadId(Object reply) {
+        return null;
+    }
+
+    /** The opened post's id in a replies response. The patch writes its kept root-thread accessor in. */
+    static String repliesRootId(Object response) {
+        return null;
+    }
+
     static List<?> threadItems(Object reply) {
         return null;
     }

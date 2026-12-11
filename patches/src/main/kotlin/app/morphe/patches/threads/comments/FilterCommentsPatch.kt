@@ -133,8 +133,11 @@ val filterCommentsPatch = bytecodePatch(
         val site = parse.replyListSite()
         // Read before the first stub is written, so a refusal leaves the extension as it was.
         val list = (parse.implementation!!.instructions.toList()[site + 1] as OneRegisterInstruction).registerA
+        val response = parse.parameterRegister(REPLIES_RESPONSE)
 
         val post = postModel(PATCH)
+        val rootGetter = responseRootGetter()
+        val threadId = threadIdGetter()
         val threadList = threadListGetter()
         val itemMedia = itemMediaGetter(post)
         val mediaText = mediaTextField(post)
@@ -142,6 +145,38 @@ val filterCommentsPatch = bytecodePatch(
         val caption = captionRead(post)
         val link = linkRead(post)
         val url = previewUrlGetter()
+
+        writeStub(
+            COMMENTS, "repliesRootId", 2,
+            """
+                instance-of v0, p0, $REPLIES_RESPONSE
+                if-eqz v0, :nothing
+                check-cast p0, $REPLIES_RESPONSE
+                invoke-interface { p0 }, $REPLIES_RESPONSE->${rootGetter.name}()$THREAD
+                move-result-object v0
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, $THREAD->${threadId.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        writeStub(
+            COMMENTS, "threadId", 2,
+            """
+                instance-of v0, p0, $THREAD
+                if-eqz v0, :nothing
+                check-cast p0, $THREAD
+                invoke-interface { p0 }, $THREAD->${threadId.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
 
         writeStub(
             COMMENTS, "threadItems", 2,
@@ -228,6 +263,7 @@ val filterCommentsPatch = bytecodePatch(
         parse.addInstructions(
             site + 2,
             """
+                invoke-static/range { v$response .. v$response }, $COMMENTS->captureResponse(Ljava/lang/Object;)V
                 invoke-static/range { v$list .. v$list }, $COMMENTS->filter($LIST)$LIST
                 move-result-object v$list
             """,
@@ -305,6 +341,37 @@ internal fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
         this[index].opcode == Opcode.CHECK_CAST && (this[index] as OneRegisterInstruction).registerA == entry
     } ?: return null
     return (this[cast] as ReferenceInstruction).getReference<TypeReference>()?.type
+}
+
+/** The response's root thread, which the replies are attached to. */
+internal fun BytecodePatchContext.responseRootGetter(): Method =
+    classDefBy(REPLIES_RESPONSE).methods.filter {
+        it.parameterTypes.isEmpty() && it.returnType == THREAD && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }.singleOrPatchException("$PATCH: the replies response's one root thread getter")
+
+/** The kept identifier getter on Threads' reply-thread interface. */
+internal fun BytecodePatchContext.threadIdGetter(): Method =
+    classDefBy(THREAD).methods.filter {
+        it.name == "getId" && it.parameterTypes.isEmpty() && it.returnType == STRING &&
+            !AccessFlags.STATIC.isSet(it.accessFlags)
+    }.singleOrPatchException("$PATCH: the reply thread's getId()String getter")
+
+/** The physical register of [type] in the method's incoming parameters. */
+private fun Method.parameterRegister(type: String): Int {
+    val implementation = implementation ?: throw PatchException("$PATCH: parser has no implementation")
+    val isStatic = AccessFlags.STATIC.isSet(accessFlags)
+    val words = parameterTypes.sumOf { parameter ->
+        val descriptor = parameter.toString()
+        if (descriptor == "J" || descriptor == "D") 2 else 1
+    }
+    var register = implementation.registerCount - words - if (isStatic) 0 else 1
+    if (!isStatic) register++
+    for (parameter in parameterTypes) {
+        val descriptor = parameter.toString()
+        if (descriptor == type) return register
+        register += if (descriptor == "J" || descriptor == "D") 2 else 1
+    }
+    throw PatchException("$PATCH: parser has no $type parameter")
 }
 
 /** The one no-argument method on [THREAD] answering a list: the posts a reply carries, in order. */

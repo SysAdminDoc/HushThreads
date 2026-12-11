@@ -40,6 +40,7 @@ import app.morphe.extension.hushthreads.download.SaveSettings;
 import app.morphe.extension.hushthreads.download.SavesForTests;
 import app.morphe.extension.shared.SettingsContextRule;
 import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 
 /**
  * The Downloads section: drawn only in a build with the save patch, with its switches and the
@@ -58,6 +59,8 @@ public class SaveSettingsRowsTest {
         SavesForTests.resetCarouselOutcome();
         SaveSettings.SAVE_FOLDER.resetToDefault();
         SaveSettings.DOWNLOAD_QUALITY.resetToDefault();
+        SaveSettings.COMMENT_LIMIT.resetToDefault();
+        SaveSettings.REPLY_DEPTH.resetToDefault();
     }
 
     @Test
@@ -67,6 +70,9 @@ public class SaveSettingsRowsTest {
             HushThreadsPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.SAVE_MEDIA.key));
             assertNull(page.findPreference(SaveSettings.SAVE_FOLDER.key));
+            assertNull(page.findPreference(Settings.SAVE_POST_USERNAME.key));
+            assertNull(page.findPreference(Settings.SAVE_POST_COMMENTS.key));
+            assertNull(page.findPreference(SaveSettings.COMMENT_LIMIT.key));
             assertFalse(sections(page).contains("Downloads"));
             assertNull(page.saves);
         }
@@ -77,11 +83,15 @@ public class SaveSettingsRowsTest {
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_MEDIA);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushThreadsPreferenceFragment page = pageOf(controller);
-            assertTrue(sections(page).toString(), sections(page).contains("Downloads"));
+            assertTrue(LogBufferManager.snapshotForCrash(20_000) + " " + sections(page),
+                    sections(page).contains("Downloads"));
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             int pause = indexOfKey(rows, BaseSettings.PAUSED.key);
-            String[] keys = {Settings.SAVE_MEDIA.key, Settings.DOWNLOAD_COMPATIBLE.key, SaveSettings.DOWNLOAD_QUALITY.key,
+            String[] keys = {Settings.SAVE_MEDIA.key, Settings.SAVE_POST_USERNAME.key,
+                    Settings.SAVE_POST_DESCRIPTION.key, Settings.SAVE_POST_COMMENTS.key,
+                    SaveSettings.COMMENT_LIMIT.key, SaveSettings.REPLY_DEPTH.key,
+                    Settings.DOWNLOAD_COMPATIBLE.key, SaveSettings.DOWNLOAD_QUALITY.key,
                     SaveSettings.SAVE_FOLDER.key, SaveSettings.FILENAME_TEMPLATE.key};
             int last = -1;
             for (String key : keys) {
@@ -95,6 +105,21 @@ public class SaveSettingsRowsTest {
             assertTrue(save instanceof SwitchPreference);
             assertEquals("Save photos and videos", String.valueOf(save.getTitle()));
             assertTrue(((SwitchPreference) save).isChecked());
+            assertTrue(((SwitchPreference) page.findPreference(Settings.SAVE_POST_USERNAME.key)).isChecked());
+            assertTrue(((SwitchPreference) page.findPreference(Settings.SAVE_POST_DESCRIPTION.key)).isChecked());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.SAVE_POST_COMMENTS.key)).isChecked());
+            assertEquals(Settings.SAVE_POST_COMMENTS.key,
+                    page.findPreference(SaveSettings.COMMENT_LIMIT.key).getDependency());
+            assertEquals(Settings.SAVE_POST_COMMENTS.key,
+                    page.findPreference(SaveSettings.REPLY_DEPTH.key).getDependency());
+            assertEquals("100", String.valueOf(((android.preference.ListPreference)
+                    page.findPreference(SaveSettings.COMMENT_LIMIT.key)).getValue()));
+            android.preference.ListPreference depth = (android.preference.ListPreference)
+                    page.findPreference(SaveSettings.REPLY_DEPTH.key);
+            assertEquals("1", String.valueOf(depth.getValue()));
+            depth.setValue("4");
+            assertEquals("Include replies up to depth 4 below each top-level reply.",
+                    String.valueOf(depth.getSummary()));
             assertEquals("Download quality", String.valueOf(page.findPreference(SaveSettings.DOWNLOAD_QUALITY.key).getTitle()));
             assertEquals("Each video saves at the best quality the player streams.",
                     String.valueOf(page.findPreference(SaveSettings.DOWNLOAD_QUALITY.key).getSummary()));

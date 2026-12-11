@@ -11,6 +11,7 @@ import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patches.threads.comments.COMMENTS
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -128,6 +129,16 @@ internal fun BytecodePatchContext.mediaBridges(patch: String): () -> Unit {
     val takenAt = read(post, "taken_at", "Ljava/lang/Long;")
     val carousel = read(post, "carousel_media", "Ljava/util/List;")
     val username = read(user, "username", "Ljava/lang/String;")
+    val postText = """
+        invoke-static { p0 }, $COMMENTS->mediaText(Ljava/lang/Object;)Ljava/lang/String;
+        move-result-object p0
+        return-object p0
+    """.trimIndent()
+    val postCaption = """
+        invoke-static { p0 }, $COMMENTS->mediaCaption(Ljava/lang/Object;)Ljava/lang/String;
+        move-result-object p0
+        return-object p0
+    """.trimIndent()
     val mediaId = mediaIdReads(patch, post)
     // A version comes as either of two classes, so it's read through their interface, by the name
     // the tree-backed class gives each getter.
@@ -141,6 +152,8 @@ internal fun BytecodePatchContext.mediaBridges(patch: String): () -> Unit {
         Bridge("takenAt", post.type, takenAt, reads = true),
         Bridge("carouselMedia", post.type, carousel, reads = true),
         Bridge("username", user.type, username, reads = true),
+        Bridge("postText", post.type, postText, reads = true),
+        Bridge("postCaption", post.type, postCaption, reads = true),
         Bridge("versionUrl", VIDEO_VERSION, version("url", "Ljava/lang/String;")),
         Bridge("versionWidth", VIDEO_VERSION, version("width", "Ljava/lang/Integer;")),
         Bridge("versionHeight", VIDEO_VERSION, version("height", "Ljava/lang/Integer;")),

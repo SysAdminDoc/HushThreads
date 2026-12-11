@@ -54,6 +54,16 @@ public final class InstagramMedia {
         return null;
     }
 
+    /** A post's Threads text, including mentions, or null when it has none. */
+    public static String postText(Object media) {
+        return null;
+    }
+
+    /** A post's caption text, or null when it has none. */
+    public static String postCaption(Object media) {
+        return null;
+    }
+
     /** A video version's {@code url}. */
     public static String versionUrl(Object version) {
         return null;

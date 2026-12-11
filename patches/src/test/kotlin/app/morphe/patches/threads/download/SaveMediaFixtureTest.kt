@@ -16,6 +16,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableField
+import app.morphe.patches.threads.comments.COMMENTS
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.threads.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.threads.misc.extension.holdsNote
@@ -153,6 +154,15 @@ class SaveMediaFixtureTest {
             val id = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == "mediaId" }.body().take(4)
             assertEquals("$where: the id's reads", listOf(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT),
                 id.map { it.opcode })
+            for ((name, helper) in mapOf("postText" to "mediaText", "postCaption" to "mediaCaption")) {
+                val body = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == name }.body()
+                assertEquals("$where: $name starts with the post cast", Opcode.CHECK_CAST, body.first().opcode)
+                assertTrue("$where: $name delegates to the comments bridge", body.any {
+                    it.opcode == Opcode.INVOKE_STATIC &&
+                        it.method().toString() == "$COMMENTS->$helper(Ljava/lang/Object;)Ljava/lang/String;"
+                })
+                assertEquals("$where: $name returns that String", Opcode.RETURN_OBJECT, body.last().opcode)
+            }
             val reads = id.filter { it.opcode == Opcode.IGET_OBJECT }.map { it.getReference<FieldReference>()!! }
             assertEquals("$where: read off the post", fixture.post, reads[0].definingClass)
             assertEquals("$where: then off what that holds", reads[0].type, reads[1].definingClass)
@@ -420,6 +430,7 @@ class SaveMediaFixtureTest {
 
         val BRIDGES = setOf(
             "videoVersions", "dashManifest", "mediaId", "owner", "takenAt", "carouselMedia", "username",
+            "postText", "postCaption",
             "versionUrl", "versionWidth", "versionHeight",
             "imageVersions", "imageCandidates", "candidateUrl", "candidateWidth", "candidateHeight",
             "textPostInfo", "linkedInlineMedia", "shareInfo", "quotedAttachmentPost", "repostedPost", "quotedPost",
