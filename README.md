@@ -59,7 +59,7 @@ In 2027 Android developer verification reaches every certified phone (it started
 | 458.0.0.54.164 | 512814883 (arm64-v8a, 160-480dpi) | Android 9 |
 | 458.0.0.54.164 | 512814884 (x86, 480dpi) | Android 9 |
 
-Release checks run on these stock bundles:
+Release checks run on these stock bundles. To check a download without uploading it or trusting its filename, run `python scripts/identify-apkm.py path/to/download.apkm` from a repository checkout. It reads the checksums below and prints the matching stock variant only for an exact SHA-256 match; an unrecognized file exits with a non-zero status.
 
 ```text
 f730bd9dc22f66399a04c6637b5041e943fc1f6825304d30f567672a96b7ec04  threads-458.0.0.54.164-512814857.apkm
