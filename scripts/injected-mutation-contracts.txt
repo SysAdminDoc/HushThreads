@@ -37,13 +37,6 @@ sole-call Lapp/morphe/extension/hushthreads/settings/ThreadsLogo;->clickable(Lja
 # both of its messages, so a merged build with compressed libraries can start.
 start-call Lapp/morphe/extension/hushthreads/misc/NativeLibraries;->soLoaderFlags(Landroid/content/Context;I)I in static (Landroid/content/Context;*I)V holding "SoLoader already initialized" "Initializing SoLoader: "
 
-# Hide notification prompts (in the default selection) asks once in each place Threads decides on a
-# "Turn on notifications" prompt: Activity's check, the one method reading the notification
-# permission and picking "footer", and the pacing filter of the promotions, the one method holding
-# its logged name. Each call goes where Threads branches on or returns the pacer's answer.
-once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->activity(I)Z in instance (*)V holding android.permission.POST_NOTIFICATIONS footer
-once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->promotion(I)Z in instance (*)Z holding ThreadsReachabilityGlobalPacingFilter
-
 # These compare the final host operations and branch graph against the stock fixture. A selected
 # feature's status must agree with the CLI selection when supplied. Omitted families must retain
 # their false accessors and original targets, with no family-specific host calls or raw recorder.
@@ -144,3 +137,11 @@ with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost
 with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->repostWith(Ljava/lang/Object;)V outside Lapp/morphe/extension/
 with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->openMenu(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)V outside Lapp/morphe/extension/
 threads-feature holdToRepost
+# Hide notification prompts (in the default selection) asks once in each place Threads decides on a
+# "Turn on notifications" prompt: Activity's check, the one method reading the notification
+# permission and picking "footer", at its branch on the prompt pacer's answer, and the pacing
+# filter of the promotions, the one method holding its logged name, at its return. Nothing else in
+# Threads may call either question.
+with hideNotificationPrompts once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->activity(I)Z in instance (*)V holding android.permission.POST_NOTIFICATIONS footer
+with hideNotificationPrompts once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->promotion(I)Z in instance (*)Z holding ThreadsReachabilityGlobalPacingFilter
+threads-feature hideNotificationPrompts

@@ -210,7 +210,8 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost");
+            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
+            "hideNotificationPrompts");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8140,6 +8141,7 @@ public class DexDiff {
             case "holdToRepost": featureOmittedHoldToRepost(clean, patched); break;
             case "stripPhotoMetadata": featureOmittedPhotoMetadata(clean, patched); break;
             case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
+            case "hideNotificationPrompts": featureOmittedNotificationPrompts(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8489,6 +8491,7 @@ public class DexDiff {
                     case "holdToRepost": featureHoldToRepost(clean, patched); break;
                     case "stripPhotoMetadata": featurePhotoMetadata(clean, patched); break;
                     case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
+                    case "hideNotificationPrompts": featureNotificationPrompts(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8510,7 +8513,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata", "holdToRepost");
+            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -9043,6 +9046,101 @@ public class DexDiff {
         featureHostCalls(patched, REPOST_HOLD, Map.of());
         featureShipped(patched, featureRepostSites(clean).hold());
         for (String stub : REPOST_STUBS) featureStubShipped(patched, stub);
+    }
+
+    /** Hide notification prompts' two questions, and the strings the patch finds Threads' prompt checks by. */
+    private static final String PROMPT_ACTIVITY = "Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->activity(I)Z";
+    private static final String PROMPT_PROMOTION = "Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->promotion(I)Z";
+    private static final String PACING_FILTER = "ThreadsReachabilityGlobalPacingFilter";
+    private static final String PACING_LAST_DISMISS = "THREADS_REACHABILITY_LAST_DISMISS_TIMESTAMP";
+    private static final String NOTIFICATION_PERMISSION = "android.permission.POST_NOTIFICATIONS";
+    private static final Set<Opcode> FEATURE_INSTANCE_CALLS = Set.of(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE,
+            Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE);
+
+    /**
+     * Where Threads decides on a "Turn on notifications" prompt: the promotions' pacing [filter],
+     * whose one return at [filterReturn] hands back the pacer's answer in [filterAnswer], and
+     * Activity's check [activity], whose branch at [activityCheck] reads the answer in [activityAnswer].
+     */
+    private record PromptSites(Method filter, int filterReturn, int filterAnswer, Method activity, int activityCheck, int activityAnswer) {}
+
+    /** Whether [i] is a call on an object that takes nothing and answers a boolean, as a question to the pacer is. */
+    private static boolean featureAsks(Instruction i) {
+        return FEATURE_INSTANCE_CALLS.contains(i.getOpcode()) && ((ReferenceInstruction) i).getReference() instanceof MethodReference called
+                && called.getParameterTypes().isEmpty() && called.getReturnType().equals("Z");
+    }
+
+    /** The register the move-result right after the call at [ask] in [body] takes the answer into, or -1 without one. */
+    private static int featureAnswer(List<Instruction> body, int ask) {
+        return ask + 1 < body.size() && body.get(ask + 1).getOpcode() == Opcode.MOVE_RESULT ? registerA(body.get(ask + 1)) : -1;
+    }
+
+    /**
+     * Both checks, found as the patch finds them: the pacing filter is the one boolean method naming
+     * [PACING_FILTER], with one question to a pacer that reads [PACING_LAST_DISMISS] and one return
+     * of its answer; Activity's check is the one method reading [NOTIFICATION_PERMISSION] that asks
+     * the same pacer, once, and branches on the answer right after.
+     */
+    private static PromptSites featurePromptSites(Map<String, List<Method>> clean) {
+        Method filter = featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && m.getReturnType().equals("Z")
+                && holds(m, PACING_FILTER), "the reachability pacing filter naming \"" + PACING_FILTER + "\"");
+        List<Instruction> filterBody = instructions(filter);
+        List<Integer> asks = new ArrayList<>(), returns = new ArrayList<>();
+        for (int k = 0; k < filterBody.size(); k++) {
+            if (featureAsks(filterBody.get(k))) asks.add(k);
+            if (filterBody.get(k).getOpcode() == Opcode.RETURN) returns.add(k);
+        }
+        requireFeature(asks.size() == 1 && returns.size() == 1, featureSig(filter) + " doesn't ask its pacer once and return once");
+        MethodReference pacer = (MethodReference) ((ReferenceInstruction) filterBody.get(asks.get(0))).getReference();
+        Method pacerBody = featureMethod(clean, featureSig(pacer));
+        requireFeature(pacerBody.getImplementation() != null && !AccessFlags.STATIC.isSet(pacerBody.getAccessFlags())
+                && holds(pacerBody, PACING_LAST_DISMISS), pacer + ", which the pacing filter asks, doesn't read \"" + PACING_LAST_DISMISS + "\"");
+        int filterAnswer = featureAnswer(filterBody, asks.get(0));
+        requireFeature(filterAnswer >= 0 && filterAnswer == registerA(filterBody.get(returns.get(0))),
+                featureSig(filter) + " doesn't return the pacer's answer");
+
+        java.util.function.Predicate<Instruction> asksPacer = i -> featureAsks(i)
+                && ((ReferenceInstruction) i).getReference() instanceof MethodReference called
+                && called.getDefiningClass().equals(pacer.getDefiningClass()) && called.getName().equals(pacer.getName());
+        Method activity = featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && holds(m, NOTIFICATION_PERMISSION)
+                && instructions(m).stream().anyMatch(asksPacer),
+                "Activity's notification prompt check, reading \"" + NOTIFICATION_PERMISSION + "\" and asking the pacer");
+        List<Instruction> activityBody = instructions(activity);
+        List<Integer> activityAsks = new ArrayList<>();
+        for (int k = 0; k < activityBody.size(); k++) if (asksPacer.test(activityBody.get(k))) activityAsks.add(k);
+        requireFeature(activityAsks.size() == 1, featureSig(activity) + " asks the pacer " + activityAsks.size() + " times, not once");
+        int ask = activityAsks.get(0), activityAnswer = featureAnswer(activityBody, ask);
+        Instruction branch = ask + 2 < activityBody.size() ? activityBody.get(ask + 2) : null;
+        requireFeature(activityAnswer >= 0 && branch != null && (branch.getOpcode() == Opcode.IF_EQZ || branch.getOpcode() == Opcode.IF_NEZ)
+                && registerA(branch) == activityAnswer, featureSig(activity) + " doesn't branch on the pacer's answer right after asking");
+        return new PromptSites(filter, returns.get(0), filterAnswer, activity, ask + 2, activityAnswer);
+    }
+
+    /**
+     * Hide notification prompts hands each answer to the extension right where Threads acts on it:
+     * at Activity's branch on the pacer's answer, which every path into that branch reaches first,
+     * and at the pacing filter's one return. Each puts the extension's answer back in the answer's
+     * own register. Nothing else in the host asks.
+     */
+    private static void featureNotificationPrompts(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        PromptSites sites = featurePromptSites(clean);
+        System.out.println("[diff] threads-feature hideNotificationPrompts: the pacing filter is " + featureSig(sites.filter())
+                + ", Activity's check " + featureSig(sites.activity()));
+        featureBody(sites.filter(), featureMethod(patched, featureSig(sites.filter())), 0,
+                Map.of(sites.filterReturn(), sites.filterAnswer()), PROMPT_PROMOTION);
+        featureBody(sites.activity(), featureMethod(patched, featureSig(sites.activity())), 0,
+                Map.of(sites.activityCheck(), sites.activityAnswer()), PROMPT_ACTIVITY);
+        featureHostCalls(patched, PROMPT_PROMOTION, Map.of(featureSig(sites.filter()), 1));
+        featureHostCalls(patched, PROMPT_ACTIVITY, Map.of(featureSig(sites.activity()), 1));
+    }
+
+    /** Left out, both checks are as Threads shipped them and nothing in the host asks the extension. */
+    private static void featureOmittedNotificationPrompts(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, PROMPT_PROMOTION, Map.of());
+        featureHostCalls(patched, PROMPT_ACTIVITY, Map.of());
+        PromptSites sites = featurePromptSites(clean);
+        featureShipped(patched, sites.filter());
+        featureShipped(patched, sites.activity());
     }
 
     public static void main(String[] args) throws Exception {
