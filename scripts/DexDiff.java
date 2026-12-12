@@ -8906,9 +8906,11 @@ public class DexDiff {
      * Strings and two flags and logging a quote; the repost menu's [model], the class logging a tap
      * on its Repost row; the model's [repost], its one static taking the model alone that calls the
      * post repository; and the menu's [factory], the class the menu's function builds whose one
-     * no-argument method, [create], makes a model.
+     * no-argument method, [create], makes a model, with [factoryInit], the constructor the menu
+     * builds it with (Redex can drop a trivial one, leaving Object's).
      */
-    private record RepostSites(Method tap, Method hold, String model, Method repost, String factory, Method create) {}
+    private record RepostSites(Method tap, Method hold, String model, Method repost, String factory, String factoryInit,
+            Method create) {}
 
     private static RepostSites featureRepostSites(Map<String, List<Method>> clean) {
         Method tap = featureOne(featureHolders(clean, REPOST_BUTTON_TAP), "the repost button's handler logging \"" + REPOST_BUTTON_TAP + "\",");
@@ -8926,18 +8928,34 @@ public class DexDiff {
         Method repost = featureTarget(clean, m -> m.getDefiningClass().equals(model) && AccessFlags.STATIC.isSet(m.getAccessFlags())
                 && m.getReturnType().equals("V") && featureParams(m).equals(List.of(model))
                 && instructions(m).stream().anyMatch(i -> reference(i).startsWith(POST_REPOSITORY + "->")), "the repost model's repost");
-        Map<String, Method> factories = new TreeMap<>();
-        for (Method sheet : featureHolders(clean, REPOST_MENU_ROW)) for (Instruction i : instructions(sheet)) {
-            if (i.getOpcode() != Opcode.NEW_INSTANCE) continue;
-            List<Method> creators = new ArrayList<>();
-            for (ClassDef cd : CLEAN_CLASSES.getOrDefault(reference(i), List.of())) for (Method m : cd.getMethods()) {
-                if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getParameterTypes().isEmpty() && m.getReturnType().startsWith("L") && instructions(m).stream()
-                        .anyMatch(x -> x.getOpcode() == Opcode.NEW_INSTANCE && reference(x).equals(model))) creators.add(m);
+        // Keyed by the built class and the constructor the sheet calls on it, as the patch tells them apart.
+        Map<List<String>, Method> factories = new HashMap<>();
+        for (Method sheet : featureHolders(clean, REPOST_MENU_ROW)) {
+            List<Instruction> code = instructions(sheet);
+            for (int at = 0; at < code.size(); at++) {
+                Instruction i = code.get(at);
+                if (i.getOpcode() != Opcode.NEW_INSTANCE) continue;
+                List<Method> creators = new ArrayList<>();
+                for (ClassDef cd : CLEAN_CLASSES.getOrDefault(reference(i), List.of())) for (Method m : cd.getMethods()) {
+                    if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getParameterTypes().isEmpty() && m.getReturnType().startsWith("L") && instructions(m).stream()
+                            .anyMatch(x -> x.getOpcode() == Opcode.NEW_INSTANCE && reference(x).equals(model))) creators.add(m);
+                }
+                if (creators.size() != 1) continue;
+                int built = registerA(i);
+                String init = null;
+                for (int next = at + 1; next < code.size() && init == null; next++) {
+                    Instruction call = code.get(next);
+                    if ((call.getOpcode() == Opcode.INVOKE_DIRECT || call.getOpcode() == Opcode.INVOKE_DIRECT_RANGE)
+                            && !callRegisters(call).isEmpty() && callRegisters(call).get(0) == built
+                            && reference(call).contains("-><init>(")) init = reference(call);
+                }
+                if (init == null) continue;
+                requireFeature(init.endsWith("-><init>()V"), "the repost menu builds " + reference(i) + " with " + init + ", which takes arguments");
+                factories.put(List.of(reference(i), init), creators.get(0));
             }
-            if (creators.size() == 1) factories.put(reference(i), creators.get(0));
         }
-        String factory = featureOne(new ArrayList<>(factories.keySet()), "the factory the repost menu builds its model with,");
-        return new RepostSites(tap, hold, model, repost, factory, factories.get(factory));
+        List<String> factory = featureOne(new ArrayList<>(factories.keySet()), "the factory the repost menu builds its model with,");
+        return new RepostSites(tap, hold, model, repost, factory.get(0), factory.get(1), factories.get(factory));
     }
 
     /**
@@ -9013,11 +9031,12 @@ public class DexDiff {
                 Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT))
                 && reference(model.get(0)).equals(handler)
                 && reference(model.get(1)).startsWith(handler + "->") && reference(model.get(2)).startsWith(handler + "->")
-                && reference(model.get(3)).equals(sites.factory()) && reference(model.get(4)).equals(sites.factory() + "-><init>()V")
+                && reference(model.get(3)).equals(sites.factory()) && reference(model.get(4)).equals(sites.factoryInit())
+                && callRegisters(model.get(4)).equals(List.of(registerA(model.get(3))))
                 && java.util.stream.IntStream.range(5, 8).allMatch(n -> reference(model.get(n)).startsWith(sites.factory() + "->"))
                 && ((TwoRegisterInstruction) model.get(5)).getRegisterA() == featureParameterRegister(modelStub, 1)
                 && reference(model.get(8)).equals(featureSig(sites.create())),
-                REPOST_MENU_MODEL + " doesn't build " + sites.factory() + " for the handler and the id, and answer its "
+                REPOST_MENU_MODEL + " doesn't build " + sites.factory() + " with " + sites.factoryInit() + " for the handler and the id, and answer its "
                         + featureSig(sites.create()));
 
         for (String read : List.of(REPOST_POST, REPOST_ASKS_FIRST)) {
