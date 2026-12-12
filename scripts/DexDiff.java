@@ -196,6 +196,11 @@ public class DexDiff {
      *       the strings and has the shape, as for start-call. That method calls the method reference
      *       once, anywhere in its body, and no other host method calls it. For a hook that has to
      *       read what the method made first, so it can't come first, and follows no one call.
+     *   <li>"with &lt;threads feature&gt; &lt;rule&gt;": a start-call, next-call, sole-call, once-call or
+     *       first-call outside rule that holds only for a build with that feature in it. A patch a
+     *       build may leave out writes its hook only when it's selected, so the rule is asked once
+     *       the feature's own check has found it selected (or switched on, without a selection),
+     *       and a build that leaves it out is held to the host as shipped by that check instead.
      * </ul>
      */
     /** The kind a first-call rule that names its class by GraphQL type is read into. */
@@ -204,7 +209,10 @@ public class DexDiff {
     private static final String OUTSIDE_FIRST_CALL = "first-call-outside";
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
-            "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow");
+            "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
+            "disableVideoLooping");
+    /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
+    private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
     private static final class Contract {
         final String kind;
@@ -342,6 +350,7 @@ public class DexDiff {
 
     private static List<Contract> readContracts(File file) throws Exception {
         List<Contract> contracts = new ArrayList<>();
+        SCOPED_RULES.clear();
         if (file == null) return contracts;
         if (!file.isFile()) throw new IllegalArgumentException("Contract file not found: " + file);
         int lineNumber = 0;
@@ -350,19 +359,40 @@ public class DexDiff {
             String line = raw.trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
             String[] parts = line.split("\\s+");
-            if (parts.length == 2 && parts[0].equals("threads-feature") && THREADS_FEATURES.contains(parts[1])) {
+            // A rule scoped to a feature is held apart from the others, and only asked of a build with the feature.
+            String scope = null;
+            if (parts[0].equals("with")) {
+                if (parts.length < 4 || !THREADS_FEATURES.contains(parts[1]) || parts[1].equals("settingsRow")) {
+                    throw new IllegalArgumentException("Invalid contract line " + lineNumber
+                            + ": expected with <threads feature other than settingsRow> <rule>");
+                }
+                scope = parts[1];
+                parts = Arrays.copyOfRange(parts, 2, parts.length);
+            }
+            if (scope == null && parts.length == 2 && parts[0].equals("threads-feature") && THREADS_FEATURES.contains(parts[1])) {
                 contracts.add(new Contract(parts[0], parts[1], ""));
                 continue;
             }
             String form = PICKED_FORMS.get(parts[0]);
             if (form != null) {
                 Contract picked = readPicked(parts);
-                if (picked == null) {
+                if (picked == null || (scope != null && picked.tapping != null)) {
                     throw new IllegalArgumentException("Invalid contract line " + lineNumber + ": expected " + form
-                            + " [in [static|instance] <(parameters)return>]" + (parts[0].equals("sole-call") ? " [tapping <enum constant>]" : "")
+                            + " [in [static|instance] <(parameters)return>]"
+                            + (parts[0].equals("sole-call") && scope == null ? " [tapping <enum constant>]" : "")
                             + " holding <string> [<string> ...]");
                 }
-                contracts.add(picked);
+                if (scope != null) SCOPED_RULES.computeIfAbsent(scope, k -> new ArrayList<>()).add(picked);
+                else contracts.add(picked);
+                continue;
+            }
+            if (scope != null) {
+                if (parts.length != 4 || !parts[0].equals("first-call") || !parts[1].contains("->") || !parts[2].equals("outside")
+                        || !parts[3].startsWith("L") || !parts[3].endsWith("/")) {
+                    throw new IllegalArgumentException("Invalid contract line " + lineNumber + ": a with rule is a start-call,"
+                            + " next-call, sole-call, once-call or first-call <method reference> outside <package prefix ending in />");
+                }
+                SCOPED_RULES.computeIfAbsent(scope, k -> new ArrayList<>()).add(new Contract(OUTSIDE_FIRST_CALL, parts[1], parts[3]));
                 continue;
             }
             boolean singleCall = parts.length == 4 && parts[0].equals("single-call") && parts[2].equals("in");
@@ -389,6 +419,12 @@ public class DexDiff {
             }
             String kind = firstCallTyped ? TYPED_FIRST_CALL : firstCallOutside ? OUTSIDE_FIRST_CALL : parts[0];
             contracts.add(new Contract(kind, parts[1], parts[3]));
+        }
+        // A scoped rule is asked only by its feature's check, so a feature without one would never ask it.
+        for (String feature : SCOPED_RULES.keySet()) {
+            if (contracts.stream().noneMatch(c -> c.kind.equals("threads-feature") && c.callee.equals(feature))) {
+                throw new IllegalArgumentException("Contract file: with " + feature + " rules, but no threads-feature " + feature + " line to ask them");
+            }
         }
         return contracts;
     }
@@ -8099,6 +8135,7 @@ public class DexDiff {
                 featurePreserveTargets(clean, patched, m -> holds(m, "/pigeon_nest", "/logging_client_events") || holds(m, LOGGING_URL)
                         || m.getName().equals("<init>") && holds(m, "analytics_endpoint"));
                 break;
+            case "disableVideoLooping": featureOmittedVideoLooping(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8414,7 +8451,7 @@ public class DexDiff {
                 // families still require their statuses whenever an extension payload exists.
                 if (!hasStatus && selected == null && (feature.equals("hideSuggestedUsers") || feature.equals("openLinksExternally")
                         || feature.equals("returnRefresh") || feature.equals("disableVideoAutoplay") || feature.equals("pureBlack")
-                        || feature.equals("saveMedia"))) {
+                        || feature.equals("saveMedia") || LATER_FEATURES.contains(feature))) {
                     if (hasPayload) {
                         if (clean == null) clean = featureMethods(cleanApk, parents);
                         featureOmitted(feature, clean, patched, cleanApk, patchedApk);
@@ -8443,6 +8480,7 @@ public class DexDiff {
                     case "openLinksExternally": featureBrowser(clean, patched); break;
                     case "disableAnalytics": featureAnalytics(clean, patched); break;
                     case "restoreTrust": featureTrust(clean, patched); break;
+                    case "disableVideoLooping": featureVideoLooping(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8450,12 +8488,112 @@ public class DexDiff {
                     case "filterComments": featureComments(clean, patched); break;
                     default: throw new IllegalArgumentException("Unknown feature " + feature);
                 }
+                featureScopedRules(feature, patched, cleanApk);
                 System.out.println("[diff] threads-feature " + feature + ": verified");
             } catch (IllegalArgumentException | ClassCastException | IndexOutOfBoundsException ex) {
                 findings.add("contract: " + feature + ": " + ex.getMessage());
             }
         }
         return findings;
+    }
+
+    /**
+     * The features added after v0.0.19, whose status a bundle from before them doesn't have: without
+     * a selection, such a bundle is read as leaving them out.
+     */
+    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping");
+
+    /**
+     * Holds the rules the contract file scopes to [feature] to a build its check found the feature
+     * in, read off the patched build's methods the way structuralPass reads the others: a start-call,
+     * next-call, sole-call or once-call rule picks its method among the host's by its strings and
+     * shape, and a first-call outside rule reads the first call its method makes.
+     */
+    private static void featureScopedRules(String feature, Map<String, List<Method>> patched, File cleanApk) throws Exception {
+        List<Contract> rules = SCOPED_RULES.getOrDefault(feature, List.of());
+        if (rules.isEmpty()) return;
+        List<Contract> picking = new ArrayList<>();
+        Map<Contract, List<Holder>> holders = new LinkedHashMap<>();
+        Set<String> strings = new HashSet<>();
+        Map<String, List<String>> callers = new HashMap<>();
+        for (Contract rule : rules) {
+            if (!rule.picks()) continue;
+            picking.add(rule);
+            holders.put(rule, new ArrayList<>());
+            strings.addAll(rule.strings);
+            callers.put(rule.callee, new ArrayList<>());
+        }
+        if (!picking.isEmpty()) for (Map.Entry<String, List<Method>> e : patched.entrySet()) for (Method m : e.getValue()) {
+            if (m.getDefiningClass().startsWith(OWN) || m.getImplementation() == null) continue;
+            recordHolders(e.getKey(), m, picking, strings, holders);
+            for (Instruction i : m.getImplementation().getInstructions()) {
+                if (!(i instanceof ReferenceInstruction) || !(((ReferenceInstruction) i).getReference() instanceof MethodReference)) continue;
+                List<String> calling = callers.get(((ReferenceInstruction) i).getReference().toString());
+                if (calling != null && !calling.contains(e.getKey())) calling.add(e.getKey());
+            }
+        }
+        List<String> findings = new ArrayList<>();
+        for (Contract rule : rules) {
+            if (rule.picks()) {
+                checkPicked(rule, holders.get(rule), callers.get(rule.callee), cleanApk, findings);
+                continue;
+            }
+            List<Method> stub = patched.getOrDefault(rule.callee, List.of());
+            String call = stub.size() == 1 ? firstCallOutside(stub.get(0), rule.target) : null;
+            String described = "contract first-call " + rule.callee + " outside " + rule.target;
+            if (call == null) {
+                System.out.println("[diff] " + described + ": " + stub.size() + " definitions");
+                findings.add("contract: " + rule.callee + " has " + stub.size() + " definitions in the APK, not one");
+            } else if (call.isEmpty()) {
+                System.out.println("[diff] " + described + ": no call outside it before its first return");
+                findings.add("contract: " + rule.callee + " returns before it calls a method outside " + rule.target
+                        + ", so the patch didn't fill it");
+            } else {
+                System.out.println("[diff] " + described + ": calls " + call + " before its first return");
+            }
+        }
+        requireFeature(findings.isEmpty(), String.join("; ", findings));
+    }
+
+    /** The register [m]'s parameter [index] arrives in, and `this` for -1, a long or a double taking two. */
+    private static int featureParameterRegister(Method m, int index) {
+        int at = m.getImplementation().getRegisterCount() - m.getParameterTypes().stream().mapToInt(DexDiff::slots).sum();
+        if (index < 0) return at - 1;
+        for (int p = 0; p < index; p++) at += slots(m.getParameterTypes().get(p));
+        return at;
+    }
+
+    /** [stock] in the patched build as Threads shipped it: the same declaration, body, branches and handlers. */
+    private static void featureShipped(Map<String, List<Method>> patched, Method stock) {
+        featureBody(stock, featureMethod(patched, featureSig(stock)), 0, Map.of(), "");
+    }
+
+    /** Disable video looping's extension call, and the two strings the video player's setLooping holds. */
+    private static final String VIDEO_LOOP = "Lapp/morphe/extension/hushthreads/feed/VideoLooping;->loop(Z)Z";
+    private static final String SET_LOOPING_TRACE = "HeroServicePlayer.setLooping", SET_LOOPING_NOTE = "Set Looping";
+
+    /** The video player's setLooping, found as the patch finds it: the one instance (Z)V method holding both strings. */
+    private static Method featureLoopingSite(Map<String, List<Method>> clean) {
+        return featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && m.getParameterTypes().size() == 1 && m.getParameterTypes().get(0).toString().equals("Z")
+                && holds(m, SET_LOOPING_TRACE, SET_LOOPING_NOTE), "the video player's setLooping");
+    }
+
+    /**
+     * Disable video looping asks first thing in the video player's setLooping about the flag it was
+     * handed, and puts the answer back in the flag's own register. Nothing else in the host asks.
+     */
+    private static void featureVideoLooping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        Method stock = featureLoopingSite(clean);
+        System.out.println("[diff] threads-feature disableVideoLooping: setLooping is " + featureSig(stock));
+        featureBody(stock, featureMethod(patched, featureSig(stock)), 0, Map.of(0, featureParameterRegister(stock, 0)), VIDEO_LOOP);
+        featureHostCalls(patched, VIDEO_LOOP, Map.of(featureSig(stock), 1));
+    }
+
+    /** Left out, setLooping is as Threads shipped it and nothing in the host asks the extension. */
+    private static void featureOmittedVideoLooping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, VIDEO_LOOP, Map.of());
+        featureShipped(patched, featureLoopingSite(clean));
     }
 
     public static void main(String[] args) throws Exception {

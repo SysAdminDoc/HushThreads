@@ -109,3 +109,12 @@ threads-feature saveMedia
 # then getId()) key the replies a saved video's text file lists.
 threads-feature filterComments
 threads-feature settingsRow
+
+# A rule that starts with "with <feature>" holds only for a build with that feature in it, since
+# the patch writes its hook only when a build selects it. DexDiff asks it once the feature's own
+# check has found the feature on, and holds a build that leaves the feature out to the host as
+# Threads shipped it instead. A bundle from before such a feature had a status is read as leaving it out.
+# Disable video looping asks first thing in the video player's setLooping about the flag it was
+# handed and puts the answer back in that flag's register; nothing else in the host asks.
+with disableVideoLooping start-call Lapp/morphe/extension/hushthreads/feed/VideoLooping;->loop(Z)Z in instance (Z)V holding HeroServicePlayer.setLooping "Set Looping"
+threads-feature disableVideoLooping
