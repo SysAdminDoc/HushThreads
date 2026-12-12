@@ -210,7 +210,7 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping", "fixPushRegistration");
+            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8137,6 +8137,7 @@ public class DexDiff {
                 break;
             case "disableVideoLooping": featureOmittedVideoLooping(clean, patched); break;
             case "fixPushRegistration": featureOmittedPushRegistration(clean, patched); break;
+            case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8483,6 +8484,7 @@ public class DexDiff {
                     case "restoreTrust": featureTrust(clean, patched); break;
                     case "disableVideoLooping": featureVideoLooping(clean, patched); break;
                     case "fixPushRegistration": featurePushRegistration(clean, patched); break;
+                    case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8503,7 +8505,7 @@ public class DexDiff {
      * The features added after v0.0.19, whose status a bundle from before them doesn't have: without
      * a selection, such a bundle is read as leaving them out.
      */
-    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration");
+    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -8639,6 +8641,106 @@ public class DexDiff {
     private static void featureOmittedPushRegistration(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, IMMUTABLE_BROADCAST, Map.of());
         featureShipped(patched, featurePushSite(clean));
+    }
+
+    /** The code units [body] holds from [from] up to [to], not counting [to]. */
+    private static int featureUnits(List<Instruction> body, int from, int to) {
+        int units = 0;
+        for (int n = from; n < to; n++) units += body.get(n).getCodeUnits();
+        return units;
+    }
+
+    /** Whether [i] is an [opcode] test of [register] whose jump lands [units] code units on. */
+    private static boolean featureBranch(Instruction i, Opcode opcode, int register, int units) {
+        return i.getOpcode() == opcode && registerA(i) == register && ((OffsetInstruction) i).getCodeOffset() == units;
+    }
+
+    /** The host's methods loading [value]. */
+    private static List<Method> featureHolders(Map<String, List<Method>> clean, String value) {
+        List<Method> found = new ArrayList<>();
+        for (List<Method> definitions : clean.values()) for (Method m : definitions) {
+            if (!m.getDefiningClass().startsWith(OWN) && holds(m, value)) found.add(m);
+        }
+        return found;
+    }
+
+    /**
+     * A question put first in a method, as the patches that let the extension stop one write it: the
+     * extension's static boolean [asked], taking nothing, answered into v0, then a test of v0 by
+     * [test] that jumps past [leave] to the method's own first instruction. Answers the hook's length.
+     */
+    private static FeatureInsert featureAskFirst(String signature, String asked, Opcode test, List<Opcode> leave) {
+        return (now, at) -> {
+            int end = at + 3 + leave.size();
+            requireFeature(end <= now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(asked)
+                    && invokeRegisters(now.get(at)).length == 0 && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                    && registerA(now.get(at + 1)) == 0, signature + " doesn't ask " + asked + " into v0 first thing");
+            requireFeature(featureBranch(now.get(at + 2), test, 0, featureUnits(now, at + 2, end)),
+                    signature + " doesn't go on to its own first instruction on " + asked + "'s " + (test == Opcode.IF_NEZ ? "yes" : "no"));
+            for (int n = 0; n < leave.size(); n++) {
+                requireFeature(now.get(at + 3 + n).getOpcode() == leave.get(n), signature + " leaves another way than "
+                        + leave.stream().map(o -> o.name).toList() + " past " + asked);
+            }
+            return end - at;
+        };
+    }
+
+    /** Don't save recent searches: the extension's question, and the strings, kept class and list calls its three sites are found by. */
+    private static final String KEEP_SEARCH = "Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z";
+    private static final String REGISTER_RECENT = "fbsearch/register_recent_search_click/";
+    private static final List<String> REGISTER_PARAMETERS = List.of("Lcom/instagram/common/session/UserSession;", FEATURE_STRING, FEATURE_STRING, "I");
+    private static final String RECENT_CACHE = "RecentSearchCache", RECENT_CACHE_FAILED = "Error saving recent searches. Clearing results.";
+    private static final String MESSAGES_SEARCH = "Lcom/instagram/barcelona/messaging/search/data/BcnSlideSearchRepository;";
+    private static final String LIST_ADD_AT = "Ljava/util/List;->add(ILjava/lang/Object;)V";
+    private static final String ABSTRACT_LIST_ADD_AT = "Ljava/util/AbstractList;->add(ILjava/lang/Object;)V";
+
+    /**
+     * The three writes Don't save recent searches stops, found as the patch finds them: the method
+     * sending [REGISTER_RECENT]; the recent searches cache's add, in the one class holding both
+     * [RECENT_CACHE] and [RECENT_CACHE_FAILED], the instance (Object)V method putting the entry at
+     * the top of its list; and the messages search's add in [MESSAGES_SEARCH], its one instance void
+     * method doing the same.
+     */
+    private static List<Method> featureSearchSites(Map<String, List<Method>> clean) {
+        Method register = featureOne(featureHolders(clean, REGISTER_RECENT), "the method sending \"" + REGISTER_RECENT + "\",");
+        List<String> types = featureParams(register);
+        requireFeature(register.getReturnType().equals("V") && types.size() >= REGISTER_PARAMETERS.size()
+                && types.subList(0, REGISTER_PARAMETERS.size()).equals(REGISTER_PARAMETERS), featureSig(register) + " has another shape");
+        Set<String> caches = new TreeSet<>();
+        for (Method m : featureHolders(clean, RECENT_CACHE_FAILED)) caches.add(m.getDefiningClass());
+        Set<String> named = new TreeSet<>();
+        for (Method m : featureHolders(clean, RECENT_CACHE)) named.add(m.getDefiningClass());
+        caches.retainAll(named);
+        String cache = featureOne(new ArrayList<>(caches), "the recent searches cache holding \"" + RECENT_CACHE + "\" and \"" + RECENT_CACHE_FAILED + "\",");
+        Method cacheAdd = featureTarget(clean, m -> m.getDefiningClass().equals(cache) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && featureParams(m).equals(List.of("Ljava/lang/Object;"))
+                && !callSites(instructions(m), LIST_ADD_AT).isEmpty(), "the recent searches cache's add");
+        Method messagesAdd = featureTarget(clean, m -> m.getDefiningClass().equals(MESSAGES_SEARCH) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && !callSites(instructions(m), ABSTRACT_LIST_ADD_AT).isEmpty(), "the messages search's add");
+        return List.of(register, cacheAdd, messagesAdd);
+    }
+
+    /**
+     * Don't save recent searches asks first thing in each of the three, into v0, and returns on a no
+     * before anything is sent or saved. Nothing else in the host asks.
+     */
+    private static void featureRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        List<Method> sites = featureSearchSites(clean);
+        Map<String, Integer> asked = new TreeMap<>();
+        for (Method stock : sites) {
+            String signature = featureSig(stock);
+            asked.put(signature, 1);
+            FeatureInsert ask = featureAskFirst(signature, KEEP_SEARCH, Opcode.IF_NEZ, List.of(Opcode.RETURN_VOID));
+            featureBody(stock, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
+        }
+        System.out.println("[diff] threads-feature dontSaveRecentSearches: asked in " + asked.keySet());
+        featureHostCalls(patched, KEEP_SEARCH, asked);
+    }
+
+    /** Left out, the three are as Threads shipped them and nothing in the host asks the extension. */
+    private static void featureOmittedRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, KEEP_SEARCH, Map.of());
+        for (Method stock : featureSearchSites(clean)) featureShipped(patched, stock);
     }
 
     public static void main(String[] args) throws Exception {

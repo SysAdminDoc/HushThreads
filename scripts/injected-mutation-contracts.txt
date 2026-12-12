@@ -122,3 +122,8 @@ threads-feature disableVideoLooping
 # stand-in, in its place and on its registers, and changes nothing else there.
 with fixPushRegistration sole-call Lapp/morphe/extension/hushthreads/misc/PushRegistration;->immutableBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; replacing Landroid/app/PendingIntent;->getBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; holding com.google.example.invalidpackage
 threads-feature fixPushRegistration
+# Don't save recent searches asks first thing in the method that sends a tapped search to the
+# server, and returns on a no. The recent searches cache's add and the messages search's add hold
+# no string to pick them by, so the feature's own check holds those two to the same question.
+with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/
+threads-feature dontSaveRecentSearches
