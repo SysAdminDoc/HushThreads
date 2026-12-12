@@ -210,7 +210,7 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata");
+            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8137,6 +8137,7 @@ public class DexDiff {
                 break;
             case "disableVideoLooping": featureOmittedVideoLooping(clean, patched); break;
             case "fixPushRegistration": featureOmittedPushRegistration(clean, patched); break;
+            case "holdToRepost": featureOmittedHoldToRepost(clean, patched); break;
             case "stripPhotoMetadata": featureOmittedPhotoMetadata(clean, patched); break;
             case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
             case "restoreTrust":
@@ -8485,6 +8486,7 @@ public class DexDiff {
                     case "restoreTrust": featureTrust(clean, patched); break;
                     case "disableVideoLooping": featureVideoLooping(clean, patched); break;
                     case "fixPushRegistration": featurePushRegistration(clean, patched); break;
+                    case "holdToRepost": featureHoldToRepost(clean, patched); break;
                     case "stripPhotoMetadata": featurePhotoMetadata(clean, patched); break;
                     case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
@@ -8508,7 +8510,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata");
+            "stripPhotoMetadata", "holdToRepost");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -8854,6 +8856,193 @@ public class DexDiff {
         for (String call : List.of(UPLOAD_PATH, SKIPS_CAMERA_DATA, PHOTO_LOCATION)) featureHostCalls(patched, call, Map.of());
         PhotoSites sites = featurePhotoSites(clean);
         for (Method stock : List.of(sites.fileUploader(), sites.imageUploader(), sites.cameraData(), sites.exifReader())) featureShipped(patched, stock);
+    }
+
+    private static final Set<Opcode> FEATURE_NARROW_MOVES = Set.of(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16);
+
+    /** [signature], when the extension has it, still the empty stub it ships as: return-void, or a zero or null returned. */
+    private static void featureStubShipped(Map<String, List<Method>> patched, String signature) {
+        if (!patched.containsKey(signature)) return;
+        List<Instruction> body = instructions(featureMethod(patched, signature));
+        boolean shipped = body.size() == 1 ? body.get(0).getOpcode() == Opcode.RETURN_VOID
+                : body.size() == 2 && body.get(0).getOpcode() == Opcode.CONST_4 && ((WideLiteralInstruction) body.get(0)).getWideLiteral() == 0
+                        && (body.get(1).getOpcode() == Opcode.RETURN || body.get(1).getOpcode() == Opcode.RETURN_OBJECT)
+                        && registerA(body.get(0)) == registerA(body.get(1));
+        requireFeature(shipped, "omitted feature wrote " + signature);
+    }
+
+    /** Whether [body] runs exactly [opcodes], in order. */
+    private static boolean featureRuns(List<Instruction> body, List<Opcode> opcodes) {
+        return body.stream().map(Instruction::getOpcode).toList().equals(opcodes);
+    }
+
+    /** The invoke at [at] in [body] when it's an interface or virtual one, else a kind no body runs there. */
+    private static Opcode callOpcode(List<Instruction> body, int at) {
+        Opcode o = at < body.size() ? body.get(at).getOpcode() : Opcode.NOP;
+        return o == Opcode.INVOKE_INTERFACE || o == Opcode.INVOKE_VIRTUAL ? o : Opcode.INVOKE_SUPER_RANGE;
+    }
+
+    /** Hold to repost's extension class, its hook and the stubs the patch writes, and the strings Threads logs around the repost button. */
+    private static final String HOLD_TO_REPOST = "Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->";
+    private static final String REPOST_HOLD = HOLD_TO_REPOST + "hold(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ZZ)Z";
+    private static final String REPOST_MENU_MODEL = HOLD_TO_REPOST + "repostMenuModel(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;";
+    private static final String REPOST_POST = HOLD_TO_REPOST + "post(Ljava/lang/Object;)Ljava/lang/Object;";
+    private static final String REPOST_ASKS_FIRST = HOLD_TO_REPOST + "asksFirst(Ljava/lang/Object;)Z";
+    private static final String REPOST_REPOSTED = HOLD_TO_REPOST + "reposted(Ljava/lang/Object;)Ljava/lang/Boolean;";
+    private static final String REPOST_WITH = HOLD_TO_REPOST + "repostWith(Ljava/lang/Object;)V";
+    private static final String REPOST_OPEN_MENU = HOLD_TO_REPOST + "openMenu(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)V";
+    private static final List<String> REPOST_STUBS = List.of(REPOST_MENU_MODEL, REPOST_POST, REPOST_ASKS_FIRST, REPOST_REPOSTED,
+            REPOST_WITH, REPOST_OPEN_MENU);
+    private static final String REPOST_BUTTON_TAP = "barcelona_organic_repost_button_tap", REPOST_QUOTE = "quote",
+            REPOST_MENU_TAP = "barcelona_organic_repost_tap", REPOST_MENU_ROW = "repost_menu_repost_button";
+    private static final String POST_REPOSITORY = "Lcom/instagram/barcelona/feed/post/data/PostRepository;";
+
+    /**
+     * What Hold to repost reads, found as the patch finds it: the repost button's handler [tap], the
+     * one method logging the button's tap; its [hold] beside it, taking the tap's kind, three
+     * Strings and two flags and logging a quote; the repost menu's [model], the class logging a tap
+     * on its Repost row; the model's [repost], its one static taking the model alone that calls the
+     * post repository; and the menu's [factory], the class the menu's function builds whose one
+     * no-argument method, [create], makes a model.
+     */
+    private record RepostSites(Method tap, Method hold, String model, Method repost, String factory, Method create) {}
+
+    private static RepostSites featureRepostSites(Map<String, List<Method>> clean) {
+        Method tap = featureOne(featureHolders(clean, REPOST_BUTTON_TAP), "the repost button's handler logging \"" + REPOST_BUTTON_TAP + "\",");
+        List<String> types = featureParams(tap);
+        requireFeature(!AccessFlags.STATIC.isSet(tap.getAccessFlags()) && tap.getReturnType().equals("V") && types.size() == 9
+                && types.get(0).startsWith("L") && !types.get(0).equals(FEATURE_STRING)
+                && types.subList(1, 6).stream().allMatch(FEATURE_STRING::equals) && types.subList(6, 9).stream().allMatch("Z"::equals),
+                featureSig(tap) + " isn't the tap's (kind, five Strings, three booleans) void method");
+        List<String> holdTypes = List.of(types.get(0), FEATURE_STRING, FEATURE_STRING, FEATURE_STRING, "Z", "Z");
+        Method hold = featureTarget(clean, m -> m.getDefiningClass().equals(tap.getDefiningClass()) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && featureParams(m).equals(holdTypes) && holds(m, REPOST_QUOTE), "the repost button's hold");
+        Set<String> models = new TreeSet<>();
+        for (Method m : featureHolders(clean, REPOST_MENU_TAP)) models.add(m.getDefiningClass());
+        String model = featureOne(new ArrayList<>(models), "the repost menu's model, the class logging \"" + REPOST_MENU_TAP + "\",");
+        Method repost = featureTarget(clean, m -> m.getDefiningClass().equals(model) && AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && featureParams(m).equals(List.of(model))
+                && instructions(m).stream().anyMatch(i -> reference(i).startsWith(POST_REPOSITORY + "->")), "the repost model's repost");
+        Map<String, Method> factories = new TreeMap<>();
+        for (Method sheet : featureHolders(clean, REPOST_MENU_ROW)) for (Instruction i : instructions(sheet)) {
+            if (i.getOpcode() != Opcode.NEW_INSTANCE) continue;
+            List<Method> creators = new ArrayList<>();
+            for (ClassDef cd : CLEAN_CLASSES.getOrDefault(reference(i), List.of())) for (Method m : cd.getMethods()) {
+                if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getParameterTypes().isEmpty() && m.getReturnType().startsWith("L") && instructions(m).stream()
+                        .anyMatch(x -> x.getOpcode() == Opcode.NEW_INSTANCE && reference(x).equals(model))) creators.add(m);
+            }
+            if (creators.size() == 1) factories.put(reference(i), creators.get(0));
+        }
+        String factory = featureOne(new ArrayList<>(factories.keySet()), "the factory the repost menu builds its model with,");
+        return new RepostSites(tap, hold, model, repost, factory, factories.get(factory));
+    }
+
+    /**
+     * Hold to repost asks first thing in the repost button's hold, with the handler, the kind, the
+     * post's id and the two flags copied into v0 to v4, and returns when the extension takes the
+     * hold; nothing else in the host asks. The stubs it writes call what it found: the factory's
+     * model, the model's own post and ask-first flag, the model's repost, and the handler's tap.
+     */
+    private static void featureHoldToRepost(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        RepostSites sites = featureRepostSites(clean);
+        Method hold = sites.hold();
+        String signature = featureSig(hold);
+        System.out.println("[diff] threads-feature holdToRepost: the hold is " + signature + ", the model " + sites.model());
+        // this, the kind, the post's id, whether Threads quotes, and the permalink flag.
+        int[] copied = {-1, 0, 1, 4, 5};
+        FeatureInsert ask = (now, at) -> {
+            requireFeature(at + 9 <= now.size(), signature + " is too short for the hold's question");
+            for (int n = 0; n < copied.length; n++) {
+                Instruction move = now.get(at + n);
+                requireFeature((n < 3 ? FEATURE_OBJECT_MOVES : FEATURE_NARROW_MOVES).contains(move.getOpcode()) && registerA(move) == n
+                        && ((TwoRegisterInstruction) move).getRegisterB() == featureParameterRegister(hold, copied[n]),
+                        signature + " doesn't copy its parameter " + copied[n] + " into v" + n + " for the hold's question");
+            }
+            Instruction call = now.get(at + 5);
+            requireFeature(isStaticInvoke(call.getOpcode()) && reference(call).equals(REPOST_HOLD)
+                    && callRegisters(call).equals(List.of(0, 1, 2, 3, 4)) && now.get(at + 6).getOpcode() == Opcode.MOVE_RESULT
+                    && registerA(now.get(at + 6)) == 0, signature + " doesn't ask " + REPOST_HOLD + " on v0 to v4 into v0");
+            requireFeature(featureBranch(now.get(at + 7), Opcode.IF_EQZ, 0, featureUnits(now, at + 7, at + 9))
+                    && now.get(at + 8).getOpcode() == Opcode.RETURN_VOID, signature + " doesn't return on a yes and quote on a no");
+            return 9;
+        };
+        featureBody(hold, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
+        featureHostCalls(patched, REPOST_HOLD, Map.of(signature, 1));
+        featureRepostStubs(patched, sites);
+    }
+
+    /**
+     * The stubs Hold to repost writes, each as the patch writes it and calling or reading what it
+     * found: the model built by the menu's factory for the handler, the model's post and ask-first
+     * flag, whether a post was reposted read through the post's own fields, the model's repost, and
+     * the handler's tap with the arguments every layout passes it.
+     */
+    private static void featureRepostStubs(Map<String, List<Method>> patched, RepostSites sites) {
+        String handler = sites.tap().getDefiningClass();
+        Method withStub = featureMethod(patched, REPOST_WITH);
+        List<Instruction> with = instructions(withStub);
+        int model0 = featureParameterRegister(withStub, 0);
+        requireFeature(featureRuns(with, List.of(Opcode.CHECK_CAST, Opcode.INVOKE_STATIC, Opcode.RETURN_VOID))
+                && reference(with.get(0)).equals(sites.model()) && registerA(with.get(0)) == model0
+                && reference(with.get(1)).equals(featureSig(sites.repost())) && callRegisters(with.get(1)).equals(List.of(model0)),
+                REPOST_WITH + " doesn't run " + featureSig(sites.repost()) + " on the model it's handed");
+
+        Method menuStub = featureMethod(patched, REPOST_OPEN_MENU);
+        List<Instruction> menu = instructions(menuStub);
+        List<Opcode> opening = new ArrayList<>(List.of(Opcode.MOVE_OBJECT, Opcode.CHECK_CAST, Opcode.MOVE_OBJECT, Opcode.CHECK_CAST,
+                Opcode.MOVE_OBJECT));
+        for (int n = 0; n < 6; n++) opening.add(Opcode.CONST_4);
+        opening.addAll(List.of(Opcode.MOVE, Opcode.INVOKE_VIRTUAL_RANGE, Opcode.RETURN_VOID));
+        requireFeature(featureRuns(menu, opening) && reference(menu.get(1)).equals(handler)
+                && reference(menu.get(3)).equals(sites.tap().getParameterTypes().get(0).toString())
+                && reference(menu.get(12)).equals(featureSig(sites.tap()))
+                && callRegisters(menu.get(12)).equals(List.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9))
+                && ((TwoRegisterInstruction) menu.get(11)).getRegisterB() == featureParameterRegister(menuStub, 3)
+                && java.util.stream.IntStream.range(5, 11).allMatch(n -> registerA(menu.get(n)) == n - 2
+                        && ((WideLiteralInstruction) menu.get(n)).getWideLiteral() == (n < 9 ? 0 : 1)),
+                REPOST_OPEN_MENU + " doesn't call the handler's tap " + featureSig(sites.tap())
+                        + " with the kind, the id, four nulls, two yeses and the permalink flag");
+
+        Method modelStub = featureMethod(patched, REPOST_MENU_MODEL);
+        List<Instruction> model = instructions(modelStub);
+        requireFeature(featureRuns(model, List.of(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.NEW_INSTANCE,
+                Opcode.INVOKE_DIRECT, Opcode.IPUT_OBJECT, Opcode.IPUT_OBJECT, Opcode.IPUT_OBJECT, Opcode.INVOKE_VIRTUAL,
+                Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT))
+                && reference(model.get(0)).equals(handler)
+                && reference(model.get(1)).startsWith(handler + "->") && reference(model.get(2)).startsWith(handler + "->")
+                && reference(model.get(3)).equals(sites.factory()) && reference(model.get(4)).equals(sites.factory() + "-><init>()V")
+                && java.util.stream.IntStream.range(5, 8).allMatch(n -> reference(model.get(n)).startsWith(sites.factory() + "->"))
+                && ((TwoRegisterInstruction) model.get(5)).getRegisterA() == featureParameterRegister(modelStub, 1)
+                && reference(model.get(8)).equals(featureSig(sites.create())),
+                REPOST_MENU_MODEL + " doesn't build " + sites.factory() + " for the handler and the id, and answer its "
+                        + featureSig(sites.create()));
+
+        for (String read : List.of(REPOST_POST, REPOST_ASKS_FIRST)) {
+            List<Instruction> body = instructions(featureMethod(patched, read));
+            boolean post = read.equals(REPOST_POST);
+            requireFeature(featureRuns(body, List.of(Opcode.CHECK_CAST, post ? Opcode.IGET_OBJECT : Opcode.IGET_BOOLEAN,
+                    post ? Opcode.RETURN_OBJECT : Opcode.RETURN)) && reference(body.get(0)).equals(sites.model())
+                    && reference(body.get(1)).startsWith(sites.model() + "->")
+                    && ((TwoRegisterInstruction) body.get(1)).getRegisterB() == registerA(body.get(0))
+                    && registerA(body.get(2)) == registerA(body.get(1)), read + " doesn't read a field of the repost model off what it's handed");
+        }
+
+        List<Instruction> reposted = instructions(featureMethod(patched, REPOST_REPOSTED));
+        requireFeature(featureRuns(reposted, List.of(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IF_EQZ, Opcode.IGET_OBJECT,
+                Opcode.IF_EQZ, callOpcode(reposted, 5), Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, callOpcode(reposted, 8),
+                Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT, Opcode.CONST_4, Opcode.RETURN_OBJECT))
+                && reference(reposted.get(1)).startsWith(reference(reposted.get(0)) + "->")
+                && reference(reposted.get(8)).endsWith(")Ljava/lang/Boolean;")
+                && java.util.stream.IntStream.of(2, 4, 7).allMatch(n -> featureBranch(reposted.get(n), Opcode.IF_EQZ, 0,
+                        featureUnits(reposted, n, 11))),
+                REPOST_REPOSTED + " doesn't read the post's reposted flag through its fields, answering null where one is missing");
+    }
+
+    /** Left out, the hold is as Threads shipped it, nothing in the host asks the extension, and every stub is as it ships. */
+    private static void featureOmittedHoldToRepost(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, REPOST_HOLD, Map.of());
+        featureShipped(patched, featureRepostSites(clean).hold());
+        for (String stub : REPOST_STUBS) featureStubShipped(patched, stub);
     }
 
     public static void main(String[] args) throws Exception {
