@@ -127,3 +127,11 @@ threads-feature fixPushRegistration
 # no string to pick them by, so the feature's own check holds those two to the same question.
 with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/
 threads-feature dontSaveRecentSearches
+# Strip photo location and camera data asks for the path to upload first thing in both uploaders,
+# and asks first thing in the camera details reader, answering an empty map on a yes. The Exif
+# reader hands each of its two coordinates to the extension right before it stores it, which the
+# feature's own check holds, since no rule here counts a call twice.
+with stripPhotoMetadata start-call Lapp/morphe/extension/hushthreads/misc/PhotoMetadata;->uploadPath(Ljava/lang/String;)Ljava/lang/String; holding "media file path null"
+with stripPhotoMetadata start-call Lapp/morphe/extension/hushthreads/misc/PhotoMetadata;->uploadPath(Ljava/lang/String;)Ljava/lang/String; holding image_upload_provenance_serialization_failed
+with stripPhotoMetadata start-call Lapp/morphe/extension/hushthreads/misc/PhotoMetadata;->skipsCameraData()Z in static (Ljava/lang/String;*)Ljava/util/HashMap; holding "Failed to read exif for shared photo"
+threads-feature stripPhotoMetadata

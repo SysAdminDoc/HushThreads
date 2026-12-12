@@ -30,6 +30,7 @@
     Disable video looping holds its question at the top of the video player's setLooping.
     Fix notification setup crash holds the push sign-up's stand-in for getBroadcast.
     Don't save recent searches holds its question at the top of all three places a search is saved.
+    Strip photo location and camera data holds its hooks in both uploaders and both photo readers.
     A feature a build leaves out keeps the host methods it would hook as Threads shipped them.
     -SelectedPatches supplies the independent validated CLI selection, read with the catalog
     dependencies the CLI applies along with it; a standalone check uses the patched SettingsStatus flags.
@@ -156,6 +157,7 @@ function Invoke-DexDiff {
             'Disable video looping' = 'disableVideoLooping'
             'Fix notification setup crash' = 'fixPushRegistration'
             "Don't save recent searches" = 'dontSaveRecentSearches'
+            'Strip photo location and camera data' = 'stripPhotoMetadata'
         }
         foreach ($name in $SelectedPatches) {
             if ($name -cnotin @($catalog.patches | ForEach-Object { $_.name })) { throw "Unknown selected patch: $name" }
