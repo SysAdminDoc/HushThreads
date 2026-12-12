@@ -27,6 +27,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The device scripts check for a phone call before every tap, key, app start and install on a leased phone, the whole-app walk included. They wait while telecom lists a call or the audio mode isn't normal, and a tap or key also needs Threads in front. A call that stays on stops the run, so the walk can't land on an incoming call card, and it can run on a phone that carries a work line.
 * **Tooling:** A release's build stage tags the commit only in the local checkout now. The tag reaches GitHub at publish, after the whole-app walk of that bundle is accepted, so a walk that turns up a problem moves a tag nobody has seen yet.
 * **Tooling:** The final APK check caught up with Threads 458. It finds a post and a user through 458's renamed models, follows the feed merge's extra parameter, and takes both lambdas Copy text hooks there. Six of its feature checks had failed on 458 because they still looked for 457's shapes, while the patches themselves were fine.
+* **Tooling:** New `scripts/identify-apkm.py` tells you which supported Threads build a downloaded file is, whatever it's named, by comparing its SHA-256 with the checksums in the README. Thanks to @kuro1337WStuff for writing it in #40.
 
 ## 0.0.19 (2026-12-05)
 
