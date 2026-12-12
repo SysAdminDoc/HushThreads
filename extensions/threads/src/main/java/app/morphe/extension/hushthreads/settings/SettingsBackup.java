@@ -115,6 +115,7 @@ public final class SettingsBackup {
             Settings.DOWNLOAD_COMPATIBLE,
             Settings.SAVE_POST_AUTHOR,
             Settings.SAVE_POST_TEXT,
+            Settings.SAVE_POST_REPLIES,
             Settings.COPY_TEXT));
 
     /**

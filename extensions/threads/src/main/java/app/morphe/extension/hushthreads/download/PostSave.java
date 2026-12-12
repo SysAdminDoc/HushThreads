@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import app.morphe.extension.hushthreads.comments.LoadedReplies;
 import app.morphe.extension.hushthreads.settings.FamilyNames;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.shared.L10n;
@@ -31,8 +32,8 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * ({@link MediaSave#saveBatch}), and each file's name ends with the post's number and the page's
  * place, so two posts saved at once never mix their files or their names. A post with no media of
  * its own saves the post it shows in its body: a linked Instagram post, or an attached, reposted
- * or quoted one. Each video also takes a text file with the poster and the post's words when
- * their switches are on ({@link #textFile}, {@link PostTextFile}).
+ * or quoted one. Each video also takes a text file with the poster, the post's words and the
+ * replies Threads loaded when their switches are on ({@link #textFile}, {@link PostTextFile}).
  *
  * <p>Every entry point fails closed: until the settings are ready, while HushThreads is paused,
  * with the switch off, or when something throws, the menu has no row and a tap saves nothing.
@@ -374,14 +375,16 @@ public final class PostSave {
      * What the text file a video saved from [page] of [post] says, as its switches ask, or null for
      * no file. The poster is the page's, or the post's when the page doesn't name one. The words
      * are the post's, since a carousel's pages carry none of their own, or the page's when the post
-     * has none. Read on the tap, like the rest of the save. Never throws: a post the bridges can't
-     * read gets no file and its video still saves.
+     * has none. The replies are the ones Threads loaded for the post ({@link LoadedReplies}), as
+     * many and as deep as the two rows under the switch say. Read on the tap, like the rest of the
+     * save. Never throws: a post the bridges can't read gets no file and its video still saves.
      */
     static String textFile(Reader read, Object page, Object post) {
         try {
             boolean author = Settings.SAVE_POST_AUTHOR.get();
             boolean words = Settings.SAVE_POST_TEXT.get();
-            if (!author && !words) return null;
+            boolean replies = Settings.SAVE_POST_REPLIES.get();
+            if (!author && !words && !replies) return null;
             String name = null;
             if (author) {
                 Object user = read.owner(page);
@@ -398,7 +401,13 @@ public final class PostSave {
                     caption = caption(read, page);
                 }
             }
-            return PostTextFile.compose(name, text, caption);
+            String answers = null;
+            if (replies) {
+                String id = read.mediaId(post);
+                if (id == null && page != post) id = read.mediaId(page);
+                answers = LoadedReplies.forPost(id, SaveSettings.REPLY_LIMIT.get(), SaveSettings.REPLY_DEPTH.get());
+            }
+            return PostTextFile.compose(name, text, caption, answers);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.SAVE_MEDIA, "post text", failure);
             return null;

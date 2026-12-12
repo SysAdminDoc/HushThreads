@@ -8133,6 +8133,7 @@ public class DexDiff {
      */
     private static void featureOmittedComments(Map<String, List<Method>> patched) {
         featureHostCalls(patched, COMMENTS + "filter(Ljava/util/List;)Ljava/util/List;", Map.of());
+        featureHostCalls(patched, COMMENTS + "captureResponse(Ljava/lang/Object;)V", Map.of());
     }
 
     /**
@@ -8168,6 +8169,71 @@ public class DexDiff {
             featureCaptionStub(patched);
             if (patched.containsKey(COMMENTS + "mediaLink(Ljava/lang/Object;)Ljava/lang/String;")) featureLinkStub(patched);
         }
+        if (patched.containsKey(COMMENTS + "captureResponse(Ljava/lang/Object;)V")) featureRepliesCapture(patched, parser);
+    }
+
+    /**
+     * The answer the replies are kept under, for a saved video's text file: handed to the extension
+     * at the parser's first instruction, from the parameter register the answer arrives in, and
+     * nowhere else. Nothing in the parser branches back to that instruction. The two reads written
+     * in answer a reply thread's kept getId(), and the answer's one thread getter then getId().
+     */
+    private static void featureRepliesCapture(Map<String, List<Method>> patched, Method parser) {
+        String capture = COMMENTS + "captureResponse(Ljava/lang/Object;)V";
+        featureHostCalls(patched, capture, Map.of(featureSig(parser), 1));
+        Method hooked = featureMethod(patched, featureSig(parser));
+        List<Instruction> body = instructions(hooked);
+        List<String> types = hooked.getParameterTypes().stream().map(Object::toString).toList();
+        int self = AccessFlags.STATIC.isSet(hooked.getAccessFlags()) ? 0 : 1;
+        int words = self, before = self;
+        for (int n = 0; n < types.size(); n++) {
+            int width = types.get(n).equals("J") || types.get(n).equals("D") ? 2 : 1;
+            words += width;
+            if (n < types.indexOf(REPLIES_RESPONSE)) before += width;
+        }
+        int answer = hooked.getImplementation().getRegisterCount() - words + before;
+        requireFeature(!body.isEmpty() && body.get(0).getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(body.get(0)).equals(capture)
+                && Arrays.equals(invokeRegisters(body.get(0)), new int[]{answer}),
+                capture + " isn't the parser's first instruction on the answer's register v" + answer);
+        int address = 0;
+        for (Instruction i : body) {
+            if (i instanceof OffsetInstruction o && address + o.getCodeOffset() == 0) {
+                requireFeature(false, "a branch in " + featureSig(parser) + " lands on the answer's capture");
+            }
+            address += i.getCodeUnits();
+        }
+        for (TryBlock<? extends ExceptionHandler> block : hooked.getImplementation().getTryBlocks()) {
+            for (ExceptionHandler handler : block.getExceptionHandlers()) {
+                requireFeature(handler.getHandlerCodeAddress() != 0, "a handler in " + featureSig(parser) + " is the answer's capture");
+            }
+        }
+        String threadId = THREAD + "->getId()Ljava/lang/String;";
+        boolean hasId = false;
+        for (Method m : featureSaveClass(CLEAN_CLASSES, THREAD).getMethods()) {
+            if (featureSig(m).equals(threadId)) hasId = true;
+        }
+        requireFeature(hasId, THREAD + " has no getId()");
+        List<String> answerThreads = new ArrayList<>();
+        for (Method m : featureSaveClass(CLEAN_CLASSES, REPLIES_RESPONSE).getMethods()) {
+            if (m.getParameterTypes().isEmpty() && m.getReturnType().equals(THREAD)) answerThreads.add(featureSig(m));
+        }
+        requireFeature(answerThreads.size() == 1, "expected one thread getter on " + REPLIES_RESPONSE + ", found " + answerThreads);
+        featureStubReads(patched, COMMENTS + "threadId(Ljava/lang/Object;)Ljava/lang/String;", THREAD, List.of(threadId));
+        featureStubReads(patched, COMMENTS + "repliesRootId(Ljava/lang/Object;)Ljava/lang/String;", REPLIES_RESPONSE,
+                List.of(answerThreads.get(0), threadId));
+    }
+
+    /** Whether the stub [signature] checks its argument is a [type] first, then calls exactly [calls], in order. */
+    private static void featureStubReads(Map<String, List<Method>> patched, String signature, String type, List<String> calls) {
+        List<Instruction> stub = instructions(featureMethod(patched, signature));
+        requireFeature(!stub.isEmpty() && stub.get(0).getOpcode() == Opcode.INSTANCE_OF && reference(stub.get(0)).equals(type),
+                signature + " doesn't check its argument is a " + type + " first");
+        List<String> called = new ArrayList<>();
+        for (Instruction i : stub) {
+            String r = reference(i);
+            if (r.contains("->") && r.contains("(")) called.add(r);
+        }
+        requireFeature(called.equals(calls), signature + " calls " + called + ", expected " + calls);
     }
 
     /** A post's text: the field of the post's data holding it, and the text's String getter. */

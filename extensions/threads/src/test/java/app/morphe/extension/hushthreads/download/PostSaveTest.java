@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import app.morphe.extension.hushthreads.comments.RepliesForTests;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.shared.L10nTablesForTests;
 import app.morphe.extension.shared.SettingsContextRule;
@@ -110,6 +111,9 @@ public class PostSaveTest {
         Settings.SAVE_MEDIA.resetToDefault();
         Settings.SAVE_POST_AUTHOR.resetToDefault();
         Settings.SAVE_POST_TEXT.resetToDefault();
+        Settings.SAVE_POST_REPLIES.resetToDefault();
+        SaveSettings.REPLY_LIMIT.resetToDefault();
+        RepliesForTests.forget();
         PauseForTests.resume();
         Utils.awaitBackgroundTasksForTests();
         SaveLeftovers.forgetSweepForTests();
@@ -409,6 +413,30 @@ public class PostSaveTest {
         post.caption = null;
         assertNull("a post with nothing to write gets no file", saveAndReadText(post));
         assertEquals("a save leaves nothing on the list of pending rows", Collections.emptySet(), pendingRows());
+    }
+
+    /**
+     * With Save replies with a video on, the file lists the replies Threads already loaded for the
+     * post, after the post's own parts and as many as the row allows. Nothing loaded is no Replies
+     * part, and the words never reach the diagnostic report.
+     */
+    @Test public void aSavedVideosTextFileListsTheRepliesThreadsLoaded() throws Exception {
+        Post post = video("4201_77", "/answered.mp4");
+        post.text = "What do you think";
+        Settings.SAVE_POST_REPLIES.save(true);
+        assertNull("nothing loaded is nothing to write", saveAndReadText(post));
+
+        RepliesForTests.keep("4201", "alice", "Nice", "bob", "Agreed");
+        assertEquals("Replies\n- @alice: Nice\n- @bob: Agreed\n", saveAndReadText(post));
+        Settings.SAVE_POST_TEXT.save(true);
+        SaveSettings.REPLY_LIMIT.save(1);
+        assertEquals("Post\nWhat do you think\n\nReplies\n- @alice: Nice\n", saveAndReadText(post));
+        String report = LogBufferManager.buildExportText();
+        assertFalse(report, report.contains("Nice") || report.contains("alice") || report.contains("What do you think"));
+
+        Settings.SAVE_POST_REPLIES.save(false);
+        assertEquals("Post\nWhat do you think\n", saveAndReadText(post));
+        assertEquals(Collections.emptySet(), pendingRows());
     }
 
     /** A page of a carousel that's a video gets the post's text file; a photo never does. */

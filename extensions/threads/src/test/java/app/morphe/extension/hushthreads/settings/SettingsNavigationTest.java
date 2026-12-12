@@ -1256,10 +1256,16 @@ public class SettingsNavigationTest {
         search.setText("text file");
         assertTrue(contains(Settings.SAVE_POST_AUTHOR.key));
         assertTrue(contains(Settings.SAVE_POST_TEXT.key));
+        assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
         search.setText("Documents");
         assertTrue(contains(Settings.SAVE_POST_AUTHOR.key));
         assertTrue(contains(Settings.SAVE_POST_TEXT.key));
+        assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
         assertFalse(contains(Settings.SAVE_MEDIA.key));
+        search.setText("replies Threads has already loaded");
+        assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
+        assertTrue(contains(app.morphe.extension.hushthreads.download.SaveSettings.REPLY_LIMIT.key));
+        assertFalse(contains(Settings.SAVE_POST_TEXT.key));
     }
 
     /**

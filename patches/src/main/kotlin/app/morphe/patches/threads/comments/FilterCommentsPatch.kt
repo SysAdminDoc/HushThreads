@@ -17,6 +17,7 @@ import app.morphe.patches.threads.download.modelField
 import app.morphe.patches.threads.download.postModel
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.threads.misc.extension.enableStatus
+import app.morphe.patches.threads.misc.extension.parameterRegister
 import app.morphe.patches.threads.misc.extension.requireStatusMethod
 import app.morphe.patches.threads.misc.extension.threadsExtensionPatch
 import app.morphe.patches.threads.misc.extension.writeStub
@@ -133,6 +134,7 @@ val filterCommentsPatch = bytecodePatch(
         val site = parse.replyListSite()
         // Read before the first stub is written, so a refusal leaves the extension as it was.
         val list = (parse.implementation!!.instructions.toList()[site + 1] as OneRegisterInstruction).registerA
+        val response = parse.responseAtEntry()
 
         val post = postModel(PATCH)
         val threadList = threadListGetter()
@@ -142,6 +144,8 @@ val filterCommentsPatch = bytecodePatch(
         val caption = captionRead(post)
         val link = linkRead(post)
         val url = previewUrlGetter()
+        val responseThread = responseThreadGetter()
+        val threadId = threadIdGetter()
 
         writeStub(
             COMMENTS, "threadItems", 2,
@@ -224,6 +228,40 @@ val filterCommentsPatch = bytecodePatch(
             """,
         )
 
+        // A reply thread's id, and the id of the thread an answer is for: the keys a saved video's
+        // text file finds the replies Threads loaded by.
+        writeStub(
+            COMMENTS, "threadId", 2,
+            """
+                instance-of v0, p0, $THREAD
+                if-eqz v0, :none
+                check-cast p0, $THREAD
+                invoke-interface { p0 }, $THREAD->${threadId.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :none
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        writeStub(
+            COMMENTS, "repliesRootId", 2,
+            """
+                instance-of v0, p0, $REPLIES_RESPONSE
+                if-eqz v0, :none
+                check-cast p0, $REPLIES_RESPONSE
+                invoke-interface { p0 }, $REPLIES_RESPONSE->${responseThread.name}()$THREAD
+                move-result-object v0
+                if-eqz v0, :none
+                invoke-interface { v0 }, $THREAD->${threadId.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :none
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+
         // The range form reaches every register, where { v$list } stops at v15.
         parse.addInstructions(
             site + 2,
@@ -231,6 +269,13 @@ val filterCommentsPatch = bytecodePatch(
                 invoke-static/range { v$list .. v$list }, $COMMENTS->filter($LIST)$LIST
                 move-result-object v$list
             """,
+        )
+        // The answer, handed over at the parse's first instruction, where its parameter register
+        // holds it for certain: Redex reuses parameter registers further in. The filter above
+        // keeps the replies it hands back under the answer's thread.
+        parse.addInstructions(
+            0,
+            "invoke-static/range { $response .. $response }, $COMMENTS->captureResponse(Ljava/lang/Object;)V",
         )
 
         enableStatus("filterComments")
@@ -270,6 +315,35 @@ internal fun Method.responseListSite(cast: String, patch: String, what: String):
     if (entered) throw PatchException("$patch: a branch in $definingClass->$name lands right after the $what")
     return site
 }
+
+/**
+ * The `p` register holding the answer at the parse's first instruction, where every parameter
+ * register still holds its parameter. Refused when a branch or a handler lands on that first
+ * instruction, since the capture would then run again later, on a register that may hold
+ * something else by then.
+ */
+internal fun Method.responseAtEntry(): String {
+    val types = parameterTypes.map { it.toString() }
+    val at = types.indexOf(REPLIES_RESPONSE)
+    if (at < 0 || types.count { it == REPLIES_RESPONSE } != 1) {
+        throw PatchException("$PATCH: $definingClass->$name doesn't take one $REPLIES_RESPONSE")
+    }
+    val flow = ControlFlow.of(this)
+    if (flow.normal.any { 0 in it } || flow.exceptional.any { 0 in it }) {
+        throw PatchException("$PATCH: a branch in $definingClass->$name lands on its first instruction")
+    }
+    return parameterRegister(at)
+}
+
+/** The answer's one no-argument getter answering a [THREAD]: the thread of the post it's for. */
+internal fun BytecodePatchContext.responseThreadGetter(): Method =
+    classDefBy(REPLIES_RESPONSE).methods.filter { it.parameterTypes.isEmpty() && it.returnType == THREAD }
+        .singleOrPatchException("$PATCH: the answer's one no-argument thread getter in $REPLIES_RESPONSE")
+
+/** A thread's getId(), which keeps its name on the kept schema interface. */
+internal fun BytecodePatchContext.threadIdGetter(): Method =
+    classDefBy(THREAD).methods.filter { it.name == "getId" && it.parameterTypes.isEmpty() && it.returnType == STRING }
+        .singleOrPatchException("$PATCH: getId on $THREAD")
 
 /** The first register an invoke passes, in either its five-register or its range form. */
 private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction.firstArgument(): Int? = when (this) {

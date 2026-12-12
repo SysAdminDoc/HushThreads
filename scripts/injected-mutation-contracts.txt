@@ -104,5 +104,8 @@ threads-feature saveMedia
 # Filter comments hands the reply list the opened post's parser reads to its own filter, once,
 # before Threads parses it, and the four reads the patch writes into the extension answer
 # Threads' own getters: the reply's posts, a post's media, a media's text and its caption.
+# The parser also hands over its answer at its first instruction, from the answer's own
+# parameter register, and the two id reads (a reply thread's getId(), the answer's thread
+# then getId()) key the replies a saved video's text file lists.
 threads-feature filterComments
 threads-feature settingsRow

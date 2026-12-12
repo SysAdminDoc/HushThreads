@@ -274,6 +274,15 @@ Save the post's text with a video	Сохранять текст публикац
 Saving a video also writes the poster's username into a text file.	При сохранении видео имя пользователя автора тоже записывается в текстовый файл.
 Saving a video also writes the post's text and caption into a text file.	При сохранении видео текст и подпись публикации тоже записываются в текстовый файл.
 The text file goes to %1$s and takes the video's name.	Текстовый файл сохраняется в %1$s и получает имя видео.
+Save replies with a video	Сохранять ответы вместе с видео
+Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.	При сохранении видео ответы, которые Threads уже загрузил, тоже записываются в текстовый файл. Откройте публикацию перед сохранением, чтобы её ответы загрузились.
+Needs %1$s, which isn't in this build. Patch again with it selected to save replies.	Нужен %1$s, которого нет в этой сборке. Выполните патчинг заново с ним, чтобы сохранять ответы.
+Maximum replies	Максимум ответов
+The text file lists at most %1$s of the replies Threads has already loaded, in Threads' order.	В текстовый файл попадает не больше %1$s из ответов, которые Threads уже загрузил, в порядке Threads.
+Reply depth	Глубина ответов
+Replies to the post only	Только ответы на публикацию
+Only replies to the post go in the text file.	В текстовый файл попадают только ответы на публикацию.
+Replies to the post, and the replies under them down to level %1$s. A reply's own replies are there only if you opened it in Threads.	Ответы на публикацию и ответы под ними до уровня %1$s. Ответы на ответ попадают туда, только если вы открывали его в Threads.
 Version code raised	Код версии повышен
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	Номер версии поднят до максимума, который допускает Android, поэтому Google Play не будет предлагать обновления Meta поверх этой сборки. Сам Threads видит свою настоящую версию. Чтобы вернуться к оригинальному Threads, сначала удалите эту сборку, при этом данные Threads на телефоне удалятся. Следующим сборкам HushThreads тоже нужен патч Change version code, иначе они не установятся поверх этой.
 the raised version code	повышенный код версии

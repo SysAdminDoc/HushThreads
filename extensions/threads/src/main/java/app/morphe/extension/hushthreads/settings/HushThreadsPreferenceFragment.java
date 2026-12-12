@@ -476,6 +476,20 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_AUTHOR.key, leaf)));
             downloads.addPreference(toggle(context, Settings.SAVE_POST_TEXT, L10n.t("Save the post's text with a video"),
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_TEXT.key, leaf)));
+            // The replies are the ones Filter comments' hook kept, so without it the switch and
+            // its two rows stay greyed out and say why.
+            boolean replies = build.contains(PatchFamily.FILTER_COMMENTS);
+            Toggle repliesRow = (Toggle) toggle(context, Settings.SAVE_POST_REPLIES, L10n.t("Save replies with a video"),
+                    replies ? SaveSettingsRows.textFileSummary(Settings.SAVE_POST_REPLIES.key, leaf)
+                            : SaveSettingsRows.needsFilterComments());
+            repliesRow.unavailable = !replies;
+            downloads.addPreference(repliesRow);
+            ListPreference limit = SaveSettingsRows.replyLimitRow(context, replies);
+            downloads.addPreference(limit);
+            limit.setDependency(Settings.SAVE_POST_REPLIES.key);
+            ListPreference depth = SaveSettingsRows.replyDepthRow(context, replies);
+            downloads.addPreference(depth);
+            depth.setDependency(Settings.SAVE_POST_REPLIES.key);
             saves = new SaveSettingsRows.Saves(downloads);
         }
 
@@ -1204,11 +1218,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         return ScreenColors::recoveryAction;
     }
 
-    /** The quality row says what its choice does, where the shared page would show only its name. */
+    /** The save rows say what their choice does, where the shared page would show only its name. */
     @Override
     protected void updateListPreferenceSummary(ListPreference listPreference, Setting<?> setting) {
         if (listPreference instanceof SaveSettingsRows.QualityRow) {
             ((SaveSettingsRows.QualityRow) listPreference).showSummary();
+        } else if (listPreference instanceof SaveSettingsRows.ReplyChoiceRow) {
+            ((SaveSettingsRows.ReplyChoiceRow) listPreference).showSummary();
         } else {
             super.updateListPreferenceSummary(listPreference, setting);
         }
@@ -1255,6 +1271,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
         else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
         else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.SAVE_POST_REPLIES) icon = SettingsIcons.CHAT;
         else if (setting == Settings.PURE_BLACK) icon = SettingsIcons.MOON;
         else if (setting == Settings.HEADER_LOGO) icon = SettingsIcons.APPEARANCE;
         else if (setting == Settings.CUSTOM_FONT) icon = SettingsIcons.APPEARANCE;
@@ -1414,8 +1431,25 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
     /** A switch row, which a screen reader calls a switch and reads as on or off. */
     static final class Toggle extends SwitchPreference {
+        /**
+         * Set for a switch that needs a patch this build doesn't have. The shared page enables
+         * every row it syncs, so the row answers greyed out here instead, and its summary says
+         * what it needs.
+         */
+        boolean unavailable;
+
         Toggle(Context context) {
             super(context);
+        }
+
+        /** Whether [row] is a switch greyed out for a patch this build doesn't have. */
+        static boolean unavailable(Preference row) {
+            return row instanceof Toggle && ((Toggle) row).unavailable;
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return !unavailable && super.isEnabled();
         }
 
         @Override

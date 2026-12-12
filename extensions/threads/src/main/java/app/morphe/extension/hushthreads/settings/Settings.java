@@ -271,6 +271,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_save_post_text", FALSE);
 
     /**
+     * The same text file lists the replies Threads already loaded for the post, kept by Filter
+     * comments' hook ({@link app.morphe.extension.hushthreads.comments.LoadedReplies}) only while
+     * this is on. Off by default. A build without Filter comments greys it out.
+     */
+    public static final BooleanSetting SAVE_POST_REPLIES =
+            new BooleanSetting("hushthreads_save_post_replies", FALSE);
+
+    /**
      * The like button under posts and replies isn't drawn
      * ({@link app.morphe.extension.hushthreads.feed.PostButtons}). Threads keeps a row it has
      * drawn, so a change waits for a restart.

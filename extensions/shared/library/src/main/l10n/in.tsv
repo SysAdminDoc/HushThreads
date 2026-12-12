@@ -276,6 +276,15 @@ Save the post's text with a video	Simpan teks postingan bersama video
 Saving a video also writes the poster's username into a text file.	Saat menyimpan video, nama pengguna pengunggahnya juga ditulis ke file teks.
 Saving a video also writes the post's text and caption into a text file.	Saat menyimpan video, teks dan keterangan postingan juga ditulis ke file teks.
 The text file goes to %1$s and takes the video's name.	File teks disimpan ke %1$s dan memakai nama video.
+Save replies with a video	Simpan balasan bersama video
+Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.	Saat menyimpan video, balasan yang sudah dimuat Threads juga ditulis ke file teks. Buka postingan sebelum menyimpannya agar balasannya dimuat.
+Needs %1$s, which isn't in this build. Patch again with it selected to save replies.	Memerlukan %1$s, yang tidak ada di build ini. Patch lagi dengan memilihnya untuk menyimpan balasan.
+Maximum replies	Balasan maksimum
+The text file lists at most %1$s of the replies Threads has already loaded, in Threads' order.	File teks memuat paling banyak %1$s dari balasan yang sudah dimuat Threads, sesuai urutan Threads.
+Reply depth	Kedalaman balasan
+Replies to the post only	Hanya balasan untuk postingan
+Only replies to the post go in the text file.	Hanya balasan untuk postingan yang masuk ke file teks.
+Replies to the post, and the replies under them down to level %1$s. A reply's own replies are there only if you opened it in Threads.	Balasan untuk postingan, dan balasan di bawahnya sampai level %1$s. Balasan untuk sebuah balasan hanya ada jika kamu membukanya di Threads.
 Version code raised	Kode versi dinaikkan
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	Nomor versi diatur setinggi yang diizinkan Android, jadi Google Play tidak akan menawarkan pembaruan Meta untuk menimpa build ini. Threads tetap melihat versi aslinya. Untuk kembali ke Threads asli, copot pemasangan yang ini dulu, yang menghapus data Threads di ponsel ini. Build HushThreads berikutnya juga butuh Change version code, atau tidak bisa dipasang menimpa yang ini.
 the raised version code	kode versi yang dinaikkan

@@ -276,6 +276,15 @@ Save the post's text with a video	Videoyla birlikte gönderinin metnini kaydet
 Saving a video also writes the poster's username into a text file.	Bir video kaydedildiğinde, paylaşan kişinin kullanıcı adı da bir metin dosyasına yazılır.
 Saving a video also writes the post's text and caption into a text file.	Bir video kaydedildiğinde, gönderinin metni ve açıklaması da bir metin dosyasına yazılır.
 The text file goes to %1$s and takes the video's name.	Metin dosyası %1$s klasörüne gider ve videonun adını alır.
+Save replies with a video	Videoyla birlikte yanıtları kaydet
+Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.	Bir video kaydedildiğinde, Threads'in zaten yüklediği yanıtlar da bir metin dosyasına yazılır. Yanıtlarının yüklenmesi için gönderiyi kaydetmeden önce açın.
+Needs %1$s, which isn't in this build. Patch again with it selected to save replies.	%1$s gerekir, ancak bu derlemede yok. Yanıtları kaydetmek için onu seçerek yeniden yamalayın.
+Maximum replies	En fazla yanıt
+The text file lists at most %1$s of the replies Threads has already loaded, in Threads' order.	Metin dosyası, Threads'in zaten yüklediği yanıtlardan en fazla %1$s tanesini Threads'in sırasıyla listeler.
+Reply depth	Yanıt derinliği
+Replies to the post only	Yalnızca gönderiye verilen yanıtlar
+Only replies to the post go in the text file.	Metin dosyasına yalnızca gönderiye verilen yanıtlar girer.
+Replies to the post, and the replies under them down to level %1$s. A reply's own replies are there only if you opened it in Threads.	Gönderiye verilen yanıtlar ve altlarındaki yanıtlar, %1$s. seviyeye kadar. Bir yanıtın kendi yanıtları yalnızca onu Threads'te açtıysanız yer alır.
 Version code raised	Sürüm kodu yükseltildi
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	Sürüm numarası Android'in izin verdiği en yüksek değere ayarlı, bu yüzden Google Play Meta güncellemelerini bu sürümün üzerine önermez. Threads yine gerçek sürümünü görür. Orijinal Threads'e dönmek için önce bunu kaldır, bu da Threads'in bu telefondaki verilerini siler. Sonraki HushThreads sürümleri de Change version code ister, yoksa bunun üzerine kurulmaz.
 the raised version code	yükseltilmiş sürüm kodu

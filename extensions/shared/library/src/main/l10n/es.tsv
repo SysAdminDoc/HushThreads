@@ -276,6 +276,15 @@ Save the post's text with a video	Guardar el texto de la publicación con el vid
 Saving a video also writes the poster's username into a text file.	Al guardar un video, también se escribe en un archivo de texto el nombre de usuario de quien lo publicó.
 Saving a video also writes the post's text and caption into a text file.	Al guardar un video, también se escriben en un archivo de texto el texto y la descripción de la publicación.
 The text file goes to %1$s and takes the video's name.	El archivo de texto va a %1$s y lleva el nombre del video.
+Save replies with a video	Guardar las respuestas con el video
+Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.	Al guardar un video, también se escriben en un archivo de texto las respuestas que Threads ya cargó. Abre la publicación antes de guardarla para que sus respuestas estén cargadas.
+Needs %1$s, which isn't in this build. Patch again with it selected to save replies.	Necesita %1$s, que no está en esta compilación. Vuelve a parchear con él seleccionado para guardar las respuestas.
+Maximum replies	Máximo de respuestas
+The text file lists at most %1$s of the replies Threads has already loaded, in Threads' order.	El archivo de texto incluye como máximo %1$s de las respuestas que Threads ya cargó, en el orden de Threads.
+Reply depth	Profundidad de respuestas
+Replies to the post only	Solo las respuestas a la publicación
+Only replies to the post go in the text file.	En el archivo de texto solo van las respuestas a la publicación.
+Replies to the post, and the replies under them down to level %1$s. A reply's own replies are there only if you opened it in Threads.	Las respuestas a la publicación y las que hay debajo hasta el nivel %1$s. Las respuestas de una respuesta solo aparecen si la abriste en Threads.
 Version code raised	Código de versión aumentado
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	El número de versión está en el máximo que permite Android, así que Google Play no ofrecerá las actualizaciones de Meta sobre esta versión. Threads sigue viendo su versión real. Para volver al Threads original, desinstala esta primero, lo que borra los datos de Threads en este teléfono. Las versiones posteriores de HushThreads también necesitan Change version code, o no se instalarán sobre esta.
 the raised version code	el código de versión aumentado

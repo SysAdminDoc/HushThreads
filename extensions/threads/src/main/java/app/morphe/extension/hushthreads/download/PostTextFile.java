@@ -23,10 +23,10 @@ import app.morphe.extension.shared.diagnostics.DiagnosticCategory;
 
 /**
  * The text file a saved video can take, with what the Downloads switches ask for: the poster's
- * username, and the post's text and caption. It's named like the video and goes to Documents, in a
- * folder of the save folder's name. From Android 10, MediaStore takes a text file only under
- * Download or Documents (MediaProvider refuses one under Movies), and Android 9 gets the same
- * folder so the file is in one place on every version.
+ * username, the post's text and caption, and the replies Threads had already loaded for it. It's
+ * named like the video and goes to Documents, in a folder of the save folder's name. From Android
+ * 10, MediaStore takes a text file only under Download or Documents (MediaProvider refuses one
+ * under Movies), and Android 9 gets the same folder so the file is in one place on every version.
  *
  * <p>The file is written once the video is published, and never at the video's expense: whatever
  * goes wrong here is one line in the report naming the kind of failure, never the file's name or
@@ -46,11 +46,12 @@ final class PostTextFile {
 
     /**
      * The file's words: an "Author" part with the poster's username, then a "Post" part with the
-     * post's text and its caption when the caption says something the text doesn't. Each part sits
-     * under its heading, with a blank line between parts. The headings stay in English, the same on
-     * every phone. Null when there's nothing to write.
+     * post's text and its caption when the caption says something the text doesn't, then a
+     * "Replies" part with the replies Threads had loaded ({@code LoadedReplies.forPost}). Each part
+     * sits under its heading, with a blank line between parts. The headings stay in English, the
+     * same on every phone. Null when there's nothing to write.
      */
-    static String compose(String author, String text, String caption) {
+    static String compose(String author, String text, String caption, String replies) {
         StringBuilder file = new StringBuilder();
         String name = trimmed(author);
         if (name != null) part(file, "Author", (name.startsWith("@") ? "" : "@") + name);
@@ -60,6 +61,8 @@ final class PostTextFile {
         if (words != null || said != null) {
             part(file, "Post", words == null ? said : said == null ? words : words + "\n\n" + said);
         }
+        String answers = trimmed(replies);
+        if (answers != null) part(file, "Replies", answers);
         return file.length() == 0 ? null : file.toString();
     }
 

@@ -294,6 +294,15 @@ Save the post's text with a video	حفظ نص المنشور مع الفيديو
 Saving a video also writes the poster's username into a text file.	عند حفظ فيديو، يُكتب اسم مستخدم ناشره أيضًا في ملف نصي.
 Saving a video also writes the post's text and caption into a text file.	عند حفظ فيديو، يُكتب نص المنشور وتعليقه التوضيحي أيضًا في ملف نصي.
 The text file goes to %1$s and takes the video's name.	يُحفظ الملف النصي في %1$s ويأخذ اسم الفيديو.
+Save replies with a video	حفظ الردود مع الفيديو
+Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.	عند حفظ فيديو، تُكتب أيضًا الردود التي حمّلها Threads بالفعل في ملف نصي. افتح المنشور قبل حفظه حتى تُحمَّل ردوده.
+Needs %1$s, which isn't in this build. Patch again with it selected to save replies.	يتطلب %1$s، وهو غير موجود في هذا البناء. طبّق التصحيح مجددًا مع تحديده لحفظ الردود.
+Maximum replies	الحد الأقصى للردود
+The text file lists at most %1$s of the replies Threads has already loaded, in Threads' order.	يسرد الملف النصي %1$s على الأكثر من الردود التي حمّلها Threads بالفعل، بترتيب Threads.
+Reply depth	عمق الردود
+Replies to the post only	الردود على المنشور فقط
+Only replies to the post go in the text file.	تُكتب في الملف النصي الردود على المنشور فقط.
+Replies to the post, and the replies under them down to level %1$s. A reply's own replies are there only if you opened it in Threads.	الردود على المنشور، والردود التي تحتها حتى المستوى %1$s. لا تظهر ردود الرد إلا إذا فتحته في Threads.
 Version code raised	تم رفع رمز الإصدار
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	تم تعيين رقم الإصدار بأعلى مستوى يسمح به Android، لذا لن يقدم Google Play تحديثات Meta فوق هذا البناء. لا يزال Threads يرى إصداره الحقيقي. للعودة إلى Threads الأصلي، قم بإلغاء تثبيت هذا أولًا، مما يحذف بيانات Threads على هذا الهاتف. تحتاج إصدارات HushThreads اللاحقة أيضًا إلى تغيير رمز الإصدار، وإلا فلن تُثبت فوق هذا الإصدار.
 the raised version code	رمز الإصدار المرفوع
