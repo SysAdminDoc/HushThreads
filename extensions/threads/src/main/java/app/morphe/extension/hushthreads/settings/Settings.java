@@ -72,6 +72,15 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_LIVE_CHATS =
             new BooleanSetting("hushthreads_hide_live_chats", FALSE);
 
+    /**
+     * Reposts are taken out of each page of the feed: posts that hold a reposted post, every one or
+     * only those by the accounts in {@link app.morphe.extension.hushthreads.ads.RepostSettings#ACCOUNTS}
+     * ({@link app.morphe.extension.hushthreads.ads.FeedAds}). Off by default: a build patched with the
+     * defaults shows every repost until the switch is turned on.
+     */
+    public static final BooleanSetting HIDE_REPOSTS =
+            new BooleanSetting("hushthreads_hide_reposts", FALSE);
+
     /** Keep the current feed when returning to Threads within ten minutes. */
     public static final BooleanSetting BLOCK_RETURN_REFRESH =
             new BooleanSetting("hushthreads_block_return_refresh", FALSE);

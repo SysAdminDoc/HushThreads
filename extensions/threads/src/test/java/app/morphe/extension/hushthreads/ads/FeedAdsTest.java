@@ -43,6 +43,7 @@ public class FeedAdsTest {
         ShadowFeedAds.Status.ads = true;
         ShadowFeedAds.Status.suggestions = false;
         ShadowFeedAds.Status.liveChats = false;
+        ShadowFeedAds.Status.reposts = false;
         HookStatus.clear();
     }
 
@@ -51,7 +52,129 @@ public class FeedAdsTest {
         Settings.HIDE_ADS.resetToDefault();
         Settings.HIDE_SUGGESTED_USERS.resetToDefault();
         Settings.HIDE_LIVE_CHATS.resetToDefault();
+        Settings.HIDE_REPOSTS.resetToDefault();
+        RepostSettings.ACCOUNTS.resetToDefault();
+        ShadowFeedAds.Status.reposts = false;
         HookStatus.clear();
+    }
+
+    /** Hide reposts alone selected, with its switch on. */
+    private static void repostsOnly() {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.reposts = true;
+        Settings.HIDE_REPOSTS.save(true);
+    }
+
+    /** With no accounts listed every repost comes out, and quotes, posts and their order stay. */
+    @Test
+    public void everyRepostComesOutWhileNoAccountIsListed() {
+        repostsOnly();
+        List<Object> page = Arrays.asList("post", new ShadowFeedAds.Repost("alice"), ShadowFeedAds.QUOTE,
+                new ShadowFeedAds.Repost(null), "reply", new ShadowFeedAds.Repost("bob"));
+        assertEquals(Arrays.asList("post", ShadowFeedAds.QUOTE, "reply"), FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Hide reposts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 6, reposts taken out 3"), HookStatus.report());
+    }
+
+    /**
+     * With accounts listed only their reposts come out, matched whatever the letter case or an @ in
+     * front. A repost whose author can't be read stays, since it can't be told apart.
+     */
+    @Test
+    public void onlyTheListedAccountsRepostsComeOut() {
+        repostsOnly();
+        RepostSettings.ACCOUNTS.save(" @Alice\nCAROL, ,");
+        Object alice = new ShadowFeedAds.Repost("alice");
+        Object bob = new ShadowFeedAds.Repost("bob");
+        Object carol = new ShadowFeedAds.Repost("Carol");
+        Object unknown = new ShadowFeedAds.Repost(null);
+        List<Object> page = Arrays.asList(alice, "post", bob, carol, ShadowFeedAds.QUOTE, unknown);
+        assertEquals(Arrays.asList("post", bob, ShadowFeedAds.QUOTE, unknown), FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Hide reposts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 6, reposts taken out 2"), HookStatus.report());
+
+        // A change to the list counts from the next page on.
+        RepostSettings.ACCOUNTS.save("bob");
+        assertEquals(Arrays.asList(alice, "post", carol, ShadowFeedAds.QUOTE, unknown), FeedAds.filter(page));
+        RepostSettings.ACCOUNTS.save("");
+        assertEquals(Arrays.asList("post", ShadowFeedAds.QUOTE), FeedAds.filter(page));
+    }
+
+    @Test
+    public void theAccountListReadsOneUsernameAnEntryWithoutItsAt() {
+        assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("alice", "bob", "carol")),
+                RepostSettings.parse("@Alice\r\n bob ,, @ \n@carol,bob"));
+        assertTrue(RepostSettings.parse("").isEmpty());
+        assertTrue(RepostSettings.parse(" , @ ,\n").isEmpty());
+    }
+
+    /** For You's other writes, whole and one item, take reposts out the same way. */
+    @Test
+    public void forYouWritesTakeRepostsOutToo() {
+        repostsOnly();
+        assertTrue(FeedAds.forYouItem(new ShadowFeedAds.Repost("alice")));
+        assertFalse(FeedAds.forYouItem(ShadowFeedAds.QUOTE));
+        assertEquals(Collections.singletonList("post"),
+                FeedAds.forYouWrite(Arrays.asList(new ShadowFeedAds.Repost("bob"), "post")));
+        assertEquals(Collections.singletonList("Hide reposts: invoked 3, 0 found, 0 missing. Counted: "
+                + "For You item writes checked 2, feed items checked 4, reposts taken out 2, "
+                + "For You cache writes checked 1"), HookStatus.report());
+    }
+
+    /** Hide reposts and Hide ads each count what they took out, and an ad that isn't a repost stays a Hide ads count. */
+    @Test
+    public void repostsAndAdsComeOutUnderTheirOwnCounts() {
+        repostsOnly();
+        ShadowFeedAds.Status.ads = true;
+        List<Object> page = Arrays.asList(ShadowFeedAds.AD, new ShadowFeedAds.Repost("alice"), "post");
+        assertEquals(Collections.singletonList("post"), FeedAds.filter(page));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 2, report.size());
+        assertTrue(report.toString(), report.contains("Hide ads: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 3, ad posts taken out 1"));
+        assertTrue(report.toString(), report.contains("Hide reposts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 3, reposts taken out 1"));
+    }
+
+    /** Off (as it starts), unselected, paused or without settings, every repost stays and nothing is counted. */
+    @Test
+    public void repostsStayWhenHideRepostsIsOffUnselectedPausedOrWithoutSettings() throws Exception {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.reposts = true;
+        assertFalse(Settings.HIDE_REPOSTS.get());
+        List<Object> page = Arrays.asList(new ShadowFeedAds.Repost("alice"), "post");
+        assertSame(page, FeedAds.filter(page));
+        assertFalse(FeedAds.forYouItem(page.get(0)));
+        Settings.HIDE_REPOSTS.save(true);
+        SettingsContextRule.withoutContext(() -> assertSame(page, FeedAds.filter(page)));
+        java.lang.reflect.Method pause = Setting.class.getDeclaredMethod("setPausedForProcess", boolean.class);
+        pause.setAccessible(true);
+        try {
+            pause.invoke(null, true);
+            assertSame(page, FeedAds.filter(page));
+        } finally {
+            pause.invoke(null, false);
+        }
+        String report = HookStatus.report().toString();
+        assertTrue(report, !report.contains("Counted:"));
+        HookStatus.clear();
+        ShadowFeedAds.Status.reposts = false;
+        assertSame(page, FeedAds.filter(page));
+        assertEquals(Collections.emptyList(), HookStatus.report());
+    }
+
+    /** A post the repost read throws on keeps the page whole and files the failure under Hide reposts. */
+    @Test
+    public void aRepostReadThatThrowsKeepsTheWholePage() {
+        repostsOnly();
+        List<Object> page = Arrays.asList(new ShadowFeedAds.Repost("alice"), ShadowFeedAds.BROKEN_REPOST, "post");
+        assertSame(page, FeedAds.filter(page));
+        assertFalse(FeedAds.forYouItem(ShadowFeedAds.BROKEN_REPOST));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 1, report.size());
+        assertTrue(report.get(0), report.get(0).startsWith("Hide reposts: invoked 2, 0 found, 2 missing"));
+        assertTrue(report.get(0), report.get(0).contains("'feed page' hook (it threw java.lang.IllegalStateException)"));
+        assertTrue(report.get(0), !report.get(0).contains("Counted:"));
     }
 
     @Test

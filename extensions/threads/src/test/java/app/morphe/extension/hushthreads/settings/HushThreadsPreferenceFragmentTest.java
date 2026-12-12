@@ -107,6 +107,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.FLOATING_TAB_BAR, "Floating tab bar");
         ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
         ROW_TITLES.put(PatchFamily.HIDE_LIVE_CHATS, "Hide live chats");
+        ROW_TITLES.put(PatchFamily.HIDE_REPOSTS, "Hide reposts");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
         ROW_TITLES.put(PatchFamily.HOLD_TO_REPOST, "Hold to repost");
@@ -230,7 +231,7 @@ public class HushThreadsPreferenceFragmentTest {
                 List<String> sections = sections(page);
                 List<String> expected = new ArrayList<>();
                 if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
-                        || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS)
+                        || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                         || build.contains(PatchFamily.VIDEO_LOOPING)
                         || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -296,6 +297,22 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Takes away the cards that ask if you're interested in a post, or if search results "
                     + "were relevant. Nothing is answered for you.",
                     String.valueOf(page.findPreference(Settings.HIDE_INTEREST_PROMPTS.key).getSummary()));
+            // Read for each page Threads loads, so its summary carries no restart line. Its list of
+            // accounts sits right under it, grayed out until the switch is on, and names its own Save.
+            assertEquals("Hide reposts", String.valueOf(page.findPreference(Settings.HIDE_REPOSTS.key).getTitle()));
+            assertEquals("Reposts come out of For you and Following, every one or only those by the accounts "
+                    + "below. Original posts and quotes stay.",
+                    String.valueOf(page.findPreference(Settings.HIDE_REPOSTS.key).getSummary()));
+            android.preference.EditTextPreference repostAccounts = (android.preference.EditTextPreference)
+                    page.findPreference(app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.key);
+            assertEquals("Only reposts by", String.valueOf(repostAccounts.getTitle()));
+            assertEquals("Leave it empty to hide every repost, or list the usernames whose reposts you don't want.",
+                    String.valueOf(repostAccounts.getSummary()));
+            assertEquals("One username a line, or separated by commas. Leave it empty to hide every repost.",
+                    String.valueOf(repostAccounts.getDialogMessage()));
+            assertEquals("Save", String.valueOf(repostAccounts.getPositiveButtonText()));
+            assertEquals(Settings.HIDE_REPOSTS.key, repostAccounts.getDependency());
+            assertFalse(repostAccounts.isEnabled());
             assertEquals("Keep feed position on return", String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getTitle()));
             assertEquals("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
                     String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getSummary()));
@@ -451,8 +468,8 @@ public class HushThreadsPreferenceFragmentTest {
             // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
-            // location from photos, Hold to repost and Hide notification prompts.
-            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
+            // location from photos, Hold to repost, Hide notification prompts and Hide reposts.
+            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,

@@ -149,8 +149,11 @@ public final class CommentFilter {
         }
     }
 
-    /** The settings' patterns: separated by lines or commas, trimmed, lower-cased, blanks dropped. */
-    static List<String> patterns(String saved) {
+    /**
+     * The settings' patterns: separated by lines or commas, trimmed, lower-cased, blanks dropped.
+     * Hide reposts reads its list of accounts the same way.
+     */
+    public static List<String> patterns(String saved) {
         if (saved == null || saved.isEmpty()) return Collections.emptyList();
         List<String> patterns = new ArrayList<>();
         for (String line : saved.split("[,\\r\\n]+")) {

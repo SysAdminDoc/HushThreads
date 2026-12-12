@@ -476,6 +476,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/ads/RepostSettings.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideRepostsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide reposts: the feed filter asks each feed item's post for the post it reposts, through the post's app info and its share info, and for the reposter's username, and drops reposts while the switch is on, every one or only those by the listed accounts. Found by reading 458's post view state JSON writer, its serializers and its repost row, with no outside code."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/profile/ProfileSuggestions.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/ProfileSuggestedUsers.kt"
       ],

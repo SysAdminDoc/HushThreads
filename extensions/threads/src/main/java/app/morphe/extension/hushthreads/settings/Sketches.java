@@ -49,6 +49,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_SUGGESTED_THREADS, (p, on) -> insertInFeed(p, on, Sketches::suggestedThreads));
         put(sketches, Settings.HIDE_INTEREST_PROMPTS, (p, on) -> insertInFeed(p, on, Sketches::interests));
         put(sketches, Settings.HIDE_LIVE_CHATS, (p, on) -> insertInFeed(p, on, Sketches::liveChats));
+        put(sketches, Settings.HIDE_REPOSTS, (p, on) -> insertInFeed(p, on, Sketches::repost));
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
         put(sketches, Settings.DISABLE_VIDEO_LOOPING, Sketches::looping);
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
@@ -151,6 +152,15 @@ final class Sketches {
         p.text(0.22f, y + 0.035f, 0.42f, accent);
         p.box(0.12f, y + 0.105f, 0.76f, 0.045f, 0.04f, accent);
         return 0.21f;
+    }
+
+    /** A post someone reposted: the small "reposted" line over the post it carries. */
+    private static float repost(PicturePair.Pen p, float y) {
+        int accent = p.palette.changed;
+        p.ring(0.1f, y + 0.02f, 0.02f, accent);
+        p.text(0.15f, y + 0.01f, 0.3f, accent);
+        p.post(y + 0.04f, 4, accent);
+        return 0.22f;
     }
 
     private static void searchSuggestions(PicturePair.Pen p, boolean on) {

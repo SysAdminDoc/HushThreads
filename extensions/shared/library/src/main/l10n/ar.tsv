@@ -453,6 +453,12 @@ Hide the Create group button	إخفاء زر «إنشاء مجموعة»
 Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.	عند اختيار شخصين أو أكثر في قائمة المشاركة، يظهر «إرسال بشكل منفصل» فقط، بدون «إنشاء مجموعة». لا يزال بإمكانك بدء مجموعة من رسائلك.
 Hide interest prompts	إخفاء أسئلة الاهتمام
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	يزيل البطاقات التي تسألك إن كنت مهتمًا بمنشور، أو إن كانت نتائج البحث ملائمة. لا تتم الإجابة نيابةً عنك.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	إخفاء إعادة النشر
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	تُزال المنشورات المُعاد نشرها من «لك» و«المتابَعون»، كلها أو فقط تلك الخاصة بالحسابات أدناه. تبقى المنشورات الأصلية والاقتباسات.
+Only reposts by	إعادة النشر من هؤلاء فقط
+One username a line, or separated by commas. Leave it empty to hide every repost.	اسم مستخدم واحد في كل سطر، أو افصل بينها بفواصل. اتركه فارغًا لإخفاء كل إعادة نشر.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	اتركه فارغًا لإخفاء كل إعادة نشر، أو اكتب أسماء المستخدمين الذين لا تريد رؤية إعادة نشرهم.
 Hide the Activity badge	إخفاء شارة النشاط
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	يزيل النقطة الحمراء أو الرقم من تبويب النشاط، فلا تظهر شارة للردود والإعجابات الجديدة. تحتفظ الرسائل بشارتها. أعد تشغيل Threads لرؤية التغيير.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

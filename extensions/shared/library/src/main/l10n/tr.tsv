@@ -433,6 +433,12 @@ Font file removed.	Yazı tipi dosyası kaldırıldı.
 Couldn't remove the font file. Try again.	Yazı tipi dosyası kaldırılamadı. Tekrar dene.
 Hide interest prompts	İlgi sorularını gizle
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Bir gönderiyle ilgilenip ilgilenmediğinizi veya arama sonuçlarının alakalı olup olmadığını soran kartları kaldırır. Sizin yerinize hiçbir şey yanıtlanmaz.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	Yeniden paylaşımları gizle
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	Yeniden paylaşımlar Senin İçin ve Takip Edilenler'den çıkarılır, hepsi ya da yalnızca aşağıdaki hesaplarınkiler. Orijinal gönderiler ve alıntılar kalır.
+Only reposts by	Yalnızca şu hesapların yeniden paylaşımları
+One username a line, or separated by commas. Leave it empty to hide every repost.	Her satıra bir kullanıcı adı yaz ya da virgülle ayır. Tüm yeniden paylaşımları gizlemek için boş bırak.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Tüm yeniden paylaşımları gizlemek için boş bırak ya da yeniden paylaşımlarını görmek istemediğin kullanıcı adlarını yaz.
 Hide the Activity badge	Etkinlik rozetini gizle
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Etkinlik sekmesindeki kırmızı noktayı veya sayıyı kaldırır, böylece yeni yanıtlar ve beğeniler rozet göstermez. Mesajlar kendi rozetini korur. Değişikliği görmek için Threads'i yeniden başlat.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

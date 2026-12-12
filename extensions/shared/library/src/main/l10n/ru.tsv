@@ -403,6 +403,12 @@ Font file removed.	Файл шрифта удален.
 Couldn't remove the font file. Try again.	Не удалось удалить файл шрифта. Попробуйте еще раз.
 Hide interest prompts	Скрывать вопросы об интересе
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Убирает карточки с вопросом, интересна ли вам публикация или подошли ли результаты поиска. За вас ничего не отвечается.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	Скрывать репосты
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	Репосты убираются из «Для вас» и «Подписок»: все или только от аккаунтов ниже. Оригинальные публикации и цитаты остаются.
+Only reposts by	Только репосты от
+One username a line, or separated by commas. Leave it empty to hide every repost.	Одно имя пользователя на строку или через запятую. Оставьте пустым, чтобы скрывать все репосты.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Оставьте пустым, чтобы скрывать все репосты, или перечислите имена пользователей, чьи репосты вам не нужны.
 Hide the Activity badge	Скрыть значок «Активность»
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Убирает красную точку или число с вкладки «Активность», чтобы новые ответы и отметки «Нравится» не показывали значок. У сообщений значок остаётся. Перезапустите Threads, чтобы увидеть изменение.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

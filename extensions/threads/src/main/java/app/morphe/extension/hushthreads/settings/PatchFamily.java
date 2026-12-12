@@ -45,6 +45,8 @@ public enum PatchFamily {
             Settings.HIDE_INTEREST_PROMPTS),
     HIDE_LIVE_CHATS(FamilyNames.HIDE_LIVE_CHATS, "hideLiveChats", null,
             Settings.HIDE_LIVE_CHATS),
+    HIDE_REPOSTS(FamilyNames.HIDE_REPOSTS, "hideReposts", null,
+            Settings.HIDE_REPOSTS),
     RETURN_REFRESH(FamilyNames.RETURN_REFRESH, "returnRefresh", null,
             Settings.BLOCK_RETURN_REFRESH, Settings.RETURN_REFRESH_NO_LIMIT),
     VIDEO_AUTOPLAY(FamilyNames.VIDEO_AUTOPLAY, "disableVideoAutoplay", null,

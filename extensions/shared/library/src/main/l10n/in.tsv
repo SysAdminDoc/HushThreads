@@ -433,6 +433,12 @@ Font file removed.	File font dihapus.
 Couldn't remove the font file. Try again.	File font tidak bisa dihapus. Coba lagi.
 Hide interest prompts	Sembunyikan pertanyaan minat
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Menghapus kartu yang menanyakan apakah Anda tertarik dengan postingan, atau apakah hasil pencarian relevan. Tidak ada yang dijawab atas nama Anda.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	Sembunyikan repost
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	Repost dihapus dari Untuk Anda dan Mengikuti, semuanya atau hanya dari akun di bawah. Postingan asli dan kutipan tetap ada.
+Only reposts by	Hanya repost dari
+One username a line, or separated by commas. Leave it empty to hide every repost.	Satu nama pengguna per baris, atau pisahkan dengan koma. Biarkan kosong untuk menyembunyikan semua repost.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Biarkan kosong untuk menyembunyikan semua repost, atau tulis nama pengguna yang repost-nya tidak ingin Anda lihat.
 Hide the Activity badge	Sembunyikan lencana Aktivitas
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Menghapus titik merah atau angka dari tab Aktivitas, jadi balasan dan suka baru tidak menampilkan lencana. Pesan tetap memiliki lencananya. Mulai ulang Threads untuk melihat perubahannya.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

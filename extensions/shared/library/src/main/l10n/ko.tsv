@@ -434,6 +434,12 @@ Font file removed.	글꼴 파일을 삭제했습니다.
 Couldn't remove the font file. Try again.	글꼴 파일을 삭제하지 못했습니다. 다시 시도하세요.
 Hide interest prompts	관심 질문 숨기기
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	게시물에 관심이 있는지, 검색 결과가 관련 있었는지 묻는 카드를 제거합니다. 대신 답변되는 것은 없습니다.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	리포스트 숨기기
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	추천 및 팔로잉 피드에서 리포스트를 모두 또는 아래 계정의 리포스트만 제거합니다. 원래 게시물과 인용은 그대로 표시됩니다.
+Only reposts by	다음 계정의 리포스트만
+One username a line, or separated by commas. Leave it empty to hide every repost.	한 줄에 사용자 이름 하나씩 쓰거나 쉼표로 구분하세요. 비워 두면 모든 리포스트를 숨깁니다.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	비워 두면 모든 리포스트를 숨깁니다. 보고 싶지 않은 리포스트의 사용자 이름을 적어도 됩니다.
 Hide the Activity badge	활동 배지 숨기기
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	활동 탭의 빨간 점이나 숫자를 없애서 새 답글과 좋아요에 배지가 표시되지 않습니다. 메시지는 배지를 유지합니다. 변경 사항을 보려면 Threads를 다시 시작하세요.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

@@ -433,6 +433,12 @@ Font file removed.	Schriftdatei entfernt.
 Couldn't remove the font file. Try again.	Schriftdatei nicht entfernt. Versuch es noch einmal.
 Hide interest prompts	Interessensfragen ausblenden
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	Entfernt die Karten, die fragen, ob dich ein Beitrag interessiert oder ob Suchergebnisse relevant waren. Für dich wird nichts beantwortet.
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	Reposts ausblenden
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	Reposts verschwinden aus „Für dich“ und „Gefolgt“, alle oder nur die der Konten unten. Originalbeiträge und Zitate bleiben.
+Only reposts by	Nur Reposts von
+One username a line, or separated by commas. Leave it empty to hide every repost.	Ein Benutzername pro Zeile oder durch Kommas getrennt. Lass es leer, um alle Reposts auszublenden.
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Lass es leer, um alle Reposts auszublenden, oder trag die Benutzernamen ein, deren Reposts du nicht sehen willst.
 Hide the Activity badge	Aktivitäts-Badge ausblenden
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Entfernt den roten Punkt oder die Zahl vom Aktivitäts-Tab, damit neue Antworten und Likes kein Badge anzeigen. Nachrichten behalten ihres. Starte Threads neu, damit die Änderung greift.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

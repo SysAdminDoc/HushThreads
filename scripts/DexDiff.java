@@ -8261,8 +8261,10 @@ public class DexDiff {
             default: throw new IllegalArgumentException("Unknown omitted feature " + feature);
         }
         if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers") || feature.equals("hideLiveChats")) {
+            // The feed filter stays in while any family that rides it is selected: Hide reposts uses
+            // the same boundary, with Hide ads and Hide suggested users both left out.
             boolean feed = false;
-            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
+            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats", "hideReposts")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
             if (!feed) {
                 featureHostCalls(patched, FILTER_PAGE, Map.of());
                 featureFalseStub(patched, ADS + "itemMedia(Ljava/lang/Object;)Ljava/lang/Object;", true);

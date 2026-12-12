@@ -89,6 +89,8 @@ public class SettingsNavigationTest {
         Settings.RETURN_REFRESH_NO_LIMIT.resetToDefault();
         Settings.EXACT_POST_TIMES.resetToDefault();
         Settings.EXACT_POST_TIMES_KEEP_SHORT.resetToDefault();
+        Settings.HIDE_REPOSTS.resetToDefault();
+        app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.resetToDefault();
         Settings.PURE_BLACK.resetToDefault();
         Settings.HIDE_INSTAGRAM_BUTTON.resetToDefault();
         Settings.HIDE_GHOST_POST_BUBBLES.resetToDefault();
@@ -467,6 +469,24 @@ public class SettingsNavigationTest {
         ShadowLooper.idleMainLooper();
         assertFalse(noLimit.isEnabled());
         assertTrue(Settings.RETURN_REFRESH_NO_LIMIT.savedValue());
+    }
+
+    @Test public void theRepostAccountsFollowTheHideRepostsSwitchWithoutLosingTheList() {
+        Settings.HIDE_REPOSTS.save(false);
+        app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.save("alice\nbob");
+        recreate();
+        page.navigation.open(page.findPreference(Settings.HIDE_REPOSTS.key));
+        android.preference.EditTextPreference accounts = (android.preference.EditTextPreference)
+                page.findPreference(app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.key);
+        assertFalse(accounts.isEnabled());
+        assertEquals("alice\nbob", accounts.getText());
+        tap(Settings.HIDE_REPOSTS.key);
+        ShadowLooper.idleMainLooper();
+        assertTrue(accounts.isEnabled());
+        tap(Settings.HIDE_REPOSTS.key);
+        ShadowLooper.idleMainLooper();
+        assertFalse(accounts.isEnabled());
+        assertEquals("alice\nbob", app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.savedValue());
     }
 
     @Test public void keepingTheShortTimeFollowsTheDateAndTimeSwitchWithoutLosingItsChoice() {

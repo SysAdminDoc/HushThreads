@@ -37,6 +37,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideReposts() {
+        return false;
+    }
+
     public static boolean returnRefresh() {
         return false;
     }

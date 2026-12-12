@@ -94,6 +94,7 @@ body:
         - Hide live chats
         - Hide notification prompts
         - Hide post buttons
+        - Hide reposts
         - Hide suggested users
         - Hide the Activity badge
         - Hide the Create group button

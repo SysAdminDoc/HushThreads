@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import app.morphe.extension.hushthreads.settings.FamilyNames;
@@ -46,6 +47,11 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * ad kinds in {@link #AD_UNIT_TYPES} come out whatever they carry. Suggestion units (the NETEGO and
  * SUGGESTED kinds) and ordinary posts aren't ad kinds.
  *
+ * <p>An item is a repost when its post holds a reposted post, the shape Threads keeps every repost
+ * in: a post by the person who reposted, carrying the original, which Threads draws under a
+ * "reposted" line naming that person. With accounts listed in {@link RepostSettings#ACCOUNTS}, only
+ * a repost by one of them counts. A quote holds a quoted post instead, and stays.
+ *
  * <p>An opened post fetches its own ads to show among its replies, apart from the feed. Those come
  * through {@link #permalinkAds}, where every item is an ad.
  *
@@ -75,6 +81,11 @@ public final class FeedAds {
             @Override boolean selected() { return SettingsStatus.hideLiveChats(); }
             @Override boolean enabled() { return Settings.HIDE_LIVE_CHATS.get(); }
             @Override boolean matches(Object item) { return isLiveChatItem(item); }
+        },
+        REPOSTS(FamilyNames.HIDE_REPOSTS, "reposts taken out") {
+            @Override boolean selected() { return SettingsStatus.hideReposts(); }
+            @Override boolean enabled() { return Settings.HIDE_REPOSTS.get(); }
+            @Override boolean matches(Object item) { return isHiddenRepost(item, RepostSettings.accounts()); }
         };
 
         final String family;
@@ -304,5 +315,32 @@ public final class FeedAds {
      */
     static boolean isSuggestedUserItem(Object item) {
         return false;
+    }
+
+    /**
+     * Whether this feed item is a repost Hide reposts takes out: its post holds a reposted post, and
+     * [accounts] is empty or holds the post's own author, the person who reposted, by username in
+     * lower case. A repost whose author can't be read stays while accounts are listed.
+     */
+    static boolean isHiddenRepost(Object item, Set<String> accounts) {
+        if (item == null) return false;
+        Object media = itemMedia(item);
+        if (media == null || repostedPost(media) == null) return false;
+        if (accounts.isEmpty()) return true;
+        String author = postAuthor(media);
+        return author != null && accounts.contains(author.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * The post a post reposts, or null for a post that isn't a repost. The patch writes the reads
+     * of the post's Threads info, its share info and the share info's reposted post in.
+     */
+    static Object repostedPost(Object media) {
+        return null;
+    }
+
+    /** The username of the post's author, or null when it has none. The patch writes the reads in. */
+    static String postAuthor(Object media) {
+        return null;
     }
 }

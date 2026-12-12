@@ -435,6 +435,12 @@ Font file removed.	字型檔已移除。
 Couldn't remove the font file. Try again.	無法移除字型檔。請再試一次。
 Hide interest prompts	隱藏興趣詢問
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	移除詢問你是否對貼文有興趣，或搜尋結果是否相關的卡片。不會替你作答。
+# context: Hide reposts: the Feed switch and its summary, then the row under it that lists accounts (its title, its dialog's message and its summary). A repost is a post someone shares to their followers unchanged with Threads' Repost button; a quote adds their own text and stays. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide reposts	隱藏轉發
+Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.	從「為你推薦」和「追蹤中」移除轉發貼文，可全部移除，或只移除下方帳號的轉發。原創貼文和引用貼文不受影響。
+Only reposts by	只隱藏這些帳號的轉發
+One username a line, or separated by commas. Leave it empty to hide every repost.	每行一個用戶名稱，或用逗號分隔。留空即可隱藏所有轉發。
+Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	留空即可隱藏所有轉發，或列出你不想看到其轉發的用戶名稱。
 Hide the Activity badge	隱藏動態徽章
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	移除「動態」分頁上的紅點或數字，新的回覆和讚就不會顯示徽章。訊息會保留自己的徽章。重新啟動 Threads 以查看變更。
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
