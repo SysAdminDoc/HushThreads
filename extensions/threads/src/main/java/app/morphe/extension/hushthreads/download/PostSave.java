@@ -31,7 +31,8 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * ({@link MediaSave#saveBatch}), and each file's name ends with the post's number and the page's
  * place, so two posts saved at once never mix their files or their names. A post with no media of
  * its own saves the post it shows in its body: a linked Instagram post, or an attached, reposted
- * or quoted one.
+ * or quoted one. Each video also takes a text file with the poster and the post's words when
+ * their switches are on ({@link #textFile}, {@link PostTextFile}).
  *
  * <p>Every entry point fails closed: until the settings are ready, while HushThreads is paused,
  * with the switch off, or when something throws, the menu has no row and a tap saves nothing.
@@ -78,6 +79,14 @@ public final class PostSave {
 
         String username(Object user);
 
+        Object postText(Object media);
+
+        String textBody(Object text);
+
+        Object postCaption(Object media);
+
+        String captionText(Object caption);
+
         Object textPostInfo(Object media);
 
         Object linkedInlineMedia(Object info);
@@ -108,6 +117,10 @@ public final class PostSave {
         @Override public Object owner(Object media) { return InstagramMedia.owner(media); }
         @Override public Long takenAt(Object media) { return InstagramMedia.takenAt(media); }
         @Override public String username(Object user) { return InstagramMedia.username(user); }
+        @Override public Object postText(Object media) { return InstagramMedia.postText(media); }
+        @Override public String textBody(Object text) { return InstagramMedia.textBody(text); }
+        @Override public Object postCaption(Object media) { return InstagramMedia.postCaption(media); }
+        @Override public String captionText(Object caption) { return InstagramMedia.captionText(caption); }
         @Override public Object textPostInfo(Object media) { return InstagramMedia.textPostInfo(media); }
         @Override public Object linkedInlineMedia(Object info) { return InstagramMedia.linkedInlineMedia(info); }
         @Override public Object shareInfo(Object info) { return InstagramMedia.shareInfo(info); }
@@ -211,7 +224,7 @@ public final class PostSave {
                 final boolean dash = manifest != null;
                 Logger.diagnosticInfo(DiagnosticCategory.DOWNLOADS, SOURCE, () -> "post video save tapped: " + files
                         + " file(s)" + (dash ? " and a manifest" : ", no manifest"));
-                return MediaSave.saveVideo(context, renditions, manifest, details);
+                return MediaSave.saveVideo(context, renditions, manifest, details.withTextFile(textFile(read, page, post)));
             }
             case PHOTO: {
                 List<MediaSave.Rendition> pictures = pictures(read, page);
@@ -236,7 +249,7 @@ public final class PostSave {
             switch (kind(read, page)) {
                 case VIDEO:
                     return new MediaSave.Item(true, renditions(read, page), read.dashManifest(page),
-                            details(read, page, post));
+                            details(read, page, post).withTextFile(textFile(read, page, post)));
                 case PHOTO:
                     return new MediaSave.Item(false, pictures(read, page), null, details(read, page, post));
                 default:
@@ -355,6 +368,51 @@ public final class PostSave {
         if (id == null && page != post) id = read.mediaId(post);
         return PostDetails.of(id, user == null ? null : read.username(user),
                 takenAt == null || takenAt <= 0 ? null : new Date(takenAt * 1000L));
+    }
+
+    /**
+     * What the text file a video saved from [page] of [post] says, as its switches ask, or null for
+     * no file. The poster is the page's, or the post's when the page doesn't name one. The words
+     * are the post's, since a carousel's pages carry none of their own, or the page's when the post
+     * has none. Read on the tap, like the rest of the save. Never throws: a post the bridges can't
+     * read gets no file and its video still saves.
+     */
+    static String textFile(Reader read, Object page, Object post) {
+        try {
+            boolean author = Settings.SAVE_POST_AUTHOR.get();
+            boolean words = Settings.SAVE_POST_TEXT.get();
+            if (!author && !words) return null;
+            String name = null;
+            if (author) {
+                Object user = read.owner(page);
+                if (user == null && page != post) user = read.owner(post);
+                name = user == null ? null : read.username(user);
+            }
+            String text = null;
+            String caption = null;
+            if (words) {
+                text = text(read, post);
+                caption = caption(read, post);
+                if (text == null && caption == null && page != post) {
+                    text = text(read, page);
+                    caption = caption(read, page);
+                }
+            }
+            return PostTextFile.compose(name, text, caption);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.SAVE_MEDIA, "post text", failure);
+            return null;
+        }
+    }
+
+    private static String text(Reader read, Object media) {
+        Object text = read.postText(media);
+        return text == null ? null : read.textBody(text);
+    }
+
+    private static String caption(Reader read, Object media) {
+        Object caption = read.postCaption(media);
+        return caption == null ? null : read.captionText(caption);
     }
 
     private static int orZero(Integer value) {

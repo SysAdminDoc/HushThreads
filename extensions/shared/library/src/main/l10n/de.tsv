@@ -271,6 +271,11 @@ Smallest	Kleinste
 Video file name	Dateiname für Videos
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	Videos heißen %1$s. Fotos heißen immer %2$s, gefolgt von Datum und Uhrzeit.
 Videos go to %1$s and photos to %2$s.	Videos landen in %1$s und Fotos in %2$s.
+Save the author with a video	Autor mit dem Video speichern
+Save the post's text with a video	Beitragstext mit dem Video speichern
+Saving a video also writes the poster's username into a text file.	Beim Speichern eines Videos wird auch der Benutzername der Person, die es gepostet hat, in eine Textdatei geschrieben.
+Saving a video also writes the post's text and caption into a text file.	Beim Speichern eines Videos werden auch der Text und die Bildunterschrift des Beitrags in eine Textdatei geschrieben.
+The text file goes to %1$s and takes the video's name.	Die Textdatei landet in %1$s und bekommt den Namen des Videos.
 Version code raised	Versionscode erhöht
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	Die Versionsnummer ist so hoch gesetzt, wie Android es erlaubt, deshalb bietet Google Play keine Updates von Meta über diesen Build an. Threads sieht weiterhin seine echte Version. Um zum originalen Threads zurückzukehren, deinstalliere zuerst diese App, wodurch die Daten von Threads auf diesem Handy gelöscht werden. Spätere HushThreads-Builds brauchen ebenfalls Change version code, sonst lassen sie sich nicht über diesen installieren.
 the raised version code	der erhöhte Versionscode

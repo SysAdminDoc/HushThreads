@@ -271,6 +271,11 @@ Smallest	Terkecil
 Video file name	Nama file video
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	Video diberi nama %1$s. Foto selalu diberi nama %2$s diikuti tanggal dan waktu.
 Videos go to %1$s and photos to %2$s.	Video disimpan ke %1$s dan foto ke %2$s.
+Save the author with a video	Simpan pengunggah bersama video
+Save the post's text with a video	Simpan teks postingan bersama video
+Saving a video also writes the poster's username into a text file.	Saat menyimpan video, nama pengguna pengunggahnya juga ditulis ke file teks.
+Saving a video also writes the post's text and caption into a text file.	Saat menyimpan video, teks dan keterangan postingan juga ditulis ke file teks.
+The text file goes to %1$s and takes the video's name.	File teks disimpan ke %1$s dan memakai nama video.
 Version code raised	Kode versi dinaikkan
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	Nomor versi diatur setinggi yang diizinkan Android, jadi Google Play tidak akan menawarkan pembaruan Meta untuk menimpa build ini. Threads tetap melihat versi aslinya. Untuk kembali ke Threads asli, copot pemasangan yang ini dulu, yang menghapus data Threads di ponsel ini. Build HushThreads berikutnya juga butuh Change version code, atau tidak bisa dipasang menimpa yang ini.
 the raised version code	kode versi yang dinaikkan

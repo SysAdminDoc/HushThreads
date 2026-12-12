@@ -68,7 +68,7 @@ public enum PatchFamily {
     DONT_SAVE_RECENT_SEARCHES(FamilyNames.DONT_SAVE_RECENT_SEARCHES, "dontSaveRecentSearches", null,
             Settings.DONT_SAVE_RECENT_SEARCHES),
     SAVE_MEDIA(FamilyNames.SAVE_MEDIA, "saveMedia", null,
-            Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE),
+            Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE, Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT),
     PURE_BLACK(FamilyNames.PURE_BLACK, "pureBlack", null,
             Settings.PURE_BLACK),
     HEADER_LOGO(FamilyNames.HEADER_LOGO, "headerLogo", null,

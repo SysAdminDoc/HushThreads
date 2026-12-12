@@ -273,6 +273,11 @@ Smallest	最小
 Video file name	影片檔案名稱
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	影片名稱為 %1$s。相片一律使用 %2$s 後接日期與時間命名。
 Videos go to %1$s and photos to %2$s.	影片儲存至 %1$s，相片儲存至 %2$s。
+Save the author with a video	儲存影片時一併儲存作者
+Save the post's text with a video	儲存影片時一併儲存貼文文字
+Saving a video also writes the poster's username into a text file.	儲存影片時，也會把發文者的使用者名稱寫入文字檔。
+Saving a video also writes the post's text and caption into a text file.	儲存影片時，也會把貼文的文字和說明寫入文字檔。
+The text file goes to %1$s and takes the video's name.	文字檔會存到 %1$s，並使用影片的名稱。
 Version code raised	已提高版本代碼
 The version number is set as high as Android allows, so Google Play won't offer Meta's updates over this build. Threads still sees its real version. To go back to stock Threads, uninstall this one first, which deletes Threads' data on this phone. Later HushThreads builds need Change version code too, or they won't install over this one.	版本號已設為 Android 允許的最高值，因此 Google Play 不會提供 Meta 的更新來覆蓋此版本。Threads 仍會辨識其實際版本。若要回到原版 Threads，請先解除安裝此版本；這會刪除手機上的 Threads 資料。後續 HushThreads 版本也必須使用「變更版本代碼」，否則無法覆蓋安裝。
 the raised version code	已提高的版本代碼

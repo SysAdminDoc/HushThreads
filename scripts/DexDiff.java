@@ -7743,6 +7743,14 @@ public class DexDiff {
             return IMAGE_URL + "->" + name + "()" + returns;
         };
         List<SaveBridge> bridges = new ArrayList<>(featureLinkedPostBridges(classes));
+        // A saved video's text file: the post's text and caption, read the way Filter comments reads them.
+        PostTextRead text = featurePostTextRead(classes);
+        CaptionTextRead caption = featureCaptionTextRead(classes);
+        bridges.addAll(List.of(
+                new SaveBridge("postText", post.type(), null, null, post.reads(text.field())),
+                new SaveBridge("textBody", TEXT_WITH_ENTITIES, Opcode.INVOKE_INTERFACE, featureSig(text.body())),
+                new SaveBridge("postCaption", post.type(), null, null, post.reads(caption.field())),
+                new SaveBridge("captionText", caption.field().getType(), Opcode.INVOKE_INTERFACE, caption.getter())));
         bridges.addAll(List.of(
                 new SaveBridge("videoVersions", post.type(), null, null, media.apply("video_versions", "Ljava/util/List;")),
                 new SaveBridge("dashManifest", post.type(), null, null, media.apply("video_dash_manifest", "Ljava/lang/String;")),
@@ -8162,51 +8170,67 @@ public class DexDiff {
         }
     }
 
+    /** A post's text: the field of the post's data holding it, and the text's String getter. */
+    private record PostTextRead(Field field, Method body) {}
+
     /**
-     * The post's text read the patch writes in: the one public field of the post's data holding a
-     * [TEXT_WITH_ENTITIES], then that interface's one no-argument String getter.
+     * The post's text as Filter comments and Save read it: the one public field of the post's data
+     * holding a [TEXT_WITH_ENTITIES], then that interface's one no-argument String getter.
      */
-    private static void featureTextStub(Map<String, List<Method>> patched) {
-        String signature = COMMENTS + "mediaText(Ljava/lang/Object;)Ljava/lang/String;";
+    private static PostTextRead featurePostTextRead(Map<String, List<ClassDef>> classes) {
         TreeModel post = featurePost();
         List<Field> fields = new ArrayList<>();
-        for (Field f : featureSaveClass(CLEAN_CLASSES, post.holder()).getInstanceFields()) {
+        for (Field f : featureSaveClass(classes, post.holder()).getInstanceFields()) {
             if (f.getType().equals(TEXT_WITH_ENTITIES) && AccessFlags.PUBLIC.isSet(f.getAccessFlags())) fields.add(f);
         }
         Field text = featureOne(fields, "the post's text field in " + post.holder() + ",");
         List<Method> bodies = new ArrayList<>();
-        for (Method m : featureSaveClass(CLEAN_CLASSES, TEXT_WITH_ENTITIES).getMethods()) {
+        for (Method m : featureSaveClass(classes, TEXT_WITH_ENTITIES).getMethods()) {
             if (m.getParameterTypes().isEmpty() && m.getReturnType().equals("Ljava/lang/String;")) bodies.add(m);
         }
-        Method body = featureOne(bodies, "the text's no-argument String getter in " + TEXT_WITH_ENTITIES + ",");
-        List<Instruction> stub = instructions(featureMethod(patched, signature));
-        int at = featureCommentsRead(stub, signature, post, text);
-        featureCommentsCall(stub, at, signature, Opcode.INVOKE_INTERFACE, featureSig(body));
+        return new PostTextRead(text, featureOne(bodies, "the text's no-argument String getter in " + TEXT_WITH_ENTITIES + ","));
     }
 
+    /** A post's caption: the field of the post's data holding it, and the caption's text getter as a signature. */
+    private record CaptionTextRead(FieldReference field, String getter) {}
+
     /**
-     * The caption read the patch writes in. 456 had a helper in MediaExtKt doing it, 457 copied it
-     * into every caller, and 458 drops the post's getters: the stub reads the field of the post's
-     * data the post answers "caption" with, an interface, then the String getter its Pando models
-     * all answer by reading "text".
+     * The post's caption as Filter comments and Save read it. 456 had a helper in MediaExtKt doing
+     * it, 457 copied it into every caller, and 458 drops the post's getters: the field of the
+     * post's data the post answers "caption" with, an interface, then the String getter its Pando
+     * models all answer by reading "text".
      */
-    private static void featureCaptionStub(Map<String, List<Method>> patched) {
-        String signature = COMMENTS + "mediaCaption(Ljava/lang/Object;)Ljava/lang/String;";
-        TreeModel post = featurePost();
-        FieldReference field = featureModelField(post, "caption", null);
-        ClassDef caption = featureSaveClass(CLEAN_CLASSES, field.getType());
+    private static CaptionTextRead featureCaptionTextRead(Map<String, List<ClassDef>> classes) {
+        FieldReference field = featureModelField(featurePost(), "caption", null);
+        ClassDef caption = featureSaveClass(classes, field.getType());
         requireFeature(AccessFlags.INTERFACE.isSet(caption.getAccessFlags()), "the post holds its caption as " + field.getType() + ", not a caption interface");
         Set<String> getters = new HashSet<>();
         for (Method m : caption.getMethods()) if (m.getParameterTypes().isEmpty() && m.getReturnType().equals("Ljava/lang/String;")) getters.add(m.getName());
         Set<String> texts = new TreeSet<>();
-        for (List<ClassDef> found : CLEAN_CLASSES.values()) for (ClassDef cd : found) {
+        for (List<ClassDef> found : classes.values()) for (ClassDef cd : found) {
             if (!cd.getInterfaces().contains(caption.getType())) continue;
             for (Method m : cd.getMethods()) if (getters.contains(m.getName()) && featureReadsPandoString(m, "text")) texts.add(m.getName());
         }
         requireFeature(texts.size() == 1, "expected one \"text\" getter on " + caption.getType() + "'s Pando models, found " + texts);
+        return new CaptionTextRead(field, caption.getType() + "->" + texts.iterator().next() + "()Ljava/lang/String;");
+    }
+
+    /** The post's text read the patch writes in, as [featurePostTextRead] finds it. */
+    private static void featureTextStub(Map<String, List<Method>> patched) {
+        String signature = COMMENTS + "mediaText(Ljava/lang/Object;)Ljava/lang/String;";
+        PostTextRead text = featurePostTextRead(CLEAN_CLASSES);
         List<Instruction> stub = instructions(featureMethod(patched, signature));
-        int at = featureCommentsRead(stub, signature, post, field);
-        featureCommentsCall(stub, at, signature, Opcode.INVOKE_INTERFACE, caption.getType() + "->" + texts.iterator().next() + "()Ljava/lang/String;");
+        int at = featureCommentsRead(stub, signature, featurePost(), text.field());
+        featureCommentsCall(stub, at, signature, Opcode.INVOKE_INTERFACE, featureSig(text.body()));
+    }
+
+    /** The caption read the patch writes in, as [featureCaptionTextRead] finds it. */
+    private static void featureCaptionStub(Map<String, List<Method>> patched) {
+        String signature = COMMENTS + "mediaCaption(Ljava/lang/Object;)Ljava/lang/String;";
+        CaptionTextRead caption = featureCaptionTextRead(CLEAN_CLASSES);
+        List<Instruction> stub = instructions(featureMethod(patched, signature));
+        int at = featureCommentsRead(stub, signature, featurePost(), caption.field());
+        featureCommentsCall(stub, at, signature, Opcode.INVOKE_INTERFACE, caption.getter());
     }
 
     /**

@@ -108,6 +108,48 @@ public class SaveSettingsRowsTest {
         }
     }
 
+    /**
+     * The text file's switches sit under the file name row, start off, and say where the file
+     * goes: Documents, under the save folder's name, named like the video. The ? sheet shows the
+     * same words.
+     */
+    @Test
+    public void theTextFileSwitchesStartOffAndSayWhereTheFileGoes() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_MEDIA);
+        SaveSettings.SAVE_FOLDER.save("Clips");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushThreadsPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int name = indexOfKey(rows, SaveSettings.FILENAME_TEMPLATE.key);
+            int author = indexOfKey(rows, Settings.SAVE_POST_AUTHOR.key);
+            int text = indexOfKey(rows, Settings.SAVE_POST_TEXT.key);
+            assertTrue(name + " " + author + " " + text, name >= 0 && name < author && author < text);
+            assertTrue("drawn below the Pause row", text < indexOfKey(rows, BaseSettings.PAUSED.key));
+            String where = " The text file goes to " + Environment.DIRECTORY_DOCUMENTS + "/Clips and takes the video's name.";
+            String[][] expected = {
+                    {Settings.SAVE_POST_AUTHOR.key, "Save the author with a video",
+                            "Saving a video also writes the poster's username into a text file." + where},
+                    {Settings.SAVE_POST_TEXT.key, "Save the post's text with a video",
+                            "Saving a video also writes the post's text and caption into a text file." + where}};
+            for (String[] row : expected) {
+                Preference preference = page.findPreference(row[0]);
+                assertTrue(row[0], preference instanceof SwitchPreference);
+                assertFalse(row[0] + " starts on", ((SwitchPreference) preference).isChecked());
+                assertEquals(row[1], String.valueOf(preference.getTitle()));
+                assertEquals(row[2], plain(preference.getSummary()));
+                assertTrue(row[0] + " has no ? sheet", DescriptionInfo.behindInfo(preference));
+                assertTrue(row[0] + " can't be switched", preference.isEnabled());
+            }
+            // A new save folder moves the text file's folder in both summaries at once.
+            ((SaveSettingsRows.FolderRow) page.findPreference(SaveSettings.SAVE_FOLDER.key)).setText("Saved posts");
+            for (String key : new String[] {Settings.SAVE_POST_AUTHOR.key, Settings.SAVE_POST_TEXT.key}) {
+                assertTrue(key, plain(page.findPreference(key).getSummary()).endsWith(
+                        " The text file goes to " + Environment.DIRECTORY_DOCUMENTS + "/Saved posts and takes the video's name."));
+            }
+        }
+    }
+
     @Test
     public void aFolderNameIsCleanedBeforeItsKept() {
         SaveSettingsRows.FolderRow row = SaveSettingsRows.folderRow(RuntimeEnvironment.getApplication());

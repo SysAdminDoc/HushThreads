@@ -57,6 +57,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.hushthreads.coexist.FamilySignatureTrust;
+import app.morphe.extension.hushthreads.download.SaveFolder;
 import app.morphe.extension.hushthreads.theme.CustomFont;
 import app.morphe.extension.shared.L10n;
 import app.morphe.extension.shared.Logger;
@@ -468,6 +469,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             downloads.addPreference(SaveSettingsRows.qualityRow(context));
             downloads.addPreference(SaveSettingsRows.folderRow(context));
             downloads.addPreference(SaveSettingsRows.fileNameRow(context));
+            // A saved video's text file, named like the video. The folder row keeps the summaries
+            // naming its folder under Documents.
+            String leaf = SaveFolder.leaf();
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_AUTHOR, L10n.t("Save the author with a video"),
+                    SaveSettingsRows.textFileSummary(Settings.SAVE_POST_AUTHOR.key, leaf)));
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_TEXT, L10n.t("Save the post's text with a video"),
+                    SaveSettingsRows.textFileSummary(Settings.SAVE_POST_TEXT.key, leaf)));
             saves = new SaveSettingsRows.Saves(downloads);
         }
 
@@ -1245,6 +1253,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.SPOOF_SIM_REGION) icon = SettingsIcons.SIM_CARD;
         else if (setting == Settings.DONT_SAVE_RECENT_SEARCHES) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
+        else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
+        else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;
         else if (setting == Settings.PURE_BLACK) icon = SettingsIcons.MOON;
         else if (setting == Settings.HEADER_LOGO) icon = SettingsIcons.APPEARANCE;
         else if (setting == Settings.CUSTOM_FONT) icon = SettingsIcons.APPEARANCE;

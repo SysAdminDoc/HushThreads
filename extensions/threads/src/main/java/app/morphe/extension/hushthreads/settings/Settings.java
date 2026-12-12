@@ -259,6 +259,18 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_download_compatible", FALSE);
 
     /**
+     * A saved video gets a text file with the poster's username, in Documents under the save
+     * folder's name and the video's own name ({@code download.PostTextFile}). Off by default, so
+     * an update writes no file nobody asked for.
+     */
+    public static final BooleanSetting SAVE_POST_AUTHOR =
+            new BooleanSetting("hushthreads_save_post_poster", FALSE);
+
+    /** The same text file holds the post's own text and its caption. Off by default. */
+    public static final BooleanSetting SAVE_POST_TEXT =
+            new BooleanSetting("hushthreads_save_post_text", FALSE);
+
+    /**
      * The like button under posts and replies isn't drawn
      * ({@link app.morphe.extension.hushthreads.feed.PostButtons}). Threads keeps a row it has
      * drawn, so a change waits for a restart.

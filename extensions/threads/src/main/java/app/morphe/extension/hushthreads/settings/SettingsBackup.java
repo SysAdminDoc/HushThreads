@@ -113,6 +113,8 @@ public final class SettingsBackup {
             Settings.HIDE_COMMENT_LINKS,
             Settings.SAVE_MEDIA,
             Settings.DOWNLOAD_COMPATIBLE,
+            Settings.SAVE_POST_AUTHOR,
+            Settings.SAVE_POST_TEXT,
             Settings.COPY_TEXT));
 
     /**

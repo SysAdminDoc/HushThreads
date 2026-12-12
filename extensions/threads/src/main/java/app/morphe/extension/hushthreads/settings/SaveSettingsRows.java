@@ -196,6 +196,22 @@ final class SaveSettingsRows {
         return L10n.f("Videos go to %1$s and photos to %2$s.", L10n.isolate(videos), L10n.isolate(photos));
     }
 
+    /** The switches that put a part of the post in a saved video's text file, in the order drawn. */
+    static final String[] TEXT_FILE_SWITCHES = { Settings.SAVE_POST_AUTHOR.key, Settings.SAVE_POST_TEXT.key };
+
+    /**
+     * A text file switch's summary for the save folder [leaf]: what the switch [key] puts in the
+     * file, then where the file goes. Android keeps a text file out of Movies, so it goes to
+     * Documents, in a folder of the save folder's name.
+     */
+    static String textFileSummary(String key, String leaf) {
+        String what = Settings.SAVE_POST_AUTHOR.key.equals(key)
+                ? L10n.t("Saving a video also writes the poster's username into a text file.")
+                : L10n.t("Saving a video also writes the post's text and caption into a text file.");
+        String folder = Environment.DIRECTORY_DOCUMENTS + "/" + leaf;
+        return what + " " + L10n.f("The text file goes to %1$s and takes the video's name.", L10n.isolate(folder));
+    }
+
     /**
      * The saves listed in Downloads while the page shows: one row for each save running now, the
      * counts of the last post saved in several files, and how many saves Android stopped. The
@@ -435,7 +451,8 @@ final class SaveSettingsRows {
 
     /**
      * The save folder's row. Its summary follows its text, whoever sets it: the person, the shared
-     * page syncing it from the setting, or an import.
+     * page syncing it from the setting, or an import. So do the text file switches' summaries,
+     * which name the folder under Documents.
      */
     static final class FolderRow extends EditTextPreference {
         FolderRow(Context context) {
@@ -445,7 +462,12 @@ final class SaveSettingsRows {
         @Override
         public void setText(String text) {
             super.setText(text);
-            setSummary(folderSummary(SaveFolder.sanitize(text)));
+            String leaf = SaveFolder.sanitize(text);
+            setSummary(folderSummary(leaf));
+            for (String key : TEXT_FILE_SWITCHES) {
+                Preference row = findPreferenceInHierarchy(key);
+                if (row != null) row.setSummary(textFileSummary(key, leaf));
+            }
         }
 
         @Override
