@@ -118,3 +118,7 @@ threads-feature settingsRow
 # handed and puts the answer back in that flag's register; nothing else in the host asks.
 with disableVideoLooping start-call Lapp/morphe/extension/hushthreads/feed/VideoLooping;->loop(Z)Z in instance (Z)V holding HeroServicePlayer.setLooping "Set Looping"
 threads-feature disableVideoLooping
+# Fix notification setup crash sends the one getBroadcast in Firebase's legacy push sign-up to its
+# stand-in, in its place and on its registers, and changes nothing else there.
+with fixPushRegistration sole-call Lapp/morphe/extension/hushthreads/misc/PushRegistration;->immutableBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; replacing Landroid/app/PendingIntent;->getBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; holding com.google.example.invalidpackage
+threads-feature fixPushRegistration

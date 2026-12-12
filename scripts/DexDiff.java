@@ -210,7 +210,7 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping");
+            "disableVideoLooping", "fixPushRegistration");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8136,6 +8136,7 @@ public class DexDiff {
                         || m.getName().equals("<init>") && holds(m, "analytics_endpoint"));
                 break;
             case "disableVideoLooping": featureOmittedVideoLooping(clean, patched); break;
+            case "fixPushRegistration": featureOmittedPushRegistration(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8481,6 +8482,7 @@ public class DexDiff {
                     case "disableAnalytics": featureAnalytics(clean, patched); break;
                     case "restoreTrust": featureTrust(clean, patched); break;
                     case "disableVideoLooping": featureVideoLooping(clean, patched); break;
+                    case "fixPushRegistration": featurePushRegistration(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8501,7 +8503,7 @@ public class DexDiff {
      * The features added after v0.0.19, whose status a bundle from before them doesn't have: without
      * a selection, such a bundle is read as leaving them out.
      */
-    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping");
+    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -8594,6 +8596,49 @@ public class DexDiff {
     private static void featureOmittedVideoLooping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, VIDEO_LOOP, Map.of());
         featureShipped(patched, featureLoopingSite(clean));
+    }
+
+    /** Fix notification setup crash: the stand-in, the call it takes the place of, and the package only that sign-up names. */
+    private static final String IMMUTABLE_BROADCAST = "Lapp/morphe/extension/hushthreads/misc/PushRegistration;->immutableBroadcast("
+            + "Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;";
+    private static final String GET_BROADCAST = "Landroid/app/PendingIntent;->getBroadcast("
+            + "Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;";
+    private static final String INVALID_PACKAGE = "com.google.example.invalidpackage";
+
+    /** Firebase's legacy push sign-up, found as the patch finds it: the one host method holding [INVALID_PACKAGE], calling getBroadcast once. */
+    private static Method featurePushSite(Map<String, List<Method>> clean) {
+        Method signUp = featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && holds(m, INVALID_PACKAGE),
+                "the push sign-up holding \"" + INVALID_PACKAGE + "\"");
+        requireFeature(callSites(instructions(signUp), GET_BROADCAST).size() == 1, featureSig(signUp) + " doesn't call getBroadcast once");
+        return signUp;
+    }
+
+    /**
+     * Fix notification setup crash sends the push sign-up's one getBroadcast to the extension, in
+     * its place and on its registers, and changes nothing else there. Nothing else in the host calls
+     * the stand-in.
+     */
+    private static void featurePushRegistration(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        Method stock = featurePushSite(clean);
+        List<Instruction> body = instructions(stock);
+        int call = callSites(body, GET_BROADCAST).get(0);
+        Instruction original = body.get(call);
+        System.out.println("[diff] threads-feature fixPushRegistration: the sign-up is " + featureSig(stock) + ", getBroadcast at " + call);
+        FeatureSwap standIn = (now, at) -> {
+            Instruction hook = now.get(at);
+            requireFeature(hook.getOpcode() == (original instanceof RegisterRangeInstruction ? Opcode.INVOKE_STATIC_RANGE : Opcode.INVOKE_STATIC)
+                    && reference(hook).equals(IMMUTABLE_BROADCAST) && callRegisters(hook).equals(callRegisters(original)),
+                    featureSig(stock) + " doesn't hand getBroadcast's own registers to " + IMMUTABLE_BROADCAST + " in its place");
+            return 1;
+        };
+        featureBody(stock, featureMethod(patched, featureSig(stock)), 0, Map.of(), "", null, Map.of(call, standIn));
+        featureHostCalls(patched, IMMUTABLE_BROADCAST, Map.of(featureSig(stock), 1));
+    }
+
+    /** Left out, the sign-up is as Threads shipped it and nothing in the host calls the stand-in. */
+    private static void featureOmittedPushRegistration(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, IMMUTABLE_BROADCAST, Map.of());
+        featureShipped(patched, featurePushSite(clean));
     }
 
     public static void main(String[] args) throws Exception {
