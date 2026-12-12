@@ -475,6 +475,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                 || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
                 || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
+                || build.contains(PatchFamily.HIDE_NOTIFICATION_PROMPTS)
                 || build.contains(PatchFamily.FLOATING_TAB_BAR)
                 || build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)
                 || build.contains(PatchFamily.FULL_SIZE_PROFILE_PICTURES)) {
@@ -513,6 +514,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 appearance.addPreference(toggle(context, Settings.HIDE_ACTIVITY_BADGE, L10n.t("Hide the Activity badge"),
                         L10n.t("Takes the red dot or number off the Activity tab, so new replies and likes don't show a "
                             + "badge. Messages keep theirs. Restart Threads to see the change.")));
+            }
+            if (build.contains(PatchFamily.HIDE_NOTIFICATION_PROMPTS)) {
+                // Read each time Threads decides on a prompt, so no restart line.
+                appearance.addPreference(toggle(context, Settings.HIDE_NOTIFICATION_PROMPTS,
+                        L10n.t("Hide notification prompts"),
+                        L10n.t("Threads stops asking you to turn on notifications, in Activity and in your messages. "
+                            + "Your notification settings stay as they are.")));
             }
             if (build.contains(PatchFamily.FLOATING_TAB_BAR)) {
                 appearance.addPreference(toggle(context, Settings.FLOATING_TAB_BAR, L10n.t("Floating tab bar"),
@@ -1243,6 +1251,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_INSTAGRAM_BUTTON) icon = SettingsIcons.CAMERA;
         else if (setting == Settings.HIDE_CREATE_GROUP_BUTTON) icon = SettingsIcons.SHARE;
         else if (setting == Settings.HIDE_ACTIVITY_BADGE) icon = SettingsIcons.HEART;
+        else if (setting == Settings.HIDE_NOTIFICATION_PROMPTS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.FLOATING_TAB_BAR) icon = SettingsIcons.APPEARANCE;
         else if (setting == Settings.HIDE_GHOST_POST_BUBBLES) icon = SettingsIcons.CHAT;
         else if (setting == Settings.FULL_SIZE_PROFILE_PICTURES) icon = SettingsIcons.PERSON;

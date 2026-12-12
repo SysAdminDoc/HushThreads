@@ -441,6 +441,9 @@ Hide interest prompts	إخفاء أسئلة الاهتمام
 Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.	يزيل البطاقات التي تسألك إن كنت مهتمًا بمنشور، أو إن كانت نتائج البحث ملائمة. لا تتم الإجابة نيابةً عنك.
 Hide the Activity badge	إخفاء شارة النشاط
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	يزيل النقطة الحمراء أو الرقم من تبويب النشاط، فلا تظهر شارة للردود والإعجابات الجديدة. تحتفظ الرسائل بشارتها. أعد تشغيل Threads لرؤية التغيير.
+# context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
+Hide notification prompts	إخفاء طلبات تشغيل الإشعارات
+Threads stops asking you to turn on notifications, in Activity and in your messages. Your notification settings stay as they are.	يتوقف Threads عن مطالبتك بتشغيل الإشعارات، في النشاط وفي رسائلك. تبقى إعدادات الإشعارات كما هي.
 Floating tab bar	شريط تبويب عائم
 The tab bar floats over your feed as a rounded, see-through bar, with the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. Restart Threads to see the change.	يطفو شريط التبويب فوق خلاصتك كشريط مستدير شبه شفاف، مع تمييز التبويب الذي أنت فيه. يختفي عند التمرير لأسفل ويعود عند التمرير لأعلى. أعد تشغيل Threads لرؤية التغيير.
 # The settings main page, laid out like HushGram's: the notice at the top (A red ! is the mark beside some switches. Meta is the company behind Threads), its Got it button, and the group names over the category cards. App is HushThreads' own settings.

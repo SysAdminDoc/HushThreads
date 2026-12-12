@@ -205,6 +205,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_activity_badge", FALSE, true);
 
     /**
+     * Threads' "Turn on notifications" prompts stay away, in Activity and the promotions Meta sends
+     * in chat and as sheets, without touching the notification permission or push registration
+     * ({@link app.morphe.extension.hushthreads.notifications.NotificationPrompts}). Threads asks each
+     * time it decides on one, so a change applies to the next prompt.
+     */
+    public static final BooleanSetting HIDE_NOTIFICATION_PROMPTS =
+            new BooleanSetting("hushthreads_hide_notification_prompts", FALSE);
+
+    /**
      * The bottom tab bar floats over the feed as a rounded, see-through pill, with the tab you're
      * on highlighted, and slides away while you scroll down
      * ({@link app.morphe.extension.hushthreads.tabs.FloatingTabBar}). The tabs screen keeps the
