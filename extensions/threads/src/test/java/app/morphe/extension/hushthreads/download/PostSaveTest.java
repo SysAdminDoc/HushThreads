@@ -439,6 +439,28 @@ public class PostSaveTest {
         assertEquals(Collections.emptySet(), pendingRows());
     }
 
+    /**
+     * Threads keeps replies under the post that was opened. A video that post links from Instagram,
+     * or shares from another post, takes the opened post's replies, while the poster stays the
+     * video's own.
+     */
+    @Test public void aLinkedVideosTextFileListsTheOpenedPostsReplies() throws Exception {
+        Post linked = video("4301_9", "/linked-answered.mp4");
+        linked.owner = "instagram_poster";
+        Post post = text("4302_77").linking(linked);
+        post.owner = "threads_poster";
+        Settings.SAVE_POST_AUTHOR.save(true);
+        Settings.SAVE_POST_REPLIES.save(true);
+        RepliesForTests.keep("4302", "alice", "Nice", "bob", "Agreed");
+
+        assertEquals("Author\n@instagram_poster\n\nReplies\n- @alice: Nice\n- @bob: Agreed\n", saveAndReadText(post));
+        Post reposted = video("4304_9", "/reposted-answered.mp4");
+        reposted.owner = "reposted_poster";
+        Post shared = text("4303_77").sharing(null, reposted, null);
+        RepliesForTests.keep("4303", "carol", "Same here");
+        assertEquals("Author\n@reposted_poster\n\nReplies\n- @carol: Same here\n", saveAndReadText(shared));
+    }
+
     /** A page of a carousel that's a video gets the post's text file; a photo never does. */
     @Test public void onlyTheVideosOfACarouselGetTheTextFile() throws Exception {
         Settings.SAVE_POST_AUTHOR.save(true);
