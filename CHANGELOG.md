@@ -2,6 +2,10 @@
 
 Changes in the source build, then released versions.
 
+## Unreleased
+
+* **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
+
 ## 0.0.20 (2026-12-12)
 
 * HushThreads now patches Threads 458.0.0.54.164 only, on all ten APKMirror variants (arm64-v8a, armeabi-v7a, x86_64 and x86). Update Threads to 458 before you patch. v0.0.19 is the last release for 457.0.0.57.74. The HushThreads row in Threads' own settings is there on the armeabi-v7a build too, where 458 draws that row through a shorter call.
