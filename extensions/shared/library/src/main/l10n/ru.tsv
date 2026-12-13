@@ -412,6 +412,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	Только репосты от
 One username a line, or separated by commas. Leave it empty to hide every repost.	Одно имя пользователя на строку или через запятую. Оставьте пустым, чтобы скрывать все репосты.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Оставьте пустым, чтобы скрывать все репосты, или перечислите имена пользователей, чьи репосты вам не нужны.
+# context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
+Hide Meta AI	Скрывать Meta AI
+Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	Убирает «Спросить Meta AI» из поиска, пустой папки «Входящие», страницы публикации и её меню. Поиск, ваши сообщения и сама публикация остаются прежними.
 Hide the Activity badge	Скрыть значок «Активность»
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Убирает красную точку или число с вкладки «Активность», чтобы новые ответы и отметки «Нравится» не показывали значок. У сообщений значок остаётся. Перезапустите Threads, чтобы увидеть изменение.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

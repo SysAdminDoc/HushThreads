@@ -462,6 +462,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	إعادة النشر من هؤلاء فقط
 One username a line, or separated by commas. Leave it empty to hide every repost.	اسم مستخدم واحد في كل سطر، أو افصل بينها بفواصل. اتركه فارغًا لإخفاء كل إعادة نشر.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	اتركه فارغًا لإخفاء كل إعادة نشر، أو اكتب أسماء المستخدمين الذين لا تريد رؤية إعادة نشرهم.
+# context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
+Hide Meta AI	إخفاء Meta AI
+Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	يزيل «اسأل Meta AI» من البحث وصندوق الوارد الفارغ وصفحة المنشور وقائمة المنشور. يبقى البحث ورسائلك والمنشور كما هي.
 Hide the Activity badge	إخفاء شارة النشاط
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	يزيل النقطة الحمراء أو الرقم من تبويب النشاط، فلا تظهر شارة للردود والإعجابات الجديدة. تحتفظ الرسائل بشارتها. أعد تشغيل Threads لرؤية التغيير.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

@@ -320,6 +320,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                 || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
+                || build.contains(PatchFamily.HIDE_META_AI)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                 || build.contains(PatchFamily.VIDEO_LOOPING)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -359,6 +360,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 EditTextPreference accounts = CommentSettingsRows.repostAccountsRow(context);
                 feed.addPreference(accounts);
                 accounts.setDependency(Settings.HIDE_REPOSTS.key);
+            }
+            if (build.contains(PatchFamily.HIDE_META_AI)) {
+                // Read each time Threads draws or builds one, so no restart line.
+                feed.addPreference(toggle(context, Settings.HIDE_META_AI, L10n.t("Hide Meta AI"),
+                        L10n.t("Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in "
+                                + "a post's menu. Search, your messages and the post stay as they are.")));
             }
             if (build.contains(PatchFamily.RETURN_REFRESH)) {
                 feed.addPreference(toggle(context, Settings.BLOCK_RETURN_REFRESH,
@@ -1293,6 +1300,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_INTEREST_PROMPTS) icon = SettingsIcons.HELP;
         else if (setting == Settings.HIDE_LIVE_CHATS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.HIDE_REPOSTS) icon = SettingsIcons.UPDATES;
+        else if (setting == Settings.HIDE_META_AI) icon = SettingsIcons.CHAT;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DISABLE_VIDEO_LOOPING

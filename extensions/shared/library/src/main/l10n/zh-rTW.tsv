@@ -444,6 +444,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	只隱藏這些帳號的轉發
 One username a line, or separated by commas. Leave it empty to hide every repost.	每行一個用戶名稱，或用逗號分隔。留空即可隱藏所有轉發。
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	留空即可隱藏所有轉發，或列出你不想看到其轉發的用戶名稱。
+# context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
+Hide Meta AI	隱藏 Meta AI
+Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	從搜尋、空白的收件匣、貼文頁面和貼文選單移除「萬事問 Meta AI」。搜尋、你的訊息和貼文不受影響。
 Hide the Activity badge	隱藏動態徽章
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	移除「動態」分頁上的紅點或數字，新的回覆和讚就不會顯示徽章。訊息會保留自己的徽章。重新啟動 Threads 以查看變更。
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

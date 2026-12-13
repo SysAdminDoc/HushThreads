@@ -81,6 +81,16 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_REPOSTS =
             new BooleanSetting("hushthreads_hide_reposts", FALSE);
 
+    /**
+     * The ways into Meta AI that Threads' own controls leave aren't shown: Ask Meta AI on search
+     * results, in search suggestions and in an empty inbox, the offer and tip on a post's page, and
+     * the post menu's Ask Meta AI row ({@link app.morphe.extension.hushthreads.metaai.MetaAi}). Read
+     * each time Threads draws or builds one, so no restart is needed. Off by default: a build patched
+     * with the defaults shows them until the switch is turned on.
+     */
+    public static final BooleanSetting HIDE_META_AI =
+            new BooleanSetting("hushthreads_hide_meta_ai", FALSE);
+
     /** Keep the current feed when returning to Threads within ten minutes. */
     public static final BooleanSetting BLOCK_RETURN_REFRESH =
             new BooleanSetting("hushthreads_block_return_refresh", FALSE);

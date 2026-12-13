@@ -149,8 +149,8 @@ public class PatchFamilyTest {
      * off, so a build patched with the defaults acts as Threads does until a switch is turned on.
      * Spoof SIM region, HushThreads header logo, Custom font, Don't save recent searches, Disable
      * video looping, Strip photo location and camera data, Hold to repost, Hide notification
-     * prompts, Hide reposts and Filter feed posts were never opt-in, and start off for the same
-     * reason.
+     * prompts, Hide reposts, Hide Meta AI and Filter feed posts were never opt-in, and start off
+     * for the same reason.
      */
     @Test
     public void thePatchesThatJoinedTheDefaultSelectionStartWithEverySwitchOff() {
@@ -158,7 +158,8 @@ public class PatchFamilyTest {
                 PatchFamily.VIDEO_LOOPING, PatchFamily.MAX_IMAGE_QUALITY, PatchFamily.SCREENSHOT_DETECTION,
                 PatchFamily.STRIP_PHOTO_METADATA, PatchFamily.SPOOF_SIM_REGION, PatchFamily.DONT_SAVE_RECENT_SEARCHES,
                 PatchFamily.PURE_BLACK, PatchFamily.HEADER_LOGO, PatchFamily.CUSTOM_FONT, PatchFamily.HOLD_TO_REPOST,
-                PatchFamily.HIDE_NOTIFICATION_PROMPTS, PatchFamily.HIDE_REPOSTS, PatchFamily.FILTER_FEED_POSTS);
+                PatchFamily.HIDE_NOTIFICATION_PROMPTS, PatchFamily.HIDE_REPOSTS, PatchFamily.HIDE_META_AI,
+                PatchFamily.FILTER_FEED_POSTS);
         for (PatchFamily family : joined) {
             assertTrue(family.patchName + " isn't in the default selection",
                     PatchFamily.DEFAULT_SELECTION.contains(family));
@@ -278,10 +279,10 @@ public class PatchFamilyTest {
                 "Hide ads: on (hushthreads_hide_ads=on)",
                 "Sanitize sharing links: disabled by its switch (hushthreads_sanitize_sharing_links=off)",
                 "Remove the advertising ID: no switch, stays in while paused: the removed advertising ID permission",
-                "not in this build: Hide suggested users, Hide interest prompts, Hide live chats, Hide reposts, Block background-return feed refresh, Disable video autoplay, Disable video looping, Max image quality, Disable swipe to Search, Open links in browser, "
+                "not in this build: Hide suggested users, Hide interest prompts, Hide live chats, Hide reposts, Hide Meta AI, Block background-return feed refresh, Disable video autoplay, Disable video looping, Max image quality, Disable swipe to Search, Open links in browser, "
                         + "Skip analytics batch alarm, Disable analytics, Disable screenshot detection, Strip photo location and camera data, Spoof SIM region, Don't save recent searches, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, Hide the Create group button, Hide the Activity badge, Hide notification prompts, Floating tab bar, Hide ghost post bubbles, Hide post buttons, Hold to repost, Full size profile pictures, Show exact post times, Filter comments, Filter feed posts, Restore screens on re-signed builds, Fix notification setup crash, Change version code, Remove share targets, Trust user-added certificates, "
                         + "Change package name, Change app name, Custom launcher icon",
-                "left out of Manager's default selection: Hide suggested users, Hide interest prompts, Hide live chats, Hide reposts, Block background-return feed refresh, "
+                "left out of Manager's default selection: Hide suggested users, Hide interest prompts, Hide live chats, Hide reposts, Hide Meta AI, Block background-return feed refresh, "
                         + "Disable video autoplay, Disable video looping, Max image quality, Disable swipe to Search, Open links in browser, Disable analytics, Disable "
                         + "screenshot detection, Strip photo location and camera data, Spoof SIM region, Don't save recent searches, Save photos and videos, Pure black dark mode, HushThreads header logo, Custom font, Hide the Instagram button, "
                         + "Hide the Create group button, Hide the Activity badge, Hide notification prompts, Floating tab bar, Hide ghost post bubbles, Hide post buttons, Hold to repost, Full size profile pictures, Show exact post times, Filter comments, Filter feed posts, Restore screens on re-signed builds, "

@@ -50,6 +50,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_INTEREST_PROMPTS, (p, on) -> insertInFeed(p, on, Sketches::interests));
         put(sketches, Settings.HIDE_LIVE_CHATS, (p, on) -> insertInFeed(p, on, Sketches::liveChats));
         put(sketches, Settings.HIDE_REPOSTS, (p, on) -> insertInFeed(p, on, Sketches::repost));
+        put(sketches, Settings.HIDE_META_AI, Sketches::metaAi);
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
         put(sketches, Settings.DISABLE_VIDEO_LOOPING, Sketches::looping);
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
@@ -187,6 +188,26 @@ final class Sketches {
                 p.text(0.24f, y + 0.045f, 0.22f, accent);
                 p.box(0.72f, y + 0.01f, 0.2f, 0.05f, 0.08f, accent);
             }
+        }
+        tabs(p, -1, 0);
+    }
+
+    /** Search with an Ask Meta AI row over the suggestions while off, and the suggestions alone on. */
+    private static void metaAi(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        p.box(0.06f, 0.05f, 0.88f, 0.06f, 0.1f, p.palette.quieter);
+        p.ring(0.13f, 0.08f, 0.025f, quiet);
+        float y = 0.16f;
+        if (!on) {
+            int accent = p.palette.changed;
+            p.ring(0.12f, y + 0.035f, 0.04f, accent);
+            p.text(0.24f, y + 0.025f, 0.4f, accent);
+            y += 0.11f;
+        }
+        for (int i = 0; i < 4; i++) {
+            p.ring(0.12f, y + 0.035f, 0.03f, quiet);
+            p.text(0.24f, y + 0.025f, i % 2 == 0 ? 0.42f : 0.3f, quiet);
+            y += 0.11f;
         }
         tabs(p, -1, 0);
     }

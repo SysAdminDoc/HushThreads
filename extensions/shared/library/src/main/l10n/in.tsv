@@ -442,6 +442,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	Hanya repost dari
 One username a line, or separated by commas. Leave it empty to hide every repost.	Satu nama pengguna per baris, atau pisahkan dengan koma. Biarkan kosong untuk menyembunyikan semua repost.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Biarkan kosong untuk menyembunyikan semua repost, atau tulis nama pengguna yang repost-nya tidak ingin Anda lihat.
+# context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
+Hide Meta AI	Sembunyikan Meta AI
+Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	Menghapus Tanya Meta AI dari pencarian, kotak masuk yang kosong, halaman postingan, dan menu postingan. Pencarian, pesanmu, dan postingan tetap seperti semula.
 Hide the Activity badge	Sembunyikan lencana Aktivitas
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Menghapus titik merah atau angka dari tab Aktivitas, jadi balasan dan suka baru tidak menampilkan lencana. Pesan tetap memiliki lencananya. Mulai ulang Threads untuk melihat perubahannya.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.

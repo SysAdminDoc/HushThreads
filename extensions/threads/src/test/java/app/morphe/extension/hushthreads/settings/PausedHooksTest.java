@@ -47,6 +47,7 @@ import app.morphe.extension.hushthreads.feed.ReturnRefresh;
 import app.morphe.extension.hushthreads.feed.SwipeToSearch;
 import app.morphe.extension.hushthreads.feed.VideoAutoplay;
 import app.morphe.extension.hushthreads.feed.VideoLooping;
+import app.morphe.extension.hushthreads.metaai.MetaAi;
 import app.morphe.extension.hushthreads.misc.Analytics;
 import app.morphe.extension.hushthreads.misc.ExternalBrowser;
 import app.morphe.extension.hushthreads.misc.LinkCleaner;
@@ -249,6 +250,12 @@ public class PausedHooksTest {
             List<Object> page = Arrays.asList("a post", LiveChatUnit.LIVE_CHAT_IN_FEED_UNIT, "another post");
             return FeedAds.filter(page).size() != page.size();
         }));
+        // Ask Meta AI in search results, a Meta AI search suggestion and the post menu's Ask Meta AI
+        // row, each of which Threads would show, are held back.
+        probes.put(PatchFamily.HIDE_META_AI, Arrays.asList(
+                () -> MetaAi.hides("search results"),
+                () -> MetaAi.hidesSuggestion("MetaAiSuggestion-what is threads"),
+                () -> !MetaAi.menuRow(1)));
         // A ghost post bubble Threads would show, on a profile or in the feed's row, isn't shown.
         probes.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, Arrays.asList(
                 () -> !GhostPostBubbles.showOnProfile(true), () -> !GhostPostBubbles.showTray(true)));

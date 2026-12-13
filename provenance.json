@@ -487,6 +487,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/metaai/MetaAi.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/metaai/HideMetaAiPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide Meta AI: the four composables that draw Ask Meta AI on search results, in an empty inbox and on a post's page (found by their compiled notes) ask the extension first thing and return before drawing on a yes; the search suggestions' dedupe loop asks about each key before adding it and skips Meta AI suggestions; and the post menu's builder hands its Ask Meta AI switch to the extension, which turns it off while the switch is on. Found by reading 458's search, inbox, post page and post menu code, with no outside code."
+    },
+    {
+      "paths": [
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/FilterFeedPostsPatch.kt"
       ],
       "origin": "original",
