@@ -31,6 +31,7 @@ Changes in the source build, then released versions.
 * **Tooling:** A release's build stage tags the commit only in the local checkout now. The tag reaches GitHub at publish, after the whole-app walk of that bundle is accepted, so a walk that turns up a problem moves a tag nobody has seen yet.
 * **Tooling:** The final APK check caught up with Threads 458. It finds a post and a user through 458's renamed models, follows the feed merge's extra parameter, and takes both lambdas Copy text hooks there. Six of its feature checks had failed on 458 because they still looked for 457's shapes, while the patches themselves were fine.
 * **Tooling:** New `scripts/identify-apkm.py` tells you which supported Threads build a downloaded file is, whatever it's named, by comparing its SHA-256 with the checksums in the README. Thanks to @kuro1337WStuff for writing it in #40.
+* **Tooling:** The final APK check now covers `Disable video looping`, `Fix notification setup crash`, `Don't save recent searches`, `Strip photo location and camera data`, `Hold to repost` and `Hide notification prompts`, the six patches added since v0.0.19. A build that selects one has to carry exactly the hooks that patch writes, and a build that leaves it out has to keep those parts of Threads as they shipped. A contract rule can name the patch it belongs to, so it's only asked of builds that include that patch. `Filter comments` is held to its two calls in the opened post's replies parser as well.
 
 ## 0.0.19 (2026-12-05)
 
