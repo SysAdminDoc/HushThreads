@@ -394,6 +394,9 @@ Spam replies by words or links	단어나 링크로 거르는 스팸 답글
 Filter comments	댓글 필터
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	아래 패턴과 일치하는 답글은 게시물의 답글에서 빠지므로 스팸 답글이 보이지 않습니다. 답글과 그 아래에 보이는 답글은 함께 확인되고 함께 빠집니다. 일반 답글은 순서가 그대로 유지됩니다.
 Blocked words and domains	차단할 단어와 도메인
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	피드 게시물 필터
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	추천 및 팔로잉 피드에서 차단할 단어와 도메인에 해당하는 게시물을 Threads가 표시하기 전에 제거합니다. 나머지 게시물은 순서가 그대로 유지됩니다.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	한 줄에 패턴 하나씩, 또는 쉼표로 구분해 입력합니다. shopee.vn 같은 쇼핑몰 도메인을 넣으면 그곳으로 연결되는 답글이 빠집니다.
 One pattern a line, or separated by commas. Matched whatever the letter case.	한 줄에 패턴 하나씩, 또는 쉼표로 구분해 입력합니다. 대소문자는 구분하지 않습니다.
 Hide comments with links	링크가 있는 댓글 숨기기

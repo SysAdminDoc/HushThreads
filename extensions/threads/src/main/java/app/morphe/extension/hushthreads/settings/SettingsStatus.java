@@ -182,6 +182,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean filterFeedPosts() {
+        return false;
+    }
+
     public static boolean changePackageName() {
         return false;
     }

@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import app.morphe.extension.hushthreads.comments.CommentSettings;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.shared.SettingsContextRule;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -44,6 +45,7 @@ public class FeedAdsTest {
         ShadowFeedAds.Status.suggestions = false;
         ShadowFeedAds.Status.liveChats = false;
         ShadowFeedAds.Status.reposts = false;
+        ShadowFeedAds.Status.words = false;
         HookStatus.clear();
     }
 
@@ -54,8 +56,114 @@ public class FeedAdsTest {
         Settings.HIDE_LIVE_CHATS.resetToDefault();
         Settings.HIDE_REPOSTS.resetToDefault();
         RepostSettings.ACCOUNTS.resetToDefault();
+        Settings.FILTER_FEED_POSTS.resetToDefault();
+        Settings.FILTER_COMMENTS.resetToDefault();
+        Settings.HIDE_COMMENT_LINKS.resetToDefault();
+        CommentSettings.FILTER_COMMENT_PATTERNS.resetToDefault();
         ShadowFeedAds.Status.reposts = false;
+        ShadowFeedAds.Status.words = false;
         HookStatus.clear();
+    }
+
+    /** Filter feed posts alone selected, with its switch on and [patterns] saved for Filter comments. */
+    private static void wordsOnly(String patterns) {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.words = true;
+        Settings.FILTER_FEED_POSTS.save(true);
+        CommentSettings.FILTER_COMMENT_PATTERNS.save(patterns);
+    }
+
+    /**
+     * Posts holding a saved pattern come out whatever the letter case, and the rest keep their
+     * order. Filter comments' own switches don't come into it: off, the list still works here, and
+     * a web link alone isn't a match even with Hide comments with links on.
+     */
+    @Test
+    public void postsMatchingTheSavedPatternsComeOut() {
+        wordsOnly("Shopee.vn\nbuy followers");
+        Settings.HIDE_COMMENT_LINKS.save(true);
+        assertFalse(Settings.FILTER_COMMENTS.get());
+        List<Object> page = Arrays.asList("Great post", "Cheap shoes at SHOPEE.vn/abc", "read more on https://example.com/x",
+                "BUY FOLLOWERS now", "Agreed");
+        assertEquals(Arrays.asList("Great post", "read more on https://example.com/x", "Agreed"), FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Filter feed posts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 5, matching posts taken out 2"), HookStatus.report());
+
+        // A change to the list counts from the next page on.
+        CommentSettings.FILTER_COMMENT_PATTERNS.save("agreed");
+        assertEquals(Arrays.asList("Great post", "Cheap shoes at SHOPEE.vn/abc", "read more on https://example.com/x",
+                "BUY FOLLOWERS now"), FeedAds.filter(page));
+        assertTrue(FeedAds.forYouItem("Agreed, again"));
+        assertFalse(FeedAds.forYouItem("Great post"));
+    }
+
+    /**
+     * A post another rule takes out is that rule's alone: an ad or a repost holding a saved pattern
+     * is counted under Hide ads or Hide reposts, never under Filter feed posts too.
+     */
+    @Test
+    public void aPostAnotherRuleTakesOutIsCountedOnce() {
+        wordsOnly("sponsored\nrepost");
+        ShadowFeedAds.Status.ads = true;
+        ShadowFeedAds.Status.reposts = true;
+        Settings.HIDE_REPOSTS.save(true);
+        List<Object> page = Arrays.asList(ShadowFeedAds.AD, new ShadowFeedAds.Repost("alice"), "my repost of it", "post");
+        assertEquals(Collections.singletonList("post"), FeedAds.filter(page));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 3, report.size());
+        assertTrue(report.toString(), report.contains("Hide ads: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 4, ad posts taken out 1"));
+        assertTrue(report.toString(), report.contains("Hide reposts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 4, reposts taken out 1"));
+        assertTrue(report.toString(), report.contains("Filter feed posts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 4, matching posts taken out 1"));
+    }
+
+    /**
+     * Off (as it starts), with nothing saved, unselected, paused or without settings, every post
+     * stays, and nothing is counted.
+     */
+    @Test
+    public void postsStayWhenFilterFeedPostsIsOffEmptyUnselectedPausedOrWithoutSettings() throws Exception {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.words = true;
+        assertFalse(Settings.FILTER_FEED_POSTS.get());
+        CommentSettings.FILTER_COMMENT_PATTERNS.save("spam");
+        List<Object> page = Arrays.asList("spam post", "post");
+        assertSame(page, FeedAds.filter(page));
+        assertFalse(FeedAds.forYouItem(page.get(0)));
+        Settings.FILTER_FEED_POSTS.save(true);
+        CommentSettings.FILTER_COMMENT_PATTERNS.save(" ,\n");
+        assertSame(page, FeedAds.filter(page));
+        CommentSettings.FILTER_COMMENT_PATTERNS.save("spam");
+        SettingsContextRule.withoutContext(() -> assertSame(page, FeedAds.filter(page)));
+        java.lang.reflect.Method pause = Setting.class.getDeclaredMethod("setPausedForProcess", boolean.class);
+        pause.setAccessible(true);
+        try {
+            pause.invoke(null, true);
+            assertSame(page, FeedAds.filter(page));
+        } finally {
+            pause.invoke(null, false);
+        }
+        String report = HookStatus.report().toString();
+        assertTrue(report, !report.contains("Counted:"));
+        HookStatus.clear();
+        ShadowFeedAds.Status.words = false;
+        assertSame(page, FeedAds.filter(page));
+        assertEquals(Collections.emptyList(), HookStatus.report());
+    }
+
+    /** A post whose text can't be read keeps the page whole and files the failure under Filter feed posts. */
+    @Test
+    public void aTextReadThatThrowsKeepsTheWholePage() {
+        wordsOnly("spam");
+        List<Object> page = Arrays.asList("spam post", ShadowFeedAds.BROKEN_TEXT, "post");
+        assertSame(page, FeedAds.filter(page));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 1, report.size());
+        assertTrue(report.get(0), report.get(0).startsWith("Filter feed posts: invoked 1, 0 found, 1 missing"));
+        assertTrue(report.get(0), report.get(0).contains("'feed page' hook (it threw java.lang.IllegalStateException)"));
+        assertTrue(report.get(0), !report.get(0).contains("Counted:"));
     }
 
     /** Hide reposts alone selected, with its switch on. */

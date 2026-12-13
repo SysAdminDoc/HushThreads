@@ -487,6 +487,16 @@
     },
     {
       "paths": [
+        "patches/src/main/kotlin/app/morphe/patches/threads/ads/FilterFeedPostsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Filter feed posts: the feed filter matches each feed item's post against Filter comments' saved words and domains, through the reads of a post's text, caption and link preview address Filter comments already writes, and drops the posts that match while the switch is on. The idea came from KazeXor's kazexor-patches; no code was taken from it."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/profile/ProfileSuggestions.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/ProfileSuggestedUsers.kt"
       ],

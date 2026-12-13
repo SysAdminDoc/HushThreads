@@ -85,6 +85,7 @@ body:
         - Disable video looping
         - Don't save recent searches
         - Filter comments
+        - Filter feed posts
         - Fix notification setup crash
         - Floating tab bar
         - Full size profile pictures

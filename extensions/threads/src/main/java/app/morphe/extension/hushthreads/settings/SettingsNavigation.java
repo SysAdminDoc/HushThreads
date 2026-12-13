@@ -888,15 +888,31 @@ final class SettingsNavigation extends BaseAdapter {
         return true;
     }
 
+    /** The extra a row several switches share carries their patches' names in, for search. */
+    private static final String PATCH_NAMES = "hushthreads_patch_names";
+
+    /**
+     * Files [row], which serves the switches of each of [families] and hangs off none of them, under
+     * every one of their names in Morphe Manager, so search finds it by any.
+     */
+    static void sharedBy(Preference row, PatchFamily... families) {
+        StringBuilder names = new StringBuilder();
+        for (PatchFamily family : families) names.append(family.patchName).append(' ');
+        row.getExtras().putString(PATCH_NAMES, names.toString().trim());
+    }
+
     /**
      * The name in Morphe Manager of the patch [row] belongs to, so search finds a switch by the name
-     * it was picked by: its own switch's patch, or for a row that hangs off a switch, that switch's.
-     * Null for a row no patch owns.
+     * it was picked by: its own switch's patch, for a row that hangs off a switch that switch's, and
+     * for a row several switches share ({@link #sharedBy}) all of theirs. Null for a row no patch owns.
      */
     @Nullable
     private static String patchName(Preference row) {
         String own = patchNameOf(row.getKey());
-        return own != null ? own : patchNameOf(row.getDependency());
+        if (own == null) own = patchNameOf(row.getDependency());
+        if (own != null) return own;
+        Bundle extras = row.peekExtras();
+        return extras == null ? null : extras.getString(PATCH_NAMES);
     }
 
     @Nullable

@@ -203,8 +203,8 @@ public class SettingsBackupTest {
                 Settings.EXACT_POST_TIMES, Settings.EXACT_POST_TIMES_KEEP_SHORT,
                 Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,
                 Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON, Settings.HOLD_TO_REPOST,
-                Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS, Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE,
-                Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT, Settings.SAVE_POST_REPLIES,
+                Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS, Settings.FILTER_FEED_POSTS, Settings.SAVE_MEDIA,
+                Settings.DOWNLOAD_COMPATIBLE, Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT, Settings.SAVE_POST_REPLIES,
                 Settings.COPY_TEXT),
                 SettingsBackup.ALLOWLIST);
     }
@@ -258,8 +258,9 @@ public class SettingsBackupTest {
             if (SettingsBackup.ALLOWLIST.contains(setting) || SettingsBackup.VALUE_ALLOWLIST.contains(setting)) continue;
             assertFalse(setting.key + " is in the file", text.contains(setting.key));
         }
+        // The log filter as the file would write it, quoted, since a switch's key can hold the word.
         for (String leak : new String[]{"sentinel", "sessionid", "ds_user_id", "100012345678901", "secret-session",
-                app.getPackageName(), FamilyNames.HIDE_ADS, "feed"}) {
+                app.getPackageName(), FamilyNames.HIDE_ADS, "\"feed\""}) {
             assertFalse("the file carries " + leak + ":\n" + text, text.contains(leak));
         }
     }

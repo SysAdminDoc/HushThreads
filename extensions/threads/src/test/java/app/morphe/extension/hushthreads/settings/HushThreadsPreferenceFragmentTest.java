@@ -114,6 +114,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.FULL_SIZE_PROFILE_PICTURES, "Full size profile pictures");
         ROW_TITLES.put(PatchFamily.EXACT_POST_TIMES, "Show the date and time");
         ROW_TITLES.put(PatchFamily.FILTER_COMMENTS, "Filter comments");
+        ROW_TITLES.put(PatchFamily.FILTER_FEED_POSTS, "Filter feed posts");
         ROW_TITLES.put(PatchFamily.REMOVE_AD_ID, "Advertising ID removed");
         ROW_TITLES.put(PatchFamily.RESTORE_TRUST, "Re-signed build fix");
         ROW_TITLES.put(PatchFamily.PUSH_REGISTRATION, "Notification setup fix");
@@ -243,7 +244,9 @@ public class HushThreadsPreferenceFragmentTest {
                         || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
                     expected.add("Privacy");
                 }
-                if (build.contains(PatchFamily.FILTER_COMMENTS)) expected.add("Comments");
+                if (build.contains(PatchFamily.FILTER_COMMENTS) || build.contains(PatchFamily.FILTER_FEED_POSTS)) {
+                    expected.add("Comments");
+                }
                 if (build.contains(PatchFamily.SAVE_MEDIA)) expected.add("Downloads");
                 if (build.contains(PatchFamily.PURE_BLACK) || build.contains(PatchFamily.HEADER_LOGO)
                         || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
@@ -456,6 +459,11 @@ public class HushThreadsPreferenceFragmentTest {
             // The patterns dialog names its own Save, so it isn't left to Android's OK in the phone's language.
             assertEquals("Save", String.valueOf(((android.preference.EditTextPreference) page.findPreference(
                     app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key)).getPositiveButtonText()));
+            // Read for each page Threads loads, so its summary carries no restart line.
+            assertEquals("Filter feed posts", String.valueOf(page.findPreference(Settings.FILTER_FEED_POSTS.key).getTitle()));
+            assertEquals("Posts in For you and Following that match your blocked words and domains are left out "
+                + "before Threads shows them. The posts that stay keep their order.",
+                String.valueOf(page.findPreference(Settings.FILTER_FEED_POSTS.key).getSummary()));
             // The patches that were always in Manager's default selection ship their switches on,
             // Search's and an opened post's parts of Hide suggested users included, and so does
             // Hide interest prompts, a feed filter like them.
@@ -468,8 +476,10 @@ public class HushThreadsPreferenceFragmentTest {
             // Floating tab bar, Hide ghost post bubbles,
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
-            // location from photos, Hold to repost, Hide notification prompts and Hide reposts.
-            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
+            // location from photos, Hold to repost, Hide notification prompts, Hide reposts and
+            // Filter feed posts.
+            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.FILTER_FEED_POSTS,
+                    Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,
@@ -624,6 +634,37 @@ public class HushThreadsPreferenceFragmentTest {
             if (key.equals(rows.get(i).getKey())) return i;
         }
         return -1;
+    }
+
+    /**
+     * Blocked words and domains serves Filter comments and Filter feed posts. It sits under the
+     * first switch that reads it and grays out with the only one in the build; with both, it stays
+     * open, since either can be on without the other.
+     */
+    @Test
+    public void theBlockedWordsListFollowsTheSwitchesThatReadIt() {
+        String list = app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key;
+        Map<Set<PatchFamily>, List<Object>> builds = new LinkedHashMap<>();
+        builds.put(EnumSet.of(PatchFamily.FILTER_COMMENTS), Arrays.asList(Settings.FILTER_COMMENTS.key,
+                Arrays.asList("Filter comments", "Blocked words and domains", "Hide comments with links")));
+        builds.put(EnumSet.of(PatchFamily.FILTER_FEED_POSTS), Arrays.asList(Settings.FILTER_FEED_POSTS.key,
+                Arrays.asList("Filter feed posts", "Blocked words and domains")));
+        builds.put(EnumSet.of(PatchFamily.FILTER_COMMENTS, PatchFamily.FILTER_FEED_POSTS), Arrays.asList(null,
+                Arrays.asList("Filter comments", "Blocked words and domains", "Hide comments with links", "Filter feed posts")));
+        for (Map.Entry<Set<PatchFamily>, List<Object>> build : builds.entrySet()) {
+            PatchFamily.inBuildForTests = build.getKey();
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushThreadsPreferenceFragment page = pageOf(controller);
+                String where = build.getKey().toString();
+                assertEquals(where, build.getValue().get(0), page.findPreference(list).getDependency());
+                PreferenceGroup comments = (PreferenceGroup) page.findPreference(list).getParent();
+                List<String> titles = new ArrayList<>();
+                for (int i = 0; i < comments.getPreferenceCount(); i++) {
+                    titles.add(String.valueOf(comments.getPreference(i).getTitle()));
+                }
+                assertEquals(where, build.getValue().get(1), titles);
+            }
+        }
     }
 
     private static HushThreadsPreferenceFragment pageOf(ActivityController<Activity> controller) {

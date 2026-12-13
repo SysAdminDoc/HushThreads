@@ -365,6 +365,9 @@ Spam replies by words or links	Спам-ответы по словам или с
 Filter comments	Фильтр комментариев
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	Ответы, совпадающие с шаблонами ниже, убираются из ответов к публикации, поэтому спам не появляется. Ответ и показанные под ним ответы проверяются и убираются вместе. Обычные ответы сохраняют свой порядок.
 Blocked words and domains	Заблокированные слова и домены
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	Фильтр публикаций в ленте
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	Публикации в «Для вас» и «Подписках», совпадающие с заблокированными словами и доменами, убираются до того, как Threads их покажет. Остальные публикации сохраняют свой порядок.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	По одному шаблону в строке или через запятую. Домен магазина, например shopee.vn, убирает ответы со ссылками на него.
 One pattern a line, or separated by commas. Matched whatever the letter case.	По одному шаблону в строке или через запятую. Регистр букв не учитывается.
 Hide comments with links	Скрывать комментарии со ссылками

@@ -55,6 +55,7 @@ final class Sketches {
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
         put(sketches, Settings.FILTER_COMMENTS, (p, on) -> replies(p, on, false));
         put(sketches, Settings.HIDE_COMMENT_LINKS, (p, on) -> replies(p, on, true));
+        put(sketches, Settings.FILTER_FEED_POSTS, (p, on) -> insertInFeed(p, on, Sketches::matchingPost));
         put(sketches, Settings.PURE_BLACK, Sketches::pureBlack);
         put(sketches, Settings.HEADER_LOGO, Sketches::headerLogo);
         put(sketches, Settings.CUSTOM_FONT, Sketches::font);
@@ -161,6 +162,16 @@ final class Sketches {
         p.text(0.15f, y + 0.01f, 0.3f, accent);
         p.post(y + 0.04f, 4, accent);
         return 0.22f;
+    }
+
+    /** A feed post whose words match the list, with a link card under its text. */
+    private static float matchingPost(PicturePair.Pen p, float y) {
+        int accent = p.palette.changed;
+        p.dot(0.12f, y + 0.035f, 0.06f, accent);
+        p.text(0.24f, y + 0.015f, 0.3f, accent);
+        p.text(0.24f, y + 0.05f, 0.56f, accent);
+        p.box(0.24f, y + 0.08f, 0.68f, 0.07f, 0.04f, accent);
+        return 0.19f;
     }
 
     private static void searchSuggestions(PicturePair.Pen p, boolean on) {

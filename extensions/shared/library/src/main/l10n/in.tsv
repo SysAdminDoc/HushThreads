@@ -393,6 +393,9 @@ Spam replies by words or links	Balasan spam berdasarkan kata atau tautan
 Filter comments	Saring komentar
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	Balasan yang cocok dengan pola di bawah tidak ditampilkan pada balasan sebuah postingan, jadi balasan spam tidak akan muncul. Sebuah balasan dan balasan yang tampil di bawahnya diperiksa dan disembunyikan bersama. Balasan biasa tetap dalam urutannya.
 Blocked words and domains	Kata dan domain yang diblokir
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	Saring postingan feed
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	Postingan di Untuk Anda dan Mengikuti yang cocok dengan kata dan domain yang Anda blokir dihapus sebelum Threads menampilkannya. Postingan lainnya tetap dalam urutannya.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	Satu pola per baris, atau dipisahkan koma. Domain toko seperti shopee.vn menghapus balasan yang menautkannya.
 One pattern a line, or separated by commas. Matched whatever the letter case.	Satu pola per baris, atau dipisahkan koma. Dicocokkan tanpa membedakan huruf besar-kecil.
 Hide comments with links	Sembunyikan komentar yang berisi tautan

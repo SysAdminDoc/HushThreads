@@ -211,7 +211,7 @@ public class DexDiff {
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
-            "hideNotificationPrompts");
+            "hideNotificationPrompts", "filterFeedPosts");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8257,14 +8257,18 @@ public class DexDiff {
             case "pureBlack": featureOmittedPureBlack(clean, patched); break;
             case "saveMedia": featureOmittedSaveMedia(clean, patched); break;
             case "filterComments": featureOmittedComments(patched); break;
+            // Nothing of its own in Threads' code: its reads are the extension's, which Filter
+            // comments writes too, and the feed filter's calls are checked below.
+            case "filterFeedPosts": break;
             case "settingsRow": featureOmittedSettingsRow(clean, patched); break;
             default: throw new IllegalArgumentException("Unknown omitted feature " + feature);
         }
         if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers") || feature.equals("hideLiveChats")) {
-            // The feed filter stays in while any family that rides it is selected: Hide reposts uses
-            // the same boundary, with Hide ads and Hide suggested users both left out.
+            // The feed filter stays in while any family that rides it is selected: Hide reposts and
+            // Filter feed posts use the same boundary, with Hide ads and Hide suggested users both
+            // left out.
             boolean feed = false;
-            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats", "hideReposts")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
+            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats", "hideReposts", "filterFeedPosts")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
             if (!feed) {
                 featureHostCalls(patched, FILTER_PAGE, Map.of());
                 featureFalseStub(patched, ADS + "itemMedia(Ljava/lang/Object;)Ljava/lang/Object;", true);
@@ -8327,6 +8331,18 @@ public class DexDiff {
         } else if (patched.containsKey(LEGACY_CAPTURE_REPLIES)) {
             featureRepliesCapture(patched, parser, LEGACY_CAPTURE_REPLIES);
         }
+    }
+
+    /**
+     * Filter feed posts rides the feed filter Hide ads hooks, and matches a feed post through the
+     * three reads Filter comments writes: the post's text, its caption and its link preview's
+     * address, each answering Threads' own.
+     */
+    private static void featureFeedPosts(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureFeedPage(clean, patched);
+        featureTextStub(patched);
+        featureCaptionStub(patched);
+        featureLinkStub(patched);
     }
 
     /**
@@ -8607,6 +8623,7 @@ public class DexDiff {
                     case "pureBlack": featurePureBlack(clean, patched); break;
                     case "saveMedia": featureSaveMedia(clean, patched, cleanApk, patchedApk); break;
                     case "filterComments": featureComments(clean, patched); break;
+                    case "filterFeedPosts": featureFeedPosts(clean, patched); break;
                     default: throw new IllegalArgumentException("Unknown feature " + feature);
                 }
                 featureScopedRules(feature, patched, cleanApk);
@@ -8623,7 +8640,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts");
+            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature

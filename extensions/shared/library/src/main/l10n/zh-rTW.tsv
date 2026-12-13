@@ -395,6 +395,9 @@ Spam replies by words or links	依字詞或連結過濾垃圾回覆
 Filter comments	過濾留言
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	符合下方規則的回覆不會列在貼文的回覆中，垃圾回覆因此不會出現。一則回覆和顯示在它下方的回覆會一起檢查、一起移除。一般回覆會維持原本的順序。
 Blocked words and domains	封鎖的字詞與網域
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	過濾動態貼文
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	「為你推薦」和「追蹤中」裡符合你封鎖的字詞與網域的貼文，會在 Threads 顯示前移除。其餘貼文維持原本順序。
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	每行一條規則，或以逗號分隔。輸入 shopee.vn 這類商店網域，就會移除連到該網站的回覆。
 One pattern a line, or separated by commas. Matched whatever the letter case.	每行一條規則，或以逗號分隔。比對時不分大小寫。
 Hide comments with links	隱藏含連結的留言

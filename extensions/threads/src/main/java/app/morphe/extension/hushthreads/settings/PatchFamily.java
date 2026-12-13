@@ -104,6 +104,8 @@ public enum PatchFamily {
             Settings.EXACT_POST_TIMES, Settings.EXACT_POST_TIMES_KEEP_SHORT),
     FILTER_COMMENTS(FamilyNames.FILTER_COMMENTS, "filterComments", null,
             Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS),
+    FILTER_FEED_POSTS(FamilyNames.FILTER_FEED_POSTS, "filterFeedPosts", null,
+            Settings.FILTER_FEED_POSTS),
     // A manifest can't be switched at run time: the permission is gone from the APK whether or not
     // HushThreads is paused.
     REMOVE_AD_ID(FamilyNames.REMOVE_AD_ID, "removeAdId", "the removed advertising ID permission"),

@@ -141,11 +141,7 @@ val filterCommentsPatch = bytecodePatch(
         val post = postModel(PATCH)
         val threadList = threadListGetter()
         val itemMedia = itemMediaGetter(post)
-        val mediaText = mediaTextField(post)
-        val textBody = textBodyGetter(mediaText.type)
-        val caption = captionRead(post)
-        val link = linkRead(post)
-        val url = previewUrlGetter()
+        val writePostText = postTextReads(PATCH, post)
         val responseThread = responseThreadGetter()
         val threadId = threadIdGetter()
 
@@ -177,58 +173,7 @@ val filterCommentsPatch = bytecodePatch(
                 return-object v0
             """,
         )
-        writeStub(
-            COMMENTS, "mediaText", 2,
-            """
-                instance-of v0, p0, ${post.type}
-                if-eqz v0, :nothing
-                check-cast p0, ${post.type}
-                ${post.read(mediaText, "v0", "p0")}
-                if-eqz v0, :nothing
-                invoke-interface { v0 }, ${mediaText.type}->${textBody.name}()$STRING
-                move-result-object v0
-                return-object v0
-                :nothing
-                const/4 v0, 0x0
-                return-object v0
-            """,
-        )
-        writeStub(
-            COMMENTS, "mediaCaption", 2,
-            """
-                instance-of v0, p0, ${post.type}
-                if-eqz v0, :nothing
-                check-cast p0, ${post.type}
-                ${post.read(caption.field, "v0", "p0")}
-                if-eqz v0, :nothing
-                invoke-interface { v0 }, ${caption.field.type}->${caption.text}()$STRING
-                move-result-object v0
-                return-object v0
-                :nothing
-                const/4 v0, 0x0
-                return-object v0
-            """,
-        )
-
-        writeStub(
-            COMMENTS, "mediaLink", 2,
-            """
-                instance-of v0, p0, ${post.type}
-                if-eqz v0, :nothing
-                check-cast p0, ${post.type}
-                ${post.read(link.info, "v0", "p0")}
-                if-eqz v0, :nothing
-                ${link.invoke} { v0 }, ${link.info.type}->${link.preview.name}()$LINK_PREVIEW
-                move-result-object v0
-                if-eqz v0, :nothing
-                invoke-interface { v0 }, $LINK_PREVIEW->${url.name}()$STRING
-                move-result-object v0
-                return-object v0
-                :nothing
-                const/4 v0, 0x0
-                return-object v0
-            """,
-        )
+        writePostText()
 
         // A reply thread's id, and the id of the thread an answer is for: the keys a saved video's
         // text file finds the replies Threads loaded by.
@@ -276,6 +221,74 @@ val filterCommentsPatch = bytecodePatch(
         parse.addInstructions(0, capture)
 
         enableStatus("filterComments")
+    }
+}
+
+/**
+ * Finds the three reads of what a post says, its own text, its caption and the address of a link
+ * preview it carries, and answers what writes them into [COMMENTS] as `mediaText`, `mediaCaption`
+ * and `mediaLink`. Filter feed posts matches a feed post with the same reads, and the two patches
+ * write the same stubs, so either can be selected without the other. Everything is found before
+ * the answer runs, so a refusal naming [patch] leaves the extension as it was.
+ */
+internal fun BytecodePatchContext.postTextReads(patch: String, post: TreeModel): () -> Unit {
+    val mediaText = mediaTextField(post, patch)
+    val textBody = textBodyGetter(mediaText.type, patch)
+    val caption = captionRead(post, patch)
+    val link = linkRead(post, patch)
+    val url = previewUrlGetter(patch)
+    return {
+        writeStub(
+            COMMENTS, "mediaText", 2,
+            """
+                instance-of v0, p0, ${post.type}
+                if-eqz v0, :nothing
+                check-cast p0, ${post.type}
+                ${post.read(mediaText, "v0", "p0")}
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, ${mediaText.type}->${textBody.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        writeStub(
+            COMMENTS, "mediaCaption", 2,
+            """
+                instance-of v0, p0, ${post.type}
+                if-eqz v0, :nothing
+                check-cast p0, ${post.type}
+                ${post.read(caption.field, "v0", "p0")}
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, ${caption.field.type}->${caption.text}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        writeStub(
+            COMMENTS, "mediaLink", 2,
+            """
+                instance-of v0, p0, ${post.type}
+                if-eqz v0, :nothing
+                check-cast p0, ${post.type}
+                ${post.read(link.info, "v0", "p0")}
+                if-eqz v0, :nothing
+                ${link.invoke} { v0 }, ${link.info.type}->${link.preview.name}()$LINK_PREVIEW
+                move-result-object v0
+                if-eqz v0, :nothing
+                invoke-interface { v0 }, $LINK_PREVIEW->${url.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
     }
 }
 
@@ -412,14 +425,14 @@ internal class LinkRead(val info: FieldReference, val preview: Method, val invok
  * The link preview a post carries: a reply can share a shop link as an attachment, with no part of
  * the address in its text, and this is where Threads keeps it. The post's info is the field the
  * post answers [TEXT_POST_INFO_FIELD] with, and the info has one no-argument getter answering a
- * [LINK_PREVIEW].
+ * [LINK_PREVIEW]. Filter feed posts reads it too, naming itself as [patch] in a refusal.
  */
-internal fun BytecodePatchContext.linkRead(post: TreeModel): LinkRead {
-    val info = modelField(PATCH, post, TEXT_POST_INFO_FIELD)
-    val infoType = classDefByOrNull(info.type) ?: throw PatchException("$PATCH: Threads carries no ${info.type}, the post's info")
+internal fun BytecodePatchContext.linkRead(post: TreeModel, patch: String = PATCH): LinkRead {
+    val info = modelField(patch, post, TEXT_POST_INFO_FIELD)
+    val infoType = classDefByOrNull(info.type) ?: throw PatchException("$patch: Threads carries no ${info.type}, the post's info")
     val previews = infoType.methods.filter {
         it.parameterTypes.isEmpty() && it.returnType == LINK_PREVIEW && !AccessFlags.STATIC.isSet(it.accessFlags)
-    }.singleOrPatchException("$PATCH: the info's one no-argument link preview getter in ${info.type}")
+    }.singleOrPatchException("$patch: the info's one no-argument link preview getter in ${info.type}")
     val invoke = if (AccessFlags.INTERFACE.isSet(infoType.accessFlags)) "invoke-interface" else "invoke-virtual"
     return LinkRead(info, previews, invoke)
 }
@@ -429,12 +442,12 @@ internal fun BytecodePatchContext.linkRead(post: TreeModel): LinkRead {
  * don't, and it's the only one of that name here. The stub calls it with `invoke-interface`, so
  * the kept schema type has to still be an interface.
  */
-internal fun BytecodePatchContext.previewUrlGetter(): Method {
+internal fun BytecodePatchContext.previewUrlGetter(patch: String = PATCH): Method {
     val preview = classDefBy(LINK_PREVIEW)
-    if (!AccessFlags.INTERFACE.isSet(preview.accessFlags)) throw PatchException("$PATCH: $LINK_PREVIEW isn't an interface")
+    if (!AccessFlags.INTERFACE.isSet(preview.accessFlags)) throw PatchException("$patch: $LINK_PREVIEW isn't an interface")
     return preview.methods.filter {
         it.parameterTypes.isEmpty() && it.returnType == STRING && it.name == "getUrl"
-    }.singleOrPatchException("$PATCH: getUrl on $LINK_PREVIEW")
+    }.singleOrPatchException("$patch: getUrl on $LINK_PREVIEW")
 }
 
 /** The one no-argument method on [TEXT_WITH_ENTITIES]'s class answering a String: the text itself. */

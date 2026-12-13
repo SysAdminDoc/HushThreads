@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import app.morphe.extension.hushthreads.comments.CommentFilter;
 import app.morphe.extension.hushthreads.settings.FamilyNames;
 import app.morphe.extension.hushthreads.settings.Settings;
 import app.morphe.extension.hushthreads.settings.SettingsStatus;
@@ -52,6 +53,11 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * "reposted" line naming that person. With accounts listed in {@link RepostSettings#ACCOUNTS}, only
  * a repost by one of them counts. A quote holds a quoted post instead, and stays.
  *
+ * <p>A post matches Filter feed posts when its text, its caption or the address of a link preview
+ * it carries holds one of the patterns Filter comments saves ({@link CommentFilter#matchesSaved}).
+ * That rule reads only the items the others keep, so an ad or a repost is counted under its own
+ * rule alone.
+ *
  * <p>An opened post fetches its own ads to show among its replies, apart from the feed. Those come
  * through {@link #permalinkAds}, where every item is an ad.
  *
@@ -86,6 +92,13 @@ public final class FeedAds {
             @Override boolean selected() { return SettingsStatus.hideReposts(); }
             @Override boolean enabled() { return Settings.HIDE_REPOSTS.get(); }
             @Override boolean matches(Object item) { return isHiddenRepost(item, RepostSettings.accounts()); }
+        },
+        // Last, so it reads only the posts every rule above keeps.
+        WORDS(FamilyNames.FILTER_FEED_POSTS, "matching posts taken out") {
+            @Override boolean selected() { return SettingsStatus.filterFeedPosts(); }
+            @Override boolean enabled() { return Settings.FILTER_FEED_POSTS.get() && CommentFilter.hasSavedPatterns(); }
+            @Override boolean matches(Object item) { return isMatchingPost(item); }
+            @Override boolean onlyWhatOthersKeep() { return true; }
         };
 
         final String family;
@@ -99,6 +112,12 @@ public final class FeedAds {
         abstract boolean selected();
         abstract boolean enabled();
         abstract boolean matches(Object item);
+
+        /**
+         * Whether an item a rule before this one took out is left to that rule, so it's neither read
+         * again nor counted twice.
+         */
+        boolean onlyWhatOthersKeep() { return false; }
     }
 
     /**
@@ -167,6 +186,7 @@ public final class FeedAds {
                 boolean remove = false;
                 for (int r = 0; r < active.size(); r++) {
                     checking = active.get(r);
+                    if (remove && checking.onlyWhatOthersKeep()) continue;
                     if (checking.matches(item)) {
                         removed[r]++;
                         remove = true;
@@ -342,5 +362,20 @@ public final class FeedAds {
     /** The username of the post's author, or null when it has none. The patch writes the reads in. */
     static String postAuthor(Object media) {
         return null;
+    }
+
+    /** Whether the post this feed item carries holds one of the saved patterns. */
+    static boolean isMatchingPost(Object item) {
+        if (item == null) return false;
+        Object media = itemMedia(item);
+        return media != null && CommentFilter.matchesSaved(postText(media));
+    }
+
+    /**
+     * What a post says, a line each for its text, caption and link preview address. Filter feed
+     * posts writes the reads into {@link CommentFilter}, as Filter comments does.
+     */
+    static String postText(Object media) {
+        return CommentFilter.postText(media);
     }
 }

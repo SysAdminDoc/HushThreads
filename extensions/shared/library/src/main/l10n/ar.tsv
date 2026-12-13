@@ -411,6 +411,9 @@ Spam replies by words or links	الردود المزعجة بالكلمات أو
 Filter comments	تصفية التعليقات
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	يتم استبعاد الردود المطابقة للأنماط أدناه من ردود المنشور، لذلك لا يظهر الرد المزعج أبدًا. يتم فحص الرد والردود المعروضة تحته واستبعادها كوحدة واحدة. تحتفظ الردود العادية بترتيبها.
 Blocked words and domains	الكلمات والنطاقات المحظورة
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	تصفية منشورات الخلاصة
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	تُزال المنشورات في «لك» و«المتابَعون» التي تطابق الكلمات والنطاقات المحظورة قبل أن يعرضها Threads. تبقى المنشورات الأخرى بترتيبها.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	نمط واحد في كل سطر، أو مفصول بفواصل. يزيل نطاق متجر مثل shopee.vn الردود التي تربط به.
 One pattern a line, or separated by commas. Matched whatever the letter case.	نمط واحد في كل سطر، أو مفصول بفواصل. تتم المطابقة بغض النظر عن حالة الأحرف.
 Hide comments with links	إخفاء التعليقات التي تحتوي على روابط

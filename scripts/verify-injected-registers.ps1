@@ -158,6 +158,7 @@ function Invoke-DexDiff {
             'Pure black dark mode' = 'pureBlack'
             'Save photos and videos' = 'saveMedia'
             'Filter comments' = 'filterComments'
+            'Filter feed posts' = 'filterFeedPosts'
             'HushThreads settings' = 'settingsRow'
             'Disable video looping' = 'disableVideoLooping'
             'Fix notification setup crash' = 'fixPushRegistration'

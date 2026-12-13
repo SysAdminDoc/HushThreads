@@ -128,6 +128,32 @@ public class CommentFilterTest {
         assertTrue(report, report.contains("'reply list' hook (it threw java.lang.IllegalStateException)"));
     }
 
+    /**
+     * Filter feed posts matches against the saved list as it stands, whatever the letter case and
+     * whatever Filter comments' own switches say. A web link alone isn't a match there.
+     */
+    @Test public void feedPostsMatchTheSavedListAsItChanges() {
+        assertFalse(CommentFilter.hasSavedPatterns());
+        assertFalse(CommentFilter.matchesSaved("Cheap shoes at shopee.vn/abc"));
+        CommentSettings.FILTER_COMMENT_PATTERNS.save("Shopee.VN");
+        assertTrue(CommentFilter.hasSavedPatterns());
+        assertTrue(CommentFilter.matchesSaved("Cheap shoes at SHOPEE.vn/abc"));
+        Settings.HIDE_COMMENT_LINKS.save(true);
+        assertFalse(CommentFilter.matchesSaved("read more on https://example.com/x"));
+        CommentSettings.FILTER_COMMENT_PATTERNS.save("example.com");
+        assertFalse(CommentFilter.matchesSaved("Cheap shoes at shopee.vn/abc"));
+        assertTrue(CommentFilter.matchesSaved("read more on https://example.com/x"));
+        assertFalse(CommentFilter.matchesSaved(null));
+        CommentSettings.FILTER_COMMENT_PATTERNS.save(" ,\n");
+        assertFalse(CommentFilter.hasSavedPatterns());
+    }
+
+    /** Unpatched, a post's reads answer nothing, so it says nothing a pattern could match. */
+    @Test public void unpatchedAPostSaysNothing() {
+        assertEquals("", CommentFilter.postText(new Object()));
+        assertEquals("", CommentFilter.postText(null));
+    }
+
     /** Unpatched, the stubs read nothing, so every reply stays even with every switch on. */
     @Test public void unpatchedEveryReplyStays() {
         Settings.FILTER_COMMENTS.save(true);

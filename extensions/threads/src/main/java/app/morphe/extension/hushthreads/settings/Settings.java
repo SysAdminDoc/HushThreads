@@ -381,7 +381,8 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_check_releases", FALSE);
 
     /**
-     * Replies matching one of {@link #FILTER_COMMENT_PATTERNS}'s lines are taken out of a post's
+     * Replies matching one of
+     * {@link app.morphe.extension.hushthreads.comments.CommentSettings#FILTER_COMMENT_PATTERNS}'s lines are taken out of a post's
      * replies before Threads builds its rows from them
      * ({@link app.morphe.extension.hushthreads.comments.CommentFilter}). Off by default: a build
      * patched with the defaults shows every reply until the switch is turned on.
@@ -397,6 +398,16 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_COMMENT_LINKS =
             new BooleanSetting("hushthreads_hide_comment_links", FALSE);
+
+    /**
+     * Feed posts matching one of the lines Filter comments saves
+     * ({@link app.morphe.extension.hushthreads.comments.CommentSettings#FILTER_COMMENT_PATTERNS}) are
+     * taken out of For you and Following before the feed cache merges them
+     * ({@link app.morphe.extension.hushthreads.ads.FeedAds}). Off by default, and its own switch:
+     * Filter comments' switches don't reach the feed.
+     */
+    public static final BooleanSetting FILTER_FEED_POSTS =
+            new BooleanSetting("hushthreads_filter_feed_posts", FALSE);
 
     static {
         // Every switch above has loaded. One left at an earlier build's default gets that default

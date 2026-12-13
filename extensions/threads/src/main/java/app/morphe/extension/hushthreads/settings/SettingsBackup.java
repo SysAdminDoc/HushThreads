@@ -123,6 +123,7 @@ public final class SettingsBackup {
             Settings.HOLD_TO_REPOST,
             Settings.FILTER_COMMENTS,
             Settings.HIDE_COMMENT_LINKS,
+            Settings.FILTER_FEED_POSTS,
             Settings.SAVE_MEDIA,
             Settings.DOWNLOAD_COMPATIBLE,
             Settings.SAVE_POST_AUTHOR,

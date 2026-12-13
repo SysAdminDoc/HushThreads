@@ -1266,6 +1266,9 @@ public class SettingsNavigationTest {
         assertTrue(contains(Settings.EXACT_POST_TIMES.key));
         search.setText("filter");
         assertTrue(contains(app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key));
+        // The list both filters read hangs off neither switch, and takes both patches' names.
+        search.setText("filter feed posts");
+        assertTrue(contains(app.morphe.extension.hushthreads.comments.CommentSettings.FILTER_COMMENT_PATTERNS.key));
         search.setText("exact filter");
         assertFalse(contains(Settings.EXACT_POST_TIMES.key));
     }

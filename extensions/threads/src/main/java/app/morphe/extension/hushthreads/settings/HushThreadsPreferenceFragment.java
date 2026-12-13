@@ -454,21 +454,41 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             }
         }
 
-        if (build.contains(PatchFamily.FILTER_COMMENTS)) {
+        boolean filtersReplies = build.contains(PatchFamily.FILTER_COMMENTS);
+        boolean filtersFeed = build.contains(PatchFamily.FILTER_FEED_POSTS);
+        if (filtersReplies || filtersFeed) {
             PreferenceCategory comments = category(screen, L10n.t("Comments"));
-            comments.addPreference(toggle(context, Settings.FILTER_COMMENTS, L10n.t("Filter comments"),
-                    L10n.t("Replies matching the patterns below are left out of a post's replies, so a "
-                        + "spam reply never shows. A reply and the replies shown under it are checked and left "
-                        + "out as one. Normal replies keep their order.")));
+            // Read for each page Threads loads, so its summary carries no restart line.
+            SwitchPreference feed = !filtersFeed ? null : toggle(context, Settings.FILTER_FEED_POSTS,
+                    L10n.t("Filter feed posts"),
+                    L10n.t("Posts in For you and Following that match your blocked words and domains are left "
+                        + "out before Threads shows them. The posts that stay keep their order."));
+            if (filtersReplies) {
+                comments.addPreference(toggle(context, Settings.FILTER_COMMENTS, L10n.t("Filter comments"),
+                        L10n.t("Replies matching the patterns below are left out of a post's replies, so a "
+                            + "spam reply never shows. A reply and the replies shown under it are checked and left "
+                            + "out as one. Normal replies keep their order.")));
+            } else {
+                comments.addPreference(feed);
+            }
             EditTextPreference patterns = CommentSettingsRows.patternsRow(context);
             comments.addPreference(patterns);
-            SwitchPreference links = toggle(context, Settings.HIDE_COMMENT_LINKS,
-                    L10n.t("Hide comments with links"),
-                    L10n.t("Replies with a web link are left out, whatever the patterns say. "
-                        + "Add a bare site name such as shopee.vn as a pattern."));
-            comments.addPreference(links);
-            links.setDependency(Settings.FILTER_COMMENTS.key);
-            patterns.setDependency(Settings.FILTER_COMMENTS.key);
+            if (filtersReplies) {
+                SwitchPreference links = toggle(context, Settings.HIDE_COMMENT_LINKS,
+                        L10n.t("Hide comments with links"),
+                        L10n.t("Replies with a web link are left out, whatever the patterns say. "
+                            + "Add a bare site name such as shopee.vn as a pattern."));
+                comments.addPreference(links);
+                links.setDependency(Settings.FILTER_COMMENTS.key);
+                if (feed != null) comments.addPreference(feed);
+            }
+            // The list grays out with the one switch that reads it. With both, it stays open, since
+            // either can be on without the other, and search finds it by either patch's name.
+            if (filtersReplies != filtersFeed) {
+                patterns.setDependency((filtersReplies ? Settings.FILTER_COMMENTS : Settings.FILTER_FEED_POSTS).key);
+            } else {
+                SettingsNavigation.sharedBy(patterns, PatchFamily.FILTER_COMMENTS, PatchFamily.FILTER_FEED_POSTS);
+            }
         }
 
         saves = null;
@@ -1266,6 +1286,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (setting == Settings.HIDE_ADS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.FILTER_COMMENTS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.HIDE_COMMENT_LINKS) icon = SettingsIcons.LINKS;
+        else if (setting == Settings.FILTER_FEED_POSTS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.HIDE_SUGGESTED_USERS) icon = SettingsIcons.PERSON;
         else if (setting == Settings.HIDE_SEARCH_SUGGESTIONS) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.HIDE_SUGGESTED_THREADS) icon = SettingsIcons.FEED;

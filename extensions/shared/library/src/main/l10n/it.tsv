@@ -394,6 +394,9 @@ Spam replies by words or links	Risposte spam per parole o link
 Filter comments	Filtra commenti
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	Le risposte che corrispondono ai modelli qui sotto vengono escluse dalle risposte di un post, così una risposta spam non compare mai. Una risposta e le risposte mostrate sotto di essa vengono controllate ed escluse insieme. Le risposte normali mantengono il loro ordine.
 Blocked words and domains	Parole e domini bloccati
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	Filtra i post del feed
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	I post in Per te e Seguiti che corrispondono alle tue parole e ai tuoi domini bloccati vengono tolti prima che Threads li mostri. Gli altri post mantengono il loro ordine.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	Un modello per riga, o separati da virgole. Il dominio di un negozio come shopee.vn esclude le risposte che vi rimandano.
 One pattern a line, or separated by commas. Matched whatever the letter case.	Un modello per riga, o separati da virgole. Il confronto ignora maiuscole e minuscole.
 Hide comments with links	Nascondi commenti con link

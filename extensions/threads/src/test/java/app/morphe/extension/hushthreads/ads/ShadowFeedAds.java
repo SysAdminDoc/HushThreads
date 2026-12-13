@@ -13,7 +13,8 @@ import org.robolectric.annotation.Implements;
  * Stands in for the calls the patch writes into {@link FeedAds}. Unpatched they answer nothing, so
  * no item is ever an ad and a filter that runs can't be told from one that doesn't. Here an item is
  * its own post, {@link #AD} is the one post Threads' check calls an ad, an enum constant is its
- * own unit type, and a {@link Repost} is the one kind of post that reposts another.
+ * own unit type, a {@link Repost} is the one kind of post that reposts another, and what a post
+ * says is the text it prints as.
  *
  * <p>A test that uses it names this class in its Config's shadows and FeedAds' package in its
  * instrumentedPackages, so Robolectric routes the two calls here.
@@ -31,12 +32,22 @@ public class ShadowFeedAds {
         public static boolean suggestions;
         public static boolean liveChats;
         public static boolean reposts;
+        public static boolean words;
 
         @Implementation protected static boolean hideAds() { return ads; }
         @Implementation protected static boolean hideSuggestedUsers() { return suggestions; }
         @Implementation protected static boolean hideLiveChats() { return liveChats; }
         @Implementation protected static boolean hideReposts() { return reposts; }
+        @Implementation protected static boolean filterFeedPosts() { return words; }
     }
+
+    /** A post whose text read throws. */
+    public static final Object BROKEN_TEXT = new Object() {
+        @Override
+        public String toString() {
+            return "post the text read throws on";
+        }
+    };
 
     /**
      * A repost: the post of the account [by] that carries the post it reposts. A null [by] is an
@@ -117,5 +128,12 @@ public class ShadowFeedAds {
     @Implementation
     protected static String postAuthor(Object media) {
         return media instanceof Repost ? ((Repost) media).by : null;
+    }
+
+    /** What a post says is the name it prints as: a String's own text, "sponsored post" for {@link #AD}. */
+    @Implementation
+    protected static String postText(Object media) {
+        if (media == BROKEN_TEXT) throw new IllegalStateException("the text read broke");
+        return String.valueOf(media);
     }
 }

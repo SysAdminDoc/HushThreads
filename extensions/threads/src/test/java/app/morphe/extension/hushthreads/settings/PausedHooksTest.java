@@ -122,7 +122,18 @@ public class PausedHooksTest {
         ShadowFeedAds.Status.suggestions = true;
         ShadowFeedAds.Status.liveChats = true;
         ShadowFeedAds.Status.reposts = true;
+        ShadowFeedAds.Status.words = true;
         Map<PatchFamily, List<Probe>> probes = new EnumMap<>(PatchFamily.class);
+        // A feed page with a post holding a listed domain comes back without that post.
+        probes.put(PatchFamily.FILTER_FEED_POSTS, Collections.singletonList(() -> {
+            CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn");
+            try {
+                List<Object> page = Arrays.asList("a post", "Buy it at shopee.vn/abc", "another post");
+                return FeedAds.filter(page).size() != page.size();
+            } finally {
+                CommentSettings.FILTER_COMMENT_PATTERNS.resetToDefault();
+            }
+        }));
         // A feed page with a repost in it comes back without the repost.
         probes.put(PatchFamily.HIDE_REPOSTS, Collections.singletonList(() -> {
             List<Object> page = Arrays.asList("a post", new ShadowFeedAds.Repost("an account"), "another post");

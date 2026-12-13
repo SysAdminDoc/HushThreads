@@ -393,6 +393,9 @@ Spam replies by words or links	Spam-Antworten nach Wörtern oder Links
 Filter comments	Kommentare filtern
 Replies matching the patterns below are left out of a post's replies, so a spam reply never shows. A reply and the replies shown under it are checked and left out as one. Normal replies keep their order.	Antworten, die zu den Mustern unten passen, fehlen bei den Antworten eines Beitrags, sodass eine Spam-Antwort nie erscheint. Eine Antwort und die Antworten darunter werden zusammen geprüft und fehlen zusammen. Normale Antworten behalten ihre Reihenfolge.
 Blocked words and domains	Gesperrte Wörter und Domains
+# context: Filter feed posts: the Comments page switch and its summary. It matches feed posts against the same list as Filter comments, the row titled Blocked words and domains. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Filter feed posts	Feed-Beiträge filtern
+Posts in For you and Following that match your blocked words and domains are left out before Threads shows them. The posts that stay keep their order.	Beiträge in „Für dich“ und „Gefolgt“, die zu deinen gesperrten Wörtern und Domains passen, werden entfernt, bevor Threads sie zeigt. Die übrigen Beiträge behalten ihre Reihenfolge.
 One pattern a line, or separated by commas. A shop's domain such as shopee.vn takes out the replies linking to it.	Ein Muster pro Zeile oder durch Kommas getrennt. Die Domain eines Shops wie shopee.vn nimmt die Antworten heraus, die darauf verlinken.
 One pattern a line, or separated by commas. Matched whatever the letter case.	Ein Muster pro Zeile oder durch Kommas getrennt. Geprüft unabhängig von Groß- und Kleinschreibung.
 Hide comments with links	Kommentare mit Links ausblenden

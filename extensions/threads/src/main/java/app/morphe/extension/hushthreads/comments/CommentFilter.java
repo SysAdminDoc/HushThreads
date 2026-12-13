@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.hushthreads.settings.FamilyNames;
@@ -35,6 +36,10 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  *
  * <p>While Save replies with a video is on, the list it hands back is also kept, under the post the
  * answer is for, as the replies a saved video's text file lists ({@link LoadedReplies}).
+ *
+ * <p>Filter feed posts matches feed posts against the same saved patterns, through
+ * {@link #postText} and {@link #matchesSaved}, from the feed filter. Either patch writes the reads
+ * of a post's text in, so each works without the other.
  */
 public final class CommentFilter {
     private CommentFilter() {}
@@ -163,6 +168,38 @@ public final class CommentFilter {
         return patterns;
     }
 
+    /** The saved value {@link #parsed} was read from. */
+    private static String parsedFrom;
+
+    /** The saved patterns, parsed once for each value they're saved as. */
+    private static List<String> parsed = Collections.emptyList();
+
+    /**
+     * The saved patterns, as {@link #patterns} reads them. Filter feed posts asks for them item by
+     * item, so they're parsed again only when the saved list changes.
+     */
+    static synchronized List<String> savedPatterns() {
+        String saved = CommentSettings.FILTER_COMMENT_PATTERNS.get();
+        if (!Objects.equals(saved, parsedFrom)) {
+            parsed = patterns(saved);
+            parsedFrom = saved;
+        }
+        return parsed;
+    }
+
+    /** Whether any pattern is saved: with none, Filter feed posts has nothing to look for. */
+    public static boolean hasSavedPatterns() {
+        return !savedPatterns().isEmpty();
+    }
+
+    /**
+     * Whether [text], a feed post's, holds one of the saved patterns, whatever the letter case. A
+     * web link alone doesn't count here: Hide comments with links is a rule for replies.
+     */
+    public static boolean matchesSaved(String text) {
+        return matches(text, savedPatterns(), false);
+    }
+
     /** Whether [text] holds one of [patterns], or a web link ({@link #LINK}) while [byLinks] is on. */
     static boolean matches(String text, List<String> patterns, boolean byLinks) {
         if (text == null || text.isEmpty()) return false;
@@ -197,15 +234,27 @@ public final class CommentFilter {
             for (Object thread : threads) {
                 Object media = itemMedia(thread);
                 if (media == null) continue;
-                append(text, mediaText(media));
-                append(text, mediaCaption(media));
-                append(text, mediaLink(media));
+                append(text, postText(media));
             }
             return text.toString();
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.FILTER_COMMENTS, "reply text", t);
             return "";
         }
+    }
+
+    /**
+     * Everything one post ({@code com.instagram.feed.media.Media}) says that a pattern is matched
+     * against: its text, its caption and the address of a link preview it carries, a line each.
+     * Empty when none of them could be read. Filter feed posts matches a feed post by it, and a
+     * failure is left to the caller to report.
+     */
+    public static String postText(Object media) {
+        StringBuilder text = new StringBuilder();
+        append(text, mediaText(media));
+        append(text, mediaCaption(media));
+        append(text, mediaLink(media));
+        return text.toString();
     }
 
     private static void append(StringBuilder text, String part) {
