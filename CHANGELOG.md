@@ -2,7 +2,7 @@
 
 Changes in the source build, then released versions.
 
-## Unreleased
+## 0.0.20 (2026-12-12)
 
 * HushThreads now patches Threads 458.0.0.54.164 only, on all ten APKMirror variants (arm64-v8a, armeabi-v7a, x86_64 and x86). Update Threads to 458 before you patch. v0.0.19 is the last release for 457.0.0.57.74. The HushThreads row in Threads' own settings is there on the armeabi-v7a build too, where 458 draws that row through a shorter call.
 * The bundle is built on Morphe patcher 2.9.0 now, the one that comes with Morphe Manager 2.11.0 and Morphe Desktop 2.7.0. Older Manager builds won't load it, so update Manager to 2.11.0 or newer first.
@@ -21,7 +21,7 @@ Changes in the source build, then released versions.
 * `Save photos and videos` can write a text file with each video it saves. Save the author with a video puts the poster's username in it, Save the post's text with a video adds the post's text and its caption, and Save replies with a video lists the replies Threads already loaded for the post, nested as you opened them. Maximum replies and Reply depth say how many and how deep. Nothing is downloaded for it, so open a post before you save it. The switches are in HushThreads settings > Downloads and start off, and replies need Filter comments in the build. The file takes the video's name and goes to Documents, in a folder named like your save folder, because Android won't keep a text file in Movies beside the video. Thanks to [kuro1337WStuff](https://github.com/kuro1337WStuff) for #41.
 * **Tooling:** The build runs on Gradle 9.9.4 and Morphe's 2.3.0 Gradle plugin now, which brings Android Gradle Plugin 9.5.3. The plugin's ID is `software.morphe.patches` from 2.3.0 on, and it comes from the Gradle Plugin Portal. Bouncy Castle moved to 1.87, Guava to 33.8.0, Gson to 2.15.0, AndroidX annotation to 1.11.0 and Maven's version comparator to 3.10.2, with the dependency checksums refreshed to match.
 * **Tooling:** Morphe Patcher comes from Maven Central now (`io.github.morpheapp:morphe-patcher`, the same 2.8.2 jar byte for byte), so building HushThreads doesn't need a GitHub token anymore. The build also records two checksums a fresh download of the plugin's own dependencies asks for.
-* **Tooling:** A new test fails the build if a patch calls one of the floating-point Math functions that Morphe Manager's own Java gets wrong on 32-bit ARM phones. None does today: Pure black's color math is plain arithmetic, which that Java gets right.
+* **Tooling:** A new test fails the build if a patch calls one of the floating-point Math functions that Morphe Manager's own Java gets wrong on 32-bit ARM phones. None does today. Pure black's color math is plain arithmetic, and that Java gets plain arithmetic right.
 * **Docs:** The two settings screenshots in the README show the new look now, the main page with its category cards and the Privacy page. They were still the old fold-open layout.
 * **Tooling:** The save tests run Threads at target SDK 37 now, the level it has targeted since 454. They still said 36.
 * **Tooling:** The source audit reads Awesome Morphe again after that index moved its data into new files, and it knows Codeberg and Reseam's own git server when a directory or registry points there. An adopted source now has to show two patched Threads APKs in the release receipt, and one that patches Instagram alone can be recorded when HushThreads ships its code.
