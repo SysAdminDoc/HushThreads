@@ -4,6 +4,7 @@ Changes in the source build, then released versions.
 
 ## Unreleased
 
+* **Tooling:** The device scripts no longer wait for a quiet phone before they tap, install or start Threads. A live call, a ringing phone or an audio mode other than normal used to hold every input on a leased phone and then stop the run, so a phone with a work line got in the way. A tap, swipe or key still needs Threads in front.
 * **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
 
 ## 0.0.20 (2026-12-12)
