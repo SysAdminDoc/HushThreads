@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.hushthreads.comments;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -25,8 +26,8 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  *
  * <p>Kept only while Save replies with a video is on, and let go of when it's turned off. Bounded:
  * the {@value #MAX_POSTS} posts opened last, {@value #MAX_REPLIES} replies each, and
- * {@value #MAX_CHARACTERS} characters a reply. The words never go into a report or the log: a
- * failure here is reported by its kind alone.
+ * {@value #MAX_CHARACTERS} characters of text plus one bounded GIF address per reply.
+ * The words never go into a report or the log: a failure here is reported by its kind alone.
  */
 public final class LoadedReplies {
     private LoadedReplies() {
@@ -51,8 +52,13 @@ public final class LoadedReplies {
         final String author;
         final String text;
         final int chain;
+        final long likes, postedSeconds, forwards, reposts;
 
-        Reply(String key, String author, String text, int chain) {
+        Reply(String key, String author, String text, int chain, long likes, long postedSeconds, long forwards, long reposts) {
+            this.reposts = reposts;
+            this.forwards = forwards;
+            this.likes = likes;
+            this.postedSeconds = postedSeconds;
             this.key = key;
             this.author = author;
             this.text = text;
@@ -79,9 +85,19 @@ public final class LoadedReplies {
 
         String link(Object media);
 
+        String gifUrl(Object media);
+
         String author(Object media);
 
         String mediaId(Object media);
+
+        long likeCount(Object media);
+
+        long forwardCount(Object media);
+
+        long repostCount(Object media);
+
+        Long takenAt(Object media);
     }
 
     /** Filter comments' reads of a reply, and Save's of a post's author and id. */
@@ -92,11 +108,16 @@ public final class LoadedReplies {
         @Override public String text(Object media) { return CommentFilter.mediaText(media); }
         @Override public String caption(Object media) { return CommentFilter.mediaCaption(media); }
         @Override public String link(Object media) { return CommentFilter.mediaLink(media); }
+        @Override public String gifUrl(Object media) { return InstagramMedia.replyGifUrl(media); }
         @Override public String author(Object media) {
             Object user = InstagramMedia.owner(media);
             return user == null ? null : InstagramMedia.username(user);
         }
         @Override public String mediaId(Object media) { return InstagramMedia.mediaId(media); }
+        @Override public long likeCount(Object media) { return InstagramMedia.likeCount(media); }
+        @Override public long forwardCount(Object media) { return InstagramMedia.forwardCount(media); }
+        @Override public long repostCount(Object media) { return InstagramMedia.repostCount(media); }
+        @Override public Long takenAt(Object media) { return InstagramMedia.takenAt(media); }
     };
 
     /** The reader {@link #keep} uses. A test sets its own and puts this back. */
@@ -109,6 +130,37 @@ public final class LoadedReplies {
             return size() > MAX_POSTS;
         }
     };
+
+    /** Only a live permalink screen can identify a later page that carries no root of its own. */
+    private static final class ScreenRoot extends WeakReference<Object> {
+        String root;
+
+        ScreenRoot(Object coordinator, String root) {
+            super(coordinator);
+            this.root = root;
+        }
+    }
+
+    private static final List<ScreenRoot> SCREENS = new ArrayList<>();
+
+    static String rootFor(Object coordinator, String explicitRoot) {
+        String post = key(explicitRoot);
+        if (coordinator == null) return post;
+        synchronized (BY_POST) {
+            for (int i = SCREENS.size() - 1; i >= 0; i--) {
+                ScreenRoot screen = SCREENS.get(i);
+                Object live = screen.get();
+                if (live == null) {
+                    SCREENS.remove(i);
+                } else if (live == coordinator) {
+                    if (post != null) screen.root = post;
+                    return screen.root;
+                }
+            }
+            if (post != null) SCREENS.add(new ScreenRoot(coordinator, post));
+            return post;
+        }
+    }
 
     /** Whether replies are kept now, which is while the switch is on. Off, what was kept is let go. */
     static boolean wanted() {
@@ -125,6 +177,7 @@ public final class LoadedReplies {
     static void clear() {
         synchronized (BY_POST) {
             BY_POST.clear();
+            SCREENS.clear();
         }
     }
 
@@ -145,17 +198,19 @@ public final class LoadedReplies {
 
     /**
      * Keeps [threads], the replies Threads shows under the post [root], in their order. A reply it
-     * keeps already is updated where it stands, and the rest go on the end. Never throws.
+     * keeps already is updated where it stands. New threads go on the end; new posts within a
+     * thread stay with the post they answer. Never throws.
      */
     static void keep(String root, List<?> threads) {
         try {
             String post = key(root);
             if (post == null || threads == null || threads.isEmpty() || !wanted()) return;
             Reader read = reader;
+            boolean likes = Settings.SAVE_POST_LIKES.get();
             List<Reply> found = new ArrayList<>();
             for (Object thread : threads) {
                 if (found.size() >= MAX_REPLIES) break;
-                if (thread != null) read(read, thread, found);
+                if (thread != null) read(read, thread, found, likes);
             }
             if (found.isEmpty()) return;
             synchronized (BY_POST) {
@@ -172,7 +227,7 @@ public final class LoadedReplies {
     }
 
     /** The posts one reply thread holds, in order: the reply, then what answers it in the same thread. */
-    private static void read(Reader read, Object thread, List<Reply> found) {
+    private static void read(Reader read, Object thread, List<Reply> found, boolean likes) {
         List<?> items = read.items(thread);
         if (items == null) return;
         int chain = 0;
@@ -185,7 +240,10 @@ public final class LoadedReplies {
             String id = key(read.mediaId(media));
             if (id == null && chain == 0) id = key(read.threadId(thread));
             String author = trimmed(read.author(media));
-            found.add(new Reply(id, author, bounded(words), chain));
+            Long takenAt = read.takenAt(media);
+            found.add(new Reply(id, author, words, chain, likes ? read.likeCount(media) : -1,
+                    takenAt == null || takenAt <= 0 ? -1 : takenAt, likes ? read.forwardCount(media) : -1,
+                    likes ? read.repostCount(media) : -1));
             chain++;
         }
     }
@@ -193,13 +251,20 @@ public final class LoadedReplies {
     private static void merge(List<Reply> kept, List<Reply> found) {
         Map<String, Integer> at = new LinkedHashMap<>();
         for (int i = 0; i < kept.size(); i++) at.put(kept.get(i).identity(), i);
+        int previous = -1;
         for (Reply reply : found) {
-            Integer place = at.get(reply.identity());
+            String id = reply.identity();
+            Integer place = at.get(id);
             if (place != null) {
                 kept.set(place, reply);
+                previous = place;
             } else if (kept.size() < MAX_REPLIES) {
-                at.put(reply.identity(), kept.size());
-                kept.add(reply);
+                // A later page may expand a thread that already precedes other kept threads.
+                int insert = reply.chain == 0 ? kept.size() : previous + 1;
+                kept.add(insert, reply);
+                at.put(id, insert);
+                for (int i = insert + 1; i < kept.size(); i++) at.put(kept.get(i).identity(), i);
+                previous = insert;
             }
         }
     }
@@ -215,7 +280,18 @@ public final class LoadedReplies {
             if (words.length() > 0) words.append('\n');
             words.append(part);
         }
-        return words.length() == 0 ? null : words.toString();
+        String gif = read.gifUrl(media);
+        String body = words.length() == 0 ? null : bounded(words.toString());
+        // Store only the attachment's address, like a shared link. Ordinary comments keep their
+        // original text budget; never truncate a signed URL into a different request.
+        if (gif == null || gif.length() > MAX_CHARACTERS || gif.isEmpty()
+                || gif.indexOf('\n') >= 0 || gif.indexOf('\r') >= 0) return body;
+        if (body == null || body.equals(gif)) return "GIF: " + gif;
+        int linkAt = body.length() - gif.length();
+        if (linkAt > 0 && body.charAt(linkAt - 1) == '\n' && body.endsWith(gif)) {
+            return body.substring(0, linkAt) + "GIF: " + gif;
+        }
+        return body + "\nGIF: " + gif;
     }
 
     private static String bounded(String text) {
@@ -232,50 +308,104 @@ public final class LoadedReplies {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    /** A snapshot in export order. Only dates inside the chosen depth and count affect the format. */
+    public static final class Archive {
+        private final Reply[] rows;
+        private final byte[] depths;
+        private int size;
+        private boolean dated;
+        private boolean hasForwards;
+        private boolean hasReposts;
+
+        private Archive(int limit) {
+            rows = new Reply[limit];
+            depths = new byte[limit];
+        }
+
+        private void collect(List<Reply> replies, int level, int deepest, Set<String> seen) {
+            for (Reply reply : replies) {
+                if (size == rows.length) return;
+                int at = level + reply.chain;
+                if (at > deepest || (reply.key != null && !seen.add(reply.key))) continue;
+                rows[size] = reply;
+                depths[size++] = (byte) at;
+                if (reply.postedSeconds > 0) dated = true;
+                if (reply.forwards >= 0) hasForwards = true;
+                if (reply.reposts >= 0) hasReposts = true;
+                if (reply.key != null && at < deepest && size < rows.length) {
+                    List<Reply> children = BY_POST.get(reply.key);
+                    if (children != null) collect(children, at + 1, deepest, seen);
+                }
+            }
+        }
+
+        public boolean hasDates() {
+            return dated;
+        }
+
+        public boolean hasForwards() { return hasForwards; }
+
+        public boolean hasReposts() { return hasReposts; }
+
+        public void appendTo(StringBuilder out, boolean likes, boolean forwards, boolean reposts) {
+            for (int i = 0; i < size; i++) {
+                Reply reply = rows[i];
+                int depth = depths[i];
+                if (i != 0) out.append('\n');
+                indent(out, depth);
+                out.append("- ");
+                if (dated) field(out, "[posted: ", reply.postedSeconds);
+                if (likes) field(out, "[likes: ", reply.likes);
+                if (forwards) field(out, "[forwards: ", reply.forwards);
+                if (reposts) field(out, "[reposts: ", reply.reposts);
+                if (reply.author != null) out.append('@').append(reply.author).append(": ");
+                String text = reply.text;
+                int start = 0;
+                for (int pos = 0; pos < text.length(); pos++) {
+                    char c = text.charAt(pos);
+                    if (c != '\n' && c != '\r') continue;
+                    out.append(text, start, pos).append('\n');
+                    indent(out, depth + 1);
+                    if (dated || likes) out.append("| ");
+                    if (c == '\r' && pos + 1 < text.length() && text.charAt(pos + 1) == '\n') pos++;
+                    start = pos + 1;
+                }
+                out.append(text, start, text.length());
+            }
+        }
+
+        private static void indent(StringBuilder out, int level) {
+            for (int i = 0; i < level; i++) out.append("  ");
+        }
+
+        private static void field(StringBuilder out, String prefix, long value) {
+            out.append(prefix);
+            if (value < 0) out.append('?'); else out.append(value);
+            out.append("] ");
+        }
+    }
+
     /**
-     * The Replies part of a text file for the post [postId]: up to [limit] replies, from the post's
-     * own replies down [levels] levels more, in Threads' order. Each is "- @name: what it says",
-     * two spaces in for each level. Null when none is kept or the switch is off. Never throws.
+     * Up to [limit] of the post's loaded replies down [levels] levels more, in Threads' order.
+     * Null when none is kept or the switch is off. Never throws.
      */
-    public static String forPost(String postId, int limit, int levels) {
+    public static Archive forPost(String postId, int limit, int levels) {
         try {
             String post = key(postId);
             if (post == null || !wanted()) return null;
-            StringBuilder out = new StringBuilder();
-            int[] left = { Math.max(1, Math.min(MAX_REPLIES, limit)) };
-            Set<String> seen = new HashSet<>();
-            seen.add(post);
             synchronized (BY_POST) {
-                write(out, post, 0, Math.max(0, Math.min(MAX_LEVELS, levels)), left, seen);
+                List<Reply> roots = BY_POST.get(post);
+                if (roots == null) return null;
+                Archive archive = new Archive(Math.max(1, Math.min(MAX_REPLIES, limit)));
+                Set<String> seen = new HashSet<>();
+                seen.add(post);
+                archive.collect(roots, 0, Math.max(0, Math.min(MAX_LEVELS, levels)), seen);
+                return archive.size == 0 ? null : archive;
             }
-            return out.length() == 0 ? null : out.toString();
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.FILTER_COMMENTS, "replies for a text file", failure);
             return null;
         }
-    }
-
-    private static void write(StringBuilder out, String post, int level, int deepest, int[] left, Set<String> seen) {
-        List<Reply> replies = BY_POST.get(post);
-        if (replies == null) return;
-        for (Reply reply : new ArrayList<>(replies)) {
-            if (left[0] <= 0) return;
-            int at = level + reply.chain;
-            if (at > deepest) continue;
-            if (reply.key != null && !seen.add(reply.key)) continue;
-            line(out, at, reply);
-            left[0]--;
-            if (reply.key != null && at < deepest) write(out, reply.key, at + 1, deepest, left, seen);
-        }
-    }
-
-    private static void line(StringBuilder out, int level, Reply reply) {
-        StringBuilder indent = new StringBuilder();
-        for (int i = 0; i < level; i++) indent.append("  ");
-        if (out.length() > 0) out.append('\n');
-        out.append(indent).append("- ");
-        if (reply.author != null) out.append('@').append(reply.author).append(": ");
-        out.append(reply.text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n" + indent + "  "));
     }
 
     /** A post's key: its number, from the {@code <number>_<poster's number>} form too. */

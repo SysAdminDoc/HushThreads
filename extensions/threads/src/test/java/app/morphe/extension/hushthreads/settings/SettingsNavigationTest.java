@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import app.morphe.extension.hushthreads.download.SaveSettings;
 import app.morphe.extension.shared.L10n;
 import app.morphe.extension.shared.SettingsContextRule;
 import app.morphe.extension.shared.settings.BaseSettings;
@@ -90,6 +91,9 @@ public class SettingsNavigationTest {
         Settings.EXACT_POST_TIMES.resetToDefault();
         Settings.EXACT_POST_TIMES_KEEP_SHORT.resetToDefault();
         Settings.PURE_BLACK.resetToDefault();
+        Settings.SAVE_POST_REPLIES.resetToDefault();
+        Settings.SAVED_KEEP_AVATARS.resetToDefault();
+        Settings.SAVED_AUTO_GIFS.resetToDefault();
         Settings.HIDE_INSTAGRAM_BUTTON.resetToDefault();
         Settings.HIDE_GHOST_POST_BUBBLES.resetToDefault();
         BaseSettings.PAUSED.resetToDefault();
@@ -1250,6 +1254,37 @@ public class SettingsNavigationTest {
         assertFalse(contains(Settings.EXACT_POST_TIMES.key));
     }
 
+    @Test public void downloadsSeparatesWhatGetsSavedFromHowItsViewed() {
+        tap("section_Downloads");
+        List<String> rows = titles();
+        int saving = rows.indexOf("When saving a video");
+        int viewing = rows.indexOf("When viewing a saved post");
+        int gallery = position("hushthreads_saved_posts");
+        assertTrue(gallery >= 0 && gallery < saving && saving < viewing);
+        for (String key : Arrays.asList(Settings.SAVE_POST_AUTHOR.key, Settings.SAVE_POST_TEXT.key,
+                Settings.SAVE_POST_LIKES.key, Settings.SAVE_POST_REPLIES.key)) {
+            assertTrue(key, saving < position(key) && position(key) < viewing);
+        }
+        for (String key : Arrays.asList(Settings.SAVED_PROFILE_PHOTOS.key, Settings.SAVED_KEEP_AVATARS.key,
+                Settings.SAVED_AUTO_GIFS.key)) {
+            assertTrue(key, position(key) > viewing);
+        }
+        tap(Settings.SAVED_KEEP_AVATARS.key);
+        assertTrue(Settings.SAVED_KEEP_AVATARS.savedValue());
+        assertFalse(Settings.SAVED_PROFILE_PHOTOS.savedValue());
+        assertTrue(Settings.SAVED_AUTO_GIFS.savedValue());
+        tap(Settings.SAVED_AUTO_GIFS.key);
+        assertFalse(Settings.SAVED_AUTO_GIFS.savedValue());
+        assertTrue(Settings.SAVED_KEEP_AVATARS.savedValue());
+
+        EditText search = findSearch(dialog.getView());
+        search.setText("When viewing a saved post");
+        assertTrue(contains(Settings.SAVED_KEEP_AVATARS.key));
+        assertTrue(contains(Settings.SAVED_PROFILE_PHOTOS.key));
+        assertTrue(contains(Settings.SAVED_AUTO_GIFS.key));
+        assertFalse(contains(Settings.SAVE_POST_AUTHOR.key));
+    }
+
     /** A saved video's text file switches are found by what they write and by where the file goes. */
     @Test public void searchFindsTheTextFileSwitches() {
         EditText search = findSearch(dialog.getView());
@@ -1264,8 +1299,18 @@ public class SettingsNavigationTest {
         assertFalse(contains(Settings.SAVE_MEDIA.key));
         search.setText("replies Threads has already loaded");
         assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
-        assertTrue(contains(app.morphe.extension.hushthreads.download.SaveSettings.REPLY_LIMIT.key));
+        assertFalse(contains(SaveSettings.REPLY_LIMIT.key));
         assertFalse(contains(Settings.SAVE_POST_TEXT.key));
+
+        search.setText("When saving a video");
+        tap(Settings.SAVE_POST_REPLIES.key);
+        assertTrue(contains(SaveSettings.REPLY_LIMIT.key));
+        assertTrue(contains(SaveSettings.REPLY_DEPTH.key));
+        tap(Settings.SAVE_POST_REPLIES.key);
+        assertFalse(contains(SaveSettings.REPLY_LIMIT.key));
+        assertFalse(contains(SaveSettings.REPLY_DEPTH.key));
+        search.setText("Maximum replies");
+        assertEquals(Arrays.asList("No matching settings"), titles());
     }
 
     /**

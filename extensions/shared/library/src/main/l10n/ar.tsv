@@ -1,4 +1,44 @@
 # Arabic for HushThreads, contributed by hamedhani1998: the English key, a tab, the translation. One row per string.
+Saved posts	المنشورات المحفوظة
+Look up current profile pictures	البحث عن صور الملفات الشخصية الحالية
+Look up pictures for visible usernames on Threads.	ابحث في Threads عن صور أسماء المستخدمين الظاهرة.
+Open saved videos and their comments.	افتح مقاطع الفيديو المحفوظة وتعليقاتها.
+When saving a video	عند حفظ فيديو
+When viewing a saved post	عند عرض منشور محفوظ
+Keep profile pictures offline	الاحتفاظ بصور الملفات الشخصية دون اتصال
+Keep seen pictures on this device. Turn off to stop using saved pictures.	احتفظ بالصور التي شاهدتها على هذا الجهاز. أوقف الخيار للتوقف عن استخدام الصور المحفوظة.
+Automatically load GIFs	تحميل صور GIF تلقائيًا
+Load GIFs when comments are visible. Turn off to show the links instead.	حمّل صور GIF عند ظهور التعليقات. أوقف الخيار لعرض الروابط بدلًا منها.
+Couldn't read saved videos.	تعذرت قراءة الفيديوهات المحفوظة.
+No saved videos yet. Use Save video on a post to add one here.	لا توجد فيديوهات محفوظة بعد. اختر حفظ الفيديو من قائمة المنشور لإضافته هنا.
+Saved post	منشور محفوظ
+Unknown author	كاتب غير معروف
+No post text was saved.	لم يتم حفظ نص المنشور.
+No comments were saved.	لم يتم حفظ أي تعليقات.
+Saved text is unavailable.	النص المحفوظ غير متاح.
+Video unavailable	الفيديو غير متاح
+Play	تشغيل
+Video position	موضع تشغيل الفيديو
+Save likes, reposts and forwards with a video	حفظ أعداد الإعجابات وإعادة النشر والإرسال مع الفيديو
+Saved reposts: %1$d	مرات إعادة النشر المحفوظة: %1$d
+Couldn't load this public profile.	تعذّر تحميل هذا الملف الشخصي العام.
+Save the available counts for the post and its replies. Counts do not update offline.	احفظ الأعداد المتاحة للمنشور وردوده. لا تتغير الأعداد دون اتصال.
+Saved forwards: %1$d	مرات الإرسال المحفوظة: %1$d
+Saved comment	تعليق محفوظ
+Loading GIF…	جارٍ تحميل صورة GIF…
+GIF couldn’t load. Retry	تعذّر تحميل صورة GIF. أعد المحاولة
+Animated GIF	صورة GIF متحركة
+No replies were saved.	لم تُحفظ أي ردود.
+Open saved comment	فتح التعليق المحفوظ
+Saved likes: %1$d	عدد الإعجابات المحفوظ: %1$d
+Collapse replies to %1$s	طي الردود على %1$s
+Expand replies to %1$s	عرض الردود على %1$s
+Open Threads profile for %1$s	فتح ملف %1$s على ثريدز
+View %1$d reply	عرض %1$d رد
+View %1$d replies	عرض %1$d رد
+View %1$d replies|few	عرض %1$d ردود
+View %1$d replies|two	عرض الردين (%1$d)
+View %1$d replies|many	عرض %1$d ردًا
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	البناء %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d عنصر في ذلك الملف ليس إعدادًا تعرفه هذه النسخة من HushThreads، لذا سيُستبعد.

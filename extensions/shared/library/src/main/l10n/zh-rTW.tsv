@@ -1,4 +1,41 @@
 # Traditional Chinese (Taiwan) for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	已儲存的貼文
+Look up current profile pictures	查詢目前的大頭貼
+Look up pictures for visible usernames on Threads.	在 Threads 查詢畫面上用戶名稱的大頭貼。
+Open saved videos and their comments.	開啟已儲存的影片和留言。
+When saving a video	儲存影片時
+When viewing a saved post	查看已儲存的貼文時
+Keep profile pictures offline	保留大頭貼供離線查看
+Keep seen pictures on this device. Turn off to stop using saved pictures.	在此裝置上保留看過的大頭貼。關閉後將不再使用已儲存的大頭貼。
+Automatically load GIFs	自動載入 GIF
+Load GIFs when comments are visible. Turn off to show the links instead.	留言出現在畫面上時載入 GIF。關閉後會改為顯示連結。
+Couldn't read saved videos.	無法讀取已儲存的影片。
+No saved videos yet. Use Save video on a post to add one here.	還沒有已儲存的影片。在貼文選單中選擇「儲存影片」，即可在這裡看到影片。
+Saved post	已儲存的貼文
+Unknown author	未知作者
+No post text was saved.	未儲存貼文內文。
+No comments were saved.	未儲存任何留言。
+Saved text is unavailable.	無法讀取已儲存的文字。
+Video unavailable	影片無法播放
+Play	播放
+Video position	影片播放位置
+Save likes, reposts and forwards with a video	儲存影片時一併儲存讚數、轉發和轉傳次數
+Saved reposts: %1$d	已儲存的轉發次數：%1$d
+Couldn't load this public profile.	無法載入此公開個人檔案。
+Save the available counts for the post and its replies. Counts do not update offline.	儲存貼文及回覆中可見的數量。離線時不會更新。
+Saved forwards: %1$d	已儲存的轉傳次數：%1$d
+Saved comment	已儲存的留言
+Loading GIF…	正在載入 GIF…
+GIF couldn’t load. Retry	無法載入 GIF。重試
+Animated GIF	動態 GIF 圖片
+No replies were saved.	沒有已儲存的回覆。
+Open saved comment	開啟已儲存的留言
+Saved likes: %1$d	已儲存的讚數：%1$d
+Collapse replies to %1$s	收合給 %1$s 的回覆
+Expand replies to %1$s	展開給 %1$s 的回覆
+Open Threads profile for %1$s	開啟 %1$s 的 Threads 個人檔案
+View %1$d reply	查看 %1$d 則回覆
+View %1$d replies	查看 %1$d 則回覆
 # Started from NikolaJyun's translation, https://github.com/NikolaJyun/HushThreads (GPL-3.0), with the
 # rows shared with https://github.com/SysAdminDoc/HushGram taken from its zh-rTW table.
 # After editing, run python scripts/gen-l10n.py from the repository root.

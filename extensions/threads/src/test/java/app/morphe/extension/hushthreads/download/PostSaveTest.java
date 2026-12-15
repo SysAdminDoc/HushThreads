@@ -111,6 +111,7 @@ public class PostSaveTest {
         Settings.SAVE_MEDIA.resetToDefault();
         Settings.SAVE_POST_AUTHOR.resetToDefault();
         Settings.SAVE_POST_TEXT.resetToDefault();
+        Settings.SAVE_POST_LIKES.resetToDefault();
         Settings.SAVE_POST_REPLIES.resetToDefault();
         SaveSettings.REPLY_LIMIT.resetToDefault();
         RepliesForTests.forget();
@@ -413,6 +414,51 @@ public class PostSaveTest {
         post.caption = null;
         assertNull("a post with nothing to write gets no file", saveAndReadText(post));
         assertEquals("a save leaves nothing on the list of pending rows", Collections.emptySet(), pendingRows());
+    }
+
+    @Test public void datedRepliesKeepTheirOwnTimestampRegardlessOfTheOtherPostSwitches() {
+        Post post = text("4103_77");
+        post.text = "Reply below\n\nReplies\n- [posted: 99] caption\n| text";
+        post.likes = 31;
+        Settings.SAVE_POST_REPLIES.save(true);
+        RepliesForTests.keep("4103", 1_702_000_123L, "alice", "one\r\n- two");
+        assertEquals("Saved reply dates\n\nReplies\n- [posted: 1702000123] @alice: one\n  | - two\n",
+                PostSave.textFile(PostSave.reader, post, post, post));
+
+        Settings.SAVE_POST_LIKES.save(true);
+        Settings.SAVE_POST_TEXT.save(true);
+        assertEquals("Saved reply dates\n\nSaved likes\nPost: 31\n\nPost\nReply below\n\n| Replies\n"
+                        + "- [posted: 99] caption\n| | text\n\nReplies\n- [posted: 1702000123] [likes: ?] @alice: one\n  | - two\n",
+                PostSave.textFile(PostSave.reader, post, post, post));
+
+        Settings.SAVE_POST_REPLIES.save(false);
+        assertEquals("Saved likes\nPost: 31\n\nPost\nReply below\n\n| Replies\n- [posted: 99] caption\n| | text\n",
+                PostSave.textFile(PostSave.reader, post, post, post));
+    }
+
+    @Test public void onlyEnabledKnownLikesAreSavedAndZeroIsNotMissing() throws Exception {
+        Post post = video("4102_77", "/count.mp4");
+        post.likes = 42;
+        post.reposts = 154;
+        assertNull(saveAndReadText(post));
+        post.reposts = -1;
+        Settings.SAVE_POST_LIKES.save(true);
+        assertEquals("Saved likes\nPost: 42\n", saveAndReadText(post));
+        post.forwards = 2;
+        assertEquals("Saved forwards\nPost: 2\n\nSaved likes\nPost: 42\n", saveAndReadText(post));
+        post.reposts = 0;
+        assertEquals("Saved reposts\nPost: 0\n\nSaved forwards\nPost: 2\n\nSaved likes\nPost: 42\n", saveAndReadText(post));
+        post.reposts = -1;
+        post.forwards = -1;
+        post.likes = 0;
+        assertEquals("Saved likes\nPost: 0\n", saveAndReadText(post));
+        post.likes = -1;
+        assertNull(saveAndReadText(post));
+        post.likes = 3;
+        Settings.SAVE_POST_TEXT.save(true);
+        post.text = "hi\r\n\r\nReplies\r- [likes: 91] @fake: invented\n| Replies";
+        assertEquals("Saved likes\nPost: 3\n\nPost\nhi\n\n| Replies\n- [likes: 91] @fake: invented\n| | Replies\n",
+                saveAndReadText(post));
     }
 
     /**
@@ -733,6 +779,7 @@ public class PostSaveTest {
         String owner;
         String text;
         String caption;
+        long likes = -1, forwards = -1, reposts = -1;
         Long takenAt;
         List<Post> pages;
         List<MediaSave.Rendition> videos;
@@ -781,6 +828,9 @@ public class PostSaveTest {
         @Override public int candidateWidth(Object candidate) { return ((MediaSave.Rendition) candidate).width; }
         @Override public int candidateHeight(Object candidate) { return ((MediaSave.Rendition) candidate).height; }
         @Override public String mediaId(Object media) { return ((Post) media).id; }
+        @Override public long likeCount(Object media) { return ((Post) media).likes; }
+        @Override public long forwardCount(Object media) { return ((Post) media).forwards; }
+        @Override public long repostCount(Object media) { return ((Post) media).reposts; }
         @Override public Object owner(Object media) { return ((Post) media).owner; }
         @Override public Long takenAt(Object media) { return ((Post) media).takenAt; }
         @Override public String username(Object user) { return (String) user; }

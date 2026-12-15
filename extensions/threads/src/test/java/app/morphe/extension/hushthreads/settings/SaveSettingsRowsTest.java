@@ -173,16 +173,8 @@ public class SaveSettingsRowsTest {
         SaveSettings.SAVE_FOLDER.save("Clips");
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushThreadsPreferenceFragment page = pageOf(controller);
-            List<Preference> rows = new ArrayList<>();
-            collect(page.getPreferenceScreen(), rows);
-            int text = indexOfKey(rows, Settings.SAVE_POST_TEXT.key);
-            int replies = indexOfKey(rows, Settings.SAVE_POST_REPLIES.key);
-            int most = indexOfKey(rows, SaveSettings.REPLY_LIMIT.key);
-            int deepest = indexOfKey(rows, SaveSettings.REPLY_DEPTH.key);
-            assertTrue(text + " " + replies + " " + most + " " + deepest,
-                    text >= 0 && text < replies && replies < most && most < deepest);
-            assertTrue("drawn below the Pause row", deepest < indexOfKey(rows, BaseSettings.PAUSED.key));
-
+            assertNull(page.findPreference(SaveSettings.REPLY_LIMIT.key));
+            assertNull(page.findPreference(SaveSettings.REPLY_DEPTH.key));
             SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.SAVE_POST_REPLIES.key);
             assertEquals("Save replies with a video", String.valueOf(toggle.getTitle()));
             assertFalse("starts on", toggle.isChecked());
@@ -192,12 +184,21 @@ public class SaveSettingsRowsTest {
                     + Environment.DIRECTORY_DOCUMENTS + "/Clips and takes the video's name.", plain(toggle.getSummary()));
             assertTrue("has no ? sheet", DescriptionInfo.behindInfo(toggle));
 
+            toggle.setChecked(true);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int replies = indexOfKey(rows, Settings.SAVE_POST_REPLIES.key);
+            assertTrue(indexOfKey(rows, Settings.SAVE_POST_TEXT.key) < replies);
+            assertEquals(replies + 1, indexOfKey(rows, SaveSettings.REPLY_LIMIT.key));
+            assertEquals(replies + 2, indexOfKey(rows, SaveSettings.REPLY_DEPTH.key));
+            assertEquals("When viewing a saved post", rows.get(replies + 3).getTitle());
+
             ListPreference limit = (ListPreference) page.findPreference(SaveSettings.REPLY_LIMIT.key);
             ListPreference depth = (ListPreference) page.findPreference(SaveSettings.REPLY_DEPTH.key);
             assertEquals("Maximum replies", String.valueOf(limit.getTitle()));
             assertEquals("Reply depth", String.valueOf(depth.getTitle()));
-            assertFalse("works with its switch off", limit.isEnabled());
-            assertFalse("works with its switch off", depth.isEnabled());
+            assertTrue(limit.isEnabled());
+            assertTrue(depth.isEnabled());
             assertEquals("100", limit.getValue());
             assertEquals("The text file lists at most 100 of the replies Threads has already loaded, in Threads' order.",
                     plain(limit.getSummary()));
@@ -205,11 +206,18 @@ public class SaveSettingsRowsTest {
             assertEquals("Replies to the post, and the replies under them down to level 1. A reply's own replies are "
                     + "there only if you opened it in Threads.", plain(depth.getSummary()));
 
+            limit.setValue("500");
+            depth.setValue("0");
+            toggle.setChecked(false);
+            assertNull(page.findPreference(SaveSettings.REPLY_LIMIT.key));
+            assertNull(page.findPreference(SaveSettings.REPLY_DEPTH.key));
+            assertEquals(500, (int) SaveSettings.REPLY_LIMIT.savedValue());
+            assertEquals(0, (int) SaveSettings.REPLY_DEPTH.savedValue());
+
             Settings.SAVE_POST_REPLIES.save(true);
             page.refreshSwitches();
-            assertTrue(toggle.isChecked());
-            assertTrue("still greyed with its switch on", limit.isEnabled());
-            assertTrue("still greyed with its switch on", depth.isEnabled());
+            assertEquals("500", ((ListPreference) page.findPreference(SaveSettings.REPLY_LIMIT.key)).getValue());
+            assertEquals("0", ((ListPreference) page.findPreference(SaveSettings.REPLY_DEPTH.key)).getValue());
         } finally {
             Settings.SAVE_POST_REPLIES.resetToDefault();
         }
@@ -218,14 +226,14 @@ public class SaveSettingsRowsTest {
     /** The two reply rows' choices, and what each says it does. */
     @Test
     public void theReplyRowsSayWhatEachChoiceDoes() {
-        SaveSettingsRows.ReplyChoiceRow limit = SaveSettingsRows.replyLimitRow(RuntimeEnvironment.getApplication(), true);
+        SaveSettingsRows.ReplyChoiceRow limit = SaveSettingsRows.replyLimitRow(RuntimeEnvironment.getApplication());
         assertEquals(Arrays.asList("25", "50", "100", "200", "500"), texts(limit.getEntryValues()));
         assertEquals(texts(limit.getEntryValues()), texts(limit.getEntries()));
         limit.setValue("500");
         assertEquals("The text file lists at most 500 of the replies Threads has already loaded, in Threads' order.",
                 plain(limit.getSummary()));
 
-        SaveSettingsRows.ReplyChoiceRow depth = SaveSettingsRows.replyDepthRow(RuntimeEnvironment.getApplication(), true);
+        SaveSettingsRows.ReplyChoiceRow depth = SaveSettingsRows.replyDepthRow(RuntimeEnvironment.getApplication());
         assertEquals(Arrays.asList("0", "1", "2", "3", "4", "5"), texts(depth.getEntryValues()));
         assertEquals("Replies to the post only", String.valueOf(depth.getEntries()[0]));
         depth.setValue("0");
@@ -235,13 +243,8 @@ public class SaveSettingsRowsTest {
                 + "there only if you opened it in Threads.", plain(depth.getSummary()));
     }
 
-    /**
-     * Without Filter comments, whose hook keeps the replies Threads loaded, the replies switch and
-     * its two rows stay greyed out, after the page syncs them too, and say what they need. The ?
-     * sheet of the greyed switch shows the same line.
-     */
     @Test
-    public void withoutFilterCommentsTheRepliesRowsAreGreyedAndSayWhy() {
+    public void withoutFilterCommentsOnlyTheDisabledRepliesSwitchAppearsEvenIfRepliesWereEnabled() {
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_MEDIA);
         String needs = "Needs Filter comments, which isn't in this build. Patch again with it selected to save replies.";
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -249,13 +252,10 @@ public class SaveSettingsRowsTest {
             Settings.SAVE_POST_REPLIES.save(true);
             page.refreshSwitches();
             Preference toggle = page.findPreference(Settings.SAVE_POST_REPLIES.key);
-            Preference limit = page.findPreference(SaveSettings.REPLY_LIMIT.key);
-            Preference depth = page.findPreference(SaveSettings.REPLY_DEPTH.key);
-            for (Preference row : Arrays.asList(toggle, limit, depth)) {
-                assertNotNull(row);
-                assertFalse(row.getKey() + " can be used", row.isEnabled());
-                assertEquals(row.getKey(), needs, plain(row.getSummary()));
-            }
+            assertNull(page.findPreference(SaveSettings.REPLY_LIMIT.key));
+            assertNull(page.findPreference(SaveSettings.REPLY_DEPTH.key));
+            assertFalse(toggle.isEnabled());
+            assertEquals(needs, plain(toggle.getSummary()));
             assertTrue("has no ? sheet", DescriptionInfo.behindInfo(toggle));
 
             // The folder row names its folder in the other two switches, never in this one.

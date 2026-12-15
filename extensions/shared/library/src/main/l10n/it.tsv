@@ -1,4 +1,41 @@
 # Italian for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Post salvati
+Look up current profile pictures	Cerca le immagini del profilo attuali
+Look up pictures for visible usernames on Threads.	Cerca su Threads le immagini dei nomi utente visibili.
+Open saved videos and their comments.	Apri i video salvati e i relativi commenti.
+When saving a video	Quando salvi un video
+When viewing a saved post	Quando visualizzi un post salvato
+Keep profile pictures offline	Conserva le immagini del profilo offline
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Conserva su questo dispositivo le immagini già viste. Disattiva per non usare più le immagini salvate.
+Automatically load GIFs	Carica automaticamente le GIF
+Load GIFs when comments are visible. Turn off to show the links instead.	Carica le GIF quando i commenti sono visibili. Disattiva per mostrare i link al loro posto.
+Couldn't read saved videos.	Impossibile leggere i video salvati.
+No saved videos yet. Use Save video on a post to add one here.	Non hai ancora salvato video. Scegli Salva video nel menu di un post per aggiungerlo qui.
+Saved post	Post salvato
+Unknown author	Autore sconosciuto
+No post text was saved.	Il testo del post non è stato salvato.
+No comments were saved.	Nessun commento salvato.
+Saved text is unavailable.	Il testo salvato non è disponibile.
+Video unavailable	Video non disponibile
+Play	Riproduci
+Video position	Posizione nel video
+Save likes, reposts and forwards with a video	Salva Mi piace, repost e inoltri con il video
+Saved reposts: %1$d	Repost salvati: %1$d
+Couldn't load this public profile.	Impossibile caricare questo profilo pubblico.
+Save the available counts for the post and its replies. Counts do not update offline.	Salva i conteggi disponibili per il post e le risposte. Non si aggiornano offline.
+Saved forwards: %1$d	Inoltri salvati: %1$d
+Saved comment	Commento salvato
+Loading GIF…	Caricamento GIF…
+GIF couldn’t load. Retry	Impossibile caricare la GIF. Riprova
+Animated GIF	GIF animata
+No replies were saved.	Nessuna risposta salvata.
+Open saved comment	Apri commento salvato
+Saved likes: %1$d	Mi piace salvati: %1$d
+Collapse replies to %1$s	Nascondi le risposte a %1$s
+Expand replies to %1$s	Mostra le risposte a %1$s
+Open Threads profile for %1$s	Apri il profilo Threads di %1$s
+View %1$d reply	Mostra %1$d risposta
+View %1$d replies	Mostra %1$d risposte
 # Rows shared with https://github.com/SysAdminDoc/HushGram are taken from its Italian table.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Build %1$s

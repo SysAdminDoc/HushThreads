@@ -1,4 +1,41 @@
 # Indonesian for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Postingan tersimpan
+Look up current profile pictures	Cari foto profil terbaru
+Look up pictures for visible usernames on Threads.	Cari foto untuk nama pengguna yang terlihat di Threads.
+Open saved videos and their comments.	Buka video tersimpan beserta komentarnya.
+When saving a video	Saat menyimpan video
+When viewing a saved post	Saat melihat postingan tersimpan
+Keep profile pictures offline	Simpan foto profil untuk akses offline
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Simpan foto yang sudah dilihat di perangkat ini. Nonaktifkan untuk berhenti menggunakan foto tersimpan.
+Automatically load GIFs	Muat GIF secara otomatis
+Load GIFs when comments are visible. Turn off to show the links instead.	Muat GIF saat komentarnya terlihat. Nonaktifkan untuk menampilkan tautan saja.
+Couldn't read saved videos.	Video tersimpan tidak dapat dibaca.
+No saved videos yet. Use Save video on a post to add one here.	Belum ada video tersimpan. Pilih Simpan video pada postingan untuk menambahkannya di sini.
+Saved post	Postingan tersimpan
+Unknown author	Penulis tidak diketahui
+No post text was saved.	Teks postingan tidak disimpan.
+No comments were saved.	Tidak ada komentar yang disimpan.
+Saved text is unavailable.	Teks tersimpan tidak tersedia.
+Video unavailable	Video tidak tersedia
+Play	Putar
+Video position	Posisi pemutaran video
+Save likes, reposts and forwards with a video	Simpan jumlah suka, postingan ulang, dan penerusan bersama video
+Saved reposts: %1$d	Postingan ulang tersimpan: %1$d
+Couldn't load this public profile.	Profil publik ini tidak dapat dimuat.
+Save the available counts for the post and its replies. Counts do not update offline.	Simpan jumlah yang tersedia untuk postingan dan balasannya. Jumlah tidak diperbarui saat offline.
+Saved forwards: %1$d	Jumlah penerusan tersimpan: %1$d
+Saved comment	Komentar tersimpan
+Loading GIF…	Memuat GIF…
+GIF couldn’t load. Retry	GIF gagal dimuat. Coba lagi
+Animated GIF	GIF animasi
+No replies were saved.	Tidak ada balasan yang disimpan.
+Open saved comment	Buka komentar tersimpan
+Saved likes: %1$d	Jumlah suka tersimpan: %1$d
+Collapse replies to %1$s	Sembunyikan balasan untuk %1$s
+Expand replies to %1$s	Tampilkan balasan untuk %1$s
+Open Threads profile for %1$s	Buka profil Threads %1$s
+View %1$d reply	Lihat %1$d balasan
+View %1$d replies	Lihat %1$d balasan
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Versi build %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d item dalam file itu bukan pengaturan yang dikenali versi HushThreads ini, jadi tidak akan disertakan.

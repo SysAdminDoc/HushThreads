@@ -78,7 +78,7 @@ public class SettingsAccessibilityTest {
     public void everySectionTitleIsAHeadingAndNothingElseIs() {
         int headings = 0;
         for (View row : rows(SettingsL10nTest.show(controller.get()))) {
-            boolean section = item(row) instanceof PreferenceCategory || "hushthreads_saves_heading".equals(item(row).getKey());
+            boolean section = item(row) instanceof PreferenceCategory || item(row) instanceof HushThreadsPreferenceFragment.Subheading;
             assertEquals(item(row) + " heading", section, node(row).isHeading());
             if (section) headings++;
         }
@@ -276,7 +276,7 @@ public class SettingsAccessibilityTest {
                 Preference preference = item(row);
                 AccessibilityNodeInfo info = node(row);
                 assertEquals(preference.getKey(), preference instanceof PreferenceCategory
-                        || "hushthreads_saves_heading".equals(preference.getKey()), info.isHeading());
+                        || preference instanceof HushThreadsPreferenceFragment.Subheading, info.isHeading());
                 if (info.isHeading()) headings++;
                 if (info.isClickable()) assertTrue(preference.getKey(), row.getMinimumHeight() >= dp(48));
                 for (int id : new int[]{android.R.id.title, android.R.id.summary}) {

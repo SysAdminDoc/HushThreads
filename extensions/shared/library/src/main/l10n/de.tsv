@@ -1,4 +1,41 @@
 # German for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Gespeicherte Beiträge
+Look up current profile pictures	Aktuelle Profilbilder abrufen
+Look up pictures for visible usernames on Threads.	Profilbilder für sichtbare Nutzernamen auf Threads abrufen.
+Open saved videos and their comments.	Gespeicherte Videos mit ihren Kommentaren öffnen.
+When saving a video	Beim Speichern eines Videos
+When viewing a saved post	Beim Ansehen eines gespeicherten Beitrags
+Keep profile pictures offline	Profilbilder offline behalten
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Bereits angezeigte Bilder auf diesem Gerät behalten. Ausschalten, um gespeicherte Bilder nicht mehr zu verwenden.
+Automatically load GIFs	GIFs automatisch laden
+Load GIFs when comments are visible. Turn off to show the links instead.	GIFs laden, wenn die Kommentare sichtbar sind. Ausschalten, um stattdessen die Links anzuzeigen.
+Couldn't read saved videos.	Die gespeicherten Videos konnten nicht gelesen werden.
+No saved videos yet. Use Save video on a post to add one here.	Noch keine gespeicherten Videos. Wähle im Beitragsmenü „Video speichern“, um hier ein Video hinzuzufügen.
+Saved post	Gespeicherter Beitrag
+Unknown author	Unbekannter Verfasser
+No post text was saved.	Es wurde kein Beitragstext gespeichert.
+No comments were saved.	Es wurden keine Kommentare gespeichert.
+Saved text is unavailable.	Der gespeicherte Text ist nicht verfügbar.
+Video unavailable	Video nicht verfügbar
+Play	Abspielen
+Video position	Wiedergabeposition
+Save likes, reposts and forwards with a video	Likes, Reposts und Weiterleitungen mit dem Video speichern
+Saved reposts: %1$d	Gespeicherte Reposts: %1$d
+Couldn't load this public profile.	Dieses öffentliche Profil konnte nicht geladen werden.
+Save the available counts for the post and its replies. Counts do not update offline.	Speichert die verfügbaren Zahlen für den Beitrag und seine Antworten. Offline ändern sie sich nicht.
+Saved forwards: %1$d	Gespeicherte Weiterleitungen: %1$d
+Saved comment	Gespeicherter Kommentar
+Loading GIF…	GIF wird geladen…
+GIF couldn’t load. Retry	GIF konnte nicht geladen werden. Erneut versuchen
+Animated GIF	Animiertes GIF
+No replies were saved.	Keine Antworten gespeichert.
+Open saved comment	Gespeicherten Kommentar öffnen
+Saved likes: %1$d	Gespeicherte Likes: %1$d
+Collapse replies to %1$s	Antworten auf %1$s einklappen
+Expand replies to %1$s	Antworten auf %1$s ausklappen
+Open Threads profile for %1$s	Threads-Profil von %1$s öffnen
+View %1$d reply	%1$d Antwort anzeigen
+View %1$d replies	%1$d Antworten anzeigen
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Build %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d Eintrag in dieser Datei ist keine Einstellung, die diese Version von HushThreads kennt, und wird deshalb ausgelassen.

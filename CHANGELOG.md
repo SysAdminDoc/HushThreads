@@ -4,6 +4,14 @@ Changes in the source build, then released versions.
 
 ## Unreleased
 
+* Downloads now separates what to keep when saving a video from how to display saved posts. “Look up current profile pictures” looks up current pictures for visible usernames. “Keep profile pictures offline” retains seen pictures on this device, including for older downloads.
+
+* Supported GIF links in saved comments and nested replies now animate when scrolled into view. The GIF is fetched online, not saved with the video. Its link appears if the preview fails or if you turn off “Automatically load GIFs”.
+
+* In Downloads > Saved posts, play a saved video and tap any comment to open its thread offline. Back restores your place. Fold reply branches, hold a comment’s age for its posting date, or tap an avatar or @username to visit the author’s current profile online. Enable “Save likes, reposts and forwards with a video” before saving to keep the available counts. The comment page also shows the original posting date and time when saved.
+
+* `Save replies with a video` now includes replies loaded as you scroll past the first page of a post. The text file still respects Maximum replies and Reply depth.
+
 * **Tooling:** The device scripts no longer wait for a quiet phone before they tap, install or start Threads. A live call, a ringing phone or an audio mode other than normal used to hold every input on a leased phone and then stop the run, so a phone with a work line got in the way. A tap, swipe or key still needs Threads in front.
 * **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (6,350 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.

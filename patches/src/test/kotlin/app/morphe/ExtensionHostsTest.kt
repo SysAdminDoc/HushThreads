@@ -42,12 +42,11 @@ class ExtensionHostsTest {
     }
 
     @Test
-    fun `only the release check and saves open a connection themselves`() {
+    fun `only the release and media transports open connections themselves`() {
         val openers = sources().filter { (_, source) -> NETWORK.containsMatchIn(split(source).second) }
             .map { it.first }.toSortedSet()
         assertEquals(
-            "The README says the extension goes online by itself only for a save you ask for and to ask " +
-                "GitHub for the newest release once that check is turned on. These files open connections",
+            "Media and profile previews must use the isolated media transport; release checks use their own",
             TRANSPORTS.toSortedSet(),
             openers,
         )
@@ -118,7 +117,8 @@ class ExtensionHostsTest {
          * account gets suspended, each opened in a browser only on a tap.
          */
         val ALLOWED_HOSTS = setOf(
-            "github.com", "api.github.com", "gitlab.com", "www.gnu.org", "ko-fi.com", "help.instagram.com", "127.0.0.1",
+            "github.com", "api.github.com", "gitlab.com", "www.gnu.org", "ko-fi.com", "help.instagram.com",
+            "www.threads.com", "127.0.0.1",
         )
         const val RELEASE_CHECK =
             "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/ReleaseCheck.java"

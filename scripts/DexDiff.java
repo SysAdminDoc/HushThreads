@@ -2150,6 +2150,9 @@ public class DexDiff {
     private static final String ADS = "Lapp/morphe/extension/hushthreads/ads/FeedAds;->";
     /** Filter comments: its own class, the opened post's reply parser, and the schema interfaces it reads. */
     private static final String COMMENTS = "Lapp/morphe/extension/hushthreads/comments/CommentFilter;->";
+    private static final String CAPTURE_REPLIES = COMMENTS + "captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V";
+    // Older bundles passed only the response. Keep verifying them against their own contract file.
+    private static final String LEGACY_CAPTURE_REPLIES = COMMENTS + "captureResponse(Ljava/lang/Object;)V";
     /** The kept class whose parse of an opened post's answer reads its replies. 458 moved it to a repository package. */
     private static final String PERMALINK_SCREEN = "Lcom/instagram/barcelona/permalink/data/repository/PermalinkScreenCoordinator;";
     private static final String REPLIES_RESPONSE = "Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;";
@@ -2273,6 +2276,12 @@ public class DexDiff {
     private static final String IMAGE_INFO = "Lcom/instagram/model/mediasize/ImageInfo;";
     private static final String PANDO_IMAGE_INFO = "Lcom/instagram/model/mediasize/ImmutablePandoImageInfo;";
     private static final String IMAGE_URL = "Lcom/instagram/common/typedurl/ImageUrl;";
+    private static final String GIPHY_INFO = "Lcom/instagram/api/schemas/CommentGiphyMediaInfoIntf;";
+    private static final String PANDO_GIPHY_INFO = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaInfo;";
+    private static final String GIPHY_IMAGES = "Lcom/instagram/api/schemas/CommentGiphyMediaImagesIntf;";
+    private static final String PANDO_GIPHY_IMAGES = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaImages;";
+    private static final String GIPHY_RENDITION = "Lcom/instagram/api/schemas/CommentGiphyMediaFixedHeightImages;";
+    private static final String PANDO_GIPHY_RENDITION = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaFixedHeightImages;";
 
     /** Keep duplicate definitions visible: choosing whichever dex was visited last hides corruption. */
     private static Map<String, List<Method>> featureMethods(File apk, Map<String, String> parents) throws Exception {
@@ -4437,7 +4446,7 @@ public class DexDiff {
                 for (int call : fetches) {
                     int[] arguments = invokeRegisters(stock.get(call));
                     requireFeature(arguments[4] == key, featureSig(m) + " hands the plain fetch more than one continuation");
-                    resumed.put(call, (now, at) -> featureRemember(now, at, key, arguments[2], resumedFlow, call));
+                    resumed.put(call, (now, at) -> featureObjectPair(REMEMBER_POST, now, at, key, arguments[2], resumedFlow, call));
                 }
                 fetcher = true;
             } else if (m.getName().equals("invokeSuspend") && !AccessFlags.STATIC.isSet(m.getAccessFlags())
@@ -4456,7 +4465,7 @@ public class DexDiff {
                     requireFeature(resumedFlow.parameterOnEveryPath(cast + 1, key, self),
                             featureSig(m) + " loses its coroutine alias before remembering the post");
                     int kept = registerA(stock.get(cast));
-                    resumed.put(cast + 1, (now, at) -> featureRemember(now, at, key, kept, resumedFlow, cast + 1));
+                    resumed.put(cast + 1, (now, at) -> featureObjectPair(REMEMBER_POST, now, at, key, kept, resumedFlow, cast + 1));
                 }
                 // The recall goes through this itself: 452 reuses the alias for an instance-of
                 // between the cast and the read.
@@ -4541,27 +4550,27 @@ public class DexDiff {
     }
 
     /**
-     * The post going to the extension against the coroutine in [key], just before [stock]'s
-     * instruction [site] waits. The call takes 4-bit registers, so each of the two above v15 is
-     * first copied, in that order, into a local nothing reads from the site on (#20).
+     * An extension call on two objects, just before [stock]'s instruction [site]. Each argument
+     * above v15 is first copied, in order, into a local nothing reads from the site on (#20).
      */
-    private static int featureRemember(List<Instruction> body, int at, int key, int post, FeatureFlow stock, int site) {
-        List<Integer> high = java.util.stream.IntStream.of(key, post).filter(r -> r > 15).distinct().boxed().toList();
+    private static int featureObjectPair(String hook, List<Instruction> body, int at, int first, int second, FeatureFlow stock, int site) {
+        List<Integer> high = java.util.stream.IntStream.of(first, second).filter(r -> r > 15).distinct().boxed().toList();
+        int locals = featureParameterRegister(stock.method, 0) - (AccessFlags.STATIC.isSet(stock.method.getAccessFlags()) ? 0 : 1);
         Map<Integer, Integer> low = new HashMap<>();
         for (int n = 0; n < high.size(); n++) {
             int from = high.get(n), k = at + n;
             requireFeature(k < body.size() && body.get(k).getOpcode() == Opcode.MOVE_OBJECT_FROM16
-                    && ((TwoRegisterInstruction) body.get(k)).getRegisterB() == from, REMEMBER_POST + " doesn't copy v" + from + " down at instruction " + k);
+                    && ((TwoRegisterInstruction) body.get(k)).getRegisterB() == from, hook + " doesn't copy v" + from + " down at instruction " + k);
             int copy = registerA(body.get(k));
-            requireFeature(copy < 16 && copy != key && copy != post && !low.containsValue(copy),
-                    REMEMBER_POST + " copies v" + from + " into v" + copy + " at instruction " + k);
-            featureScratch(stock, site, REMEMBER_POST + " copy at instruction " + k, copy);
+            requireFeature(copy < 16 && copy < locals && copy != first && copy != second && !low.containsValue(copy),
+                    hook + " copies v" + from + " into v" + copy + " at instruction " + k);
+            featureScratch(stock, site, hook + " copy at instruction " + k, copy);
             low.put(from, copy);
         }
         int call = at + high.size();
-        requireFeature(call < body.size() && isStaticInvoke(body.get(call).getOpcode()) && reference(body.get(call)).equals(REMEMBER_POST)
-                && Arrays.equals(invokeRegisters(body.get(call)), new int[]{low.getOrDefault(key, key), low.getOrDefault(post, post)}),
-                "missing or miswired " + REMEMBER_POST + " at instruction " + call);
+        requireFeature(call < body.size() && isStaticInvoke(body.get(call).getOpcode()) && reference(body.get(call)).equals(hook)
+                && Arrays.equals(invokeRegisters(body.get(call)), new int[]{low.getOrDefault(first, first), low.getOrDefault(second, second)}),
+                "missing or miswired " + hook + " at instruction " + call);
         return high.size() + 1;
     }
 
@@ -7258,8 +7267,8 @@ public class DexDiff {
      * host method that calls add. showRow draws Threads' row the way Copy link's is drawn, each
      * argument read back to the calls and literals the patch found; media, activity and dismiss read
      * the menu's post, activity and controller fields and close it with Copy link's call; the click
-     * is a kotlin Function0; and every static method on InstagramMedia is a bridge the patch
-     * wrote, casting its argument to the model and returning what the getter the patch found answers.
+     * is a kotlin Function0; and each InstagramMedia bridge casts its argument to the model and
+     * returns the field or getter the patch found.
      */
     private static void featureSaveMedia(Map<String, List<Method>> clean, Map<String, List<Method>> patched,
             File cleanApk, File patchedApk) throws Exception {
@@ -7793,12 +7802,21 @@ public class DexDiff {
                 new SaveBridge("dashManifest", post.type(), null, null, media.apply("video_dash_manifest", "Ljava/lang/String;")),
                 new SaveBridge("mediaId", post.type(), null, null, featureMediaIdReads(classes)),
                 new SaveBridge("owner", post.type(), null, null, media.apply("user", user.type())),
+                new SaveBridge("storedLikeCount", post.type(), null, null, media.apply("like_count", "Ljava/lang/Integer;")),
+                new SaveBridge("likeCountsDisabled", post.type(), null, null, media.apply("like_and_view_counts_disabled", "Ljava/lang/Boolean;")),
+                new SaveBridge("shareCountDisabled", post.type(), null, null, media.apply("share_count_disabled", "Ljava/lang/Boolean;")),
                 new SaveBridge("takenAt", post.type(), null, null, media.apply("taken_at", "Ljava/lang/Long;")),
                 new SaveBridge("carouselMedia", post.type(), null, null, media.apply("carousel_media", "Ljava/util/List;")),
                 new SaveBridge("username", user.type(), null, null, user.reads(featureModelField(user, "username", "Ljava/lang/String;"))),
                 new SaveBridge("versionUrl", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "url", "Ljava/lang/String;")),
                 new SaveBridge("versionWidth", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "width", "Ljava/lang/Integer;")),
                 new SaveBridge("versionHeight", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "height", "Ljava/lang/Integer;")),
+                new SaveBridge("giphyInfo", post.type(), null, null, media.apply("giphy_media_info", GIPHY_INFO)),
+                new SaveBridge("giphyImages", GIPHY_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_INFO, PANDO_GIPHY_INFO, "images", GIPHY_IMAGES)),
+                new SaveBridge("proxiedGiphyImages", GIPHY_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_INFO, PANDO_GIPHY_INFO, "first_party_cdn_proxied_images", GIPHY_IMAGES)),
+                new SaveBridge("giphyFixedHeight", GIPHY_IMAGES, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_IMAGES, PANDO_GIPHY_IMAGES, "fixed_height", GIPHY_RENDITION)),
+                new SaveBridge("giphyUrl", GIPHY_RENDITION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_RENDITION, PANDO_GIPHY_RENDITION, "url", "Ljava/lang/String;")),
+                new SaveBridge("giphyWebp", GIPHY_RENDITION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_RENDITION, PANDO_GIPHY_RENDITION, "webp", "Ljava/lang/String;")),
                 new SaveBridge("imageVersions", post.type(), null, null, media.apply("image_versions2", IMAGE_INFO)),
                 new SaveBridge("imageCandidates", IMAGE_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, IMAGE_INFO, PANDO_IMAGE_INFO, "candidates", "Ljava/util/List;")),
                 new SaveBridge("candidateUrl", IMAGE_URL, Opcode.INVOKE_INTERFACE, kept.apply("getUrl", "Ljava/lang/String;")),
@@ -7863,13 +7881,42 @@ public class DexDiff {
             requireFeature(getter.getReturnType().equals(model.type()), "the getter for " + key + " answers " + getter.getReturnType() + ", not " + model.type());
             return new SaveBridge(name, owner, Opcode.INVOKE_INTERFACE, owner + "->" + getter.getName() + "()" + model.type());
         };
+        List<Instruction> code = instructions(writer);
+        java.util.function.BiFunction<String, String, SaveBridge> count = (name, key) -> new SaveBridge(name, info,
+                Opcode.INVOKE_INTERFACE, featureCountGetter(classes, writer, code, info, key));
         return List.of(
                 new SaveBridge("textPostInfo", model.type(), null, null, model.reads(infoField)),
+                count.apply("storedForwardCount", "reshare_count"),
+                count.apply("storedRepostCount", "repost_count"),
+                count.apply("storedQuoteCount", "quote_count"),
                 post.apply("linkedInlineMedia", "linked_inline_media"),
                 new SaveBridge("shareInfo", info, Opcode.INVOKE_INTERFACE, info + "->" + share.getName() + "()" + share.getReturnType()),
                 post.apply("quotedAttachmentPost", "quoted_attachment_post"),
                 post.apply("repostedPost", "reposted_post"),
                 post.apply("quotedPost", "quoted_post"));
+    }
+
+    /** The nullable counter unboxed and serialized under key on text_post_app_info, never the outer media. */
+    private static String featureCountGetter(Map<String, List<ClassDef>> classes, Method writer, List<Instruction> code,
+                                             String info, String key) {
+        List<Integer> keys = new ArrayList<>();
+        for (int i = 0; i < code.size(); i++) if (featureIsString(code.get(i), key)) keys.add(i);
+        int n = featureOne(keys, key + " in " + featureSig(writer));
+        requireFeature(n >= 5 && n + 1 < code.size() && code.get(n - 5).getOpcode() == Opcode.INVOKE_INTERFACE
+                && code.get(n - 4).getOpcode() == Opcode.MOVE_RESULT_OBJECT && code.get(n - 3).getOpcode() == Opcode.IF_EQZ
+                && code.get(n - 2).getOpcode() == Opcode.INVOKE_VIRTUAL && code.get(n - 1).getOpcode() == Opcode.MOVE_RESULT
+                && code.get(n + 1).getOpcode() == Opcode.INVOKE_VIRTUAL, "unrecognized " + key + " write in " + featureSig(writer));
+        MethodReference getter = callee(code.get(n - 5)), unbox = callee(code.get(n - 2)), write = callee(code.get(n + 1));
+        int boxed = registerA(code.get(n - 4));
+        int[] args = invokeRegisters(code.get(n + 1));
+        requireFeature(getter.getDefiningClass().equals(info) && getter.getReturnType().equals("Ljava/lang/Integer;")
+                && getter.getParameterTypes().isEmpty() && featureDeclares(featureSaveInterface(classes, info), getter.getName(), getter.getReturnType())
+                && boxed == registerA(code.get(n - 3)) && Arrays.equals(invokeRegisters(code.get(n - 2)), new int[]{boxed})
+                && Set.of("Ljava/lang/Number;->intValue()I", "Ljava/lang/Integer;->intValue()I").contains(unbox.toString())
+                && featureParams(write).equals(List.of("Ljava/lang/String;", "I")) && write.getReturnType().equals("V")
+                && args.length == 3 && args[1] == registerA(code.get(n)) && args[2] == registerA(code.get(n - 1)),
+                key + " does not serialize a nullable Integer from " + info + " in " + featureSig(writer));
+        return getter.toString();
     }
 
     private static boolean featureIsString(Instruction i, String value) {
@@ -7918,9 +7965,13 @@ public class DexDiff {
         return patched.keySet().stream().filter(s -> s.startsWith(prefix)).sorted().toList();
     }
 
-    /** Every static method InstagramMedia has, each a bridge, whether written or still its stub. */
+    /** All the static stubs, excluding the Java readers that combine the underlying model reads. */
     private static List<String> featureSaveBridgeSigs(Map<String, List<Method>> patched) {
         return patched.entrySet().stream().filter(e -> e.getKey().startsWith(INSTAGRAM_MEDIA + "->")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->likeCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->forwardCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->repostCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->replyGifUrl(Ljava/lang/Object;)Ljava/lang/String;")
                 && e.getValue().stream().anyMatch(m -> AccessFlags.STATIC.isSet(m.getAccessFlags()) && !m.getName().startsWith("<")))
                 .map(Map.Entry::getKey).sorted().toList();
     }
@@ -8087,8 +8138,7 @@ public class DexDiff {
     /**
      * Left out, Save photos and videos makes no call to add, leaves the post menu lambdas that check
      * for Copy link as Threads wrote them, and leaves showRow, media, activity, dismiss and every
-     * static method on InstagramMedia, its bridges, when the extension has them, the empty stubs
-     * they ship as.
+     * InstagramMedia bridge, when the extension has them, the empty stubs they ship as.
      */
     private static void featureOmittedSaveMedia(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, ADD_SAVE_ROW, Map.of());
@@ -8176,7 +8226,8 @@ public class DexDiff {
      */
     private static void featureOmittedComments(Map<String, List<Method>> patched) {
         featureHostCalls(patched, COMMENTS + "filter(Ljava/util/List;)Ljava/util/List;", Map.of());
-        featureHostCalls(patched, COMMENTS + "captureResponse(Ljava/lang/Object;)V", Map.of());
+        featureHostCalls(patched, CAPTURE_REPLIES, Map.of());
+        featureHostCalls(patched, LEGACY_CAPTURE_REPLIES, Map.of());
     }
 
     /**
@@ -8212,43 +8263,42 @@ public class DexDiff {
             featureCaptionStub(patched);
             if (patched.containsKey(COMMENTS + "mediaLink(Ljava/lang/Object;)Ljava/lang/String;")) featureLinkStub(patched);
         }
-        if (patched.containsKey(COMMENTS + "captureResponse(Ljava/lang/Object;)V")) featureRepliesCapture(patched, parser);
+        if (patched.containsKey(CAPTURE_REPLIES)) {
+            featureRepliesCapture(patched, parser, CAPTURE_REPLIES);
+            featureHostCalls(patched, LEGACY_CAPTURE_REPLIES, Map.of());
+        } else if (patched.containsKey(LEGACY_CAPTURE_REPLIES)) {
+            featureRepliesCapture(patched, parser, LEGACY_CAPTURE_REPLIES);
+        }
     }
 
     /**
-     * The answer the replies are kept under, for a saved video's text file: handed to the extension
-     * at the parser's first instruction, from the parameter register the answer arrives in, and
-     * nowhere else. Nothing in the parser branches back to that instruction. The two reads written
-     * in answer a reply thread's kept getId(), and the answer's one thread getter then getId().
+     * The answer and owning screen arrive at parser entry; nothing branches back into their
+     * capture. The two reads return a thread's kept getId(), and the answer's thread then getId().
      */
-    private static void featureRepliesCapture(Map<String, List<Method>> patched, Method parser) {
-        String capture = COMMENTS + "captureResponse(Ljava/lang/Object;)V";
+    private static void featureRepliesCapture(Map<String, List<Method>> patched, Method parser, String capture) {
         featureHostCalls(patched, capture, Map.of(featureSig(parser), 1));
         Method hooked = featureMethod(patched, featureSig(parser));
-        List<Instruction> body = instructions(hooked);
-        List<String> types = hooked.getParameterTypes().stream().map(Object::toString).toList();
-        int self = AccessFlags.STATIC.isSet(hooked.getAccessFlags()) ? 0 : 1;
-        int words = self, before = self;
-        for (int n = 0; n < types.size(); n++) {
-            int width = types.get(n).equals("J") || types.get(n).equals("D") ? 2 : 1;
-            words += width;
-            if (n < types.indexOf(REPLIES_RESPONSE)) before += width;
+        FeatureFlow flow = new FeatureFlow(hooked);
+        List<Instruction> body = flow.layout.instructions;
+        List<String> types = featureParams(hooked);
+        int answer = featureParameterRegister(hooked, types.indexOf(REPLIES_RESPONSE));
+        int prefix;
+        if (capture.equals(CAPTURE_REPLIES)) {
+            requireFeature(hooked.getImplementation().getRegisterCount() == parser.getImplementation().getRegisterCount(),
+                    "the reply parser's register count changed");
+            int screen = featureParameterRegister(hooked, types.indexOf(PERMALINK_SCREEN));
+            prefix = featureObjectPair(capture, body, 0, answer, screen, new FeatureFlow(parser), 0);
+        } else {
+            requireFeature(!body.isEmpty() && body.get(0).getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(body.get(0)).equals(capture)
+                    && Arrays.equals(invokeRegisters(body.get(0)), new int[]{answer}),
+                    capture + " isn't the parser's first instruction on the answer's register v" + answer);
+            prefix = 1;
         }
-        int answer = hooked.getImplementation().getRegisterCount() - words + before;
-        requireFeature(!body.isEmpty() && body.get(0).getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(body.get(0)).equals(capture)
-                && Arrays.equals(invokeRegisters(body.get(0)), new int[]{answer}),
-                capture + " isn't the parser's first instruction on the answer's register v" + answer);
-        int address = 0;
-        for (Instruction i : body) {
-            if (i instanceof OffsetInstruction o && address + o.getCodeOffset() == 0) {
-                requireFeature(false, "a branch in " + featureSig(parser) + " lands on the answer's capture");
-            }
-            address += i.getCodeUnits();
-        }
-        for (TryBlock<? extends ExceptionHandler> block : hooked.getImplementation().getTryBlocks()) {
-            for (ExceptionHandler handler : block.getExceptionHandlers()) {
-                requireFeature(handler.getHandlerCodeAddress() != 0, "a handler in " + featureSig(parser) + " is the answer's capture");
-            }
+        for (int from = 0; from < body.size(); from++) {
+            for (int to : flow.normal.get(from)) requireFeature(to >= prefix || to == from + 1,
+                    "a branch in " + featureSig(parser) + " lands inside the reply capture");
+            for (int to : flow.guarded.get(from)) requireFeature(to >= prefix,
+                    "a handler in " + featureSig(parser) + " lands inside the reply capture");
         }
         String threadId = THREAD + "->getId()Ljava/lang/String;";
         boolean hasId = false;

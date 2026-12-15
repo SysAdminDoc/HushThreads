@@ -16,6 +16,7 @@ import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
+import android.preference.SwitchPreference;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -221,27 +222,49 @@ final class SaveSettingsRows {
         return what + " " + L10n.f("The text file goes to %1$s and takes the video's name.", L10n.isolate(folder));
     }
 
-    /**
-     * What the replies switch and its two rows say in a build without Filter comments, whose hook
-     * is what keeps the loaded replies. They stay greyed out there.
-     */
+    /** Why the replies switch is greyed out in a build without the hook that keeps loaded replies. */
     static String needsFilterComments() {
         return L10n.f("Needs %1$s, which isn't in this build. Patch again with it selected to save replies.",
                 L10n.isolate(FamilyNames.FILTER_COMMENTS));
     }
 
-    /** The replies a text file lists at most, from what Threads loaded. Greyed out unless [available]. */
-    static ReplyChoiceRow replyLimitRow(Context context, boolean available) {
-        ReplyChoiceRow row = new ReplyChoiceRow(context, false, available);
+    static void addRows(PreferenceCategory group, int order, Preference... rows) {
+        for (Preference row : rows) {
+            row.setOrder(order++);
+            group.addPreference(row);
+        }
+    }
+
+    /** Removed choices keep their stored values. Reopening them reads the latest, including imports. */
+    static void showReplyChoices(SwitchPreference toggle) {
+        PreferenceCategory group = (PreferenceCategory) toggle.getParent();
+        Preference limit = group.findPreference(SaveSettings.REPLY_LIMIT.key);
+        if (toggle.isChecked() == (limit != null)) return;
+        if (limit == null) {
+            Context context = group.getContext();
+            ReplyChoiceRow count = replyLimitRow(context);
+            ReplyChoiceRow depth = replyDepthRow(context);
+            addRows(group, toggle.getOrder() + 1, count, depth);
+            count.setDependency(toggle.getKey());
+            depth.setDependency(toggle.getKey());
+        } else {
+            group.removePreference(limit);
+            group.removePreference(group.findPreference(SaveSettings.REPLY_DEPTH.key));
+        }
+    }
+
+    /** The replies a text file lists at most, from what Threads loaded. */
+    static ReplyChoiceRow replyLimitRow(Context context) {
+        ReplyChoiceRow row = new ReplyChoiceRow(context, false);
         row.setKey(SaveSettings.REPLY_LIMIT.key);
         row.setTitle(L10n.t("Maximum replies"));
         CharSequence[] counts = { "25", "50", "100", "200", "500" };
         return row.choices(counts, counts, SaveSettings.REPLY_LIMIT.savedValue());
     }
 
-    /** How deep the text file's replies go below the post's own. Greyed out unless [available]. */
-    static ReplyChoiceRow replyDepthRow(Context context, boolean available) {
-        ReplyChoiceRow row = new ReplyChoiceRow(context, true, available);
+    /** How deep the text file's replies go below the post's own. */
+    static ReplyChoiceRow replyDepthRow(Context context) {
+        ReplyChoiceRow row = new ReplyChoiceRow(context, true);
         row.setKey(SaveSettings.REPLY_DEPTH.key);
         row.setTitle(L10n.t("Reply depth"));
         CharSequence[] labels = new CharSequence[LoadedReplies.MAX_LEVELS + 1];
@@ -284,18 +307,8 @@ final class SaveSettingsRows {
 
         Saves(PreferenceCategory group) {
             this.group = group;
-            savesHeading = new Preference(group.getContext()) {
-                @Override protected void onBindView(View row) {
-                    super.onBindView(row);
-                    row.setAccessibilityHeading(true);
-                    HushThreadsPreferenceFragment.showAllText(row);
-                    ScreenColors.heading(row);
-                }
-            };
-            savesHeading.setTitle(L10n.t("Saves"));
+            savesHeading = new HushThreadsPreferenceFragment.Subheading(group.getContext(), L10n.t("Saves"));
             savesHeading.setKey("hushthreads_saves_heading");
-            savesHeading.setSelectable(false);
-            savesHeading.setPersistent(false);
             savesHeading.setOrder(Integer.MAX_VALUE - 2);
             empty = new EmptyRow(group.getContext());
             empty.setKey("hushthreads_no_saves");
@@ -676,17 +689,14 @@ final class SaveSettingsRows {
 
     /**
      * The reply count's row, or with [depth] the reply depth's. Its summary follows its value,
-     * whoever sets it, the way the quality row's does. In a build without Filter comments it stays
-     * greyed out, whatever the page syncs, and says what it needs.
+     * whoever sets it, the way the quality row's does.
      */
     static final class ReplyChoiceRow extends ListPreference {
         private final boolean depth;
-        private final boolean available;
 
-        ReplyChoiceRow(Context context, boolean depth, boolean available) {
+        ReplyChoiceRow(Context context, boolean depth) {
             super(context);
             this.depth = depth;
-            this.available = available;
             setIcon(SettingsIcons.icon(context, depth ? SettingsIcons.CHAT : SettingsIcons.SETTINGS,
                     ScreenColors.DEFAULT.heading));
         }
@@ -702,21 +712,12 @@ final class SaveSettingsRows {
         }
 
         @Override
-        public boolean isEnabled() {
-            return available && super.isEnabled();
-        }
-
-        @Override
         public void setValue(String value) {
             super.setValue(value);
             showSummary();
         }
 
         void showSummary() {
-            if (!available) {
-                setSummary(needsFilterComments());
-                return;
-            }
             int value;
             try {
                 value = Integer.parseInt(getValue());
