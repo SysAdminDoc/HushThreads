@@ -4,6 +4,8 @@ Changes in the source build, then released versions.
 
 ## Unreleased
 
+* `Save replies with a video` now includes replies loaded as you scroll past the first page of a post. The text file still respects Maximum replies and Reply depth.
+
 * **Tooling:** The device scripts no longer wait for a quiet phone before they tap, install or start Threads. A live call, a ringing phone or an audio mode other than normal used to hold every input on a leased phone and then stop the run, so a phone with a work line got in the way. A tap, swipe or key still needs Threads in front.
 * **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (6,350 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.

@@ -145,9 +145,9 @@ threads-feature holdToRepost
 with hideNotificationPrompts once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->activity(I)Z in instance (*)V holding android.permission.POST_NOTIFICATIONS footer
 with hideNotificationPrompts once-call Lapp/morphe/extension/hushthreads/notifications/NotificationPrompts;->promotion(I)Z in instance (*)Z holding ThreadsReachabilityGlobalPacingFilter
 threads-feature hideNotificationPrompts
-# Filter comments hands the opened post's replies answer to the extension first thing in the
+# Filter comments hands the opened post's replies answer and coordinator to the extension first thing in the
 # replies parser, for a saved video's text file, and the reply list the parser reads to its own
 # filter, once. The parser is the one static method taking the answer that logs as
 # BarcelonaRepliesParser. The feature's own check holds the rest of Threads to no other call.
-with filterComments start-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->captureResponse(Ljava/lang/Object;)V in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
+with filterComments start-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
 with filterComments once-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->filter(Ljava/util/List;)Ljava/util/List; in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
