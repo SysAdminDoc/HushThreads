@@ -156,6 +156,46 @@ class SaveMediaFixtureTest {
                 .filter { it.name in BRIDGES && it.body().first().opcode != Opcode.CHECK_CAST }.map { it.name }
             assertEquals("$where: every bridge is written", emptyList<String>(), unwritten)
 
+            // The host reads these from LiveTreeJNI as optional values. In particular A5t on
+            // 512814883 is like_count, not the separate fb_like_count or a UI's fallback zero.
+            val models = TreeModelFixtures.of(build)
+            for ((stub, key, descriptor) in listOf(
+                Triple("storedLikeCount", "like_count", "Ljava/lang/Integer;"),
+                Triple("likeCountsDisabled", "like_and_view_counts_disabled", "Ljava/lang/Boolean;"),
+                Triple("shareCountDisabled", "share_count_disabled", "Ljava/lang/Boolean;"),
+            )) {
+                val field = models.field(fixture.post, key)
+                val bridge = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == stub }
+                assertEquals("$where: $key remains nullable", descriptor, bridge.returnType)
+                assertEquals("$where: $key type", descriptor, field.type)
+                assertEquals("$where: $key is read from the post's own data",
+                    listOf(models.data(fixture.post), field.toString()), bridge.body().mapNotNull { it.getReference<FieldReference>()?.toString() })
+                if ("512814883" in build.name) {
+                    val stock = when (key) {
+                        "like_count" -> "A5t"
+                        "share_count_disabled" -> "A56"
+                        else -> "A4x"
+                    }
+                    assertEquals("$where: stock $key", "LX/008L;->$stock:$descriptor", field.toString())
+                }
+            }
+
+            // 458's GifUrlImpl factory follows these getters for its two animation URLs. The same
+            // rendition also exposes an MP4; neither URL bridge should pick that String instead.
+            if ("512814883" in build.name) {
+                val gif = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.associateBy { it.name }
+                assertEquals("$where: GIPHY info comes from the reply itself",
+                    listOf("LX/007H;->A09:LX/008L;", "LX/008L;->A0b:$GIPHY_INFO"),
+                    gif.getValue("giphyInfo").body().mapNotNull { it.getReference<FieldReference>()?.toString() })
+                for ((stub, target) in mapOf(
+                    "giphyImages" to "$GIPHY_INFO->BfD()$GIPHY_IMAGES",
+                    "proxiedGiphyImages" to "$GIPHY_INFO->BQr()$GIPHY_IMAGES",
+                    "giphyFixedHeight" to "$GIPHY_IMAGES->BR9()$GIPHY_RENDITION",
+                    "giphyUrl" to "$GIPHY_RENDITION->getUrl()$STRING",
+                    "giphyWebp" to "$GIPHY_RENDITION->D4l()$STRING",
+                )) assertEquals("$where: $stub", target, gif.getValue(stub).body().mapNotNull { it.method() }.single().signature())
+            }
+
             // 457 dropped the post's getId(), so the id's bridge makes the two reads its hashCode() makes.
             val id = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == "mediaId" }.body().take(4)
             assertEquals("$where: the id's reads", listOf(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT),
@@ -197,6 +237,21 @@ class SaveMediaFixtureTest {
             assertEquals("$where: then off what that holds", infoReads[0].type, infoReads[1].definingClass)
             val info = infoReads[1].type
             val linked = call("linkedInlineMedia")
+            val forward = call("storedForwardCount")
+            val repost = call("storedRepostCount")
+            val quote = call("storedQuoteCount")
+            val counts = listOf(forward, repost, quote)
+            assertEquals("$where: three distinct count getters", 3, counts.map { it.name }.toSet().size)
+            for (count in counts) {
+                assertEquals("$where: $count comes from the Threads post info", info, count.definingClass)
+                assertEquals("$where: $count preserves null", "Ljava/lang/Integer;", count.returnType)
+            }
+            if ("512814883" in build.name) {
+                // The stock mapper sums COZ and CJt for reposts, but passes CPi alone to feed_post_ufi_share_button.
+                assertEquals("$where: stock paper plane", "LX/007Z;->CPi()Ljava/lang/Integer;", forward.signature())
+                assertEquals("$where: stock reposts", "LX/007Z;->COZ()Ljava/lang/Integer;", repost.signature())
+                assertEquals("$where: stock quotes", "LX/007Z;->CJt()Ljava/lang/Integer;", quote.signature())
+            }
             val share = call("shareInfo")
             assertEquals("$where: the linked post comes from the post's info", info, linked.definingClass)
             assertEquals("$where: the share info comes from the post's info", info, share.definingClass)
@@ -496,14 +551,19 @@ class SaveMediaFixtureTest {
         val fixtures = PerBuild<Fixture>()
 
         /** The kept classes the bridges read; the post's and user's models come from [TreeModelFixtures]. */
-        val MODEL = setOf(VIDEO_VERSION, PANDO_VIDEO_VERSION, IMAGE_INFO, PANDO_IMAGE_INFO, IMAGE_URL)
+        val MODEL = setOf(
+            VIDEO_VERSION, PANDO_VIDEO_VERSION, IMAGE_INFO, PANDO_IMAGE_INFO, IMAGE_URL,
+            GIPHY_INFO, PANDO_GIPHY_INFO, GIPHY_IMAGES, PANDO_GIPHY_IMAGES, GIPHY_RENDITION, PANDO_GIPHY_RENDITION,
+        )
 
         val BRIDGES = setOf(
             "videoVersions", "dashManifest", "mediaId", "owner", "takenAt", "carouselMedia", "username",
             "versionUrl", "versionWidth", "versionHeight",
             "imageVersions", "imageCandidates", "candidateUrl", "candidateWidth", "candidateHeight",
             "textPostInfo", "linkedInlineMedia", "shareInfo", "quotedAttachmentPost", "repostedPost", "quotedPost",
-            "postText", "textBody", "postCaption", "captionText",
+            "postText", "textBody", "postCaption", "captionText", "storedLikeCount", "likeCountsDisabled",
+            "storedForwardCount", "storedRepostCount", "storedQuoteCount", "shareCountDisabled",
+            "giphyInfo", "giphyImages", "proxiedGiphyImages", "giphyFixedHeight", "giphyUrl", "giphyWebp",
         )
 
         const val STRING = "Ljava/lang/String;"

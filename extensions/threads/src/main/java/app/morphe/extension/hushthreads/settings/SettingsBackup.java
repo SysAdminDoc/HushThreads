@@ -115,7 +115,11 @@ public final class SettingsBackup {
             Settings.DOWNLOAD_COMPATIBLE,
             Settings.SAVE_POST_AUTHOR,
             Settings.SAVE_POST_TEXT,
+            Settings.SAVE_POST_LIKES,
             Settings.SAVE_POST_REPLIES,
+            Settings.SAVED_PROFILE_PHOTOS,
+            Settings.SAVED_KEEP_AVATARS,
+            Settings.SAVED_AUTO_GIFS,
             Settings.COPY_TEXT));
 
     /**

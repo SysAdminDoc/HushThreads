@@ -133,6 +133,12 @@ The switches in the Appearance section and the post button switches under Posts 
 
 ## Settings
 
+**Downloads > Saved posts** shows thumbnails of videos you saved. Tap a video to play it and read its conversation offline. Tap a comment to open just that thread, or use the branch controls to fold and unfold its replies. Back returns to where you were. A dated comment shows its age next to the username. Open the comment to see the posting date and time below its text, or hold the age in the list. Tap a picture, initial, or @username to view that author’s public Threads profile online. Back takes you to the same saved comment. Under **Downloads → When viewing a saved post**, enable **Look up current profile pictures** to look up visible usernames, including in older saves. Enable **Keep profile pictures offline** as well to keep the pictures you see on this device. You can then disable online lookups and still see those pictures after restarting offline. Both switches are off by default; a missing picture shows initials. Turning off offline storage stops using the saved copies without deleting them.
+
+**Automatically load GIFs** is on by default. When a saved comment is visible, its GIF loads from the image host. Turn this off to show the saved link without contacting the host. With automatic loading on, the link appears only if loading fails. GIFs are not saved offline.
+
+Under **When saving a video**, choose whether to keep the author, description, loaded replies, and counts. Turn on **Save replies with a video** to choose the reply limit and depth. The heart shows saved likes, the repost arrows show repost activity, and the paper plane shows forwards. Missing counts stay blank, and older saves are not backfilled. Keep both the video and its text file on your phone.
+
 In Threads, open your profile, tap the settings button at the top and tap HushThreads, just above More settings. You can also long-press the Threads icon on your home screen and tap HushThreads, or open Threads' App info page and tap Additional settings in the app (Samsung phones call it Configure in Threads). A long press on the Threads logo at the top of your feed opens it too, even while HushThreads is paused. The logo ignores taps and holds while the feed is loading or refreshing, so wait for it to settle. With TalkBack on, the logo reads as "Threads".
 
 Don't want all of those? Under Pause, backup and diagnostics, `Settings shortcut on the app icon`, `Settings row in Threads' settings` and `Open settings from the logo` each take one away. The last one that's on can't be turned off, so you always have a way back in, and App info works whichever ones you keep.
@@ -167,9 +173,10 @@ Meta's terms ask for its permission before anyone modifies its apps. I haven't h
 
 ## Privacy
 
-HushThreads doesn't collect anything and has no server. The patched app goes online on HushThreads' behalf for two things only.
+HushThreads has no server. These features contact other services:
 
 - **A save you ask for.** Tap Save in a post's menu and HushThreads fetches that post's photos or videos over HTTPS from Meta's media servers (`cdninstagram.com`, `fbcdn.net` and `fbsbx.com`), where Threads loads them from too. Any other address is refused. The request carries no cookie or password, even through a proxy, and any cookie the server sends back is dropped.
+- **The saved-post viewer.** If you enable profile pictures, the viewer requests the public profile for each visible username from `www.threads.com` and its picture from Meta’s image servers (`cdninstagram.com` or `fbcdn.net`). Meta sees the requested username and your IP address. The lookup sends no account credentials. Optional offline pictures are stored in the app’s private storage, not exported alongside the video or included in system backups. Tapping a username opens its public profile online. Visible GIF previews contact their supported image hosts.
 - **The release check**, which is off until you turn it on. Then it asks `api.github.com` for the latest release at most once a day when Threads starts, and again when you tap Check now. The request sends `HushThreads/<version>` as its User-Agent and carries no cookies and nothing about you or your phone. GitHub sees your IP address, as any site you visit does.
 
 The About section and the Licenses window link to `github.com`, `gitlab.com` and `www.gnu.org`. Support HushThreads at the bottom of the settings home page links to `ko-fi.com`, and the help page under If your account gets suspended is on `help.instagram.com`. Those open in your browser, and only when you tap one.

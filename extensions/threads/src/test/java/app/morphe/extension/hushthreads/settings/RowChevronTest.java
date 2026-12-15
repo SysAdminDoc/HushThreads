@@ -68,7 +68,7 @@ public class RowChevronTest {
 
     /** Every row on the screen whose tap opens a dialog, a file picker, the browser, Android's settings or another page. */
     private static final Set<String> OPENS_SOMETHING = new LinkedHashSet<>(Arrays.asList(
-            "Jump to a section", "SIM region", "Blocked words and domains", "Download quality", "Save folder", "Video file name", "Maximum replies", "Reply depth", "Font file", "Supported links",
+            "Jump to a section", "SIM region", "Blocked words and domains", "Saved posts", "Download quality", "Save folder", "Video file name", "Maximum replies", "Reply depth", "Font file", "Supported links",
             "Export settings", "Import settings", "Export diagnostic report", "Source code and issues", "Licenses"));
 
     /** Built by the first show(), after a test has set the text size it wants. */
@@ -77,12 +77,14 @@ public class RowChevronTest {
     @Before
     public void everyPatchIn() {
         PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Settings.SAVE_POST_REPLIES.save(true);
     }
 
     @After
     public void restore() {
         if (controller != null) controller.close();
         PatchFamily.inBuildForTests = null;
+        Settings.SAVE_POST_REPLIES.resetToDefault();
         PauseForTests.resume();
         RuntimeEnvironment.setFontScale(1f);
     }

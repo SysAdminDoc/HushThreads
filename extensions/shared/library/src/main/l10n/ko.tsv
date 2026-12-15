@@ -1,4 +1,41 @@
 # Korean for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	저장한 게시물
+Look up current profile pictures	현재 프로필 사진 찾기
+Look up pictures for visible usernames on Threads.	화면에 보이는 사용자 이름으로 Threads에서 사진을 찾습니다.
+Open saved videos and their comments.	저장한 동영상과 댓글을 엽니다.
+When saving a video	동영상을 저장할 때
+When viewing a saved post	저장한 게시물을 볼 때
+Keep profile pictures offline	프로필 사진을 오프라인용으로 보관
+Keep seen pictures on this device. Turn off to stop using saved pictures.	본 사진을 이 기기에 보관합니다. 끄면 저장된 사진을 사용하지 않습니다.
+Automatically load GIFs	GIF 자동 불러오기
+Load GIFs when comments are visible. Turn off to show the links instead.	댓글이 보이면 GIF를 불러옵니다. 끄면 대신 링크를 표시합니다.
+Couldn't read saved videos.	저장한 동영상을 읽을 수 없습니다.
+No saved videos yet. Use Save video on a post to add one here.	아직 저장한 동영상이 없습니다. 게시물 메뉴에서 동영상 저장을 선택하면 여기에 추가됩니다.
+Saved post	저장한 게시물
+Unknown author	알 수 없는 작성자
+No post text was saved.	저장된 게시물 본문이 없습니다.
+No comments were saved.	저장된 댓글이 없습니다.
+Saved text is unavailable.	저장된 텍스트를 불러올 수 없습니다.
+Video unavailable	동영상을 재생할 수 없습니다
+Play	재생
+Video position	동영상 재생 위치
+Save likes, reposts and forwards with a video	동영상과 함께 좋아요, 리포스트 및 공유 횟수 저장
+Saved reposts: %1$d	저장된 리포스트 수: %1$d
+Couldn't load this public profile.	이 공개 프로필을 불러올 수 없습니다.
+Save the available counts for the post and its replies. Counts do not update offline.	게시물과 답글에서 확인할 수 있는 수치를 저장합니다. 오프라인에서는 갱신되지 않습니다.
+Saved forwards: %1$d	저장된 공유 횟수: %1$d
+Saved comment	저장된 댓글
+Loading GIF…	GIF 불러오는 중…
+GIF couldn’t load. Retry	GIF를 불러올 수 없습니다. 다시 시도
+Animated GIF	움직이는 GIF
+No replies were saved.	저장된 답글이 없습니다.
+Open saved comment	저장된 댓글 열기
+Saved likes: %1$d	저장된 좋아요 수: %1$d
+Collapse replies to %1$s	%1$s님의 답글 접기
+Expand replies to %1$s	%1$s님의 답글 펼치기
+Open Threads profile for %1$s	%1$s님의 Threads 프로필 열기
+View %1$d reply	답글 %1$d개 보기
+View %1$d replies	답글 %1$d개 보기
 # Rows shared with https://github.com/SysAdminDoc/HushGram are taken from its Korean table.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	빌드 %1$s

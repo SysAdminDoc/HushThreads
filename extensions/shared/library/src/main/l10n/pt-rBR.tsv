@@ -1,4 +1,41 @@
 # Brazilian Portuguese for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Publicações salvas
+Look up current profile pictures	Buscar fotos de perfil atuais
+Look up pictures for visible usernames on Threads.	Busca no Threads as fotos dos usuários visíveis.
+Open saved videos and their comments.	Abra os vídeos salvos e seus comentários.
+When saving a video	Ao salvar um vídeo
+When viewing a saved post	Ao ver uma publicação salva
+Keep profile pictures offline	Manter fotos de perfil offline
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Guarda neste dispositivo as fotos já vistas. Desative para deixar de usar as fotos salvas.
+Automatically load GIFs	Carregar GIFs automaticamente
+Load GIFs when comments are visible. Turn off to show the links instead.	Carrega os GIFs quando os comentários estão visíveis. Desative para mostrar os links no lugar deles.
+Couldn't read saved videos.	Não foi possível ler os vídeos salvos.
+No saved videos yet. Use Save video on a post to add one here.	Nenhum vídeo salvo ainda. Use Salvar vídeo em uma publicação para adicioná-lo aqui.
+Saved post	Publicação salva
+Unknown author	Autor desconhecido
+No post text was saved.	O texto da publicação não foi salvo.
+No comments were saved.	Nenhum comentário foi salvo.
+Saved text is unavailable.	O texto salvo não está disponível.
+Video unavailable	Vídeo indisponível
+Play	Reproduzir
+Video position	Posição do vídeo
+Save likes, reposts and forwards with a video	Salvar curtidas, republicações e encaminhamentos com o vídeo
+Saved reposts: %1$d	Republicações salvas: %1$d
+Couldn't load this public profile.	Não foi possível carregar este perfil público.
+Save the available counts for the post and its replies. Counts do not update offline.	Salva as contagens disponíveis da publicação e das respostas. Elas não são atualizadas sem conexão.
+Saved forwards: %1$d	Encaminhamentos salvos: %1$d
+Saved comment	Comentário salvo
+Loading GIF…	Carregando GIF…
+GIF couldn’t load. Retry	Não foi possível carregar o GIF. Tentar novamente
+Animated GIF	GIF animado
+No replies were saved.	Nenhuma resposta foi salva.
+Open saved comment	Abrir comentário salvo
+Saved likes: %1$d	Curtidas salvas: %1$d
+Collapse replies to %1$s	Recolher respostas a %1$s
+Expand replies to %1$s	Expandir respostas a %1$s
+Open Threads profile for %1$s	Abrir o perfil de %1$s no Threads
+View %1$d reply	Ver %1$d resposta
+View %1$d replies	Ver %1$d respostas
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Compilação %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d item desse arquivo não é uma configuração conhecida por esta versão do HushThreads e será ignorado.

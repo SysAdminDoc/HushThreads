@@ -270,6 +270,19 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SAVE_POST_TEXT =
             new BooleanSetting("hushthreads_save_post_text", FALSE);
 
+    /** Contact Threads for current public profile photos when viewing a saved conversation. */
+    public static final BooleanSetting SAVED_PROFILE_PHOTOS =
+            new BooleanSetting("hushthreads_saved_profile_photos", FALSE);
+
+    public static final BooleanSetting SAVED_KEEP_AVATARS =
+            new BooleanSetting("hushthreads_saved_keep_avatars", FALSE);
+    public static final BooleanSetting SAVED_AUTO_GIFS =
+            new BooleanSetting("hushthreads_saved_auto_gifs", TRUE);
+
+    /** Archive the available like counts, without refreshing them or changing the live post. */
+    public static final BooleanSetting SAVE_POST_LIKES =
+            new BooleanSetting("hushthreads_save_post_likes", FALSE);
+
     /**
      * The same text file lists the replies Threads already loaded for the post, kept by Filter
      * comments' hook ({@link app.morphe.extension.hushthreads.comments.LoadedReplies}) only while

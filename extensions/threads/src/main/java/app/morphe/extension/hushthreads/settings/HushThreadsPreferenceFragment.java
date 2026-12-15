@@ -173,6 +173,9 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
     @Nullable
     SaveSettingsRows.Saves saves;
 
+    /** Only a build with the loaded-replies hook can show the count and depth controls. */
+    @Nullable private SwitchPreference saveReplies;
+
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
@@ -285,6 +288,19 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
     /** Shows what the switches are saved as, after an import wrote them. */
     void refreshSwitches() {
         updateUIToSettingValues();
+    }
+
+    @Override
+    protected void updateUIToSettingValues() {
+        super.updateUIToSettingValues();
+        if (saveReplies != null) SaveSettingsRows.showReplyChoices(saveReplies);
+    }
+
+    @Override
+    protected void updateUIAvailability() {
+        super.updateUIAvailability();
+        // Change the hierarchy after the shared fragment finishes walking it.
+        if (saveReplies != null) SaveSettingsRows.showReplyChoices(saveReplies);
     }
 
     /** The shared fragment enables each row it syncs, and the last way in stays greyed out. */
@@ -457,8 +473,19 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         }
 
         saves = null;
+        saveReplies = null;
         if (build.contains(PatchFamily.SAVE_MEDIA)) {
             PreferenceCategory downloads = category(screen, L10n.t("Downloads"));
+            Row gallery = new Row(context);
+            gallery.setKey("hushthreads_saved_posts");
+            gallery.setTitle(L10n.t("Saved posts"));
+            gallery.setSummary(L10n.t("Open saved videos and their comments."));
+            gallery.setPersistent(false);
+            gallery.setOnPreferenceClickListener(p -> {
+                SavedPostsGallery.show(context, this);
+                return true;
+            });
+            downloads.addPreference(mark(gallery, SettingsIcons.DOWNLOADS));
             downloads.addPreference(toggle(context, Settings.SAVE_MEDIA, L10n.t("Save photos and videos"),
                     L10n.t("Adds Save to a post's menu. A post with several photos or videos saves them all. Off or "
                         + "paused, you get Threads' normal menu.")));
@@ -469,6 +496,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             downloads.addPreference(SaveSettingsRows.qualityRow(context));
             downloads.addPreference(SaveSettingsRows.folderRow(context));
             downloads.addPreference(SaveSettingsRows.fileNameRow(context));
+            downloads.addPreference(new Subheading(context, L10n.t("When saving a video")));
             // A saved video's text file, named like the video. The folder row keeps the summaries
             // naming its folder under Documents.
             String leaf = SaveFolder.leaf();
@@ -476,20 +504,25 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_AUTHOR.key, leaf)));
             downloads.addPreference(toggle(context, Settings.SAVE_POST_TEXT, L10n.t("Save the post's text with a video"),
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_TEXT.key, leaf)));
-            // The replies are the ones Filter comments' hook kept, so without it the switch and
-            // its two rows stay greyed out and say why.
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_LIKES, L10n.t("Save likes, reposts and forwards with a video"),
+                    L10n.t("Save the available counts for the post and its replies. Counts do not update offline.")));
+            // Without the hook, the switch explains why replies can't be saved.
             boolean replies = build.contains(PatchFamily.FILTER_COMMENTS);
             Toggle repliesRow = (Toggle) toggle(context, Settings.SAVE_POST_REPLIES, L10n.t("Save replies with a video"),
                     replies ? SaveSettingsRows.textFileSummary(Settings.SAVE_POST_REPLIES.key, leaf)
                             : SaveSettingsRows.needsFilterComments());
             repliesRow.unavailable = !replies;
             downloads.addPreference(repliesRow);
-            ListPreference limit = SaveSettingsRows.replyLimitRow(context, replies);
-            downloads.addPreference(limit);
-            limit.setDependency(Settings.SAVE_POST_REPLIES.key);
-            ListPreference depth = SaveSettingsRows.replyDepthRow(context, replies);
-            downloads.addPreference(depth);
-            depth.setDependency(Settings.SAVE_POST_REPLIES.key);
+            if (replies) saveReplies = repliesRow;
+            // Leave two places under the replies switch for its choices when it is on.
+            SaveSettingsRows.addRows(downloads, repliesRow.getOrder() + 3,
+                    new Subheading(context, L10n.t("When viewing a saved post")),
+                    toggle(context, Settings.SAVED_PROFILE_PHOTOS, L10n.t("Look up current profile pictures"),
+                            L10n.t("Look up pictures for visible usernames on Threads.")),
+                    toggle(context, Settings.SAVED_KEEP_AVATARS, L10n.t("Keep profile pictures offline"),
+                            L10n.t("Keep seen pictures on this device. Turn off to stop using saved pictures.")),
+                    toggle(context, Settings.SAVED_AUTO_GIFS, L10n.t("Automatically load GIFs"),
+                            L10n.t("Load GIFs when comments are visible. Turn off to show the links instead.")));
             saves = new SaveSettingsRows.Saves(downloads);
         }
 
@@ -883,8 +916,15 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
     /** A manually created dialog must leave with the view that owns it. */
     private void trackDialog(Dialog dialog) {
+        trackDialog(dialog, null);
+    }
+
+    void trackDialog(Dialog dialog, @Nullable Runnable cleanup) {
         shownDialogs.add(dialog);
-        dialog.setOnDismissListener(shownDialogs::remove);
+        dialog.setOnDismissListener(closed -> {
+            shownDialogs.remove(closed);
+            if (cleanup != null) cleanup.run();
+        });
     }
 
     /** Android 9 saves reports in the app's own folder rather than the shared Downloads folder. */
@@ -1258,7 +1298,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DISABLE_VIDEO_LOOPING
-                || setting == Settings.DOWNLOAD_COMPATIBLE) icon = SettingsIcons.PLAY;
+                || setting == Settings.DOWNLOAD_COMPATIBLE || setting == Settings.SAVED_AUTO_GIFS) icon = SettingsIcons.PLAY;
         else if (setting == Settings.MAX_IMAGE_QUALITY) icon = SettingsIcons.PHOTO;
         else if (setting == Settings.DISABLE_SWIPE_TO_SEARCH) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.SANITIZE_SHARING_LINKS) icon = SettingsIcons.LINKS;
@@ -1269,8 +1309,10 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.SPOOF_SIM_REGION) icon = SettingsIcons.SIM_CARD;
         else if (setting == Settings.DONT_SAVE_RECENT_SEARCHES) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
-        else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
+        else if (setting == Settings.SAVE_POST_AUTHOR || setting == Settings.SAVED_PROFILE_PHOTOS
+                || setting == Settings.SAVED_KEEP_AVATARS) icon = SettingsIcons.PERSON;
         else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.SAVE_POST_LIKES) icon = SettingsIcons.HEART;
         else if (setting == Settings.SAVE_POST_REPLIES) icon = SettingsIcons.CHAT;
         else if (setting == Settings.PURE_BLACK) icon = SettingsIcons.MOON;
         else if (setting == Settings.HEADER_LOGO) icon = SettingsIcons.APPEARANCE;
@@ -1346,8 +1388,9 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
      * no category of its own, so the rows under it stay in their section's card.
      */
     static final class Subheading extends Preference {
-        Subheading(Context context) {
+        Subheading(Context context, String title) {
             super(context);
+            setTitle(title);
             setSelectable(false);
             setPersistent(false);
         }

@@ -1,4 +1,41 @@
 # Turkish for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Kaydedilen gönderiler
+Look up current profile pictures	Güncel profil fotoğraflarını ara
+Look up pictures for visible usernames on Threads.	Ekrandaki kullanıcı adlarının fotoğraflarını Threads’te ara.
+Open saved videos and their comments.	Kaydedilen videoları ve yorumlarını aç.
+When saving a video	Video kaydederken
+When viewing a saved post	Kaydedilen bir gönderiyi görüntülerken
+Keep profile pictures offline	Profil fotoğraflarını çevrimdışı sakla
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Görüntülenen fotoğrafları bu cihazda saklar. Kapatırsanız kaydedilmiş fotoğraflar kullanılmaz.
+Automatically load GIFs	GIF’leri otomatik yükle
+Load GIFs when comments are visible. Turn off to show the links instead.	Yorumlar görünür olduğunda GIF’leri yükler. Bunun yerine bağlantıları görmek için kapatın.
+Couldn't read saved videos.	Kaydedilen videolar okunamadı.
+No saved videos yet. Use Save video on a post to add one here.	Henüz kaydedilmiş video yok. Buraya eklemek için gönderi menüsünde Videoyu kaydet seçeneğini kullanın.
+Saved post	Kaydedilen gönderi
+Unknown author	Yazar bilinmiyor
+No post text was saved.	Gönderi metni kaydedilmedi.
+No comments were saved.	Hiçbir yorum kaydedilmedi.
+Saved text is unavailable.	Kaydedilen metin kullanılamıyor.
+Video unavailable	Video kullanılamıyor
+Play	Oynat
+Video position	Video konumu
+Save likes, reposts and forwards with a video	Beğeni, yeniden paylaşım ve iletme sayılarını videoyla birlikte kaydet
+Saved reposts: %1$d	Kaydedilen yeniden paylaşım sayısı: %1$d
+Couldn't load this public profile.	Bu herkese açık profil yüklenemedi.
+Save the available counts for the post and its replies. Counts do not update offline.	Gönderi ve yanıtlarında görülebilen sayıları kaydeder. Sayılar çevrimdışıyken güncellenmez.
+Saved forwards: %1$d	Kaydedilen iletme sayısı: %1$d
+Saved comment	Kaydedilen yorum
+Loading GIF…	GIF yükleniyor…
+GIF couldn’t load. Retry	GIF yüklenemedi. Yeniden dene
+Animated GIF	Animasyonlu GIF
+No replies were saved.	Kaydedilmiş yanıt yok.
+Open saved comment	Kaydedilen yorumu aç
+Saved likes: %1$d	Kaydedilen beğeni sayısı: %1$d
+Collapse replies to %1$s	%1$s için yanıtları daralt
+Expand replies to %1$s	%1$s için yanıtları genişlet
+Open Threads profile for %1$s	%1$s adlı kişinin Threads profilini aç
+View %1$d reply	%1$d yanıtı göster
+View %1$d replies	%1$d yanıtı göster
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Derleme %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	O dosyadaki %1$d öğe, HushThreads'un bu sürümünün tanıdığı ayarlardan değil, bu yüzden atlanacak.

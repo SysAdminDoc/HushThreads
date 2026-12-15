@@ -752,10 +752,14 @@ final class SettingsNavigation extends BaseAdapter {
         if (!terms.isEmpty()) {
             for (Section section : sections) {
                 boolean headingAdded = false;
+                CharSequence subheading = null;
                 for (int i = 0; i < section.category.getPreferenceCount(); i++) {
                     Preference row = section.category.getPreference(i);
-                    if ("hushthreads_saves_heading".equals(row.getKey())) continue;
-                    if (!matches(terms, section.category.getTitle(), row.getTitle(), row.getSummary(), patchName(row))) continue;
+                    if (row instanceof HushThreadsPreferenceFragment.Subheading) {
+                        subheading = row.getTitle();
+                        continue;
+                    }
+                    if (!matches(terms, section.category.getTitle(), subheading, row.getTitle(), row.getSummary(), patchName(row))) continue;
                     if (!headingAdded) visible.add(section.category);
                     headingAdded = true;
                     visible.add(row);

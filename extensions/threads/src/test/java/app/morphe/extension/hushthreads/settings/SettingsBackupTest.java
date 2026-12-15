@@ -199,8 +199,8 @@ public class SettingsBackupTest {
                 Settings.HIDE_LIKE_BUTTON, Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON,
                 Settings.HIDE_SHARE_BUTTON, Settings.HIDE_SAVE_BUTTON, Settings.HOLD_TO_REPOST,
                 Settings.FILTER_COMMENTS, Settings.HIDE_COMMENT_LINKS, Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE,
-                Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT, Settings.SAVE_POST_REPLIES,
-                Settings.COPY_TEXT),
+                Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT, Settings.SAVE_POST_LIKES, Settings.SAVE_POST_REPLIES,
+                Settings.SAVED_PROFILE_PHOTOS, Settings.SAVED_KEEP_AVATARS, Settings.SAVED_AUTO_GIFS, Settings.COPY_TEXT),
                 SettingsBackup.ALLOWLIST);
     }
 

@@ -1,4 +1,43 @@
 # Russian for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Сохранённые публикации
+Look up current profile pictures	Загружать текущие фото профилей
+Look up pictures for visible usernames on Threads.	Искать в Threads фото профилей по именам пользователей на экране.
+Open saved videos and their comments.	Открыть сохранённые видео и комментарии к ним.
+When saving a video	При сохранении видео
+When viewing a saved post	При просмотре сохранённой публикации
+Keep profile pictures offline	Хранить фото профилей для просмотра без сети
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Сохранять просмотренные фото на этом устройстве. Отключите, чтобы не использовать сохранённые фото.
+Automatically load GIFs	Автоматически загружать GIF
+Load GIFs when comments are visible. Turn off to show the links instead.	Загружать GIF при просмотре комментариев. Отключите, чтобы вместо них показывались ссылки.
+Couldn't read saved videos.	Не удалось прочитать сохранённые видео.
+No saved videos yet. Use Save video on a post to add one here.	Сохранённых видео пока нет. Выберите «Сохранить видео» в меню публикации, чтобы добавить его сюда.
+Saved post	Сохранённая публикация
+Unknown author	Автор неизвестен
+No post text was saved.	Текст публикации не был сохранён.
+No comments were saved.	Комментарии не были сохранены.
+Saved text is unavailable.	Сохранённый текст недоступен.
+Video unavailable	Видео недоступно
+Play	Воспроизвести
+Video position	Позиция воспроизведения
+Save likes, reposts and forwards with a video	Сохранять число лайков, репостов и пересылок вместе с видео
+Saved reposts: %1$d	Сохранённое число репостов: %1$d
+Couldn't load this public profile.	Не удалось загрузить этот общедоступный профиль.
+Save the available counts for the post and its replies. Counts do not update offline.	Сохраняет доступные счётчики публикации и ответов. Без интернета они не обновляются.
+Saved forwards: %1$d	Сохранённое число пересылок: %1$d
+Saved comment	Сохранённый комментарий
+Loading GIF…	Загрузка GIF…
+GIF couldn’t load. Retry	Не удалось загрузить GIF. Повторить
+Animated GIF	Анимированное GIF-изображение
+No replies were saved.	Нет сохранённых ответов.
+Open saved comment	Открыть сохранённый комментарий
+Saved likes: %1$d	Сохранённые отметки «Нравится»: %1$d
+Collapse replies to %1$s	Свернуть ответы на комментарий %1$s
+Expand replies to %1$s	Развернуть ответы на комментарий %1$s
+Open Threads profile for %1$s	Открыть профиль %1$s в Threads
+View %1$d reply	Показать %1$d ответ
+View %1$d replies	Показать %1$d ответа
+View %1$d replies|few	Показать %1$d ответа
+View %1$d replies|many	Показать %1$d ответов
 # Plural rows for few and many hang off the other form's key: key|few, key|many.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Сборка %1$s

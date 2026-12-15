@@ -189,6 +189,11 @@ final class MediaConnection {
      * the answer's status and headers. Throws {@link ProxyRefused} when a proxy wants a password.
      */
     void connect() throws IOException {
+        connect(false);
+    }
+
+    /** Public profile previews use fixed, account-independent headers instead of the platform's agent. */
+    void connect(boolean profilePreview) throws IOException {
         String target = target(url);
         String authority = port == (https ? 443 : 80) ? host : host + ":" + port;
         if (!printable(authority) || authority.indexOf(' ') >= 0 || target.length() > MAX_LINE / 2) {
@@ -245,7 +250,12 @@ final class MediaConnection {
         StringBuilder request = new StringBuilder("GET ")
                 .append(absolute ? "http://" + authority + target : target).append(" HTTP/1.1\r\n")
                 .append("Host: ").append(authority).append("\r\n");
-        agent(request);
+        if (profilePreview) {
+            request.append("User-Agent: HushThreads/0.0 (public profile picture preview)\r\n")
+                    .append("Accept: text/html,image/*;q=0.9\r\nAccept-Language: en-US,en;q=0.9\r\n");
+        } else {
+            agent(request);
+        }
         request.append("Accept-Encoding: identity\r\nConnection: close\r\n\r\n");
         send(socket, request);
 

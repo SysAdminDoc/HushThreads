@@ -1,4 +1,41 @@
 # Spanish for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Publicaciones guardadas
+Look up current profile pictures	Buscar fotos de perfil actuales
+Look up pictures for visible usernames on Threads.	Busca en Threads las fotos de los usuarios visibles.
+Open saved videos and their comments.	Abre los vídeos guardados y sus comentarios.
+When saving a video	Al guardar un vídeo
+When viewing a saved post	Al ver una publicación guardada
+Keep profile pictures offline	Conservar fotos de perfil sin conexión
+Keep seen pictures on this device. Turn off to stop using saved pictures.	Conserva en este dispositivo las fotos que hayas visto. Desactívalo para dejar de usar las fotos guardadas.
+Automatically load GIFs	Cargar GIF automáticamente
+Load GIFs when comments are visible. Turn off to show the links instead.	Carga los GIF cuando sus comentarios están visibles. Desactívalo para mostrar los enlaces en su lugar.
+Couldn't read saved videos.	No se pudieron leer los vídeos guardados.
+No saved videos yet. Use Save video on a post to add one here.	Aún no hay vídeos guardados. Usa Guardar vídeo en una publicación para añadirlo aquí.
+Saved post	Publicación guardada
+Unknown author	Autor desconocido
+No post text was saved.	No se guardó el texto de la publicación.
+No comments were saved.	No se guardaron comentarios.
+Saved text is unavailable.	El texto guardado no está disponible.
+Video unavailable	Vídeo no disponible
+Play	Reproducir
+Video position	Posición del vídeo
+Save likes, reposts and forwards with a video	Guardar los Me gusta, las republicaciones y los reenvíos con el vídeo
+Saved reposts: %1$d	Republicaciones guardadas: %1$d
+Couldn't load this public profile.	No se pudo cargar este perfil público.
+Save the available counts for the post and its replies. Counts do not update offline.	Guarda los recuentos disponibles de la publicación y sus respuestas. No se actualizan sin conexión.
+Saved forwards: %1$d	Reenvíos guardados: %1$d
+Saved comment	Comentario guardado
+Loading GIF…	Cargando GIF…
+GIF couldn’t load. Retry	No se pudo cargar el GIF. Reintentar
+Animated GIF	GIF animado
+No replies were saved.	No se guardaron respuestas.
+Open saved comment	Abrir comentario guardado
+Saved likes: %1$d	Me gusta guardados: %1$d
+Collapse replies to %1$s	Ocultar respuestas a %1$s
+Expand replies to %1$s	Mostrar respuestas a %1$s
+Open Threads profile for %1$s	Abrir el perfil de %1$s en Threads
+View %1$d reply	Ver %1$d respuesta
+View %1$d replies	Ver %1$d respuestas
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Compilación %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d elemento de ese archivo no es un ajuste que conozca esta versión de HushThreads, así que se omitirá.
