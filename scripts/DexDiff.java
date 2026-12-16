@@ -4428,6 +4428,7 @@ public class DexDiff {
             int self = m.getImplementation().getRegisterCount() - 2;
             FeatureFlow resumedFlow = new FeatureFlow(m);
             Map<Integer, FeatureBlock> resumed = new HashMap<>();
+            List<Integer> recalled = stockReads;
             final int key, recall;
             if (!fetches.isEmpty()) {
                 // The receiver, then the four arguments: the post is the second and the continuation the last.
@@ -4442,20 +4443,37 @@ public class DexDiff {
             } else if (m.getName().equals("invokeSuspend") && !AccessFlags.STATIC.isSet(m.getAccessFlags())
                     && m.getParameterTypes().size() == 1 && m.getParameterTypes().get(0).toString().equals("Ljava/lang/Object;")
                     && m.getReturnType().equals("Ljava/lang/Object;") && !featureHandsLinkStraightBack(stock, stockReads, type)) {
+                List<Integer> ownCasts = java.util.stream.IntStream.range(1, stock.size()).boxed()
+                        .filter(cast -> ownPostCast(resumedFlow, cast, self, type)).toList();
                 Set<Integer> postCasts = new TreeSet<>();
+                Map<Integer, Integer> castAfter = new TreeMap<>();
                 for (int read : stockReads) {
-                    List<Integer> casts = java.util.stream.IntStream.range(1, read).boxed()
-                            .filter(cast -> ownPostCast(resumedFlow, cast, self, type)
-                                    && !resumedFlow.reachableWithoutEdge(read, cast, cast + 1)).toList();
-                    postCasts.add(featureOne(casts, featureSig(m) + " own post cast completed on every path to link read " + read));
+                    List<Integer> casts = ownCasts.stream()
+                            .filter(cast -> cast < read && !resumedFlow.reachableWithoutEdge(read, cast, cast + 1)).toList();
+                    if (casts.isEmpty()) {
+                        castAfter.put(read, featureCastAfterRead(resumedFlow, ownCasts, read, featureSig(m)));
+                    } else {
+                        postCasts.add(featureOne(casts, featureSig(m) + " own post cast completed on every path to link read " + read));
+                    }
                 }
-                key = featureOne(postCasts.stream().map(cast -> ((TwoRegisterInstruction) stock.get(cast - 1)).getRegisterB())
+                recalled = stockReads.stream().filter(read -> !castAfter.containsKey(read)).toList();
+                key = postCasts.isEmpty() ? -1 : featureOne(postCasts.stream().map(cast -> ((TwoRegisterInstruction) stock.get(cast - 1)).getRegisterB())
                         .distinct().toList(), featureSig(m) + " coroutine field receiver");
                 for (int cast : postCasts) {
                     requireFeature(resumedFlow.parameterOnEveryPath(cast + 1, key, self),
                             featureSig(m) + " loses its coroutine alias before remembering the post");
                     int kept = registerA(stock.get(cast));
                     resumed.put(cast + 1, (now, at) -> featureRemember(now, at, key, kept, resumedFlow, cast + 1));
+                }
+                // 459's Share to Instagram reads the link a few instructions before it casts its post.
+                // There the hook waits for the cast and takes the post the cast just made, and a branch
+                // to the instruction after the cast skips it, since that one came with no link.
+                for (Map.Entry<Integer, Integer> later : castAfter.entrySet()) {
+                    int read = later.getKey(), cast = later.getValue();
+                    requireFeature(!resumed.containsKey(cast + 1), featureSig(m) + " hooks the cast at " + cast + " twice");
+                    int value = registerA(stock.get(read + 1)), made = registerA(stock.get(cast));
+                    resumed.put(cast + 1, (FeatureInsert) (now, at) -> featureLowLink(now, at, value, resumedFlow, cast + 1, "after-cast link hook",
+                            (from, low) -> featureFetchLink(postReads, now, from, low, made, resumedFlow, cast + 1)));
                 }
                 // The recall goes through this itself: 452 reuses the alias for an instance-of
                 // between the cast and the read.
@@ -4465,14 +4483,16 @@ public class DexDiff {
             } else {
                 continue;
             }
-            remembers.put(featureSig(m), resumed.size());
-            for (int read : stockReads) {
+            int remembered = (int) resumed.values().stream().filter(block -> !(block instanceof FeatureInsert)).count();
+            if (remembered > 0) remembers.put(featureSig(m), remembered);
+            for (int read : recalled) {
                 int value = registerA(stock.get(read + 1));
+                requireFeature(!resumed.containsKey(read + 2), featureSig(m) + " hooks instruction " + (read + 2) + " twice");
                 resumed.put(read + 2, (now, at) -> featureLowLink(now, at, value, resumedFlow, read + 2, "resumed link hook",
                         (from, low) -> featureResumeLink(postReads, now, from, low, recall, resumedFlow, read + 2)));
             }
             featureBody(m, featureMethod(patched, featureSig(m)), 0, Map.of(), POST_LINK, null, resumed);
-            recalls.put(featureSig(m), stockReads.size());
+            if (!recalled.isEmpty()) recalls.put(featureSig(m), recalled.size());
             calls.put(featureSig(m), stockReads.size());
         }
         requireFeature(fetcher, "nothing outside a holder hands the plain fetch a post and reads the permalink");
@@ -4537,6 +4557,29 @@ public class DexDiff {
             if (from != k - 1 && flow.normal.get(from).contains(k) || flow.guarded.get(from).contains(k)) return false;
         }
         return true;
+    }
+
+    /**
+     * The cast of the coroutine's own post in [casts] that the run from the link read at [read] gets
+     * to straight, with the link still in its register: each instruction leads only to the next,
+     * nothing else leads into the next and nothing on the way can throw to a handler.
+     */
+    private static int featureCastAfterRead(FeatureFlow flow, List<Integer> casts, int read, String where) {
+        List<Instruction> body = flow.layout.instructions;
+        int link = registerA(body.get(read + 1));
+        int[] into = new int[body.size()];
+        for (int from = 0; from < body.size(); from++) {
+            for (int to : flow.normal.get(from)) into[to]++;
+            for (int to : flow.exceptional.get(from)) into[to]++;
+        }
+        for (int at = read + 1; at < body.size() - 1; at++) {
+            if (!flow.normal.get(at).equals(List.of(at + 1)) || !flow.exceptional.get(at).isEmpty() || into[at + 1] != 1) break;
+            if (casts.contains(at + 1)) return at + 1;
+            Instruction next = body.get(at + 1);
+            if (next.getOpcode().setsRegister() && (registerA(next) == link || next.getOpcode().setsWideRegister() && registerA(next) + 1 == link)) break;
+        }
+        requireFeature(false, where + " reads the link at " + read + " without one cast of its own post field on every path there or straight after");
+        return -1;
     }
 
     /**
