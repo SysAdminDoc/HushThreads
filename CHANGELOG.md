@@ -6,6 +6,7 @@ Changes in the source build, then released versions.
 
 * **Tooling:** The device scripts no longer wait for a quiet phone before they tap, install or start Threads. A live call, a ringing phone or an audio mode other than normal used to hold every input on a leased phone and then stop the run, so a phone with a work line got in the way. A tap, swipe or key still needs Threads in front.
 * **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
+* **Tooling:** The build runs on Morphe's 2.3.1 Gradle plugin, which keeps 2.3.0's Android Gradle Plugin 9.5.3 and Kotlin 2.4.21 and only lets its tasks run under Gradle's configuration cache. Maven's version comparator for the release advisory check moved to 3.10.3. Both new checksums are recorded.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (6,350 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
 
 ## 0.0.20 (2026-12-12)
