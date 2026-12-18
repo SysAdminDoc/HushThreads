@@ -29,6 +29,7 @@ Changes in the source build, then released versions.
 * **Tooling:** A fixture test runs Remove the advertising ID over the manifest of every declared Threads build. It checks that the one AD_ID request goes, nothing else changes, and a manifest without it stops the patch.
 * **Tooling:** The test libraries are in the version catalog with the rest, on their newest releases: Robolectric 4.18.1, apksig 9.5.3 and the commons-lang3 3.22.0 floor. The shared library builds against SDK 37 and the Threads extension at Java 17, the levels Morphe's Gradle plugin sets.
 * **Tooling:** The build scripts share one copy of their JSON, purl, SHA-256 and Bouncy Castle helpers from `build-logic/`. Test and lint runs skip the build identity snapshot, which only a bundle build needs, and the Bouncy Castle checks no longer resolve configurations while they run.
+* **Tooling:** Pull requests and pushes to main run the tests, lint and an unsigned bundle check on GitHub. No fixtures or secrets are needed there, and nothing is uploaded.
 
 ## 0.0.20 (2026-12-12)
 
