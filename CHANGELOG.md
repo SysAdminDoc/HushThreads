@@ -27,6 +27,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The release text keeps two README facts current. The prepare stage names the Gradle version the wrapper downloads, and the index stage writes the published bundle's SHA-256 from its receipt into Verify a download and commits README with the index. The README had fallen behind on both, naming Gradle 9.8.1 and the v0.0.18 hash, and now names Gradle 9.9.4 and the v0.0.20 bundle.
 * **Tooling:** The diagnostic report's redactor compiles its 15 patterns once instead of on every report.
 * **Tooling:** A fixture test runs Remove the advertising ID over the manifest of every declared Threads build. It checks that the one AD_ID request goes, nothing else changes, and a manifest without it stops the patch.
+* **Tooling:** The test libraries are in the version catalog with the rest, on their newest releases: Robolectric 4.18.1, apksig 9.5.3 and the commons-lang3 3.22.0 floor. The shared library builds against SDK 37 and the Threads extension at Java 17, the levels Morphe's Gradle plugin sets.
 
 ## 0.0.20 (2026-12-12)
 

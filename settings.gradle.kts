@@ -75,14 +75,15 @@ pluginManagement {
 //
 // The Morphe plugin asks for commons-lang3 3.16.0, inside GHSA-j288-q9x7-2f5v (CVE-2025-48924,
 // 3.0 to 3.17.0, fixed in 3.18.0): ClassUtils.getClass recurses without bound on a long name. It's
-// a floor for the same reason, so it stops mattering once the plugin asks for 3.18.0 or later.
+// a floor for the same reason, set at the newest release (3.22.0) rather than the first fixed one,
+// like every other pin here, so it stops mattering once the plugin asks for that or later.
 buildscript {
     dependencies {
         constraints {
             classpath("com.google.guava:guava:33.8.0-jre") {
                 because("GHSA-v5x9-67m3-7m56 affects Guava 13.0 to 33.7.2.")
             }
-            classpath("org.apache.commons:commons-lang3:3.18.0") {
+            classpath("org.apache.commons:commons-lang3:3.22.0") {
                 because("GHSA-j288-q9x7-2f5v affects commons-lang3 3.0 to 3.17.0.")
             }
         }

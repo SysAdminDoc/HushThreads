@@ -898,21 +898,15 @@ dependencies {
     // The register and instruction helpers under app.morphe.util are the only thing tested
     // here. They take dexlib2 methods, so the patcher has to be on the test runtime classpath
     // as well as the compile one.
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
     testImplementation(libs.morphe.patcher)
     // GuavaPatchSourceGuardTest reads Kotlin import directives with the build's own parser.
     testImplementation("org.jetbrains.kotlin:kotlin-compiler-embeddable:${libs.versions.kotlin.stdlib.get()}")
-    // Reads the signing certificate of every retained fixture. The patcher already brings this
-    // exact version at run time; this puts it on the test compile classpath as well.
-    testImplementation("com.android.tools.build:apksig:9.1.1")
-    // Reads the resource tables of the fixtures, for the Material You theme's colour table. This is
-    // the module and commit patcher 2.9.0 brings at run time, as 2.8.2 and 2.7.0 did (2.6.0 pinned 6435903152, 2.5.0 and 2.4.0
-    // 50418a07a8); it puts that copy on the test compile classpath as well. Gradle keeps whichever of
-    // two commits sorts higher, and 675bed2de3 (2.3.0's) sorts above 50418a07a8, so this pin moves
-    // with the patcher. REAndroid's own arsclib is a
-    // different module sharing most of its com.reandroid classes, so it sat beside the patcher's copy
-    // and won: the resource coder then failed on ApkModule.setTableReadProgress.
-    testImplementation("com.github.MorpheApp:ARSCLib:e016e76dcc")
+    // Reads the signing certificate of every retained fixture, on the test compile classpath.
+    testImplementation(libs.apksig)
+    // Reads the resource tables of the fixtures, for the Material You theme's colour table, with
+    // the ARSCLib commit the patcher brings at run time (the catalog says why it moves with it).
+    testImplementation(libs.arsclib)
 }
 
 // The patch tests run in two parts. fixtureTest takes the ones that read the Threads fixtures,
