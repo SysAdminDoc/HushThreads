@@ -4,11 +4,15 @@ import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
-import java.security.MessageDigest
+import app.morphe.hushthreads.buildlogic.BuildJson
+import app.morphe.hushthreads.buildlogic.Purl
+import app.morphe.hushthreads.buildlogic.Sha256
 
 rootProject.name = "hushthreads"
 
 pluginManagement {
+    // The JSON, purl, SHA-256, Bouncy Castle and test-selection helpers the build scripts share.
+    includeBuild("build-logic")
     val allowLocalPlugins = providers.gradleProperty("allowMavenLocal")
         .map(String::toBoolean)
         .getOrElse(false)
@@ -109,6 +113,7 @@ val allowMavenLocal = providers.gradleProperty("allowMavenLocal")
 
 plugins {
     id("software.morphe.patches") version "2.3.1"
+    id("hushthreads.build-logic")
 }
 
 settings {
@@ -165,15 +170,6 @@ include(":patches:stub")
 val buildClasspathLimit = 4000
 val buildClasspathGraphs = sortedMapOf<String, Map<String, Any?>>()
 
-fun buildClasspathPurlSegment(text: String): String = buildString {
-    for (byte in text.toByteArray(Charsets.UTF_8)) {
-        val c = byte.toInt() and 0xff
-        val plain = c in 'a'.code..'z'.code || c in 'A'.code..'Z'.code || c in '0'.code..'9'.code ||
-            c == '.'.code || c == '-'.code || c == '_'.code || c == '~'.code
-        if (plain) append(c.toChar()) else append("%%%02X".format(c))
-    }
-}
-
 fun buildClasspathGraph(name: String, configuration: Configuration): Map<String, Any?> {
     class Edge(val requested: String, val outcome: String) {
         val requestedBy = sortedSetOf<String>()
@@ -224,37 +220,11 @@ fun buildClasspathGraph(name: String, configuration: Configuration): Map<String,
         "name" to name,
         "components" to components.values.map {
             linkedMapOf("group" to it.group, "name" to it.module, "version" to it.version,
-                "purl" to "pkg:maven/${buildClasspathPurlSegment(it.group)}/${buildClasspathPurlSegment(it.module)}@" +
-                    buildClasspathPurlSegment(it.version))
+                "purl" to Purl.maven(it.group, it.module, it.version))
         },
         "conflicts" to listed(conflicts, "resolved"),
         "unresolved" to listed(unresolved, "failure"),
     )
-}
-
-fun buildClasspathJson(value: Any?, indent: String = ""): String {
-    val inner = "$indent  "
-    return when (value) {
-        null -> "null"
-        is String -> buildString {
-            append('"')
-            for (ch in value) when {
-                ch == '\\' -> append("\\\\")
-                ch == '"' -> append("\\\"")
-                ch.code < 0x20 || ch.code > 0x7e -> append("\\u%04x".format(ch.code))
-                else -> append(ch)
-            }
-            append('"')
-        }
-        is Number, is Boolean -> value.toString()
-        is Map<*, *> -> if (value.isEmpty()) "{}" else value.entries.joinToString(",\n", "{\n", "\n$indent}") {
-            inner + buildClasspathJson(it.key.toString()) + ": " + buildClasspathJson(it.value, inner)
-        }
-        is Iterable<*> -> if (!value.iterator().hasNext()) "[]" else value.joinToString(",\n", "[\n", "\n$indent]") {
-            inner + buildClasspathJson(it, inner)
-        }
-        else -> throw GradleException("The build classpath inventory can't hold a ${value::class.java.simpleName}.")
-    }
 }
 
 buildClasspathGraphs["settings classpath"] = buildClasspathGraph("settings classpath", buildscript.configurations.getByName("classpath"))
@@ -264,7 +234,7 @@ buildClasspathGraphs["settings classpath"] = buildClasspathGraph("settings class
 fun buildClasspathFileSha256(relative: String): String {
     val file = settingsDir.resolve(relative)
     if (!file.isFile) throw GradleException("The build classpath inventory can't hash $relative, which isn't there.")
-    return MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+    return Sha256.of(file)
 }
 val buildClasspathSettingsSha256 = buildClasspathFileSha256("settings.gradle.kts")
 val buildClasspathInputs = linkedMapOf(
@@ -332,7 +302,7 @@ gradle.rootProject {
         val loads = buildClasspathLoads
         val document = provider {
             val graphs = synchronized(buildClasspathGraphs) { buildClasspathGraphs.values.toList() }
-            buildClasspathJson(linkedMapOf(
+            BuildJson.write(linkedMapOf(
                 "schema" to "hushthreads-build-classpath-1",
                 "gradle" to buildClasspathGradleVersion,
                 "settingsScript" to linkedMapOf("path" to "settings.gradle.kts", "sha256" to buildClasspathSettingsSha256),
