@@ -30,9 +30,9 @@
                and compared. Then a repository description that names a release, a patch count or
                a Threads build is moved to this release's. One that names none of them stays as
                written.
-    index      patches-bundle.json and the bug report form's version placeholder, the release facts
-               against the published assets, then the commit "chore(release): point the index at
-               vX.Y.Z", pushed.
+    index      patches-bundle.json, the bug report form's version placeholder and the README's download
+               hash from the receipt, the release facts against the published assets, then the commit
+               "chore(release): point the index at vX.Y.Z", pushed.
 
     Gradle goes through HUSHTHREADS_BUILD_WRAPPER, or through the
     machine's build queue (BUILD_QUEUE_SCRIPT) when no wrapper is set, and each fixture run and the
@@ -80,7 +80,7 @@ $bundleName = "patches-$Version.mpp"
 $sbomName = "patches-$Version.cdx.json"
 $receiptName = "release-receipt-$Version.json"
 $assetNames = @($bundleName, $sbomName, $receiptName, 'SHA256SUMS.txt')
-$indexFiles = @('patches-bundle.json', '.github/ISSUE_TEMPLATE/bug_report.yml')
+$indexFiles = @('patches-bundle.json', '.github/ISSUE_TEMPLATE/bug_report.yml', 'README.md')
 $indexSubject = "chore(release): point the index at $tag"
 
 . (Join-Path $PSScriptRoot 'release-helpers.ps1')

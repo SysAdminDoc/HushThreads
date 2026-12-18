@@ -38,6 +38,7 @@ BULLET = re.compile(r"^\* (?:\*\*(?P<scope>[^*]+?):\*\* )?(?P<text>\S.*)$")
 MANAGER_NAMED = re.compile(r"\bMorphe Manager(?:\]\([^)\s]*\))?\s+(\d+(?:\.\d+)+)\s+or newer\b")
 # The release check test sends a User-Agent naming the version, so the cut moves it with the rest.
 USER_AGENT_TEST = "extensions/threads/src/test/java/app/morphe/extension/hushthreads/settings/ReleaseTransportTest.java"
+WRAPPER = "gradle/wrapper/gradle-wrapper.properties"
 RUNTIME_RESULTS = ("extensions/threads/build/test-results/testDebugUnitTest",)
 PATCH_RESULTS = ("patches/build/test-results/test", "patches/build/test-results/fixtureTest")
 SMALL = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
@@ -368,15 +369,48 @@ def readme(args) -> None:
     text = latest.sub(rf"\g<1>[v{version}](\g<3>v{version}), with {info['count']} patches.", text)
     text, moved = re.subn(r"^HushThreads v\d+\.\d+\.\d+ has \d+ patches\.", f"HushThreads v{version} has {info['count']} patches.",
                           text, flags=re.MULTILINE)
+    text = with_wrapper_gradle(text)
     write(path, text)
     print(f"[release] README names v{version} as the latest release, with {info['count']} patches"
-          + (", and its Patches section does too" if moved else ""))
+          + (", and its Patches section does too" if moved else "") + f", built with Gradle {wrapper_gradle()}")
     stale = [(number, line) for number, line in enumerate(text.split("\n"), 1)
              if re.search(rf"(?<![\d.]){re.escape(previous)}(?![\d.])", line)]
     if stale:
         print(f"[release] README lines that still name {previous}, for review:")
         for number, line in stale:
             print(f"  {number}: {line[:120]}")
+
+
+def wrapper_gradle() -> str:
+    """The Gradle version the checked-in wrapper downloads."""
+    match = re.search(r"^distributionUrl=\S*/gradle-(\d+(?:\.\d+)+)-(?:bin|all)\.zip\s*$", read(here(WRAPPER)), re.MULTILINE)
+    if not match:
+        fail(f"{WRAPPER} names no Gradle distribution")
+    return match.group(1)
+
+
+def with_wrapper_gradle(text: str) -> str:
+    """The README's build section, naming the Gradle the wrapper has now. A wrapper bump between
+    releases left it on 9.8.1 for three releases."""
+    return swap(text, r"^(The checked-in wrapper uses Gradle )\d+(?:\.\d+)+\.", rf"\g<1>{wrapper_gradle()}.",
+                "README Gradle version")
+
+
+def with_download_hash(text: str, version: str) -> str:
+    """The README's Verify a download section, naming the published bundle and its SHA-256 from
+    the release receipt the build wrote. It still named v0.0.18 two releases later."""
+    receipt = json.loads(read(here(f"release-receipt-{version}.json")))
+    bundle = receipt.get("bundle") if isinstance(receipt, dict) else None
+    name = str((bundle or {}).get("file") or "")
+    digest = str((bundle or {}).get("sha256") or "").lower()
+    if name != f"patches-{version}.mpp" or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        fail(f"release-receipt-{version}.json names no SHA-256 for patches-{version}.mpp")
+    text = swap(text, r"(Compare the `\.mpp` hash with your download\. For )v\d+\.\d+\.\d+( it's:)$",
+                rf"\g<1>v{version}\g<2>", "README download hash release")
+    text = swap(text, r"^[0-9a-f]{64}  patches-\d+\.\d+\.\d+\.mpp$", f"{digest}  patches-{version}.mpp",
+                "README download hash")
+    return swap(text, r"(Get-FileHash -Algorithm SHA256 \.\\)patches-\d+\.\d+\.\d+\.mpp`",
+                rf"\g<1>patches-{version}.mpp`", "README Get-FileHash line")
 
 
 def notes(args) -> None:
@@ -464,9 +498,13 @@ def index(args) -> None:
     form_path = here(".github/ISSUE_TEMPLATE/bug_report.yml")
     form = swap(read(form_path), r"^([ \t]*placeholder:[ \t]*)Version \d+\.\d+\.\d+ for Threads \S+[ \t]*$",
                 rf"\g<1>Version {version} for Threads {target}", "bug report form version placeholder")
+    readme_path = here("README.md")
+    readme_text = with_download_hash(read(readme_path), version)
     write(bundle_path, json.dumps(bundle, indent=2, ensure_ascii=False) + "\n")
     write(form_path, form)
-    print(f"[release] the index and the bug report form point at v{version}: {count} patches for Threads {target}")
+    write(readme_path, readme_text)
+    print(f"[release] the index, the bug report form and the README's download hash point at v{version}: "
+          f"{count} patches for Threads {target}")
 
 
 def names_release_facts(text: str) -> bool:
