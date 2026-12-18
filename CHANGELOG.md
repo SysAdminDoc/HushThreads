@@ -11,6 +11,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The sources ledger cites the v0.0.20 release receipt as the fixture evidence for the code ported from KazeXor Patches (Disable video looping) and HushGram, which now proves it on all ten Threads 458 builds.
 * **Tooling:** The build runs on Morphe's 2.3.1 Gradle plugin, which keeps 2.3.0's Android Gradle Plugin 9.5.3 and Kotlin 2.4.21 and only lets its tasks run under Gradle's configuration cache. Maven's version comparator for the release advisory check moved to 3.10.3. Both new checksums are recorded.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (6,350 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
+* **Tooling:** The settings patch calls its startup hook from each return of Threads' `onCreate` at the return's own label, so a branch that jumps straight to a return runs it too. A plain insert there would leave the jump landing past the call.
 
 ## 0.0.20 (2026-12-12)
 
