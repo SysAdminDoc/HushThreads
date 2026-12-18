@@ -12,6 +12,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The build runs on Morphe's 2.3.1 Gradle plugin, which keeps 2.3.0's Android Gradle Plugin 9.5.3 and Kotlin 2.4.21 and only lets its tasks run under Gradle's configuration cache. Maven's version comparator for the release advisory check moved to 3.10.3. Both new checksums are recorded.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (6,350 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
 * **Tooling:** The settings patch calls its startup hook from each return of Threads' `onCreate` at the return's own label, so a branch that jumps straight to a return runs it too. A plain insert there would leave the jump landing past the call.
+* **Tooling:** The device scripts can drive a phone over wireless debugging. An `ip:port` serial is leased under the phone's hardware serial from `ro.serialno`, the same lease file a USB session takes, and the phone at that address is asked again once the lease is held. Every adb call still goes to the address, and a phone that answers with no serial or `unknown` is refused.
 
 ## 0.0.20 (2026-12-12)
 
