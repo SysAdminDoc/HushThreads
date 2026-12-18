@@ -14,6 +14,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The settings patch calls its startup hook from each return of Threads' `onCreate` at the return's own label, so a branch that jumps straight to a return runs it too. A plain insert there would leave the jump landing past the call.
 * **Tooling:** The device scripts can drive a phone over wireless debugging. An `ip:port` serial is leased under the phone's hardware serial from `ro.serialno`, the same lease file a USB session takes, and the phone at that address is asked again once the lease is held. Every adb call still goes to the address, and a phone that answers with no serial or `unknown` is refused.
 * **Tooling:** The description Morphe Manager shows drops its Validation paragraph and the arm64-only wording. It now says the arm64-v8a, armeabi-v7a, x86_64 and x86 builds all work, and that Change package name installs the patched copy beside the stock app. The release facts check no longer matches test counts in that text, and a run with failed or skipped tests still stops it.
+* **Tooling:** The release driver's helper functions moved to `scripts/release/release-helpers.ps1`, which `release.ps1` dot-sources, so the driver is down from 613 lines to 378 and back under its 450 line budget.
 
 ## 0.0.20 (2026-12-12)
 
