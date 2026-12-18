@@ -250,7 +250,6 @@ def catalog() -> dict:
     if not patches:
         fail("patches-list.json lists no patches")
     packages: dict[str, set] = {}
-    codes: dict[str, set] = {}
     for patch in patches:
         for package, versions in (patch.get("compatiblePackages") or {}).items():
             packages.setdefault(package, set()).update(str(v) for v in versions or [])
@@ -259,20 +258,12 @@ def catalog() -> dict:
     package, versions = next(iter(packages.items()))
     if not versions:
         fail(f"patches-list.json names no {package} build")
-    for patch in patches:
-        for entry in patch.get("compatibility") or []:
-            if entry.get("packageName") != package:
-                continue
-            for target in entry.get("targets") or []:
-                pinned = target.get("versionCodes") or {}
-                codes.setdefault(str(target.get("version")), set()).update(str(c) for c in pinned.values())
     targets = sorted(versions, key=key, reverse=True)
     return {
         "version": str(data.get("version") or ""),
         "count": len(patches),
         "package": package,
         "targets": targets,
-        "codes": {v: sorted(codes.get(v, set())) for v in targets},
     }
 
 
@@ -303,12 +294,6 @@ def spoken(items: list[str]) -> str:
 def counted(n: int) -> str:
     """A count as the prose around it writes one: words up to ten, digits above."""
     return SMALL[n] if 0 <= n < len(SMALL) else str(n)
-
-
-def runs(targets: list[str]) -> str:
-    if len(targets) <= 2:
-        return "the run" if len(targets) == 1 else "both runs"
-    return f"all {counted(len(targets))} runs"
 
 
 def dated_section(version: str) -> list[tuple[str, str]]:
@@ -449,23 +434,21 @@ def index(args) -> None:
     floor = manager_floor()
     targets = info["targets"]
     target, rest = targets[0], targets[1:]
-    codes = info["codes"].get(target) or []
-    runtime = test_count(RUNTIME_RESULTS, "runtime")
-    patch = test_count(PATCH_RESULTS, "patch")
     count = info["count"]
     # Every "Threads <build>" here names the newest declared build, the one the release check
-    # reads as the target; the older builds follow it without the app's name.
+    # reads as the target; the older builds follow it without the app's name. Manager users read
+    # this before they install, so it says what to patch and how, and nothing about how the
+    # release was checked: that's in the CHANGELOG and the release receipt.
     description = (
         f"HushThreads v{version} has {count} patches for Threads {target} ({info['package']})"
         + (f", and builds {spoken(rest)} work too" if rest else "") + ".\n\n"
         + summary + "\n\n"
-        + f"Validation: {runtime} runtime tests passed locally. All {patch} patch tests passed too, along with both "
-        + f"Android lints. All {count} patches applied to Threads {spoken(targets)} without forcing, and the release "
-        + f"receipt records {runs(targets)}.\n\n"
-        + f"Needs Morphe Manager {floor} or newer. Patch the arm64-v8a bundle of Threads {target}"
-        + (f" (version code {' or '.join(codes)})" if codes else "") + (f", or of {spoken(rest)}" if rest else "")
-        + ". The .mpp is a patch bundle, not a Threads APK. Uninstall the stock Threads first, and keep the "
-        + "manager's signing key for updates."
+        + f"Needs Morphe Manager {floor} or newer. Patch the APKMirror bundle of Threads {target}"
+        + (f" or {spoken(rest)}" if rest else "") + " that matches your phone: the arm64-v8a, armeabi-v7a, "
+        + "x86_64 and x86 builds all work. "
+        + "The .mpp is a patch bundle, not a Threads APK. Uninstall the stock Threads first and keep the "
+        + "manager's signing key for updates. To keep the stock app as well, select Change package name and "
+        + "the patched copy installs beside it with its own sign-in."
     )
     if any(dash in description for dash in DASHES):
         fail("the summary has an em or en dash")
@@ -483,8 +466,7 @@ def index(args) -> None:
                 rf"\g<1>Version {version} for Threads {target}", "bug report form version placeholder")
     write(bundle_path, json.dumps(bundle, indent=2, ensure_ascii=False) + "\n")
     write(form_path, form)
-    print(f"[release] the index and the bug report form point at v{version}: {count} patches for Threads {target}, "
-          f"{runtime} runtime and {patch} patch tests")
+    print(f"[release] the index and the bug report form point at v{version}: {count} patches for Threads {target}")
 
 
 def names_release_facts(text: str) -> bool:
