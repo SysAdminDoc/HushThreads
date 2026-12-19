@@ -4,6 +4,7 @@ Changes in the source build, then released versions.
 
 ## Unreleased
 
+* Optional `Skip analytics batch alarm` avoids scheduling new analytics batches when Disable analytics is active with full address coverage. It leaves pending alarms and upload retries alone.
 * HushThreads now patches Threads 459.0.0.50.69 only, on all nine APKMirror variants (arm64-v8a, armeabi-v7a, x86_64 and x86). Update Threads to 459 before you patch. v0.0.20 is the last release for 458.0.0.54.164.
 * When Strip photo location and camera data can't copy a photo and sends the original instead, the debug log names only the kind of failure. The failure's message carried the photo's path into the log you might share.
 * The Feed and Posts rows on the HushThreads settings page describe what your build has. Feed fell back to sponsored posts in a build without Hide ads, and Posts never mentioned exact post times together with the post buttons or Hold to repost. All five new lines are translated.

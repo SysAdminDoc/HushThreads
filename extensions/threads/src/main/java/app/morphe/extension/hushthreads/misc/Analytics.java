@@ -8,6 +8,8 @@ package app.morphe.extension.hushthreads.misc;
 
 import app.morphe.extension.hushthreads.settings.FamilyNames;
 import app.morphe.extension.hushthreads.settings.Settings;
+import app.morphe.extension.hushthreads.settings.SettingsStatus;
+import app.morphe.extension.shared.settings.HushThreadsPause;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 
@@ -23,6 +25,18 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  */
 public final class Analytics {
     private Analytics() {}
+
+    /** Reuse the existing early exit. Never change the app's stored scheduled flag. */
+    public static boolean skipBatchAlarm(boolean alreadyScheduled) {
+        if (alreadyScheduled) return true;
+        try {
+            return Utils.settingsReady() && !HushThreadsPause.isPaused()
+                    && SettingsStatus.disableAnalytics() && SettingsStatus.analyticsAddressMask() == 7
+                    && Settings.DISABLE_ANALYTICS.get();
+        } catch (Throwable unavailable) {
+            return false;
+        }
+    }
 
     /** Where an upload goes while the switch is on: this phone, on a port nothing listens on. */
     static final String NOWHERE = "https://127.0.0.1:1/";
