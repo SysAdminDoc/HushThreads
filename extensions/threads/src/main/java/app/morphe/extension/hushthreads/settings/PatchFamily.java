@@ -57,6 +57,7 @@ public enum PatchFamily {
             Settings.SANITIZE_SHARING_LINKS),
     EXTERNAL_BROWSER(FamilyNames.EXTERNAL_BROWSER, "openLinksExternally", null,
             Settings.OPEN_LINKS_EXTERNALLY),
+    SKIP_BATCH_ALARM(FamilyNames.SKIP_BATCH_ALARM, "skipBatchAlarm", null),
     DISABLE_ANALYTICS(FamilyNames.DISABLE_ANALYTICS, "disableAnalytics", null,
             Settings.DISABLE_ANALYTICS),
     SCREENSHOT_DETECTION(FamilyNames.SCREENSHOT_DETECTION, "disableScreenshotDetection", null,
@@ -132,8 +133,13 @@ public enum PatchFamily {
     @Nullable
     public final String staysWhilePaused;
 
-    /** The switches Pause turns off for this patch. Empty when it has none. */
+    /** Switches owned by this family for navigation and settings upgrades. */
     public final List<BooleanSetting> switches;
+
+    /** The alarm guard follows the existing analytics switch without owning a second copy. */
+    List<BooleanSetting> controllingSwitches() {
+        return this == SKIP_BATCH_ALARM ? DISABLE_ANALYTICS.switches : switches;
+    }
 
     /**
      * The switches of the settings entry itself, which no family owns: every build with this screen
@@ -146,7 +152,8 @@ public enum PatchFamily {
 
 
     /**
-     * The patches Morphe Manager leaves out of its default selection. Each one goes in when you
+     * The patches Morphe Manager leaves out of its default selection. The batch alarm option follows
+     * Disable analytics at runtime. The others go in when you
      * patch with no switch to leave Threads as it ships: Change version code raises the version
      * every later build has to keep, Remove share targets takes entries out of the manifest, Trust
      * user-added certificates lets your own certificates past Android's checks, and Change package
@@ -156,7 +163,7 @@ public enum PatchFamily {
      */
     private static final EnumSet<PatchFamily> OPT_IN =
             EnumSet.of(VERSION_CODE, REMOVE_SHARE_TARGETS, TRUST_USER_CERTIFICATES, CHANGE_PACKAGE_NAME, CHANGE_APP_NAME,
-                    CUSTOM_LAUNCHER_ICON);
+                    CUSTOM_LAUNCHER_ICON, SKIP_BATCH_ALARM);
 
     /**
      * Manager's defaults, held to patches-list.json by PatchFamilyTest (Hushfacebook 814acd23), so a
@@ -271,15 +278,16 @@ public enum PatchFamily {
      */
     private String reportLine(boolean paused) {
         StringBuilder line = new StringBuilder(patchName).append(": ");
-        if (switches.isEmpty()) {
+        List<BooleanSetting> controls = controllingSwitches();
+        if (controls.isEmpty()) {
             return line.append("no switch, stays in while paused: ").append(staysWhilePaused).toString();
         }
         boolean anyOn = false;
-        for (BooleanSetting setting : switches) anyOn |= setting.savedValue();
+        for (BooleanSetting setting : controls) anyOn |= setting.savedValue();
         line.append(paused ? "disabled while paused (saved " : anyOn ? "on (" : "disabled by its switch (");
-        for (int i = 0; i < switches.size(); i++) {
+        for (int i = 0; i < controls.size(); i++) {
             if (i > 0) line.append(", ");
-            BooleanSetting setting = switches.get(i);
+            BooleanSetting setting = controls.get(i);
             line.append(setting.key).append(setting.savedValue() ? "=on" : "=off");
         }
         line.append(')');
@@ -295,7 +303,7 @@ public enum PatchFamily {
         LogBufferManager.registerReportSection(REPORT);
         LogBufferManager.registerReportSection(SupportedLinks.REPORT);
         for (PatchFamily family : values()) {
-            if (family.switches.isEmpty()) HookStatus.runsWhilePaused(family.patchName);
+            if (family.controllingSwitches().isEmpty()) HookStatus.runsWhilePaused(family.patchName);
         }
     }
 

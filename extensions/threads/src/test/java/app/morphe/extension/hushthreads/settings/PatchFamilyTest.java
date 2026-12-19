@@ -212,9 +212,25 @@ public class PatchFamilyTest {
     }
 
     @Test
+    public void batchAlarmFollowsAnalyticsWithoutOwningAnotherSwitch() {
+        PatchFamily alarm = PatchFamily.SKIP_BATCH_ALARM;
+        assertFalse(PatchFamily.DEFAULT_SELECTION.contains(alarm));
+        assertTrue(alarm.switches.isEmpty());
+        assertEquals(Arrays.asList(Settings.DISABLE_ANALYTICS), alarm.controllingSwitches());
+        assertNull(alarm.staysWhilePaused);
+        Set<PatchFamily> build = EnumSet.of(alarm, PatchFamily.DISABLE_ANALYTICS);
+        Settings.DISABLE_ANALYTICS.save(true);
+        assertTrue(PatchFamily.reportLines(build, true).stream().anyMatch(line ->
+                line.startsWith(alarm.patchName + ": disabled while paused")));
+        Settings.DISABLE_ANALYTICS.save(false);
+        assertTrue(PatchFamily.reportLines(build, false).stream().anyMatch(line ->
+                line.startsWith(alarm.patchName + ": disabled by its switch")));
+    }
+
+    @Test
     public void aPatchWithNoSwitchSaysWhatOfItStaysIn() {
         for (PatchFamily family : PatchFamily.values()) {
-            if (family.switches.isEmpty()) {
+            if (family.controllingSwitches().isEmpty()) {
                 assertNotNull(family.patchName + " has no switch, so Pause can't reach it", family.staysWhilePaused);
             }
         }

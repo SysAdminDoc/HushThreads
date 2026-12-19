@@ -65,6 +65,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean skipBatchAlarm() {
+        return false;
+    }
+
     public static boolean disableAnalytics() {
         return false;
     }

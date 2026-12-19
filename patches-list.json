@@ -1330,6 +1330,7 @@
       "category": "Privacy",
       "use": false,
       "dependencies": [
+        "BytecodePatch",
         "Disable analytics",
         "HushThreads settings"
       ],

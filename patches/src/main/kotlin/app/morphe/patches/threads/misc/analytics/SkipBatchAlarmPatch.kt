@@ -9,6 +9,9 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.misc.settings.settingsPatch
+import app.morphe.patches.threads.misc.extension.enableStatus
+import app.morphe.patches.threads.misc.extension.requireStatusMethod
+import app.morphe.patches.threads.misc.extension.threadsExtensionPatch
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
@@ -21,9 +24,10 @@ val skipBatchAlarmPatch = bytecodePatch(
     default = false,
 ) {
     category("Privacy")
-    dependsOn(settingsPatch, disableAnalyticsPatch)
+    dependsOn(settingsPatch, threadsExtensionPatch, disableAnalyticsPatch)
     compatibleWith(*AppCompatibilities.threads())
     execute {
+        requireStatusMethod("skipBatchAlarm")
         val guard = classDefBy(BatchAlarmSite.HELPER).methods.singleOrNull {
             it.name == BatchAlarmSite.NAME && it.returnType == "Z" &&
                 it.parameterTypes.map { type -> type.toString() } == listOf("Z") &&
@@ -46,5 +50,6 @@ val skipBatchAlarmPatch = bytecodePatch(
         val target = mutableClassDefBy(method.definingClass).findMutableMethodOf(method)
         if (BatchAlarmSite.locate(target) != site) throw PatchException("The alarm branch changed.")
         BatchAlarmSite.insert(target.implementation ?: throw PatchException("Missing code"), site)
+        enableStatus("skipBatchAlarm")
     }
 }
