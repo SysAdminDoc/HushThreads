@@ -220,6 +220,8 @@ public class PatchFamilyTest {
         assertNull(alarm.staysWhilePaused);
         Set<PatchFamily> build = EnumSet.of(alarm, PatchFamily.DISABLE_ANALYTICS);
         Settings.DISABLE_ANALYTICS.save(true);
+        assertTrue(PatchFamily.reportLines(build, false).stream().anyMatch(line ->
+                line.startsWith(alarm.patchName + ": follows Disable analytics when all three")));
         assertTrue(PatchFamily.reportLines(build, true).stream().anyMatch(line ->
                 line.startsWith(alarm.patchName + ": disabled while paused")));
         Settings.DISABLE_ANALYTICS.save(false);

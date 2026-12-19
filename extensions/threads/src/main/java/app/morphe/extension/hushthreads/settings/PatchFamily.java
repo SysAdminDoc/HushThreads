@@ -284,6 +284,9 @@ public enum PatchFamily {
         }
         boolean anyOn = false;
         for (BooleanSetting setting : controls) anyOn |= setting.savedValue();
+        if (this == SKIP_BATCH_ALARM && anyOn && !paused) {
+            return line.append("follows Disable analytics when all three address hooks are available").toString();
+        }
         line.append(paused ? "disabled while paused (saved " : anyOn ? "on (" : "disabled by its switch (");
         for (int i = 0; i < controls.size(); i++) {
             if (i > 0) line.append(", ");
