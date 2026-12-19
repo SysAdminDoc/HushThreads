@@ -34,13 +34,32 @@ internal object BatchAlarmSite {
     private fun Instruction.number() = (this as? WideLiteralInstruction)?.wideLiteral
 
     // A helper that merely mentions getBroadcast may return a different token.
-    fun broadcasts(method: Method): Boolean {
+    fun returnsBroadcast(method: Method): Boolean {
         val code = method.implementation?.instructions?.toList() ?: return false
         val call = code.indices.singleOrNull { code[it].ref()?.toString() == BROADCAST } ?: return false
         return call + 3 == code.size && code.none { it is OffsetInstruction } &&
             code[call].opcode == Opcode.INVOKE_STATIC && code[call + 1].opcode == Opcode.MOVE_RESULT_OBJECT &&
             code.last().opcode == Opcode.RETURN_OBJECT && code.last().reg() == code[call + 1].reg() &&
             code.count { it.opcode == Opcode.RETURN_OBJECT } == 1
+    }
+
+    // Require the factory to get its Intent from this same builder and pass it to getBroadcast.
+    fun broadcasts(method: Method): Boolean {
+        if (!returnsBroadcast(method)) return false
+        val impl = method.implementation ?: return false
+        val code = impl.instructions.toList()
+        if (code.size != 7) return false
+        val intent = code[0] as? FiveRegisterInstruction ?: return false
+        val flags = code[2] as? FiveRegisterInstruction ?: return false
+        val send = code[4] as? FiveRegisterInstruction ?: return false
+        val self = impl.registerCount - 4
+        return intent.opcode == Opcode.INVOKE_VIRTUAL && intent.registerC == self &&
+            intent.registerD == self + 1 && intent.ref().toString().endsWith("(Landroid/content/Context;)Landroid/content/Intent;") &&
+            code[1].opcode == Opcode.MOVE_RESULT_OBJECT && code[1].reg() == send.registerE &&
+            flags.opcode == Opcode.INVOKE_VIRTUAL && flags.registerC == self && flags.registerD == self + 3 &&
+            flags.ref().toString().endsWith("(I)I") && code[3].opcode == Opcode.MOVE_RESULT &&
+            code[3].reg() == send.registerF && send.registerF != send.registerE &&
+            send.registerC == self + 1 && send.registerD == self + 2
     }
 
     fun locate(method: Method): Site? {
@@ -74,7 +93,14 @@ internal object BatchAlarmSite {
         if (code.indices.any { code[it] is OffsetInstruction && dest(it) == gate }) return null
         val write = code.indices.singleOrNull { code[it].opcode == Opcode.IPUT_BOOLEAN &&
             code[it].ref() == field } ?: return null
-        if ((code[write] as TwoRegisterInstruction).registerB != flag.registerB) return null
+        val saved = code[write] as TwoRegisterInstruction
+        if (saved.registerB != flag.registerB || code.first().opcode != Opcode.CONST_4 ||
+            code.first().number() != 1L || code.first().reg() != saved.registerA) return null
+        if ((1 until write).any {
+                val ins = code[it]
+                ins.opcode.setsRegister() && (ins.reg() == saved.registerA ||
+                    (ins.opcode.setsWideRegister() && ins.reg() == saved.registerA - 1))
+            }) return null
         val set = code.indices.singleOrNull { code[it].ref()?.toString() == SET } ?: return null
         val invoke = code[set] as? FiveRegisterInstruction ?: return null
         if (invoke.opcode != Opcode.INVOKE_VIRTUAL || invoke.registerCount != 5 ||
@@ -84,6 +110,24 @@ internal object BatchAlarmSite {
         val factory = (action + 1 until set).singleOrNull {
             code[it].ref()?.toString()?.endsWith(FACTORY) == true
         } ?: return null
+        // Follow the action-bearing Intent into the builder that creates the token.
+        if (factory != action + 8) return null
+        val ctor = code[action + 3] as? FiveRegisterInstruction ?: return null
+        val loader = code[action + 4] as? FiveRegisterInstruction ?: return null
+        val bind = code[action + 6] as? FiveRegisterInstruction ?: return null
+        val create = code[factory] as? FiveRegisterInstruction ?: return null
+        if (code[action + 2].opcode != Opcode.NEW_INSTANCE || code[action + 2].reg() != create.registerC ||
+            ctor.opcode != Opcode.INVOKE_DIRECT || ctor.registerC != create.registerC ||
+            ctor.ref().toString() != code[action + 2].ref().toString() + "-><init>()V" ||
+            loader.ref().toString() != "Landroid/content/Context;->getClassLoader()Ljava/lang/ClassLoader;" ||
+            loader.registerC != init.registerD || code[action + 5].opcode != Opcode.MOVE_RESULT_OBJECT ||
+            bind.opcode != Opcode.INVOKE_VIRTUAL || bind.registerC != create.registerC ||
+            bind.registerD != init.registerC || bind.registerE != code[action + 5].reg() ||
+            setOf(bind.registerC, bind.registerD, bind.registerE).size != 3 ||
+            !bind.ref().toString().endsWith("(Landroid/content/Intent;Ljava/lang/ClassLoader;)V") ||
+            code[action + 7].number() != 134217728L || code[action + 7].reg() != create.registerF ||
+            create.opcode != Opcode.INVOKE_VIRTUAL || create.registerC == create.registerF ||
+            create.registerD != init.registerD) return null
         val clock = (factory + 1 until set).singleOrNull { code[it].ref()?.toString() == CLOCK } ?: return null
         // Both the cached and freshly created token must reach the same null check.
         if (clock + 5 >= set || factory + 4 != clock) return null

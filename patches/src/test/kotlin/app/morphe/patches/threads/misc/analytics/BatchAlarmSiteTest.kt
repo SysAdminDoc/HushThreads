@@ -33,8 +33,8 @@ class BatchAlarmSiteTest {
     )
 
     @Test fun onlyAcceptTheResultOfOneBroadcastCall() {
-        assertTrue(BatchAlarmSite.broadcasts(factory(0)))
-        assertFalse(BatchAlarmSite.broadcasts(factory(1)))
-        assertFalse(BatchAlarmSite.broadcasts(factory(0, duplicate = true)))
+        assertTrue(BatchAlarmSite.returnsBroadcast(factory(0)))
+        assertFalse(BatchAlarmSite.returnsBroadcast(factory(1)))
+        assertFalse(BatchAlarmSite.returnsBroadcast(factory(0, duplicate = true)))
     }
 }

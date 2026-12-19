@@ -44,6 +44,21 @@ class SkipBatchAlarmFixtureTest {
                 addInstruction(factory + 2, BuilderInstruction11n(Opcode.CONST_4, token, 0))
             }
             assertNull(BatchAlarmSite.locate(overwritten))
+            val wrongFlag = MutableMethod(method)
+            wrongFlag.implementation!!.apply {
+                val source = (instructions.first() as OneRegisterInstruction).registerA
+                replaceInstruction(0, BuilderInstruction11n(Opcode.CONST_4, source, 0))
+            }
+            assertNull(BatchAlarmSite.locate(wrongFlag))
+            val wrongIntent = MutableMethod(method)
+            wrongIntent.implementation!!.apply {
+                val action = instructions.indexOfFirst {
+                    (it as? ReferenceInstruction)?.reference?.toString() == BatchAlarmSite.ACTION
+                }
+                val intent = (instructions[action + 1] as FiveRegisterInstruction).registerC
+                addInstruction(action + 2, BuilderInstruction11n(Opcode.CONST_4, intent, 0))
+            }
+            assertNull(BatchAlarmSite.locate(wrongIntent))
             val controls = FixtureDex.classes(build, setOf(
                 BatchAlarmSite.RECEIVER, site.factory.substringBefore("->"),
             ))
