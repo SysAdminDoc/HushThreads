@@ -161,3 +161,14 @@ threads-feature skipBatchAlarm
 # BarcelonaRepliesParser. The feature's own check holds the rest of Threads to no other call.
 with filterComments start-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
 with filterComments once-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->filter(Ljava/util/List;)Ljava/util/List; in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
+# Hide Meta AI (in the default selection) asks first thing in Ask Meta AI on a trend's search
+# results, the one composable loading both of its tags, and in the tip on a post's page, the one
+# loading "@meta.ai", and each returns on a yes. The search suggestions' list asks about each key
+# once, in the use case's one method holding "bootstrap" with that shape, right before it adds the
+# key to the ones it has seen. The empty inbox's button and the offer on a post's page load no
+# string of their own, and the post menu asks at each of its gates, so the feature's own check
+# holds those, along with every call above.
+with hideMetaAi start-call Lapp/morphe/extension/hushthreads/metaai/MetaAi;->hides(Ljava/lang/String;)Z in static (*)V holding ask_meta_ai_icon serp_trend_summary_ask_meta_ai
+with hideMetaAi start-call Lapp/morphe/extension/hushthreads/metaai/MetaAi;->hides(Ljava/lang/String;)Z in static (*)V holding @meta.ai
+with hideMetaAi once-call Lapp/morphe/extension/hushthreads/metaai/MetaAi;->hidesSuggestion(Ljava/lang/String;)Z in instance (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;)* holding bootstrap
+threads-feature hideMetaAi

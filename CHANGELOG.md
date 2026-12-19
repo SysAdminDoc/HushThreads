@@ -44,7 +44,7 @@ Changes in the source build, then released versions.
 * **Tooling:** Pull requests and pushes to main run the tests, lint and an unsigned bundle check on GitHub. No fixtures or secrets are needed there, and nothing is uploaded.
 * **Tooling:** The final APK check knows `Hide reposts`. When a build has it, the check wants the feed filter hooked and the two reads written in: a post's reposted post, through its share info, and the username of the person who reposted it. A build without it keeps both reads empty, and older bundles still pass.
 * **Tooling:** The final APK check knows `Filter feed posts`. When a build has it, the check wants the feed filter hooked and the reads of a post's text, caption and link card written in. Older bundles without it still pass.
-* **Tooling:** The final APK check has three rules for `Hide Meta AI`. Its call has to come first in the search results' Ask Meta AI and in the tip on a post's page, and the search suggestions' list has to ask exactly once.
+* **Tooling:** The final APK check knows `Hide Meta AI`. When a build has it, the switch's call has to come first in each of the four Ask Meta AI composables, once in the search suggestions' list and at every Ask Meta AI gate of the post menu, with the answer going back into the register the gate branches on. A build without it calls none of them, and older bundles still pass. Three contract rules also pick the search results' Ask Meta AI, the tip on a post's page and the suggestions' list by their strings.
 
 ## 0.0.20 (2026-12-12)
 
