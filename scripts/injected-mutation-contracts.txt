@@ -105,6 +105,10 @@ threads-feature filterComments
 # post's text, its caption and its link preview's address) answer Threads' own, as Filter
 # comments' do.
 threads-feature filterFeedPosts
+# Hide reposts keeps the feed filter Hide ads hooks, and its two reads of a feed post answer
+# Threads' own: the post's reposted post, through its Threads info's share info, and the username
+# of the post's author, the person who reposted it.
+threads-feature hideReposts
 threads-feature settingsRow
 
 # A rule that starts with "with <feature>" holds only for a build with that feature in it, since

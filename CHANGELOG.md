@@ -42,6 +42,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The test libraries are in the version catalog with the rest, on their newest releases: Robolectric 4.18.1, apksig 9.5.3 and the commons-lang3 3.22.0 floor. The shared library builds against SDK 37 and the Threads extension at Java 17, the levels Morphe's Gradle plugin sets.
 * **Tooling:** The build scripts share one copy of their JSON, purl, SHA-256 and Bouncy Castle helpers from `build-logic/`. Test and lint runs skip the build identity snapshot, which only a bundle build needs, and the Bouncy Castle checks no longer resolve configurations while they run.
 * **Tooling:** Pull requests and pushes to main run the tests, lint and an unsigned bundle check on GitHub. No fixtures or secrets are needed there, and nothing is uploaded.
+* **Tooling:** The final APK check knows `Hide reposts`. When a build has it, the check wants the feed filter hooked and the two reads written in: a post's reposted post, through its share info, and the username of the person who reposted it. A build without it keeps both reads empty, and older bundles still pass.
 * **Tooling:** The final APK check knows `Filter feed posts`. When a build has it, the check wants the feed filter hooked and the reads of a post's text, caption and link card written in. Older bundles without it still pass.
 * **Tooling:** The final APK check has three rules for `Hide Meta AI`. Its call has to come first in the search results' Ask Meta AI and in the tip on a post's page, and the search suggestions' list has to ask exactly once.
 

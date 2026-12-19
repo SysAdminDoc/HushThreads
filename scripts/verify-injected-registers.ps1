@@ -166,6 +166,7 @@ function Invoke-DexDiff {
             'Strip photo location and camera data' = 'stripPhotoMetadata'
             'Hold to repost' = 'holdToRepost'
             'Hide notification prompts' = 'hideNotificationPrompts'
+            'Hide reposts' = 'hideReposts'
         }
         foreach ($name in $SelectedPatches) {
             if ($name -cnotin @($catalog.patches | ForEach-Object { $_.name })) { throw "Unknown selected patch: $name" }

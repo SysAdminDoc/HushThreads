@@ -211,7 +211,7 @@ public class DexDiff {
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
-            "hideNotificationPrompts", "filterFeedPosts");
+            "hideNotificationPrompts", "filterFeedPosts", "hideReposts");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8260,6 +8260,12 @@ public class DexDiff {
             // Nothing of its own in Threads' code: its reads are the extension's, which Filter
             // comments writes too, and the feed filter's calls are checked below.
             case "filterFeedPosts": break;
+            // Its two reads stay the extension's stubs, answering nothing; the feed filter's calls
+            // are checked below.
+            case "hideReposts":
+                featureFalseStub(patched, REPOSTED_POST, true);
+                featureFalseStub(patched, POST_AUTHOR, true);
+                break;
             case "settingsRow": featureOmittedSettingsRow(clean, patched); break;
             default: throw new IllegalArgumentException("Unknown omitted feature " + feature);
         }
@@ -8343,6 +8349,47 @@ public class DexDiff {
         featureTextStub(patched);
         featureCaptionStub(patched);
         featureLinkStub(patched);
+    }
+
+    /** Hide reposts' two reads of a feed post, as the extension declares them. */
+    private static final String REPOSTED_POST = ADS + "repostedPost(Ljava/lang/Object;)Ljava/lang/Object;";
+    private static final String POST_AUTHOR = ADS + "postAuthor(Ljava/lang/Object;)Ljava/lang/String;";
+
+    /**
+     * Hide reposts rides the feed filter Hide ads hooks, and its two reads answer Threads' own: the
+     * post's reposted post, through the field of the post's data it answers "text_post_app_info"
+     * with, that info's share info getter and the share info's reposted post getter, both called on
+     * interfaces and each checked for null; and the post's author's username, as the post link hook
+     * reads it.
+     */
+    private static void featureReposts(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureFeedPage(clean, patched);
+        TreeModel post = featurePost();
+        FieldReference info = featureModelField(post, "text_post_app_info", null);
+        List<Instruction> reposted = instructions(featureMethod(patched, REPOSTED_POST));
+        int at = featureCommentsRead(reposted, REPOSTED_POST, post, info);
+        requireFeature(at + 6 < reposted.size() && reposted.get(at).getOpcode() == Opcode.INVOKE_INTERFACE
+                && reposted.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && reposted.get(at + 2).getOpcode() == Opcode.IF_EQZ
+                && reposted.get(at + 3).getOpcode() == Opcode.INVOKE_INTERFACE && reposted.get(at + 4).getOpcode() == Opcode.MOVE_RESULT_OBJECT
+                && reposted.get(at + 5).getOpcode() == Opcode.RETURN_OBJECT, REPOSTED_POST + " doesn't read the share info, then its reposted post");
+        MethodReference shareInfo = (MethodReference) ((ReferenceInstruction) reposted.get(at)).getReference();
+        MethodReference original = (MethodReference) ((ReferenceInstruction) reposted.get(at + 3)).getReference();
+        requireFeature(shareInfo.getDefiningClass().equals(info.getType()) && shareInfo.getParameterTypes().isEmpty()
+                && original.getDefiningClass().equals(shareInfo.getReturnType()) && original.getParameterTypes().isEmpty()
+                && original.getReturnType().equals(post.type()), REPOSTED_POST + " calls " + shareInfo + " then " + original
+                + ", not the share info of " + info.getType() + " then a post");
+        for (MethodReference getter : List.of(shareInfo, original)) {
+            ClassDef owner = featureSaveClass(CLEAN_CLASSES, getter.getDefiningClass());
+            requireFeature(AccessFlags.INTERFACE.isSet(owner.getAccessFlags()) && clean.containsKey(featureSig(getter)),
+                    getter + ", which " + REPOSTED_POST + " calls, isn't an interface method of the app");
+        }
+        FeaturePostReads reads = featurePostReads();
+        List<Instruction> author = instructions(featureMethod(patched, POST_AUTHOR));
+        at = featureCommentsRead(author, POST_AUTHOR, post, reads.author());
+        int held = registerA(author.get(at - 1));
+        requireFeature(at + 2 < author.size() && featureReadsInto(author, at, held, held, reads.user().reads(reads.username()))
+                && author.get(at + 2).getOpcode() == Opcode.RETURN_OBJECT && registerA(author.get(at + 2)) == held,
+                POST_AUTHOR + " doesn't read " + reads.user().reads(reads.username()) + " off the post's author");
     }
 
     /**
@@ -8624,6 +8671,7 @@ public class DexDiff {
                     case "saveMedia": featureSaveMedia(clean, patched, cleanApk, patchedApk); break;
                     case "filterComments": featureComments(clean, patched); break;
                     case "filterFeedPosts": featureFeedPosts(clean, patched); break;
+                    case "hideReposts": featureReposts(clean, patched); break;
                     default: throw new IllegalArgumentException("Unknown feature " + feature);
                 }
                 featureScopedRules(feature, patched, cleanApk);
@@ -8640,7 +8688,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts");
+            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
