@@ -8,6 +8,7 @@ package app.morphe.patches.threads.misc.analytics
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.threads.misc.settings.settingsPatch
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
@@ -20,7 +21,7 @@ val skipBatchAlarmPatch = bytecodePatch(
     default = false,
 ) {
     category("Privacy")
-    dependsOn(disableAnalyticsPatch)
+    dependsOn(settingsPatch, disableAnalyticsPatch)
     compatibleWith(*AppCompatibilities.threads())
     execute {
         val guard = classDefBy(BatchAlarmSite.HELPER).methods.singleOrNull {

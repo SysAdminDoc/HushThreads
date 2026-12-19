@@ -1330,7 +1330,8 @@
       "category": "Privacy",
       "use": false,
       "dependencies": [
-        "Disable analytics"
+        "Disable analytics",
+        "HushThreads settings"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [

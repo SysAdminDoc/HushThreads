@@ -10,7 +10,10 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11n
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
 import com.android.tools.smali.dexlib2.iface.instruction.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -24,6 +27,23 @@ class SkipBatchAlarmFixtureTest {
             val owner = owners.single()
             val method = owner.methods.single { BatchAlarmSite.locate(it) != null }
             val site = BatchAlarmSite.locate(method)!!
+            // Refuse a flag branch redirected into the scheduler or a replaced broadcast token.
+            val redirected = MutableMethod(method)
+            redirected.implementation!!.apply {
+                replaceInstruction(site.insert, BuilderInstruction21t(
+                    Opcode.IF_NEZ, site.register, newLabelForIndex(site.insert + 1),
+                ))
+            }
+            assertNull(BatchAlarmSite.locate(redirected))
+            val overwritten = MutableMethod(method)
+            overwritten.implementation!!.apply {
+                val factory = instructions.indexOfFirst {
+                    (it as? ReferenceInstruction)?.reference?.toString() == site.factory
+                }
+                val token = (instructions[factory + 1] as OneRegisterInstruction).registerA
+                addInstruction(factory + 2, BuilderInstruction11n(Opcode.CONST_4, token, 0))
+            }
+            assertNull(BatchAlarmSite.locate(overwritten))
             val controls = FixtureDex.classes(build, setOf(
                 BatchAlarmSite.RECEIVER, site.factory.substringBefore("->"),
             ))
