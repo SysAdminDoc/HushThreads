@@ -6,6 +6,8 @@
 package app.morphe.patches.threads.misc.analytics
 
 import app.morphe.ExtensionDex
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
@@ -65,7 +67,13 @@ class SkipBatchAlarmFixtureTest {
             assertEquals(2, controls.size)
             val inputs = (owners + controls.values).distinctBy { it.type }
             val ctx = PatchContexts.of(ExtensionDex.classes() + inputs)
+            val status = "Lapp/morphe/extension/hushthreads/settings/SettingsStatus;"
+            fun flag() = ctx.mutableClassDefBy(status).methods.single {
+                it.name == "skipBatchAlarm"
+            }.implementation!!.instructions.first() as WideLiteralInstruction
+            assertEquals(0L, flag().wideLiteral)
             skipBatchAlarmPatch.execute(ctx)
+            assertEquals(1L, flag().wideLiteral)
             for (type in inputs) for (original in type.methods) {
                 val before = original.implementation?.instructions?.toList() ?: continue
                 val changed = ctx.mutableClassDefBy(type.type).methods.single { it.toString() == original.toString() }
@@ -101,6 +109,13 @@ class SkipBatchAlarmFixtureTest {
                 assertEquals(Opcode.RETURN_VOID, after[exit + 2].opcode)
                 assertNull(BatchAlarmSite.locate(changed))
             }
+            val twin = ImmutableMethod(owner.type, "syntheticDuplicateScheduler", method.parameters,
+                method.returnType, method.accessFlags, method.annotations, method.hiddenApiRestrictions, method.implementation)
+            val duplicateOwner = ImmutableClassDef(owner.type, owner.accessFlags, owner.superclass,
+                owner.interfaces, owner.sourceFile, owner.annotations, owner.fields, owner.methods.toList() + twin)
+            val ambiguous = PatchContexts.of(ExtensionDex.classes() + controls.values + duplicateOwner)
+            val error = assertThrows(PatchException::class.java) { skipBatchAlarmPatch.execute(ambiguous) }
+            assertTrue(error.message!!.contains("found 2"))
             val missing = PatchContexts.of(ExtensionDex.classes() + controls.values)
             assertThrows(PatchException::class.java) { skipBatchAlarmPatch.execute(missing) }
         }
