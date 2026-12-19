@@ -500,3 +500,8 @@ Copy text and the buttons on posts	複製文字與貼文按鈕
 Hide live chats	隱藏即時聊天
 Live Chats cards come out of your feed before Threads shows them, leaving ordinary posts untouched.	在 Threads 顯示前從動態移除即時聊天卡片，一般貼文維持不變。
 Live Chats cards in your feed	動態中的即時聊天卡片
+# context: the Feed heading's line on the main page when the build's only feed switches are Hide reposts or Hide Meta AI (Ask Meta AI is Threads' own button name).
+Reposts in your feed	動態消息中的轉發
+Ask Meta AI in search and on posts	搜尋和貼文中的「萬事問 Meta AI」
+# context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
+Feed posts by words or domains	依字詞或網域過濾動態貼文

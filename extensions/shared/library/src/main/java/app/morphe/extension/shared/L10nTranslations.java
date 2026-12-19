@@ -57,7 +57,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildAr() {
-        Map<String, String> table = new HashMap<>(922);
+        Map<String, String> table = new HashMap<>(928);
         fillAr0(table);
         fillAr1(table);
         fillAr2(table);
@@ -184,15 +184,17 @@ public final class L10nTranslations {
                 "\u0627\u0644\u062a\u0637\u0628\u064a\u0642");
         table.put("Appearance",
                 "\u0627\u0644\u0645\u0638\u0647\u0631");
+        table.put("Ask Meta AI in search and on posts",
+                "\u00ab\u0627\u0633\u0623\u0644 Meta AI\u00bb \u0641\u064a \u0627\u0644\u0628\u062d\u062b \u0648\u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "\u064a\u0637\u0644\u0628 \u0645\u0646 GitHub \u0623\u062d\u062f\u062b \u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u0622\u0646\u060c \u062d\u062a\u0649 \u0645\u0639 \u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0645\u0641\u062a\u0627\u062d \u0623\u0639\u0644\u0627\u0647.");
         table.put("Back",
                 "\u0631\u062c\u0648\u0639");
-        table.put("Best",
-                "\u0627\u0644\u0623\u0641\u0636\u0644");
     }
 
     private static void fillAr1(Map<String, String> table) {
+        table.put("Best",
+                "\u0627\u0644\u0623\u0641\u0636\u0644");
         table.put("Bio copied",
                 "\u062a\u0645 \u0646\u0633\u062e \u0627\u0644\u0646\u0628\u0630\u0629");
         table.put("Blocked words and domains",
@@ -311,11 +313,11 @@ public final class L10nTranslations {
                 "\u0639\u062f\u0645 \u062d\u0641\u0638 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0628\u062d\u062b \u0627\u0644\u0623\u062e\u064a\u0631\u0629");
         table.put("Download failed. Try again in a moment.",
                 "\u0641\u0634\u0644 \u0627\u0644\u062a\u0646\u0632\u064a\u0644. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0628\u0639\u062f \u0642\u0644\u064a\u0644.");
-        table.put("Download quality",
-                "\u062c\u0648\u062f\u0629 \u0627\u0644\u062a\u0646\u0632\u064a\u0644");
     }
 
     private static void fillAr2(Map<String, String> table) {
+        table.put("Download quality",
+                "\u062c\u0648\u062f\u0629 \u0627\u0644\u062a\u0646\u0632\u064a\u0644");
         table.put("Downloading",
                 "\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u0646\u0632\u064a\u0644");
         table.put("Downloads",
@@ -338,6 +340,8 @@ public final class L10nTranslations {
                 "\u062a\u0635\u062f\u064a\u0631 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a");
         table.put("Feed",
                 "\u0627\u0644\u062e\u0644\u0627\u0635\u0629");
+        table.put("Feed posts by words or domains",
+                "\u0645\u0646\u0634\u0648\u0631\u0627\u062a \u0627\u0644\u062e\u0644\u0627\u0635\u0629 \u062d\u0633\u0628 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0623\u0648 \u0627\u0644\u0646\u0637\u0627\u0642\u0627\u062a");
         table.put("File name",
                 "\u0627\u0633\u0645 \u0627\u0644\u0645\u0644\u0641");
         table.put("File name set to %1$s.",
@@ -432,13 +436,13 @@ public final class L10nTranslations {
                 "\u0645\u062f\u0649 \u062a\u0642\u062f\u0645 \u062d\u0641\u0638 \u0627\u0644\u0635\u0648\u0631\u0629 \u0623\u0648 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u060c \u0645\u0639 \u0632\u0631 \u0644\u0625\u0644\u063a\u0627\u0626\u0647");
         table.put("HushThreads %1$s is out. Update it in Morphe Manager.",
                 "\u0627\u0644\u0625\u0635\u062f\u0627\u0631 HushThreads %1$s \u0645\u062a\u0627\u062d. \u062d\u062f\u0651\u062b\u0647 \u0641\u064a Morphe Manager.");
+    }
+
+    private static void fillAr3(Map<String, String> table) {
         table.put("HushThreads %1$s on Threads %2$s",
                 "HushThreads %1$s \u0639\u0644\u0649 Threads %2$s");
         table.put("HushThreads %1$s targets Threads %2$s.",
                 "\u064a\u0633\u062a\u0647\u062f\u0641 HushThreads %1$s \u0627\u0644\u0625\u0635\u062f\u0627\u0631 Threads %2$s.");
-    }
-
-    private static void fillAr3(Map<String, String> table) {
         table.put("HushThreads icon",
                 "\u0623\u064a\u0642\u0648\u0646\u0629 HushThreads");
         table.put("HushThreads is on",
@@ -555,13 +559,13 @@ public final class L10nTranslations {
                 "\u062a\u064f\u0643\u062a\u0628 \u0641\u064a \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0646\u0635\u064a \u0627\u0644\u0631\u062f\u0648\u062f \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0641\u0642\u0637.");
         table.put("Only reposts by",
                 "\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631 \u0645\u0646 \u0647\u0624\u0644\u0627\u0621 \u0641\u0642\u0637");
+    }
+
+    private static void fillAr4(Map<String, String> table) {
         table.put("Only some of Threads' web addresses are selected for this app, and links to the rest open elsewhere. Tap to select them in Android's settings.",
                 "\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0628\u0639\u0636 \u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0648\u064a\u0628 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0640 Threads \u0641\u0642\u0637 \u0644\u0647\u0630\u0627 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u060c \u0648\u062a\u064f\u0641\u062a\u062d \u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0628\u0627\u0642\u064a \u0641\u064a \u0645\u0643\u0627\u0646 \u0622\u062e\u0631. \u0627\u0646\u0642\u0631 \u0644\u062a\u062d\u062f\u064a\u062f\u0647\u0627 \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a Android.");
         table.put("Open HushThreads settings",
                 "\u0641\u062a\u062d \u0625\u0639\u062f\u0627\u062f\u0627\u062a HushThreads");
-    }
-
-    private static void fillAr4(Map<String, String> table) {
         table.put("Open Threads or threads.com, sign in and follow the steps on the suspension screen. It says how long you have to appeal.",
                 "\u0627\u0641\u062a\u062d Threads \u0623\u0648 threads.com \u0648\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0648\u0627\u062a\u0628\u0639 \u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0641\u064a \u0634\u0627\u0634\u0629 \u0627\u0644\u062a\u0639\u0644\u064a\u0642. \u0633\u062a\u0648\u0636\u062d \u0644\u0643 \u0627\u0644\u0645\u062f\u0629 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0644\u062a\u0642\u062f\u064a\u0645 \u0627\u0644\u0637\u0639\u0646.");
         table.put("Open Threads' help page",
@@ -638,6 +642,8 @@ public final class L10nTranslations {
                 "\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "\u062a\u064f\u0632\u0627\u0644 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a \u0627\u0644\u0645\u064f\u0639\u0627\u062f \u0646\u0634\u0631\u0647\u0627 \u0645\u0646 \u00ab\u0644\u0643\u00bb \u0648\u00ab\u0627\u0644\u0645\u062a\u0627\u0628\u064e\u0639\u0648\u0646\u00bb\u060c \u0643\u0644\u0647\u0627 \u0623\u0648 \u0641\u0642\u0637 \u062a\u0644\u0643 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0623\u062f\u0646\u0627\u0647. \u062a\u0628\u0642\u0649 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u0648\u0627\u0644\u0627\u0642\u062a\u0628\u0627\u0633\u0627\u062a.");
+        table.put("Reposts in your feed",
+                "\u0625\u0639\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0634\u0631 \u0641\u064a \u062e\u0644\u0627\u0635\u062a\u0643");
         table.put("Reset to defaults",
                 "\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0636\u0628\u0637 \u0625\u0644\u0649 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a");
         table.put("Restart Threads to apply %1$d changes",
@@ -676,15 +682,15 @@ public final class L10nTranslations {
                 "\u0627\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0643\u0627\u0645\u0644 \u0641\u064a Download/Morphe.");
         table.put("Save the full report in Threads' own Downloads folder.",
                 "\u0627\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0643\u0627\u0645\u0644 \u0641\u064a \u0645\u062c\u0644\u062f \u0627\u0644\u062a\u0646\u0632\u064a\u0644\u0627\u062a \u0627\u0644\u062e\u0627\u0635 \u0628\u0640 Threads.");
+    }
+
+    private static void fillAr5(Map<String, String> table) {
         table.put("Save the post's text with a video",
                 "\u062d\u0641\u0638 \u0646\u0635 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0645\u0639 \u0627\u0644\u0641\u064a\u062f\u064a\u0648");
         table.put("Save video",
                 "\u062d\u0641\u0638 \u0627\u0644\u0641\u064a\u062f\u064a\u0648");
         table.put("Save videos other apps can open",
                 "\u062d\u0641\u0638 \u0645\u0642\u0627\u0637\u0639 \u0641\u064a\u062f\u064a\u0648 \u064a\u0645\u0643\u0646 \u0644\u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0623\u062e\u0631\u0649 \u0641\u062a\u062d\u0647\u0627");
-    }
-
-    private static void fillAr5(Map<String, String> table) {
         table.put("Save your switches to a file. Pause and Debug logging aren't included, and neither is the release check.",
                 "\u0627\u062d\u0641\u0638 \u0645\u0641\u0627\u062a\u064a\u062d\u0643 \u0641\u064a \u0645\u0644\u0641. \u0644\u0627 \u064a\u062a\u0645 \u062a\u0636\u0645\u064a\u0646 \u0627\u0644\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0645\u0624\u0642\u062a \u0648\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062a\u0635\u062d\u064a\u062d\u060c \u0648\u0644\u0627 \u0641\u062d\u0635 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a.");
         table.put("Saved %1$d. Failed %2$d. Skipped %3$d.",
@@ -799,15 +805,15 @@ public final class L10nTranslations {
                 "\u062f\u0639\u0645 HushThreads");
         table.put("Supported links",
                 "\u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0645\u062f\u0639\u0648\u0645\u0629");
+    }
+
+    private static void fillAr6(Map<String, String> table) {
         table.put("Swiping from your feed into Search",
                 "\u0627\u0644\u0633\u062d\u0628 \u0645\u0646 \u062e\u0644\u0627\u0635\u062a\u0643 \u0625\u0644\u0649 \u0627\u0644\u0628\u062d\u062b");
         table.put("Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.",
                 "\u064a\u0632\u064a\u0644 \u00ab\u0627\u0633\u0623\u0644 Meta AI\u00bb \u0645\u0646 \u0627\u0644\u0628\u062d\u062b \u0648\u0635\u0646\u062f\u0648\u0642 \u0627\u0644\u0648\u0627\u0631\u062f \u0627\u0644\u0641\u0627\u0631\u063a \u0648\u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0648\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0646\u0634\u0648\u0631. \u064a\u0628\u0642\u0649 \u0627\u0644\u0628\u062d\u062b \u0648\u0631\u0633\u0627\u0626\u0644\u0643 \u0648\u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0643\u0645\u0627 \u0647\u064a.");
         table.put("Takes away the cards that ask if you're interested in a post, or if search results were relevant. Nothing is answered for you.",
                 "\u064a\u0632\u064a\u0644 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u062a\u064a \u062a\u0633\u0623\u0644\u0643 \u0625\u0646 \u0643\u0646\u062a \u0645\u0647\u062a\u0645\u064b\u0627 \u0628\u0645\u0646\u0634\u0648\u0631\u060c \u0623\u0648 \u0625\u0646 \u0643\u0627\u0646\u062a \u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b \u0645\u0644\u0627\u0626\u0645\u0629. \u0644\u0627 \u062a\u062a\u0645 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0646\u064a\u0627\u0628\u0629\u064b \u0639\u0646\u0643.");
-    }
-
-    private static void fillAr6(Map<String, String> table) {
         table.put("Takes the Follow suggestions row off the Search screen. Your searches and topics stay.",
                 "\u064a\u0632\u064a\u0644 \u0635\u0641 \u0627\u0642\u062a\u0631\u0627\u062d\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0628\u062d\u062b. \u062a\u0628\u0642\u0649 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0628\u062d\u062b \u0648\u0627\u0644\u0645\u0648\u0627\u0636\u064a\u0639 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0643.");
         table.put("Takes the Instagram button off the top of profiles, yours and other people's. Restart Threads to see the change.",
@@ -922,15 +928,15 @@ public final class L10nTranslations {
                 "\u064a\u062d\u062a\u0627\u062c Threads \u0625\u0644\u0649 \u0625\u0630\u0646 \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0644\u0644\u062d\u0641\u0638 \u0639\u0644\u0649 Android 9. \u0642\u0645 \u0628\u062a\u0634\u063a\u064a\u0644\u0647 \u0641\u064a \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u062a\u0637\u0628\u064a\u0642 Threads \u0636\u0645\u0646 \u0627\u0644\u0623\u0630\u0648\u0646\u0627\u062a\u060c \u062b\u0645 \u0627\u062d\u0641\u0638 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.");
         table.put("Threads sees your SIM and network as the region picked below. Meta can still go by your connection and your account. Restart Threads to see the change.",
                 "\u064a\u0631\u0649 Threads \u0634\u0631\u064a\u062d\u0629 SIM \u0648\u0627\u0644\u0634\u0628\u0643\u0629 \u0643\u0645\u0646\u0637\u0642\u0629 \u0645\u062e\u062a\u0627\u0631\u0629 \u0623\u062f\u0646\u0627\u0647. \u0644\u0627 \u064a\u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646 Meta \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0639\u0644\u0649 \u0627\u062a\u0635\u0627\u0644\u0643 \u0648\u062d\u0633\u0627\u0628\u0643. \u0623\u0639\u062f \u062a\u0634\u063a\u064a\u0644 Threads \u0644\u0631\u0624\u064a\u0629 \u0627\u0644\u062a\u063a\u064a\u064a\u0631.");
+    }
+
+    private static void fillAr7(Map<String, String> table) {
         table.put("Threads stops asking you to turn on notifications, in Activity and in your messages. Your notification settings stay as they are.",
                 "\u064a\u062a\u0648\u0642\u0641 Threads \u0639\u0646 \u0645\u0637\u0627\u0644\u0628\u062a\u0643 \u0628\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a\u060c \u0641\u064a \u0627\u0644\u0646\u0634\u0627\u0637 \u0648\u0641\u064a \u0631\u0633\u0627\u0626\u0644\u0643. \u062a\u0628\u0642\u0649 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0643\u0645\u0627 \u0647\u064a.");
         table.put("Threads' older way of signing up for notifications could crash on Android 12 and later. This fix stops that crash.",
                 "\u0642\u062f \u062a\u062a\u0639\u0637\u0644 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629 \u0627\u0644\u062a\u064a \u064a\u0633\u062c\u0651\u0644 \u0628\u0647\u0627 Threads \u0644\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0639\u0644\u0649 Android 12 \u0648\u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0623\u062d\u062f\u062b. \u0647\u0630\u0627 \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u064a\u0645\u0646\u0639 \u0630\u0644\u0643 \u0627\u0644\u062a\u0639\u0637\u0644.");
         table.put("Threads' web addresses are selected for this app in Android's settings, so their links open here.",
                 "\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0648\u064a\u0628 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0640 Threads \u0645\u062d\u062f\u062f\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a Android\u060c \u0644\u0630\u0627 \u062a\u064f\u0641\u062a\u062d \u0631\u0648\u0627\u0628\u0637\u0647\u0627 \u0647\u0646\u0627.");
-    }
-
-    private static void fillAr7(Map<String, String> table) {
         table.put("Tracking in links and analytics uploads",
                 "\u0627\u0644\u062a\u062a\u0628\u0639 \u0641\u064a \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0648\u0631\u0641\u0639 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u062d\u0644\u064a\u0644\u0627\u062a");
         table.put("Try a different word or clear the search.",
@@ -1016,7 +1022,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildDe() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillDe0(table);
         fillDe1(table);
         fillDe2(table);
@@ -1111,6 +1117,8 @@ public final class L10nTranslations {
                 "App");
         table.put("Appearance",
                 "Darstellung");
+        table.put("Ask Meta AI in search and on posts",
+                "\u201eMeta AI fragen\u201c in der Suche und bei Beitr\u00e4gen");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Fragt GitHub sofort nach der neuesten Version, auch wenn der Schalter dar\u00fcber aus ist.");
         table.put("Back",
@@ -1147,11 +1155,11 @@ public final class L10nTranslations {
                 "Nach neuen HushThreads-Versionen suchen");
         table.put("Check now",
                 "Jetzt pr\u00fcfen");
-        table.put("Checking GitHub now.",
-                "GitHub wird gerade gefragt.");
     }
 
     private static void fillDe1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "GitHub wird gerade gefragt.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "W\u00e4hle einen Ordnernamen unter Movies und Pictures. Ung\u00fcltige Zeichen werden zu Unterstrichen. Lass das Feld leer, um den Standardordner %1$s zu verwenden.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -1262,19 +1270,21 @@ public final class L10nTranslations {
                 "Einstellungen exportieren");
         table.put("Feed",
                 "Feed");
+        table.put("Feed posts by words or domains",
+                "Feed-Beitr\u00e4ge nach W\u00f6rtern oder Domains");
         table.put("File name",
                 "Dateiname");
         table.put("File name set to %1$s.",
                 "Dateiname auf %1$s gesetzt.");
         table.put("Filter comments",
                 "Kommentare filtern");
+    }
+
+    private static void fillDe2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Feed-Beitr\u00e4ge filtern");
         table.put("Floating tab bar",
                 "Schwebende Tab-Leiste");
-    }
-
-    private static void fillDe2(Map<String, String> table) {
         table.put("Folder name",
                 "Ordnername");
         table.put("Folder set to %1$s.",
@@ -1391,13 +1401,13 @@ public final class L10nTranslations {
                 "Instagram \u00f6ffnet hier keine Beitr\u00e4ge");
         table.put("Interest prompts in your feed",
                 "Interessensfragen in deinem Feed");
+    }
+
+    private static void fillDe3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "M\u00f6glicherweise wirst du um ein Video-Selfie oder ein Foto deines Ausweises gebeten. Das ist Metas \u00fcbliche Pr\u00fcfung.");
         table.put("It targets Threads %1$s.",
                 "Es ist f\u00fcr Threads %1$s gedacht.");
-    }
-
-    private static void fillDe3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "Bild und Ton werden zusammengef\u00fcgt");
         table.put("Jump to a section",
@@ -1514,13 +1524,13 @@ public final class L10nTranslations {
                 "Fotos und Videos, die du aus Beitr\u00e4gen speicherst");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "Fotos werden in der gr\u00f6\u00dften Gr\u00f6\u00dfe geladen, die Threads hat, nicht in einer f\u00fcr deinen Bildschirm gew\u00e4hlten. Sie wirken sch\u00e4rfer und verbrauchen mehr Daten.");
+    }
+
+    private static void fillDe4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "Fotos, die du postest, werden ohne den darin gespeicherten GPS-Standort und die Kameradaten hochgeladen. Das Bild selbst bleibt gleich.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "W\u00e4hlst du im Teilen-Men\u00fc zwei oder mehr Personen aus, gibt es nur noch \u201eSeparat senden\u201c, ohne \u201eGruppe erstellen\u201c. Eine Gruppe kannst du weiterhin in deinen Nachrichten starten.");
-    }
-
-    private static void fillDe4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Bild: %1$s, %2$s, dann %3$s");
         table.put("Play videos once",
@@ -1565,6 +1575,8 @@ public final class L10nTranslations {
                 "Problem melden");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "Reposts verschwinden aus \u201eF\u00fcr dich\u201c und \u201eGefolgt\u201c, alle oder nur die der Konten unten. Originalbeitr\u00e4ge und Zitate bleiben.");
+        table.put("Reposts in your feed",
+                "Reposts in deinem Feed");
         table.put("Reset to defaults",
                 "Auf Standard zur\u00fccksetzen");
         table.put("Restart Threads to apply %1$d changes",
@@ -1635,15 +1647,15 @@ public final class L10nTranslations {
                 "Beim Speichern eines Videos werden auch der Text und die Bildunterschrift des Beitrags in eine Textdatei geschrieben.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Beim Speichern eines Videos wird auch der Benutzername der Person, die es gepostet hat, in eine Textdatei geschrieben.");
+    }
+
+    private static void fillDe5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Beim Speichern eines Videos werden auch die Antworten, die Threads schon geladen hat, in eine Textdatei geschrieben. \u00d6ffne den Beitrag vor dem Speichern, damit seine Antworten geladen sind.");
         table.put("Saving the settings file",
                 "Einstellungsdatei wird gespeichert");
         table.put("Saving...",
                 "Wird gespeichert \u2026");
-    }
-
-    private static void fillDe5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Speichern ... Zum Abbrechen: Downloads in HushThreads.");
         table.put("Search settings",
@@ -1758,15 +1770,15 @@ public final class L10nTranslations {
                 "Diese Datei ist zu gro\u00df f\u00fcr eine Schriftart. Es wurde nichts ge\u00e4ndert.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "Diese Datei ist zu gro\u00df f\u00fcr eine Einstellungsdatei. Es wurde nichts ge\u00e4ndert.");
+    }
+
+    private static void fillDe6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "Diese Datei ist kein lesbarer Text, sie wurde also wom\u00f6glich bei der \u00dcbertragung besch\u00e4digt. Es wurde nichts ge\u00e4ndert.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "Diese Datei f\u00fchrt eine Einstellung zweimal auf, daher ist unklar, welcher Wert gilt. Es wurde nichts ge\u00e4ndert.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Das ist keine HushThreads-Einstellungsdatei. Es wurde nichts ge\u00e4ndert.");
-    }
-
-    private static void fillDe6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Das ist keine Schriftdatei, die Android verwenden kann. Es wurde nichts ge\u00e4ndert.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -1881,15 +1893,15 @@ public final class L10nTranslations {
                 "Dateiname f\u00fcr Videos");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "Videos hei\u00dfen %1$s. Fotos hei\u00dfen immer %2$s, gefolgt von Datum und Uhrzeit.");
+    }
+
+    private static void fillDe7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "Videos landen in %1$s und Fotos in %2$s.");
         table.put("Videos in your feed",
                 "Videos in deinem Feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Videos in deinem Feed warten auf ein Tippen, statt beim Scrollen abzuspielen.");
-    }
-
-    private static void fillDe7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "Videos halten am Ende an, statt von vorn zu beginnen.");
         table.put("What to do and how to appeal",
@@ -1935,7 +1947,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildEs() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillEs0(table);
         fillEs1(table);
         fillEs2(table);
@@ -2030,6 +2042,8 @@ public final class L10nTranslations {
                 "Aplicaci\u00f3n");
         table.put("Appearance",
                 "Apariencia");
+        table.put("Ask Meta AI in search and on posts",
+                "Preguntar a Meta AI en la b\u00fasqueda y en las publicaciones");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Pregunta ahora mismo a GitHub por la versi\u00f3n m\u00e1s reciente, aunque el interruptor de arriba est\u00e9 desactivado.");
         table.put("Back",
@@ -2066,11 +2080,11 @@ public final class L10nTranslations {
                 "Buscar nuevas versiones de HushThreads");
         table.put("Check now",
                 "Comprobar ahora");
-        table.put("Checking GitHub now.",
-                "Consultando GitHub ahora.");
     }
 
     private static void fillEs1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "Consultando GitHub ahora.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Elige un nombre de carpeta en Movies y Pictures. Los caracteres no v\u00e1lidos se convierten en guiones bajos. D\u00e9jalo vac\u00edo para usar la carpeta predeterminada, %1$s.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -2181,19 +2195,21 @@ public final class L10nTranslations {
                 "Exportar configuraci\u00f3n");
         table.put("Feed",
                 "Feed");
+        table.put("Feed posts by words or domains",
+                "Publicaciones del feed por palabras o dominios");
         table.put("File name",
                 "Nombre de archivo");
         table.put("File name set to %1$s.",
                 "Nombre de archivo establecido en %1$s.");
         table.put("Filter comments",
                 "Filtrar comentarios");
+    }
+
+    private static void fillEs2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Filtrar publicaciones del feed");
         table.put("Floating tab bar",
                 "Barra de pesta\u00f1as flotante");
-    }
-
-    private static void fillEs2(Map<String, String> table) {
         table.put("Folder name",
                 "Nombre de carpeta");
         table.put("Folder set to %1$s.",
@@ -2310,13 +2326,13 @@ public final class L10nTranslations {
                 "Instagram no abre publicaciones aqu\u00ed");
         table.put("Interest prompts in your feed",
                 "Preguntas de inter\u00e9s en tu feed");
+    }
+
+    private static void fillEs3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "Puede pedirte un video selfie o una foto de tu documento de identidad. Es la comprobaci\u00f3n habitual de Meta.");
         table.put("It targets Threads %1$s.",
                 "Est\u00e1 pensado para Threads %1$s.");
-    }
-
-    private static void fillEs3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "Uniendo la imagen y el sonido");
         table.put("Jump to a section",
@@ -2433,13 +2449,13 @@ public final class L10nTranslations {
                 "Fotos y videos que guardas de las publicaciones");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "Las fotos se cargan en el tama\u00f1o m\u00e1s grande que tiene Threads, no en uno elegido para tu pantalla. Se ven m\u00e1s n\u00edtidas y usan m\u00e1s datos.");
+    }
+
+    private static void fillEs4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "Las fotos que publicas se suben sin la ubicaci\u00f3n GPS ni los datos de la c\u00e1mara guardados en ellas. La imagen en s\u00ed no cambia.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "Al elegir dos o m\u00e1s personas en el men\u00fa de compartir, solo aparece Enviar por separado, sin Crear grupo. Puedes seguir creando un grupo desde tus mensajes.");
-    }
-
-    private static void fillEs4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Imagen: %1$s, %2$s y luego %3$s");
         table.put("Play videos once",
@@ -2484,6 +2500,8 @@ public final class L10nTranslations {
                 "Informar de un problema");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "Los reposts salen de Para ti y Siguiendo, todos o solo los de las cuentas de abajo. Las publicaciones originales y las citas se quedan.");
+        table.put("Reposts in your feed",
+                "Reposts en tu feed");
         table.put("Reset to defaults",
                 "Restablecer valores predeterminados");
         table.put("Restart Threads to apply %1$d changes",
@@ -2554,15 +2572,15 @@ public final class L10nTranslations {
                 "Al guardar un video, tambi\u00e9n se escriben en un archivo de texto el texto y la descripci\u00f3n de la publicaci\u00f3n.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Al guardar un video, tambi\u00e9n se escribe en un archivo de texto el nombre de usuario de quien lo public\u00f3.");
+    }
+
+    private static void fillEs5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Al guardar un video, tambi\u00e9n se escriben en un archivo de texto las respuestas que Threads ya carg\u00f3. Abre la publicaci\u00f3n antes de guardarla para que sus respuestas est\u00e9n cargadas.");
         table.put("Saving the settings file",
                 "Guardando el archivo de configuraci\u00f3n");
         table.put("Saving...",
                 "Guardando...");
-    }
-
-    private static void fillEs5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Guardando... Para cancelar, ve a Descargas en HushThreads.");
         table.put("Search settings",
@@ -2677,15 +2695,15 @@ public final class L10nTranslations {
                 "Ese archivo es demasiado grande para ser una fuente. No se cambi\u00f3 nada.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "Ese archivo es demasiado grande para ser un archivo de configuraci\u00f3n. No se cambi\u00f3 nada.");
+    }
+
+    private static void fillEs6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "Ese archivo no es texto legible, as\u00ed que puede haberse da\u00f1ado por el camino. No se cambi\u00f3 nada.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "Ese archivo incluye un ajuste dos veces, as\u00ed que no se sabe qu\u00e9 valor usar. No se cambi\u00f3 nada.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Eso no es un archivo de configuraci\u00f3n de HushThreads. No se cambi\u00f3 nada.");
-    }
-
-    private static void fillEs6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Ese no es un archivo de fuente que Android pueda usar. No se cambi\u00f3 nada.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -2800,15 +2818,15 @@ public final class L10nTranslations {
                 "Nombre de archivo de los videos");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "Los videos se llaman %1$s. Las fotos siempre se llaman %2$s seguido de la fecha y la hora.");
+    }
+
+    private static void fillEs7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "Los videos van a %1$s y las fotos a %2$s.");
         table.put("Videos in your feed",
                 "Videos de tu feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Los videos de tu feed esperan a que los toques en lugar de reproducirse mientras te desplazas.");
-    }
-
-    private static void fillEs7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "Los videos se detienen al final en lugar de empezar de nuevo.");
         table.put("What to do and how to appeal",
@@ -2854,7 +2872,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIn() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillIn0(table);
         fillIn1(table);
         fillIn2(table);
@@ -2949,6 +2967,8 @@ public final class L10nTranslations {
                 "Aplikasi");
         table.put("Appearance",
                 "Tampilan");
+        table.put("Ask Meta AI in search and on posts",
+                "Tanya Meta AI di pencarian dan postingan");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Menanyakan rilis terbaru ke GitHub sekarang juga, meski sakelar di atas mati.");
         table.put("Back",
@@ -2985,11 +3005,11 @@ public final class L10nTranslations {
                 "Periksa rilis HushThreads baru");
         table.put("Check now",
                 "Periksa sekarang");
-        table.put("Checking GitHub now.",
-                "Sedang memeriksa GitHub.");
     }
 
     private static void fillIn1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "Sedang memeriksa GitHub.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Pilih nama folder di Movies dan Pictures. Karakter yang tidak valid menjadi garis bawah. Kosongkan untuk memakai folder bawaan, %1$s.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -3100,19 +3120,21 @@ public final class L10nTranslations {
                 "Ekspor pengaturan");
         table.put("Feed",
                 "Feed");
+        table.put("Feed posts by words or domains",
+                "Postingan feed berdasarkan kata atau domain");
         table.put("File name",
                 "Nama file");
         table.put("File name set to %1$s.",
                 "Nama file diatur menjadi %1$s.");
         table.put("Filter comments",
                 "Saring komentar");
+    }
+
+    private static void fillIn2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Saring postingan feed");
         table.put("Floating tab bar",
                 "Bilah tab mengambang");
-    }
-
-    private static void fillIn2(Map<String, String> table) {
         table.put("Folder name",
                 "Nama folder");
         table.put("Folder set to %1$s.",
@@ -3229,13 +3251,13 @@ public final class L10nTranslations {
                 "Instagram tidak membuka postingan di sini");
         table.put("Interest prompts in your feed",
                 "Pertanyaan minat di feed Anda");
+    }
+
+    private static void fillIn3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "Anda mungkin diminta video selfie atau foto kartu identitas. Itu pemeriksaan biasa dari Meta.");
         table.put("It targets Threads %1$s.",
                 "Rilis ini ditujukan untuk Threads %1$s.");
-    }
-
-    private static void fillIn3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "Menggabungkan gambar dan suara");
         table.put("Jump to a section",
@@ -3352,13 +3374,13 @@ public final class L10nTranslations {
                 "Foto dan video yang Anda simpan dari postingan");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "Foto dimuat dalam ukuran terbesar yang dimiliki Threads, bukan ukuran yang dipilih untuk layarmu. Foto terlihat lebih tajam dan memakai lebih banyak data.");
+    }
+
+    private static void fillIn4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "Foto yang kamu posting diunggah tanpa lokasi GPS dan detail kamera yang tersimpan di dalamnya. Gambarnya sendiri tidak berubah.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "Saat memilih dua orang atau lebih di lembar bagikan, hanya ada Kirim secara terpisah, tanpa Buat grup. Anda tetap bisa membuat grup dari pesan Anda.");
-    }
-
-    private static void fillIn4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Gambar: %1$s, %2$s, lalu %3$s");
         table.put("Play videos once",
@@ -3403,6 +3425,8 @@ public final class L10nTranslations {
                 "Laporkan masalah");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "Repost dihapus dari Untuk Anda dan Mengikuti, semuanya atau hanya dari akun di bawah. Postingan asli dan kutipan tetap ada.");
+        table.put("Reposts in your feed",
+                "Repost di feed Anda");
         table.put("Reset to defaults",
                 "Setel ulang ke bawaan");
         table.put("Restart Threads to apply %1$d changes",
@@ -3473,15 +3497,15 @@ public final class L10nTranslations {
                 "Saat menyimpan video, teks dan keterangan postingan juga ditulis ke file teks.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Saat menyimpan video, nama pengguna pengunggahnya juga ditulis ke file teks.");
+    }
+
+    private static void fillIn5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Saat menyimpan video, balasan yang sudah dimuat Threads juga ditulis ke file teks. Buka postingan sebelum menyimpannya agar balasannya dimuat.");
         table.put("Saving the settings file",
                 "Menyimpan file pengaturan");
         table.put("Saving...",
                 "Menyimpan...");
-    }
-
-    private static void fillIn5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Menyimpan... Untuk membatalkan, buka Unduhan di HushThreads.");
         table.put("Search settings",
@@ -3596,15 +3620,15 @@ public final class L10nTranslations {
                 "File itu terlalu besar untuk sebuah font. Tidak ada yang diubah.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "File itu terlalu besar untuk sebuah file pengaturan. Tidak ada yang diubah.");
+    }
+
+    private static void fillIn6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "File itu bukan teks yang dapat dibaca, jadi mungkin rusak saat ditransfer. Tidak ada yang diubah.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "File itu mencantumkan satu pengaturan dua kali, jadi tidak jelas nilai mana yang harus dipakai. Tidak ada yang diubah.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Itu bukan file pengaturan HushThreads. Tidak ada yang diubah.");
-    }
-
-    private static void fillIn6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Itu bukan file font yang dapat digunakan Android. Tidak ada yang diubah.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -3719,15 +3743,15 @@ public final class L10nTranslations {
                 "Nama file video");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "Video diberi nama %1$s. Foto selalu diberi nama %2$s diikuti tanggal dan waktu.");
+    }
+
+    private static void fillIn7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "Video disimpan ke %1$s dan foto ke %2$s.");
         table.put("Videos in your feed",
                 "Video di feed Anda");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Video di feed Anda menunggu diketuk, bukan diputar saat Anda menggulir.");
-    }
-
-    private static void fillIn7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "Video berhenti di akhir, tidak diulang dari awal.");
         table.put("What to do and how to appeal",
@@ -3773,7 +3797,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIt() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillIt0(table);
         fillIt1(table);
         fillIt2(table);
@@ -3868,6 +3892,8 @@ public final class L10nTranslations {
                 "App");
         table.put("Appearance",
                 "Aspetto");
+        table.put("Ask Meta AI in search and on posts",
+                "Chiedi a Meta AI nella ricerca e sui post");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Chiede subito a GitHub la versione pi\u00f9 recente, anche con l'interruttore qui sopra disattivato.");
         table.put("Back",
@@ -3904,11 +3930,11 @@ public final class L10nTranslations {
                 "Cerca nuove versioni di HushThreads");
         table.put("Check now",
                 "Controlla ora");
-        table.put("Checking GitHub now.",
-                "Controllo su GitHub in corso.");
     }
 
     private static void fillIt1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "Controllo su GitHub in corso.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Scegli un nome di cartella sotto Movies e Pictures. I caratteri non validi diventano trattini bassi. Lascia vuoto per usare la cartella predefinita, %1$s.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -4019,19 +4045,21 @@ public final class L10nTranslations {
                 "Esporta impostazioni");
         table.put("Feed",
                 "Feed");
+        table.put("Feed posts by words or domains",
+                "Post del feed per parole o domini");
         table.put("File name",
                 "Nome del file");
         table.put("File name set to %1$s.",
                 "Nome del file impostato su %1$s.");
         table.put("Filter comments",
                 "Filtra commenti");
+    }
+
+    private static void fillIt2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Filtra i post del feed");
         table.put("Floating tab bar",
                 "Barra delle schede fluttuante");
-    }
-
-    private static void fillIt2(Map<String, String> table) {
         table.put("Folder name",
                 "Nome della cartella");
         table.put("Folder set to %1$s.",
@@ -4148,13 +4176,13 @@ public final class L10nTranslations {
                 "Instagram non apre i post qui");
         table.put("Interest prompts in your feed",
                 "Domande di interesse nel tuo feed");
+    }
+
+    private static void fillIt3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "Potrebbe chiederti un video selfie o una foto del tuo documento d'identit\u00e0. \u00c8 il normale controllo di Meta.");
         table.put("It targets Threads %1$s.",
                 "\u00c8 pensato per Threads %1$s.");
-    }
-
-    private static void fillIt3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "Unione di immagine e audio");
         table.put("Jump to a section",
@@ -4271,13 +4299,13 @@ public final class L10nTranslations {
                 "Foto e video che salvi dai post");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "Le foto si caricano alla dimensione pi\u00f9 grande che Threads ha, non a una scelta per il tuo schermo. Sono pi\u00f9 nitide e usano pi\u00f9 dati.");
+    }
+
+    private static void fillIt4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "Le foto che pubblichi vengono caricate senza la posizione GPS e i dettagli della fotocamera salvati al loro interno. L'immagine in s\u00e9 non cambia.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "Scegliendo due o pi\u00f9 persone nel menu di condivisione, compare solo Invia separatamente, senza Crea gruppo. Puoi sempre creare un gruppo dai tuoi messaggi.");
-    }
-
-    private static void fillIt4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Immagine: %1$s, %2$s, poi %3$s");
         table.put("Play videos once",
@@ -4322,6 +4350,8 @@ public final class L10nTranslations {
                 "Segnala un problema");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "I repost vengono tolti da Per te e Seguiti, tutti o solo quelli degli account qui sotto. I post originali e le citazioni restano.");
+        table.put("Reposts in your feed",
+                "Repost nel tuo feed");
         table.put("Reset to defaults",
                 "Ripristina predefiniti");
         table.put("Restart Threads to apply %1$d changes",
@@ -4392,15 +4422,15 @@ public final class L10nTranslations {
                 "Quando salvi un video, anche il testo e la didascalia del post vengono scritti in un file di testo.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Quando salvi un video, anche il nome utente di chi l'ha pubblicato viene scritto in un file di testo.");
+    }
+
+    private static void fillIt5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Quando salvi un video, anche le risposte che Threads ha gi\u00e0 caricato vengono scritte in un file di testo. Apri il post prima di salvarlo, cos\u00ec le sue risposte sono caricate.");
         table.put("Saving the settings file",
                 "Salvataggio del file di impostazioni");
         table.put("Saving...",
                 "Salvataggio...");
-    }
-
-    private static void fillIt5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Salvataggio... Per annullare, apri Download in HushThreads.");
         table.put("Search settings",
@@ -4515,15 +4545,15 @@ public final class L10nTranslations {
                 "Quel file \u00e8 troppo grande per essere un carattere. Non \u00e8 cambiato nulla.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "Quel file \u00e8 troppo grande per essere un file di impostazioni. Non \u00e8 cambiato nulla.");
+    }
+
+    private static void fillIt6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "Quel file non \u00e8 testo leggibile, quindi potrebbe essersi danneggiato durante il trasferimento. Non \u00e8 cambiato nulla.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "Quel file elenca un'impostazione due volte, quindi non si sa quale valore usare. Non \u00e8 cambiato nulla.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Non \u00e8 un file di impostazioni di HushThreads. Non \u00e8 cambiato nulla.");
-    }
-
-    private static void fillIt6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Quello non \u00e8 un file di carattere che Android pu\u00f2 usare. Non \u00e8 cambiato nulla.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -4638,15 +4668,15 @@ public final class L10nTranslations {
                 "Nome del file video");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "I video si chiamano %1$s. Le foto si chiamano sempre %2$s seguito da data e ora.");
+    }
+
+    private static void fillIt7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "I video vanno in %1$s e le foto in %2$s.");
         table.put("Videos in your feed",
                 "Video nel tuo feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "I video nel feed aspettano un tocco invece di partire mentre scorri.");
-    }
-
-    private static void fillIt7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "I video si fermano alla fine invece di ricominciare.");
         table.put("What to do and how to appeal",
@@ -4692,7 +4722,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildKo() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillKo0(table);
         fillKo1(table);
         fillKo2(table);
@@ -4787,6 +4817,8 @@ public final class L10nTranslations {
                 "\uc571");
         table.put("Appearance",
                 "\ubaa8\uc591");
+        table.put("Ask Meta AI in search and on posts",
+                "\uac80\uc0c9\uacfc \uac8c\uc2dc\ubb3c\uc758 Meta AI\uc5d0 \uc9c8\ubb38\ud558\uae30");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "\uc704 \uc2a4\uc704\uce58\uac00 \uaebc\uc838 \uc788\uc5b4\ub3c4 \uc9c0\uae08 \ubc14\ub85c GitHub\uc5d0 \ucd5c\uc2e0 \ub9b4\ub9ac\uc2a4\ub97c \ud655\uc778\ud569\ub2c8\ub2e4.");
         table.put("Back",
@@ -4823,11 +4855,11 @@ public final class L10nTranslations {
                 "\uc0c8 HushThreads \ub9b4\ub9ac\uc2a4 \ud655\uc778");
         table.put("Check now",
                 "\uc9c0\uae08 \ud655\uc778");
-        table.put("Checking GitHub now.",
-                "\uc9c0\uae08 GitHub\ub97c \ud655\uc778\ud558\ub294 \uc911\uc785\ub2c8\ub2e4.");
     }
 
     private static void fillKo1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "\uc9c0\uae08 GitHub\ub97c \ud655\uc778\ud558\ub294 \uc911\uc785\ub2c8\ub2e4.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Movies\uc640 Pictures \uc544\ub798\uc5d0 \uc4f8 \ud3f4\ub354 \uc774\ub984\uc744 \uc815\ud558\uc138\uc694. \uc0ac\uc6a9\ud560 \uc218 \uc5c6\ub294 \ubb38\uc790\ub294 \ubc11\uc904\ub85c \ubc14\ub01d\ub2c8\ub2e4. \ube44\uc6cc \ub450\uba74 \uae30\ubcf8 \ud3f4\ub354\uc778 %1$s\ub97c \uc0ac\uc6a9\ud569\ub2c8\ub2e4.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -4938,19 +4970,21 @@ public final class L10nTranslations {
                 "\uc124\uc815 \ub0b4\ubcf4\ub0b4\uae30");
         table.put("Feed",
                 "\ud53c\ub4dc");
+        table.put("Feed posts by words or domains",
+                "\ub2e8\uc5b4\ub098 \ub3c4\uba54\uc778\uc73c\ub85c \uac70\ub974\ub294 \ud53c\ub4dc \uac8c\uc2dc\ubb3c");
         table.put("File name",
                 "\ud30c\uc77c \uc774\ub984");
         table.put("File name set to %1$s.",
                 "\ud30c\uc77c \uc774\ub984\uc744 %1$s(\uc73c)\ub85c \uc124\uc815\ud588\uc2b5\ub2c8\ub2e4.");
         table.put("Filter comments",
                 "\ub313\uae00 \ud544\ud130");
+    }
+
+    private static void fillKo2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "\ud53c\ub4dc \uac8c\uc2dc\ubb3c \ud544\ud130");
         table.put("Floating tab bar",
                 "\ub5a0 \uc788\ub294 \ud0ed \ubc14");
-    }
-
-    private static void fillKo2(Map<String, String> table) {
         table.put("Folder name",
                 "\ud3f4\ub354 \uc774\ub984");
         table.put("Folder set to %1$s.",
@@ -5067,13 +5101,13 @@ public final class L10nTranslations {
                 "Instagram\uc5d0\uc11c \uac8c\uc2dc\ubb3c\uc774 \uc5ec\uae30\uc11c \uc5f4\ub9ac\uc9c0 \uc54a\uc74c");
         table.put("Interest prompts in your feed",
                 "\ud53c\ub4dc\uc758 \uad00\uc2ec \uc9c8\ubb38");
+    }
+
+    private static void fillKo3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "\uc140\ud53c \ub3d9\uc601\uc0c1\uc774\ub098 \uc2e0\ubd84\uc99d \uc0ac\uc9c4\uc744 \uc694\uccad\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. Meta\uc758 \uc77c\ubc18\uc801\uc778 \ud655\uc778 \uc808\ucc28\uc785\ub2c8\ub2e4.");
         table.put("It targets Threads %1$s.",
                 "Threads %1$s\uc6a9\uc785\ub2c8\ub2e4.");
-    }
-
-    private static void fillKo3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "\uc601\uc0c1\uacfc \uc18c\ub9ac\ub97c \ud569\uce58\ub294 \uc911");
         table.put("Jump to a section",
@@ -5190,13 +5224,13 @@ public final class L10nTranslations {
                 "\uac8c\uc2dc\ubb3c\uc5d0\uc11c \uc800\uc7a5\ud558\ub294 \uc0ac\uc9c4\uacfc \ub3d9\uc601\uc0c1");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "\ud654\uba74\uc5d0 \ub9de\ucd98 \ud06c\uae30\uac00 \uc544\ub2c8\ub77c Threads\uac00 \uac00\uc9c4 \uac00\uc7a5 \ud070 \ud06c\uae30\ub85c \uc0ac\uc9c4\uc744 \ubd88\ub7ec\uc635\ub2c8\ub2e4. \ub354 \uc120\uba85\ud558\uc9c0\ub9cc \ub370\uc774\ud130\ub97c \ub354 \ub9ce\uc774 \uc0ac\uc6a9\ud569\ub2c8\ub2e4.");
+    }
+
+    private static void fillKo4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "\uac8c\uc2dc\ud558\ub294 \uc0ac\uc9c4\uc774 \uc0ac\uc9c4\uc5d0 \uc800\uc7a5\ub41c GPS \uc704\uce58\uc640 \uce74\uba54\ub77c \uc815\ubcf4 \uc5c6\uc774 \uc5c5\ub85c\ub4dc\ub429\ub2c8\ub2e4. \uc0ac\uc9c4 \uc790\uccb4\ub294 \ubc14\ub00c\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "\uacf5\uc720 \uc2dc\ud2b8\uc5d0\uc11c \ub450 \uba85 \uc774\uc0c1\uc744 \uc120\ud0dd\ud558\uba74 \uadf8\ub8f9 \ub9cc\ub4e4\uae30 \uc5c6\uc774 \ub530\ub85c \ubcf4\ub0b4\uae30\ub9cc \ud45c\uc2dc\ub429\ub2c8\ub2e4. \uadf8\ub8f9\uc740 \uba54\uc2dc\uc9c0\uc5d0\uc11c \uacc4\uc18d \ub9cc\ub4e4 \uc218 \uc788\uc2b5\ub2c8\ub2e4.");
-    }
-
-    private static void fillKo4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\uadf8\ub9bc: %1$s, %2$s, \uadf8\ub2e4\uc74c %3$s");
         table.put("Play videos once",
@@ -5241,6 +5275,8 @@ public final class L10nTranslations {
                 "\ubb38\uc81c \uc2e0\uace0\ud558\uae30");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "\ucd94\ucc9c \ubc0f \ud314\ub85c\uc789 \ud53c\ub4dc\uc5d0\uc11c \ub9ac\ud3ec\uc2a4\ud2b8\ub97c \ubaa8\ub450 \ub610\ub294 \uc544\ub798 \uacc4\uc815\uc758 \ub9ac\ud3ec\uc2a4\ud2b8\ub9cc \uc81c\uac70\ud569\ub2c8\ub2e4. \uc6d0\ub798 \uac8c\uc2dc\ubb3c\uacfc \uc778\uc6a9\uc740 \uadf8\ub300\ub85c \ud45c\uc2dc\ub429\ub2c8\ub2e4.");
+        table.put("Reposts in your feed",
+                "\ud53c\ub4dc\uc758 \ub9ac\ud3ec\uc2a4\ud2b8");
         table.put("Reset to defaults",
                 "\uae30\ubcf8\uac12\uc73c\ub85c \uc7ac\uc124\uc815");
         table.put("Restart Threads to apply %1$d changes",
@@ -5311,15 +5347,15 @@ public final class L10nTranslations {
                 "\ub3d9\uc601\uc0c1\uc744 \uc800\uc7a5\ud558\uba74 \uac8c\uc2dc\ubb3c\uc758 \ud14d\uc2a4\ud2b8\uc640 \ucea1\uc158\ub3c4 \ud14d\uc2a4\ud2b8 \ud30c\uc77c\uc5d0 \uae30\ub85d\ub429\ub2c8\ub2e4.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "\ub3d9\uc601\uc0c1\uc744 \uc800\uc7a5\ud558\uba74 \uac8c\uc2dc\ud55c \uc0ac\ub78c\uc758 \uc0ac\uc6a9\uc790 \uc774\ub984\ub3c4 \ud14d\uc2a4\ud2b8 \ud30c\uc77c\uc5d0 \uae30\ub85d\ub429\ub2c8\ub2e4.");
+    }
+
+    private static void fillKo5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "\ub3d9\uc601\uc0c1\uc744 \uc800\uc7a5\ud558\uba74 Threads\uac00 \uc774\ubbf8 \ubd88\ub7ec\uc628 \ub2f5\uae00\ub3c4 \ud14d\uc2a4\ud2b8 \ud30c\uc77c\uc5d0 \uae30\ub85d\ub429\ub2c8\ub2e4. \ub2f5\uae00\uc774 \ubd88\ub7ec\uc640\uc9c0\ub3c4\ub85d \uc800\uc7a5\ud558\uae30 \uc804\uc5d0 \uac8c\uc2dc\ubb3c\uc744 \uc5ec\uc138\uc694.");
         table.put("Saving the settings file",
                 "\uc124\uc815 \ud30c\uc77c\uc744 \uc800\uc7a5\ud558\ub294 \uc911");
         table.put("Saving...",
                 "\uc800\uc7a5\ud558\ub294 \uc911...");
-    }
-
-    private static void fillKo5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "\uc800\uc7a5 \uc911... \ucde8\uc18c\ud558\ub824\uba74 HushThreads \uc124\uc815\uc5d0\uc11c \ub2e4\uc6b4\ub85c\ub4dc\ub97c \uc5ec\uc138\uc694.");
         table.put("Search settings",
@@ -5434,15 +5470,15 @@ public final class L10nTranslations {
                 "\uae00\uaf34\uc774\ub77c\uace0 \ud558\uae30\uc5d0\ub294 \ud30c\uc77c\uc774 \ub108\ubb34 \ud07d\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "\uc124\uc815 \ud30c\uc77c\uc774\ub77c\uace0 \ud558\uae30\uc5d0\ub294 \ud30c\uc77c\uc774 \ub108\ubb34 \ud07d\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
+    }
+
+    private static void fillKo6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "\uc77d\uc744 \uc218 \uc788\ub294 \ud14d\uc2a4\ud2b8 \ud30c\uc77c\uc774 \uc544\ub2c8\uc5b4\uc11c \uc804\uc1a1 \uc911\uc5d0 \uc190\uc0c1\ub418\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "\ud30c\uc77c\uc5d0 \uac19\uc740 \uc124\uc815\uc774 \ub450 \ubc88 \uc788\uc5b4\uc11c \uc5b4\ub5a4 \uac12\uc744 \uc368\uc57c \ud560\uc9c0 \uc54c \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "HushThreads \uc124\uc815 \ud30c\uc77c\uc774 \uc544\ub2d9\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
-    }
-
-    private static void fillKo6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Android\uc5d0\uc11c \uc0ac\uc6a9\ud560 \uc218 \uc788\ub294 \uae00\uaf34 \ud30c\uc77c\uc774 \uc544\ub2d9\ub2c8\ub2e4. \uc544\ubb34\uac83\ub3c4 \ubcc0\uacbd\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -5557,15 +5593,15 @@ public final class L10nTranslations {
                 "\ub3d9\uc601\uc0c1 \ud30c\uc77c \uc774\ub984");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "\ub3d9\uc601\uc0c1 \uc774\ub984\uc740 %1$s\uc785\ub2c8\ub2e4. \uc0ac\uc9c4 \uc774\ub984\uc740 \ud56d\uc0c1 %2$s \ub4a4\uc5d0 \ub0a0\uc9dc\uc640 \uc2dc\uac04\uc774 \ubd99\uc2b5\ub2c8\ub2e4.");
+    }
+
+    private static void fillKo7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "\ub3d9\uc601\uc0c1\uc740 %1$s\uc5d0, \uc0ac\uc9c4\uc740 %2$s\uc5d0 \uc800\uc7a5\ub429\ub2c8\ub2e4.");
         table.put("Videos in your feed",
                 "\ud53c\ub4dc\uc758 \ub3d9\uc601\uc0c1");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\ud53c\ub4dc\uc758 \ub3d9\uc601\uc0c1\uc774 \uc2a4\ud06c\ub864\ud560 \ub54c \uc790\ub3d9\uc73c\ub85c \uc7ac\uc0dd\ub418\uc9c0 \uc54a\uace0 \ud0ed\ud560 \ub54c\uae4c\uc9c0 \uae30\ub2e4\ub9bd\ub2c8\ub2e4.");
-    }
-
-    private static void fillKo7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "\ub3d9\uc601\uc0c1\uc774 \ucc98\uc74c\ubd80\ud130 \ub2e4\uc2dc \uc7ac\uc0dd\ub418\uc9c0 \uc54a\uace0 \ub05d\uc5d0\uc11c \uba48\ucda5\ub2c8\ub2e4.");
         table.put("What to do and how to appeal",
@@ -5611,7 +5647,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildPt_rBR() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillPt_rBR0(table);
         fillPt_rBR1(table);
         fillPt_rBR2(table);
@@ -5706,6 +5742,8 @@ public final class L10nTranslations {
                 "App");
         table.put("Appearance",
                 "Apar\u00eancia");
+        table.put("Ask Meta AI in search and on posts",
+                "Pergunte \u00e0 Meta AI na busca e nos posts");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Consulta o GitHub agora mesmo em busca da vers\u00e3o mais nova, mesmo que a op\u00e7\u00e3o acima esteja desativada.");
         table.put("Back",
@@ -5742,11 +5780,11 @@ public final class L10nTranslations {
                 "Procurar novas vers\u00f5es do HushThreads");
         table.put("Check now",
                 "Verificar agora");
-        table.put("Checking GitHub now.",
-                "Consultando o GitHub agora.");
     }
 
     private static void fillPt_rBR1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "Consultando o GitHub agora.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Escolha o nome da pasta dentro de Movies e Pictures. Caracteres inv\u00e1lidos s\u00e3o substitu\u00eddos por sublinhados. Deixe em branco para usar a pasta padr\u00e3o, %1$s.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -5857,19 +5895,21 @@ public final class L10nTranslations {
                 "Exportar configura\u00e7\u00f5es");
         table.put("Feed",
                 "Feed");
+        table.put("Feed posts by words or domains",
+                "Publica\u00e7\u00f5es do feed por palavras ou dom\u00ednios");
         table.put("File name",
                 "Nome do arquivo");
         table.put("File name set to %1$s.",
                 "Nome do arquivo definido como %1$s.");
         table.put("Filter comments",
                 "Filtrar coment\u00e1rios");
+    }
+
+    private static void fillPt_rBR2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Filtrar publica\u00e7\u00f5es do feed");
         table.put("Floating tab bar",
                 "Barra de abas flutuante");
-    }
-
-    private static void fillPt_rBR2(Map<String, String> table) {
         table.put("Folder name",
                 "Nome da pasta");
         table.put("Folder set to %1$s.",
@@ -5986,13 +6026,13 @@ public final class L10nTranslations {
                 "O Instagram n\u00e3o abre publica\u00e7\u00f5es aqui");
         table.put("Interest prompts in your feed",
                 "Perguntas de interesse no seu feed");
+    }
+
+    private static void fillPt_rBR3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "Pode ser pedido um v\u00eddeo selfie ou uma foto do seu documento. \u00c9 a verifica\u00e7\u00e3o normal da Meta.");
         table.put("It targets Threads %1$s.",
                 "Compat\u00edvel com o Threads %1$s.");
-    }
-
-    private static void fillPt_rBR3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "Juntando a imagem e o som");
         table.put("Jump to a section",
@@ -6109,13 +6149,13 @@ public final class L10nTranslations {
                 "Fotos e v\u00eddeos que voc\u00ea salva das publica\u00e7\u00f5es");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "As fotos carregam no maior tamanho que o Threads tem, n\u00e3o em um escolhido para a sua tela. Ficam mais n\u00edtidas e usam mais dados.");
+    }
+
+    private static void fillPt_rBR4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "As fotos que voc\u00ea publica s\u00e3o enviadas sem a localiza\u00e7\u00e3o GPS e os dados da c\u00e2mera salvos nelas. A imagem em si n\u00e3o muda.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "Ao escolher duas ou mais pessoas no menu de compartilhamento, s\u00f3 aparece Enviar separadamente, sem Criar grupo. Voc\u00ea ainda pode criar um grupo nas suas mensagens.");
-    }
-
-    private static void fillPt_rBR4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Imagem: %1$s, %2$s e depois %3$s");
         table.put("Play videos once",
@@ -6160,6 +6200,8 @@ public final class L10nTranslations {
                 "Relatar um problema");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "Os reposts saem de Para voc\u00ea e Seguindo, todos ou s\u00f3 os das contas abaixo. Publica\u00e7\u00f5es originais e cita\u00e7\u00f5es continuam.");
+        table.put("Reposts in your feed",
+                "Reposts no seu feed");
         table.put("Reset to defaults",
                 "Restaurar padr\u00f5es");
         table.put("Restart Threads to apply %1$d changes",
@@ -6230,15 +6272,15 @@ public final class L10nTranslations {
                 "Ao salvar um v\u00eddeo, o texto e a legenda da publica\u00e7\u00e3o tamb\u00e9m s\u00e3o gravados em um arquivo de texto.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Ao salvar um v\u00eddeo, o nome de usu\u00e1rio de quem o publicou tamb\u00e9m \u00e9 gravado em um arquivo de texto.");
+    }
+
+    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Ao salvar um v\u00eddeo, as respostas que o Threads j\u00e1 carregou tamb\u00e9m s\u00e3o gravadas em um arquivo de texto. Abra a publica\u00e7\u00e3o antes de salv\u00e1-la, para que as respostas sejam carregadas.");
         table.put("Saving the settings file",
                 "Salvando o arquivo de configura\u00e7\u00f5es");
         table.put("Saving...",
                 "Salvando...");
-    }
-
-    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Salvando... Para cancelar, abra Downloads no HushThreads.");
         table.put("Search settings",
@@ -6353,15 +6395,15 @@ public final class L10nTranslations {
                 "Esse arquivo \u00e9 grande demais para ser uma fonte. Nada foi alterado.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "Esse arquivo \u00e9 grande demais para ser um arquivo de configura\u00e7\u00f5es. Nada foi alterado.");
+    }
+
+    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "Esse arquivo n\u00e3o cont\u00e9m texto leg\u00edvel, ent\u00e3o pode ter sido corrompido durante o processo. Nada foi alterado.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "Esse arquivo cont\u00e9m uma configura\u00e7\u00e3o duplicada, ent\u00e3o n\u00e3o \u00e9 poss\u00edvel saber qual valor usar. Nada foi alterado.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Isso n\u00e3o \u00e9 um arquivo de configura\u00e7\u00f5es do HushThreads. Nada foi alterado.");
-    }
-
-    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Esse n\u00e3o \u00e9 um arquivo de fonte que o Android consiga usar. Nada foi alterado.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -6476,15 +6518,15 @@ public final class L10nTranslations {
                 "Nome do arquivo de v\u00eddeo");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "Os v\u00eddeos ser\u00e3o nomeados como %1$s. As fotos sempre recebem o nome %2$s seguido da data e da hora.");
+    }
+
+    private static void fillPt_rBR7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "Os v\u00eddeos v\u00e3o para %1$s e as fotos para %2$s.");
         table.put("Videos in your feed",
                 "V\u00eddeos do seu feed");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Os v\u00eddeos do seu feed esperam um toque em vez de come\u00e7ar a tocar enquanto voc\u00ea rola a tela.");
-    }
-
-    private static void fillPt_rBR7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "Os v\u00eddeos param no fim em vez de recome\u00e7ar.");
         table.put("What to do and how to appeal",
@@ -6530,7 +6572,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildRu() {
-        Map<String, String> table = new HashMap<>(902);
+        Map<String, String> table = new HashMap<>(908);
         fillRu0(table);
         fillRu1(table);
         fillRu2(table);
@@ -6641,6 +6683,8 @@ public final class L10nTranslations {
                 "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435");
         table.put("Appearance",
                 "\u0412\u043d\u0435\u0448\u043d\u0438\u0439 \u0432\u0438\u0434");
+        table.put("Ask Meta AI in search and on posts",
+                "\u00ab\u0421\u043f\u0440\u043e\u0441\u0438\u0442\u044c Meta AI\u00bb \u0432 \u043f\u043e\u0438\u0441\u043a\u0435 \u0438 \u0432 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044f\u0445");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "\u041d\u0435\u043c\u0435\u0434\u043b\u0435\u043d\u043d\u043e \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0442 \u043d\u0430 GitHub \u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u043c \u0432\u044b\u043f\u0443\u0441\u043a\u0435, \u0434\u0430\u0436\u0435 \u0435\u0441\u043b\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u044c \u0432\u044b\u0448\u0435 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d.");
         table.put("Back",
@@ -6661,11 +6705,11 @@ public final class L10nTranslations {
                 "\u0421\u0431\u043e\u0440\u043a\u0430 %1$s (\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a \u0438\u0437\u0432\u0435\u0441\u0442\u0435\u043d)");
         table.put("Build %1$s (source unknown)",
                 "\u0421\u0431\u043e\u0440\u043a\u0430 %1$s (\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u0435\u043d)");
-        table.put("Cancel",
-                "\u041e\u0442\u043c\u0435\u043d\u0430");
     }
 
     private static void fillRu1(Map<String, String> table) {
+        table.put("Cancel",
+                "\u041e\u0442\u043c\u0435\u043d\u0430");
         table.put("Cancel saving this carousel",
                 "\u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043a\u0430\u0440\u0443\u0441\u0435\u043b\u0438");
         table.put("Cancel saving this photo",
@@ -6784,17 +6828,19 @@ public final class L10nTranslations {
                 "\u0412\u0441\u0435 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u0438, \u043a\u0440\u043e\u043c\u0435 \u00ab\u0416\u0443\u0440\u043d\u0430\u043b\u0430 \u043e\u0442\u043b\u0430\u0434\u043a\u0438\u00bb, \u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0442 \u0442\u0430\u043a, \u0431\u0443\u0434\u0442\u043e \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b, \u0430 \u0437\u0430\u0434\u0430\u043d\u043d\u043e\u0435 \u043f\u0440\u0438 \u043f\u0430\u0442\u0447\u0438\u043d\u0433\u0435 \u043e\u0441\u0442\u0430\u0435\u0442\u0441\u044f. \u0412\u0430\u0448\u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043d\u0435 \u043c\u0435\u043d\u044f\u044e\u0442\u0441\u044f.");
         table.put("Example without post details",
                 "\u041f\u0440\u0438\u043c\u0435\u0440 \u0431\u0435\u0437 \u0441\u0432\u0435\u0434\u0435\u043d\u0438\u0439 \u043e \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438");
-        table.put("Expanded",
-                "\u0420\u0430\u0437\u0432\u0435\u0440\u043d\u0443\u0442\u043e");
     }
 
     private static void fillRu2(Map<String, String> table) {
+        table.put("Expanded",
+                "\u0420\u0430\u0437\u0432\u0435\u0440\u043d\u0443\u0442\u043e");
         table.put("Export diagnostic report",
                 "\u042d\u043a\u0441\u043f\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0434\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0447\u0435\u0442");
         table.put("Export settings",
                 "\u042d\u043a\u0441\u043f\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438");
         table.put("Feed",
                 "\u041b\u0435\u043d\u0442\u0430");
+        table.put("Feed posts by words or domains",
+                "\u041f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438 \u0432 \u043b\u0435\u043d\u0442\u0435 \u043f\u043e \u0441\u043b\u043e\u0432\u0430\u043c \u0438\u043b\u0438 \u0434\u043e\u043c\u0435\u043d\u0430\u043c");
         table.put("File name",
                 "\u0418\u043c\u044f \u0444\u0430\u0439\u043b\u0430");
         table.put("File name set to %1$s.",
@@ -6905,13 +6951,13 @@ public final class L10nTranslations {
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f HushThreads");
         table.put("HushThreads settings",
                 "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 HushThreads");
+    }
+
+    private static void fillRu3(Map<String, String> table) {
         table.put("HushThreads settings couldn't open",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 HushThreads");
         table.put("HushThreads turns back on when Threads restarts.",
                 "HushThreads \u0441\u043d\u043e\u0432\u0430 \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430 Threads.");
-    }
-
-    private static void fillRu3(Map<String, String> table) {
         table.put("If your account gets suspended",
                 "\u0415\u0441\u043b\u0438 \u0432\u0430\u0448 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u0443\u044e\u0442");
         table.put("Import",
@@ -7028,13 +7074,13 @@ public final class L10nTranslations {
                 "\u0412 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445 Android \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f \u043e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u043e \u043e\u0442\u043a\u0440\u044b\u0442\u0438\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043c\u044b\u0445 \u0441\u0441\u044b\u043b\u043e\u043a. \u041d\u0430\u0436\u043c\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0435\u0433\u043e.");
         table.put("Opens a GitHub report with your versions and settings filled in. Add what happened.",
                 "\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0444\u043e\u0440\u043c\u0443 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u043e\u0431 \u043e\u0448\u0438\u0431\u043a\u0435 \u043d\u0430 GitHub \u0441 \u0443\u0436\u0435 \u0437\u0430\u043f\u043e\u043b\u043d\u0435\u043d\u043d\u044b\u043c\u0438 \u0432\u0435\u0440\u0441\u0438\u044f\u043c\u0438 \u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u043c\u0438. \u041e\u043f\u0438\u0448\u0438\u0442\u0435, \u0447\u0442\u043e \u043f\u0440\u043e\u0438\u0437\u043e\u0448\u043b\u043e.");
+    }
+
+    private static void fillRu4(Map<String, String> table) {
         table.put("Own app name",
                 "\u0421\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f");
         table.put("Own package name",
                 "\u0421\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0435 \u0438\u043c\u044f \u043f\u0430\u043a\u0435\u0442\u0430");
-    }
-
-    private static void fillRu4(Map<String, String> table) {
         table.put("Page %1$d of %2$d",
                 "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 %1$d \u0438\u0437 %2$d");
         table.put("Pause",
@@ -7095,6 +7141,8 @@ public final class L10nTranslations {
                 "\u0421\u043e\u043e\u0431\u0449\u0438\u0442\u044c \u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0435");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "\u0420\u0435\u043f\u043e\u0441\u0442\u044b \u0443\u0431\u0438\u0440\u0430\u044e\u0442\u0441\u044f \u0438\u0437 \u00ab\u0414\u043b\u044f \u0432\u0430\u0441\u00bb \u0438 \u00ab\u041f\u043e\u0434\u043f\u0438\u0441\u043e\u043a\u00bb: \u0432\u0441\u0435 \u0438\u043b\u0438 \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u0442 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u043d\u0438\u0436\u0435. \u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438 \u0438 \u0446\u0438\u0442\u0430\u0442\u044b \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f.");
+        table.put("Reposts in your feed",
+                "\u0420\u0435\u043f\u043e\u0441\u0442\u044b \u0432 \u043b\u0435\u043d\u0442\u0435");
         table.put("Reset to defaults",
                 "\u0412\u0435\u0440\u043d\u0443\u0442\u044c \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \u043f\u043e \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044e");
         table.put("Restart Threads to apply %1$d changes",
@@ -7149,15 +7197,15 @@ public final class L10nTranslations {
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e \u0432 %1$s \u0432 \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u0435 \u043d\u0438\u0436\u0435, \u0447\u0435\u043c \u0432 Threads");
         table.put("Saved to the gallery",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e \u0432 \u0433\u0430\u043b\u0435\u0440\u0435\u044e");
+    }
+
+    private static void fillRu5(Map<String, String> table) {
         table.put("Saved to the gallery in lower quality than on Threads",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e \u0432 \u0433\u0430\u043b\u0435\u0440\u0435\u044e \u0432 \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u0435 \u043d\u0438\u0436\u0435, \u0447\u0435\u043c \u0432 Threads");
         table.put("Saved. Restart Threads to apply this change.",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
         table.put("Saves",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f");
-    }
-
-    private static void fillRu5(Map<String, String> table) {
         table.put("Saving a carousel",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043a\u0430\u0440\u0443\u0441\u0435\u043b\u0438");
         table.put("Saving a photo",
@@ -7272,15 +7320,15 @@ public final class L10nTranslations {
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0443 \u043e\u0442\u0432\u0435\u0442\u0430 \u0432\u043c\u0435\u0441\u0442\u0435 \u0441\u043e \u0441\u0447\u0435\u0442\u0447\u0438\u043a\u043e\u043c \u0441 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0439 \u0438 \u043e\u0442\u0432\u0435\u0442\u043e\u0432. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
         table.put("Takes the repost button off posts and replies, with its count. Restart Threads to see the change.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0443 \u0440\u0435\u043f\u043e\u0441\u0442\u0430 \u0432\u043c\u0435\u0441\u0442\u0435 \u0441\u043e \u0441\u0447\u0435\u0442\u0447\u0438\u043a\u043e\u043c \u0441 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0439 \u0438 \u043e\u0442\u0432\u0435\u0442\u043e\u0432. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
+    }
+
+    private static void fillRu6(Map<String, String> table) {
         table.put("Takes the save button off posts and replies, so you can't tap it by mistake. Restart Threads to see the change.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0443 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f \u0441 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0439 \u0438 \u043e\u0442\u0432\u0435\u0442\u043e\u0432, \u0447\u0442\u043e\u0431\u044b \u043d\u0435 \u043d\u0430\u0436\u0430\u0442\u044c \u0435\u0435 \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u043e. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
         table.put("Takes the share button off posts and replies. Restart Threads to see the change.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0443 \u00ab\u041f\u043e\u0434\u0435\u043b\u0438\u0442\u044c\u0441\u044f\u00bb \u0441 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0439 \u0438 \u043e\u0442\u0432\u0435\u0442\u043e\u0432. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435.");
         table.put("Takes the suggested threads off the bottom of a post you open. The post and its replies stay.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0435\u043c\u044b\u0435 \u0432\u0435\u0442\u043a\u0438 \u0432\u043d\u0438\u0437\u0443 \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u0439 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438. \u0421\u0430\u043c\u0430 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044f \u0438 \u043e\u0442\u0432\u0435\u0442\u044b \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f.");
-    }
-
-    private static void fillRu6(Map<String, String> table) {
         table.put("Takes tracking tags such as xmt and slof off the post links you copy or share. A short share link becomes the post's own link.",
                 "\u0423\u0434\u0430\u043b\u044f\u0435\u0442 \u043c\u0435\u0442\u043a\u0438 \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u044f, \u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440 xmt \u0438 slof, \u0438\u0437 \u0441\u0441\u044b\u043b\u043e\u043a \u043d\u0430 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442\u0435 \u0438\u043b\u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442\u0435. \u041a\u043e\u0440\u043e\u0442\u043a\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430 \u0437\u0430\u043c\u0435\u043d\u044f\u0435\u0442\u0441\u044f \u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u043e\u0439 \u043d\u0430 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e.");
         table.put("Tap to apply changes",
@@ -7395,15 +7443,15 @@ public final class L10nTranslations {
                 "\u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c");
         table.put("Until you resume, every switch but Debug logging acts as if it were off. Changes made when you patched stay in.",
                 "\u041f\u043e\u043a\u0430 \u0432\u044b \u043d\u0435 \u0432\u043e\u0437\u043e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0440\u0430\u0431\u043e\u0442\u0443, \u0432\u0441\u0435 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u0438, \u043a\u0440\u043e\u043c\u0435 \u00ab\u0416\u0443\u0440\u043d\u0430\u043b\u0430 \u043e\u0442\u043b\u0430\u0434\u043a\u0438\u00bb, \u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0442 \u0442\u0430\u043a, \u0431\u0443\u0434\u0442\u043e \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f, \u0432\u043d\u0435\u0441\u0435\u043d\u043d\u044b\u0435 \u043f\u0440\u0438 \u043f\u0430\u0442\u0447\u0438\u043d\u0433\u0435, \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f.");
+    }
+
+    private static void fillRu7(Map<String, String> table) {
         table.put("Updates",
                 "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f");
         table.put("Use the HushThreads logo",
                 "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c \u043b\u043e\u0433\u043e\u0442\u0438\u043f HushThreads");
         table.put("User certificates trusted",
                 "\u0414\u043e\u0432\u0435\u0440\u0438\u0435 \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u0438\u043c \u0441\u0435\u0440\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u0430\u043c");
-    }
-
-    private static void fillRu7(Map<String, String> table) {
         table.put("Username copied",
                 "\u0418\u043c\u044f \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044f \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e");
         table.put("Version",
@@ -7469,7 +7517,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildTr() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillTr0(table);
         fillTr1(table);
         fillTr2(table);
@@ -7564,6 +7612,8 @@ public final class L10nTranslations {
                 "Uygulama");
         table.put("Appearance",
                 "G\u00f6r\u00fcn\u00fcm");
+        table.put("Ask Meta AI in search and on posts",
+                "Aramada ve g\u00f6nderilerde Meta AI'a sor");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "Yukar\u0131daki anahtar kapal\u0131 olsa bile GitHub'a en yeni s\u00fcr\u00fcm\u00fc hemen sorar.");
         table.put("Back",
@@ -7600,11 +7650,11 @@ public final class L10nTranslations {
                 "Yeni HushThreads s\u00fcr\u00fcmlerini denetle");
         table.put("Check now",
                 "\u015eimdi denetle");
-        table.put("Checking GitHub now.",
-                "GitHub \u015fu anda denetleniyor.");
     }
 
     private static void fillTr1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "GitHub \u015fu anda denetleniyor.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Movies ve Pictures alt\u0131nda bir klas\u00f6r ad\u0131 se\u00e7. Ge\u00e7ersiz karakterler alt \u00e7izgiye d\u00f6n\u00fc\u015f\u00fcr. Varsay\u0131lan %1$s klas\u00f6r\u00fcn\u00fc kullanmak i\u00e7in bo\u015f b\u0131rak.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -7715,19 +7765,21 @@ public final class L10nTranslations {
                 "Ayarlar\u0131 d\u0131\u015fa aktar");
         table.put("Feed",
                 "Ak\u0131\u015f");
+        table.put("Feed posts by words or domains",
+                "Kelimeye veya alan ad\u0131na g\u00f6re ak\u0131\u015f g\u00f6nderileri");
         table.put("File name",
                 "Dosya ad\u0131");
         table.put("File name set to %1$s.",
                 "Dosya ad\u0131 %1$s olarak ayarland\u0131.");
         table.put("Filter comments",
                 "Yorumlar\u0131 filtrele");
+    }
+
+    private static void fillTr2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "Ak\u0131\u015f g\u00f6nderilerini filtrele");
         table.put("Floating tab bar",
                 "Y\u00fczen sekme \u00e7ubu\u011fu");
-    }
-
-    private static void fillTr2(Map<String, String> table) {
         table.put("Folder name",
                 "Klas\u00f6r ad\u0131");
         table.put("Folder set to %1$s.",
@@ -7844,13 +7896,13 @@ public final class L10nTranslations {
                 "Instagram burada g\u00f6nderi a\u00e7maz");
         table.put("Interest prompts in your feed",
                 "Ak\u0131\u015f\u0131n\u0131zdaki ilgi sorular\u0131");
+    }
+
+    private static void fillTr3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "Senden bir video selfie ya da kimli\u011finin foto\u011fraf\u0131 istenebilir. Bu, Meta'n\u0131n ola\u011fan kontrol\u00fcd\u00fcr.");
         table.put("It targets Threads %1$s.",
                 "Threads %1$s i\u00e7in haz\u0131rland\u0131.");
-    }
-
-    private static void fillTr3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "G\u00f6r\u00fcnt\u00fc ve ses birle\u015ftiriliyor");
         table.put("Jump to a section",
@@ -7967,13 +8019,13 @@ public final class L10nTranslations {
                 "G\u00f6nderilerden kaydetti\u011fin foto\u011fraflar ve videolar");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "Foto\u011fraflar ekran\u0131na g\u00f6re se\u00e7ilen bir boyutta de\u011fil, Threads'te bulunan en b\u00fcy\u00fck boyutta y\u00fcklenir. Daha net g\u00f6r\u00fcn\u00fcr ve daha fazla veri kullan\u0131r.");
+    }
+
+    private static void fillTr4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "Payla\u015ft\u0131\u011f\u0131n foto\u011fraflar, i\u00e7lerinde kay\u0131tl\u0131 GPS konumu ve kamera bilgileri olmadan y\u00fcklenir. Foto\u011fraf\u0131n kendisi de\u011fi\u015fmez.");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "Payla\u015f\u0131m sayfas\u0131nda iki veya daha fazla ki\u015fi se\u00e7ti\u011finde yaln\u0131zca Ayr\u0131 olarak g\u00f6nder \u00e7\u0131kar, Grup olu\u015ftur \u00e7\u0131kmaz. Mesajlar\u0131ndan yine grup ba\u015flatabilirsin.");
-    }
-
-    private static void fillTr4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "Resim: %1$s, %2$s, sonra %3$s");
         table.put("Play videos once",
@@ -8018,6 +8070,8 @@ public final class L10nTranslations {
                 "Sorun bildir");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "Yeniden payla\u015f\u0131mlar Senin \u0130\u00e7in ve Takip Edilenler'den \u00e7\u0131kar\u0131l\u0131r, hepsi ya da yaln\u0131zca a\u015fa\u011f\u0131daki hesaplar\u0131nkiler. Orijinal g\u00f6nderiler ve al\u0131nt\u0131lar kal\u0131r.");
+        table.put("Reposts in your feed",
+                "Ak\u0131\u015ftaki yeniden payla\u015f\u0131mlar");
         table.put("Reset to defaults",
                 "Varsay\u0131lanlara s\u0131f\u0131rla");
         table.put("Restart Threads to apply %1$d changes",
@@ -8088,15 +8142,15 @@ public final class L10nTranslations {
                 "Bir video kaydedildi\u011finde, g\u00f6nderinin metni ve a\u00e7\u0131klamas\u0131 da bir metin dosyas\u0131na yaz\u0131l\u0131r.");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "Bir video kaydedildi\u011finde, payla\u015fan ki\u015finin kullan\u0131c\u0131 ad\u0131 da bir metin dosyas\u0131na yaz\u0131l\u0131r.");
+    }
+
+    private static void fillTr5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "Bir video kaydedildi\u011finde, Threads'in zaten y\u00fckledi\u011fi yan\u0131tlar da bir metin dosyas\u0131na yaz\u0131l\u0131r. Yan\u0131tlar\u0131n\u0131n y\u00fcklenmesi i\u00e7in g\u00f6nderiyi kaydetmeden \u00f6nce a\u00e7\u0131n.");
         table.put("Saving the settings file",
                 "Ayar dosyas\u0131 kaydediliyor");
         table.put("Saving...",
                 "Kaydediliyor...");
-    }
-
-    private static void fillTr5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "Kaydediliyor... \u0130ptal i\u00e7in HushThreads'te \u0130ndirmeler'i a\u00e7.");
         table.put("Search settings",
@@ -8211,15 +8265,15 @@ public final class L10nTranslations {
                 "Bu dosya bir yaz\u0131 tipi olamayacak kadar b\u00fcy\u00fck. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "Bu dosya bir ayar dosyas\u0131 olamayacak kadar b\u00fcy\u00fck. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
+    }
+
+    private static void fillTr6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "Bu dosya okunabilir bir metin de\u011fil, aktar\u0131m s\u0131ras\u0131nda hasar g\u00f6rm\u00fc\u015f olabilir. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "Bu dosyada bir ayar iki kez ge\u00e7iyor, bu y\u00fczden hangi de\u011ferin kullan\u0131laca\u011f\u0131 belli de\u011fil. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "Bu bir HushThreads ayar dosyas\u0131 de\u011fil. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
-    }
-
-    private static void fillTr6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "Bu, Android'in kullanabilece\u011fi bir yaz\u0131 tipi dosyas\u0131 de\u011fil. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -8334,15 +8388,15 @@ public final class L10nTranslations {
                 "Video dosya ad\u0131");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "Videolar\u0131n ad\u0131 %1$s olur. Foto\u011fraflar\u0131n ad\u0131 her zaman %2$s ile ba\u015flar, ard\u0131ndan tarih ve saat gelir.");
+    }
+
+    private static void fillTr7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "Videolar %1$s klas\u00f6r\u00fcne, foto\u011fraflar %2$s klas\u00f6r\u00fcne kaydedilir.");
         table.put("Videos in your feed",
                 "Ak\u0131\u015ftaki videolar");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Ak\u0131\u015ftaki videolar, kayd\u0131r\u0131rken kendili\u011finden oynamak yerine dokunman\u0131 bekler.");
-    }
-
-    private static void fillTr7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "Videolar ba\u015ftan ba\u015flamak yerine sonunda durur.");
         table.put("What to do and how to appeal",
@@ -8388,7 +8442,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildZh_rTW() {
-        Map<String, String> table = new HashMap<>(882);
+        Map<String, String> table = new HashMap<>(888);
         fillZh_rTW0(table);
         fillZh_rTW1(table);
         fillZh_rTW2(table);
@@ -8483,6 +8537,8 @@ public final class L10nTranslations {
                 "\u61c9\u7528\u7a0b\u5f0f");
         table.put("Appearance",
                 "\u5916\u89c0");
+        table.put("Ask Meta AI in search and on posts",
+                "\u641c\u5c0b\u548c\u8cbc\u6587\u4e2d\u7684\u300c\u842c\u4e8b\u554f Meta AI\u300d");
         table.put("Asks GitHub for the newest release right now, even with the switch above off.",
                 "\u5373\u4f7f\u4e0a\u65b9\u958b\u95dc\u5df2\u95dc\u9589\uff0c\u4e5f\u7acb\u5373\u5411 GitHub \u67e5\u8a62\u6700\u65b0\u7248\u672c\u3002");
         table.put("Back",
@@ -8519,11 +8575,11 @@ public final class L10nTranslations {
                 "\u6aa2\u67e5\u65b0\u7684 HushThreads \u7248\u672c");
         table.put("Check now",
                 "\u7acb\u5373\u6aa2\u67e5");
-        table.put("Checking GitHub now.",
-                "\u6b63\u5728\u6aa2\u67e5 GitHub\u3002");
     }
 
     private static void fillZh_rTW1(Map<String, String> table) {
+        table.put("Checking GitHub now.",
+                "\u6b63\u5728\u6aa2\u67e5 GitHub\u3002");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "\u9078\u64c7 Movies \u8207 Pictures \u4e0b\u7684\u8cc7\u6599\u593e\u540d\u7a31\u3002\u7121\u6548\u5b57\u5143\u6703\u6539\u70ba\u5e95\u7dda\u3002\u7559\u767d\u53ef\u4f7f\u7528\u9810\u8a2d\u8cc7\u6599\u593e %1$s\u3002");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -8634,19 +8690,21 @@ public final class L10nTranslations {
                 "\u532f\u51fa\u8a2d\u5b9a");
         table.put("Feed",
                 "\u52d5\u614b\u6d88\u606f");
+        table.put("Feed posts by words or domains",
+                "\u4f9d\u5b57\u8a5e\u6216\u7db2\u57df\u904e\u6ffe\u52d5\u614b\u8cbc\u6587");
         table.put("File name",
                 "\u6a94\u6848\u540d\u7a31");
         table.put("File name set to %1$s.",
                 "\u6a94\u6848\u540d\u7a31\u5df2\u8a2d\u70ba %1$s\u3002");
         table.put("Filter comments",
                 "\u904e\u6ffe\u7559\u8a00");
+    }
+
+    private static void fillZh_rTW2(Map<String, String> table) {
         table.put("Filter feed posts",
                 "\u904e\u6ffe\u52d5\u614b\u8cbc\u6587");
         table.put("Floating tab bar",
                 "\u6d6e\u52d5\u5206\u9801\u5217");
-    }
-
-    private static void fillZh_rTW2(Map<String, String> table) {
         table.put("Folder name",
                 "\u8cc7\u6599\u593e\u540d\u7a31");
         table.put("Folder set to %1$s.",
@@ -8763,13 +8821,13 @@ public final class L10nTranslations {
                 "Instagram \u7121\u6cd5\u5728\u6b64\u958b\u555f\u8cbc\u6587");
         table.put("Interest prompts in your feed",
                 "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u8208\u8da3\u8a62\u554f");
+    }
+
+    private static void fillZh_rTW3(Map<String, String> table) {
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "\u7cfb\u7d71\u53ef\u80fd\u6703\u8981\u6c42\u4f60\u63d0\u4f9b\u81ea\u62cd\u5f71\u7247\u6216\u8b49\u4ef6\u7167\u7247\u3002\u9019\u662f Meta \u7684\u4e00\u822c\u6aa2\u67e5\u3002");
         table.put("It targets Threads %1$s.",
                 "\u76ee\u6a19\u7248\u672c\u70ba Threads %1$s\u3002");
-    }
-
-    private static void fillZh_rTW3(Map<String, String> table) {
         table.put("Joining the picture and sound",
                 "\u6b63\u5728\u5408\u4f75\u5f71\u50cf\u8207\u8072\u97f3");
         table.put("Jump to a section",
@@ -8886,13 +8944,13 @@ public final class L10nTranslations {
                 "\u4f60\u5f9e\u8cbc\u6587\u5132\u5b58\u7684\u76f8\u7247\u8207\u5f71\u7247");
         table.put("Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.",
                 "\u76f8\u7247\u6703\u4ee5 Threads \u63d0\u4f9b\u7684\u6700\u5927\u5c3a\u5bf8\u8f09\u5165\uff0c\u800c\u975e\u4f9d\u87a2\u5e55\u9078\u64c7\u7684\u5c3a\u5bf8\u3002\u756b\u9762\u6703\u66f4\u6e05\u6670\uff0c\u4f46\u6703\u4f7f\u7528\u66f4\u591a\u6d41\u91cf\u3002");
+    }
+
+    private static void fillZh_rTW4(Map<String, String> table) {
         table.put("Photos you post go up without the GPS location and camera details saved in them. The picture itself doesn't change.",
                 "\u4f60\u767c\u5e03\u7684\u76f8\u7247\u4e0a\u50b3\u6642\u4e0d\u6703\u9644\u4e0a\u5176\u4e2d\u5132\u5b58\u7684 GPS \u4f4d\u7f6e\u548c\u76f8\u6a5f\u8cc7\u8a0a\u3002\u76f8\u7247\u672c\u8eab\u4e0d\u6703\u6539\u8b8a\u3002");
         table.put("Picking two people or more on the share sheet only offers Send separately, without Create group. You can still start a group from your messages.",
                 "\u5728\u5206\u4eab\u9762\u677f\u9078\u53d6\u5169\u4eba\u4ee5\u4e0a\u6642\uff0c\u53ea\u6703\u986f\u793a\u300c\u500b\u5225\u767c\u9001\u300d\uff0c\u4e0d\u6703\u51fa\u73fe\u300c\u5efa\u7acb\u7fa4\u7d44\u300d\u3002\u4f60\u4ecd\u7136\u53ef\u4ee5\u5f9e\u8a0a\u606f\u4e2d\u5efa\u7acb\u7fa4\u7d44\u3002");
-    }
-
-    private static void fillZh_rTW4(Map<String, String> table) {
         table.put("Picture: %1$s, %2$s, then %3$s",
                 "\u5716\u7247\uff1a%1$s\uff0c%2$s\uff0c\u7136\u5f8c %3$s");
         table.put("Play videos once",
@@ -8937,6 +8995,8 @@ public final class L10nTranslations {
                 "\u56de\u5831\u554f\u984c");
         table.put("Reposts come out of For you and Following, every one or only those by the accounts below. Original posts and quotes stay.",
                 "\u5f9e\u300c\u70ba\u4f60\u63a8\u85a6\u300d\u548c\u300c\u8ffd\u8e64\u4e2d\u300d\u79fb\u9664\u8f49\u767c\u8cbc\u6587\uff0c\u53ef\u5168\u90e8\u79fb\u9664\uff0c\u6216\u53ea\u79fb\u9664\u4e0b\u65b9\u5e33\u865f\u7684\u8f49\u767c\u3002\u539f\u5275\u8cbc\u6587\u548c\u5f15\u7528\u8cbc\u6587\u4e0d\u53d7\u5f71\u97ff\u3002");
+        table.put("Reposts in your feed",
+                "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u8f49\u767c");
         table.put("Reset to defaults",
                 "\u6062\u5fa9\u9810\u8a2d\u503c");
         table.put("Restart Threads to apply %1$d changes",
@@ -9007,15 +9067,15 @@ public final class L10nTranslations {
                 "\u5132\u5b58\u5f71\u7247\u6642\uff0c\u4e5f\u6703\u628a\u8cbc\u6587\u7684\u6587\u5b57\u548c\u8aaa\u660e\u5beb\u5165\u6587\u5b57\u6a94\u3002");
         table.put("Saving a video also writes the poster's username into a text file.",
                 "\u5132\u5b58\u5f71\u7247\u6642\uff0c\u4e5f\u6703\u628a\u767c\u6587\u8005\u7684\u4f7f\u7528\u8005\u540d\u7a31\u5beb\u5165\u6587\u5b57\u6a94\u3002");
+    }
+
+    private static void fillZh_rTW5(Map<String, String> table) {
         table.put("Saving a video also writes the replies Threads has already loaded into a text file. Open the post before you save it, so its replies are loaded.",
                 "\u5132\u5b58\u5f71\u7247\u6642\uff0c\u4e5f\u6703\u628a Threads \u5df2\u8f09\u5165\u7684\u56de\u8986\u5beb\u5165\u6587\u5b57\u6a94\u3002\u5132\u5b58\u524d\u8acb\u5148\u958b\u555f\u8cbc\u6587\uff0c\u8b93\u5b83\u7684\u56de\u8986\u8f09\u5165\u3002");
         table.put("Saving the settings file",
                 "\u6b63\u5728\u5132\u5b58\u8a2d\u5b9a\u6a94");
         table.put("Saving...",
                 "\u6b63\u5728\u5132\u5b58\u2026");
-    }
-
-    private static void fillZh_rTW5(Map<String, String> table) {
         table.put("Saving... To cancel, open Downloads in HushThreads settings.",
                 "\u6b63\u5728\u5132\u5b58\u2026\u8981\u53d6\u6d88\uff0c\u8acb\u5230 HushThreads \u8a2d\u5b9a\u7684\u300c\u4e0b\u8f09\u9805\u76ee\u300d\u3002");
         table.put("Search settings",
@@ -9130,15 +9190,15 @@ public final class L10nTranslations {
                 "\u8a72\u6a94\u6848\u592a\u5927\uff0c\u4e0d\u53ef\u80fd\u662f\u5b57\u578b\u6a94\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
         table.put("That file is too large to be a settings file. Nothing was changed.",
                 "\u8a72\u6a94\u6848\u592a\u5927\uff0c\u7121\u6cd5\u4f5c\u70ba\u8a2d\u5b9a\u6a94\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
+    }
+
+    private static void fillZh_rTW6(Map<String, String> table) {
         table.put("That file isn't readable text, so it may have been damaged on the way. Nothing was changed.",
                 "\u8a72\u6a94\u6848\u4e0d\u662f\u53ef\u8b80\u6587\u5b57\uff0c\u53ef\u80fd\u5728\u50b3\u8f38\u904e\u7a0b\u4e2d\u640d\u6bc0\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
         table.put("That file lists a setting twice, so there's no telling which value to use. Nothing was changed.",
                 "\u8a72\u6a94\u6848\u91cd\u8907\u5217\u51fa\u67d0\u500b\u8a2d\u5b9a\uff0c\u7121\u6cd5\u5224\u65b7\u8981\u4f7f\u7528\u54ea\u500b\u503c\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
         table.put("That isn't a HushThreads settings file. Nothing was changed.",
                 "\u90a3\u4e0d\u662f HushThreads \u8a2d\u5b9a\u6a94\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
-    }
-
-    private static void fillZh_rTW6(Map<String, String> table) {
         table.put("That isn't a font file Android can use. Nothing was changed.",
                 "\u9019\u4e0d\u662f Android \u53ef\u4ee5\u4f7f\u7528\u7684\u5b57\u578b\u6a94\u3002\u672a\u8b8a\u66f4\u4efb\u4f55\u9805\u76ee\u3002");
         table.put("That settings file holds a value HushThreads can't read. Nothing was changed.",
@@ -9253,15 +9313,15 @@ public final class L10nTranslations {
                 "\u5f71\u7247\u6a94\u6848\u540d\u7a31");
         table.put("Videos are named %1$s. Photos are always named %2$s followed by the date and time.",
                 "\u5f71\u7247\u540d\u7a31\u70ba %1$s\u3002\u76f8\u7247\u4e00\u5f8b\u4f7f\u7528 %2$s \u5f8c\u63a5\u65e5\u671f\u8207\u6642\u9593\u547d\u540d\u3002");
+    }
+
+    private static void fillZh_rTW7(Map<String, String> table) {
         table.put("Videos go to %1$s and photos to %2$s.",
                 "\u5f71\u7247\u5132\u5b58\u81f3 %1$s\uff0c\u76f8\u7247\u5132\u5b58\u81f3 %2$s\u3002");
         table.put("Videos in your feed",
                 "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u5f71\u7247");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "\u52d5\u614b\u6d88\u606f\u4e2d\u7684\u5f71\u7247\u6703\u7b49\u5f85\u4f60\u8f15\u89f8\uff0c\u4e0d\u6703\u5728\u6372\u52d5\u6642\u81ea\u52d5\u64ad\u653e\u3002");
-    }
-
-    private static void fillZh_rTW7(Map<String, String> table) {
         table.put("Videos stop at the end instead of starting over.",
                 "\u5f71\u7247\u64ad\u5b8c\u6703\u505c\u5728\u7d50\u5c3e\uff0c\u4e0d\u6703\u91cd\u65b0\u958b\u59cb\u64ad\u653e\u3002");
         table.put("What to do and how to appeal",

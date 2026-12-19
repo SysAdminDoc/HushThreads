@@ -231,11 +231,11 @@ public class SettingsL10nTest {
     }
 
     /**
-     * The Feed and Posts lines a partial build shows are translated too. The every-patch screen
-     * above only ever shows one of each, so the others would stay English unnoticed.
+     * The Feed, Posts and Comments lines a partial build shows are translated too. The every-patch
+     * screen above only ever shows one of each, so the others would stay English unnoticed.
      */
     @Test
-    public void everyFeedAndPostsLineIsTranslated() {
+    public void everyFeedPostsAndCommentsLineIsTranslated() {
         List<EnumSet<PatchFamily>> builds = new ArrayList<>();
         for (PatchFamily family : PatchFamily.values()) builds.add(EnumSet.of(family));
         builds.add(EnumSet.of(PatchFamily.HIDE_ADS, PatchFamily.HIDE_SUGGESTED_USERS));
@@ -249,9 +249,11 @@ public class SettingsL10nTest {
             String feed = SettingsNavigation.feedDetail();
             if (feed != null) englishLines.add(feed);
             englishLines.add(SettingsNavigation.postsDetail());
+            String comments = SettingsNavigation.commentsDetail();
+            if (comments != null) englishLines.add(comments);
         }
-        // Nine Feed lines and four Posts lines.
-        assertEquals(englishLines.toString(), 13, englishLines.size());
+        // Eleven Feed lines, four Posts lines and two Comments lines.
+        assertEquals(englishLines.toString(), 17, englishLines.size());
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -265,6 +267,8 @@ public class SettingsL10nTest {
                 String feed = SettingsNavigation.feedDetail();
                 if (feed != null) assertFalse(language[0] + " shows " + feed, englishLines.contains(feed));
                 assertFalse(language[0], englishLines.contains(SettingsNavigation.postsDetail()));
+                String comments = SettingsNavigation.commentsDetail();
+                if (comments != null) assertFalse(language[0] + " shows " + comments, englishLines.contains(comments));
             }
         }
     }

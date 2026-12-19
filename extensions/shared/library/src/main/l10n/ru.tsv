@@ -468,3 +468,8 @@ Copy text and the buttons on posts	Копирование текста и кно
 Hide live chats	Скрыть прямые чаты
 Live Chats cards come out of your feed before Threads shows them, leaving ordinary posts untouched.	Карточки прямых чатов удаляются из ленты до показа в Threads, обычные публикации остаются на месте.
 Live Chats cards in your feed	Карточки прямых чатов в ленте
+# context: the Feed heading's line on the main page when the build's only feed switches are Hide reposts or Hide Meta AI (Ask Meta AI is Threads' own button name).
+Reposts in your feed	Репосты в ленте
+Ask Meta AI in search and on posts	«Спросить Meta AI» в поиске и в публикациях
+# context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
+Feed posts by words or domains	Публикации в ленте по словам или доменам

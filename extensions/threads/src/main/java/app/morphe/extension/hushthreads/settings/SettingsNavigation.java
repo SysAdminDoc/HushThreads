@@ -171,7 +171,7 @@ final class SettingsNavigation extends BaseAdapter {
         // What Threads users change most comes first within each group.
         section("Feed", L10n.t("Feed"), feedDetail());
         section("Privacy", L10n.t("Privacy"), L10n.t("Tracking in links and analytics uploads"));
-        section("Comments", L10n.t("Comments"), L10n.t("Spam replies by words or links"));
+        section("Comments", L10n.t("Comments"), commentsDetail());
         section("Downloads", L10n.t("Downloads"), L10n.t("Photos and videos you save from posts"));
         section("Posts", L10n.t("Posts"), postsDetail());
         section("Appearance", L10n.t("Appearance"), null);
@@ -386,6 +386,8 @@ final class SettingsNavigation extends BaseAdapter {
         }
         if (PatchFamily.HIDE_INTEREST_PROMPTS.inBuild()) return L10n.t("Interest prompts in your feed");
         if (PatchFamily.HIDE_LIVE_CHATS.inBuild()) return L10n.t("Live Chats cards in your feed");
+        if (PatchFamily.HIDE_REPOSTS.inBuild()) return L10n.t("Reposts in your feed");
+        if (PatchFamily.HIDE_META_AI.inBuild()) return L10n.t("Ask Meta AI in search and on posts");
         if (PatchFamily.MAX_IMAGE_QUALITY.inBuild()) return L10n.t("Full size photos in your feed");
         if (PatchFamily.SWIPE_TO_SEARCH.inBuild()) return L10n.t("Swiping from your feed into Search");
         return null;
@@ -399,6 +401,18 @@ final class SettingsNavigation extends BaseAdapter {
         if (times) return L10n.t("Copy text and exact post times");
         if (buttons) return L10n.t("Copy text and the buttons on posts");
         return L10n.t("Copy text when you hold a post");
+    }
+
+    /**
+     * Comments' line on the main page. The page holds Filter comments, Filter feed posts or both, and
+     * a build with only Filter feed posts filters no replies, so it never promises spam replies. A
+     * build with neither has no Comments page, so no line.
+     */
+    @Nullable
+    static String commentsDetail() {
+        if (PatchFamily.FILTER_COMMENTS.inBuild()) return L10n.t("Spam replies by words or links");
+        if (PatchFamily.FILTER_FEED_POSTS.inBuild()) return L10n.t("Feed posts by words or domains");
+        return null;
     }
 
     /** A section, found by the title its category was given, so a renamed category needs its title changed here too. */

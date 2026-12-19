@@ -1545,6 +1545,8 @@ public class SettingsNavigationTest {
                 {PatchFamily.VIDEO_LOOPING, "Videos in your feed"},
                 {PatchFamily.HIDE_INTEREST_PROMPTS, "Interest prompts in your feed"},
                 {PatchFamily.HIDE_LIVE_CHATS, "Live Chats cards in your feed"},
+                {PatchFamily.HIDE_REPOSTS, "Reposts in your feed"},
+                {PatchFamily.HIDE_META_AI, "Ask Meta AI in search and on posts"},
                 {PatchFamily.MAX_IMAGE_QUALITY, "Full size photos in your feed"},
                 {PatchFamily.SWIPE_TO_SEARCH, "Swiping from your feed into Search"},
         };
@@ -1559,6 +1561,40 @@ public class SettingsNavigationTest {
         }
         PatchFamily.inBuildForTests = EnumSet.noneOf(PatchFamily.class);
         assertNull(SettingsNavigation.feedDetail());
+    }
+
+    /**
+     * Whichever single patch a build carries, a Feed or Comments link on the main page says what its
+     * page holds. A family added to either page without a line of its own left the link bare.
+     */
+    @Test
+    public void everyFeedAndCommentsLinkSaysWhatItsPageHolds() {
+        for (PatchFamily family : PatchFamily.values()) {
+            PatchFamily.inBuildForTests = EnumSet.of(family);
+            recreate();
+            for (String section : Arrays.asList("section_Feed", "section_Comments")) {
+                if (!contains(section)) continue;
+                Preference link = (Preference) list().getItemAtPosition(position(section));
+                assertFalse(family.name() + " " + section, android.text.TextUtils.isEmpty(link.getSummary()));
+            }
+        }
+    }
+
+    /** Comments' line follows the filters in the build: replies first, the feed when it's the only one. */
+    @Test
+    public void commentsLineFollowsTheBuild() {
+        Object[][] cases = {
+                {EnumSet.of(PatchFamily.FILTER_COMMENTS), "Spam replies by words or links"},
+                {EnumSet.of(PatchFamily.FILTER_FEED_POSTS), "Feed posts by words or domains"},
+                {EnumSet.of(PatchFamily.FILTER_COMMENTS, PatchFamily.FILTER_FEED_POSTS), "Spam replies by words or links"},
+        };
+        for (Object[] each : cases) {
+            @SuppressWarnings("unchecked") EnumSet<PatchFamily> build = (EnumSet<PatchFamily>) each[0];
+            PatchFamily.inBuildForTests = build;
+            recreate();
+            Preference comments = (Preference) list().getItemAtPosition(position("section_Comments"));
+            assertEquals(build.toString(), each[1], String.valueOf(comments.getSummary()));
+        }
     }
 
     /** Posts' line names Copy text, then the post times and the post buttons when the build has them. */
