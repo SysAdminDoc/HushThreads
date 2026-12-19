@@ -286,8 +286,9 @@ class HideMetaAiFixtureTest {
 
     private companion object {
         /**
-         * The key each composable hands Compose's trace call on 458, read off by hand: the same on
-         * all ten builds. Three are 455's keys, unchanged; the search results' row moved.
+         * The key each composable hands Compose's trace call, read off by hand on 458 and again on
+         * 459: the same on all nine 459 builds as on 458. Three are 455's keys, unchanged; the search
+         * results' row moved in 458.
          */
         val KEYS = mapOf(
             "search results" to 0x2193bf74,

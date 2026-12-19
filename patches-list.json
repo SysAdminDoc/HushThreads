@@ -484,7 +484,7 @@
     },
     {
       "name": "Filter feed posts",
-      "description": "Leaves out the posts in For you and Following that match the words or domains you list for Filter comments, before Threads shows them. The posts that stay keep their order. Starts off. Turn it on in HushThreads settings > Comments.",
+      "description": "Leaves out the posts in For you and Following that match the words or domains you list for Filter comments, before Threads shows them. It reads a post's text, its caption and the address of any link card on it. The posts that stay keep their order. Starts off. Turn it on in HushThreads settings > Comments.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -493,7 +493,7 @@
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
-          "458.0.0.54.164"
+          "459.0.0.50.69"
         ]
       },
       "compatibility": [
@@ -508,7 +508,7 @@
           ],
           "targets": [
             {
-              "version": "458.0.0.54.164",
+              "version": "459.0.0.50.69",
               "experimental": false,
               "versionCodes": null
             }
@@ -624,7 +624,7 @@
     },
     {
       "name": "Hide Meta AI",
-      "description": "Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post itself stay. Starts off. Turn it on in HushThreads settings > Feed.",
+      "description": "Takes away the Ask Meta AI buttons Threads puts outside a chat. They're on a trend's search results, in search suggestions, in an empty inbox, on a post's page (an offer and a tip) and in a post's menu. Search and your messages work as before, and the Trending list keeps its AI summaries. Starts off. Turn it on in HushThreads settings > Feed.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -633,7 +633,7 @@
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
-          "458.0.0.54.164"
+          "459.0.0.50.69"
         ]
       },
       "compatibility": [
@@ -648,7 +648,7 @@
           ],
           "targets": [
             {
-              "version": "458.0.0.54.164",
+              "version": "459.0.0.50.69",
               "experimental": false,
               "versionCodes": null
             }
@@ -869,7 +869,7 @@
     },
     {
       "name": "Hide reposts",
-      "description": "Takes reposts out of your For you and Following feeds, every one or only those of accounts you list. Original posts, quotes and replies stay, in their order. Starts off. Turn it on and add any accounts in HushThreads settings > Feed.",
+      "description": "Takes reposts out of For you and Following, every one of them or only the ones by accounts you list. Original posts, quotes and replies stay, in the order Threads had them. Starts off. Turn it on, and add any accounts, in HushThreads settings > Feed.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -878,7 +878,7 @@
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
-          "458.0.0.54.164"
+          "459.0.0.50.69"
         ]
       },
       "compatibility": [
@@ -893,7 +893,7 @@
           ],
           "targets": [
             {
-              "version": "458.0.0.54.164",
+              "version": "459.0.0.50.69",
               "experimental": false,
               "versionCodes": null
             }

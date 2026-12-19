@@ -32,8 +32,8 @@ private const val PATCH = "Filter feed posts"
 val filterFeedPostsPatch = bytecodePatch(
     name = PATCH,
     description = "Leaves out the posts in For you and Following that match the words or domains you list for " +
-        "Filter comments, before Threads shows them. The posts that stay keep their order. Starts off. Turn it on " +
-        "in HushThreads settings > Comments.",
+        "Filter comments, before Threads shows them. It reads a post's text, its caption and the address of any link " +
+        "card on it. The posts that stay keep their order. Starts off. Turn it on in HushThreads settings > Comments.",
 ) {
     category("Feed")
     dependsOn(settingsPatch)

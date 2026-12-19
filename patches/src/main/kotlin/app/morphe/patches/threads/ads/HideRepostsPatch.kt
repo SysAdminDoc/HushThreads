@@ -2,7 +2,8 @@
  * Copyright 2026 HushThreads contributors
  * https://github.com/SysAdminDoc/HushThreads
  *
- * Found by reading 450, 449 and 448 (2026-10-06), and again on 458 (2026-12-12).
+ * Found by reading 450, 449 and 448 (2026-10-06), again on 458 (2026-12-12), and checked on 459
+ * (2026-12-18).
  */
 package app.morphe.patches.threads.ads
 
@@ -177,9 +178,9 @@ internal fun BytecodePatchContext.writeRepostReads(patch: String) {
 @Suppress("unused")
 val hideRepostsPatch = bytecodePatch(
     name = PATCH,
-    description = "Takes reposts out of your For you and Following feeds, every one or only those of accounts you " +
-        "list. Original posts, quotes and replies stay, in their order. Starts off. Turn it on and add any " +
-        "accounts in HushThreads settings > Feed.",
+    description = "Takes reposts out of For you and Following, every one of them or only the ones by accounts you " +
+        "list. Original posts, quotes and replies stay, in the order Threads had them. Starts off. Turn it on, and " +
+        "add any accounts, in HushThreads settings > Feed.",
 ) {
     category("Feed")
     dependsOn(settingsPatch)

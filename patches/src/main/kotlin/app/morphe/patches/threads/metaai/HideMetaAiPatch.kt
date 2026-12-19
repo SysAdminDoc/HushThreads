@@ -2,7 +2,7 @@
  * Copyright 2026 HushThreads contributors
  * https://github.com/SysAdminDoc/HushThreads
  *
- * Found by reading 458.0.0.54.164 (2026-12-12).
+ * Found by reading 458.0.0.54.164 (2026-12-12), and checked on 459.0.0.50.69 (2026-12-18).
  */
 package app.morphe.patches.threads.metaai
 
@@ -96,8 +96,10 @@ internal val META_AI_SURFACES = listOf(
 @Suppress("unused")
 val hideMetaAiPatch = bytecodePatch(
     name = PATCH,
-    description = "Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. " +
-        "Search, your messages and the post itself stay. Starts off. Turn it on in HushThreads settings > Feed.",
+    description = "Takes away the Ask Meta AI buttons Threads puts outside a chat. They're on a trend's search " +
+        "results, in search suggestions, in an empty inbox, on a post's page (an offer and a tip) and in a post's " +
+        "menu. Search and your messages work as before, and the Trending list keeps its AI summaries. Starts off. " +
+        "Turn it on in HushThreads settings > Feed.",
 ) {
     category("Feed")
     dependsOn(settingsPatch)
