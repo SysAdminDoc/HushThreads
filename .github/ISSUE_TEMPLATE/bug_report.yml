@@ -111,6 +111,7 @@ body:
         - Spoof SIM region
         - Save photos and videos
         - Show exact post times
+        - Skip analytics batch alarm
         - Strip photo location and camera data
         - Trust user-added certificates
     validations:

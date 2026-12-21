@@ -150,6 +150,7 @@ function Invoke-DexDiff {
             'Hide live chats' = 'hideLiveChats'
             'Sanitize sharing links' = 'sanitizeSharingLinks'
             'Open links in browser' = 'openLinksExternally'
+            'Skip analytics batch alarm' = 'skipBatchAlarm'
             'Disable analytics' = 'disableAnalytics'
             'Restore screens on re-signed builds' = 'restoreTrust'
             'Block background-return feed refresh' = 'returnRefresh'

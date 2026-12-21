@@ -283,7 +283,7 @@
       "upstream": "https://github.com/SysAdminDoc/HushThreads",
       "via": [],
       "license": "GPL-3.0-only",
-      "changes": "Disable analytics: the event log addresses pointed at a dead local port."
+      "changes": "Disable analytics: the event log addresses pointed at a dead local port, and Skip analytics batch alarm (PR #47 / discussion #46): optional guard skipping new analytics batch alarms while Disable analytics is active with full address coverage."
     },
     {
       "paths": [

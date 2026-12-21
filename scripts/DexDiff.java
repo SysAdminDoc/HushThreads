@@ -208,7 +208,7 @@ public class DexDiff {
     /** The kind a first-call rule that asks only for a call leaving a class prefix is read into. */
     private static final String OUTSIDE_FIRST_CALL = "first-call-outside";
     private static final Set<String> THREADS_FEATURES = Set.of(
-            "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
+            "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
             "hideNotificationPrompts");
@@ -2179,6 +2179,7 @@ public class DexDiff {
     /** The clean build's classes by type, duplicates kept, filled in beside INTERFACES. */
     private static final Map<String, List<ClassDef>> CLEAN_CLASSES = new HashMap<>();
     private static final String ENDPOINT = "Lapp/morphe/extension/hushthreads/misc/Analytics;->endpoint(Ljava/lang/String;)Ljava/lang/String;";
+    private static final String SKIP_BATCH_ALARM = "Lapp/morphe/extension/hushthreads/misc/Analytics;->skipBatchAlarm(Z)Z";
     private static final String SIGNERS = "Lapp/morphe/extension/hushthreads/misc/ThreadsSignature;->originalSigners(Landroid/content/pm/PackageInfo;)Ljava/util/List;";
     private static final String OPEN_REFUSED_TILE = "Lapp/morphe/extension/hushthreads/coexist/ShareTiles;->openRefused(ZLandroid/content/Context;Landroid/content/Intent;)Z";
     /** The share actions and the link the tiles for Instagram, Facebook and WhatsApp start their apps with. */
@@ -8228,6 +8229,7 @@ public class DexDiff {
                 for (Method kept : browsers.kept()) browserMethods.add(featureSig(kept));
                 featurePreserveTargets(clean, patched, m -> browserMethods.contains(featureSig(m)));
                 break;
+            case "skipBatchAlarm": featureOmittedSkipBatchAlarm(clean, patched); break;
             case "disableAnalytics":
                 featureHostCalls(patched, ENDPOINT, Map.of());
                 if (patched.containsKey(STATUS + "analyticsAddressMask()I")) requireFeature(featureConstant(patched, "analyticsAddressMask", "I") == 0,
@@ -8589,6 +8591,7 @@ public class DexDiff {
                     case "hideLiveChats": featureLiveChats(clean, patched); break;
                     case "sanitizeSharingLinks": featureLinks(clean, patched, parents); break;
                     case "openLinksExternally": featureBrowser(clean, patched); break;
+                    case "skipBatchAlarm": featureSkipBatchAlarm(clean, patched); break;
                     case "disableAnalytics": featureAnalytics(clean, patched); break;
                     case "restoreTrust": featureTrust(clean, patched); break;
                     case "disableVideoLooping": featureVideoLooping(clean, patched); break;
@@ -8617,7 +8620,7 @@ public class DexDiff {
      * The features added after v0.0.19, whose status a bundle from before them doesn't have: without
      * a selection, such a bundle is read as leaving them out.
      */
-    private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
+    private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
             "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts");
 
     /**
@@ -9330,6 +9333,48 @@ public class DexDiff {
         PromptSites sites = featurePromptSites(clean);
         featureShipped(patched, sites.filter());
         featureShipped(patched, sites.activity());
+    }
+
+    private record BatchAlarmTarget(Method method, int insert, int register) {}
+
+    private static BatchAlarmTarget featureBatchAlarmTarget(Map<String, List<Method>> clean) {
+        Method stock = featureTarget(clean, m -> m.getReturnType().equals("V")
+                && m.getParameterTypes().size() == 3 && m.getParameterTypes().get(2).toString().equals("I")
+                && holds(m, "AnalyticsUploadAlarm", "action_batch_upload")
+                && !holds(m, "action_upload_retry") && !holds(m, "WarmHeartbeat"), "analytics batch alarm");
+        List<Instruction> body = instructions(stock);
+        int label = -1;
+        for (int k = 0; k < body.size(); k++) {
+            if (reference(body.get(k)).equals("AnalyticsUploadAlarm")) {
+                requireFeature(label < 0, "analytics batch alarm mentions AnalyticsUploadAlarm twice");
+                label = k;
+            }
+        }
+        int gate = label + 2;
+        requireFeature(label >= 0 && gate + 3 < body.size()
+                && body.get(gate - 1).getOpcode() == Opcode.IGET_BOOLEAN
+                && body.get(gate).getOpcode() == Opcode.IF_NEZ
+                && body.get(gate + 3).getOpcode() == Opcode.CONST_CLASS
+                && reference(body.get(gate + 3)).equals("Lcom/instagram/analytics/uploadscheduler/AnalyticsUploadAlarmReceiver;"),
+                "analytics batch alarm guard shape changed");
+        int register = ((TwoRegisterInstruction) body.get(gate - 1)).getRegisterA();
+        requireFeature(((OneRegisterInstruction) body.get(gate)).getRegisterA() == register,
+                "analytics batch alarm guard reads another register");
+        return new BatchAlarmTarget(stock, gate, register);
+    }
+
+    private static void featureSkipBatchAlarm(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        BatchAlarmTarget target = featureBatchAlarmTarget(clean);
+        System.out.println("[diff] threads-feature skipBatchAlarm: " + featureSig(target.method())
+                + " at " + target.insert() + " v" + target.register());
+        featureBody(target.method(), featureMethod(patched, featureSig(target.method())), 0,
+                Map.of(target.insert(), target.register()), SKIP_BATCH_ALARM);
+        featureHostCalls(patched, SKIP_BATCH_ALARM, Map.of(featureSig(target.method()), 1));
+    }
+
+    private static void featureOmittedSkipBatchAlarm(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, SKIP_BATCH_ALARM, Map.of());
+        featureShipped(patched, featureBatchAlarmTarget(clean).method());
     }
 
     public static void main(String[] args) throws Exception {

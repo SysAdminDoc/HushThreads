@@ -36,9 +36,9 @@ HushThreads only comes from this repo, github.com/SysAdminDoc/HushThreads, and y
 2. Add HushThreads as a patch source: https://morphe.software/add-source?github=SysAdminDoc%2FHushThreads
 3. Get Threads 459.0.0.50.69 (`com.instagram.barcelona`) for any architecture and screen density in the [table below](#supported-threads-build), on Android 9 or newer. If you're installing the v0.0.20 release instead, get Threads 458.0.0.54.164. If you're on an older Threads, update it to 459 before you patch the source build.
 4. Uninstall the stock Threads. A patched Threads can't install over Meta's signed copy. If you'd rather keep it, add `Change package name` (and `Change app name`, so you can tell them apart) and the patched one installs beside it as a second app with its own sign-in.
-5. In Morphe Manager, pick that file and patch. The default selection has every patch except the six the [Patches](#patches) section names, so you don't need Expert mode.
+5. In Morphe Manager, pick that file and patch. The default selection has every patch except the seven the [Patches](#patches) section names, so you don't need Expert mode.
 
-To add one of those six, turn on **Settings → Advanced → Expert mode** in Manager before you pick the file. If you saved your own selection in Expert mode before, Manager may keep using it, so look over the list once.
+To add one of those seven, turn on **Settings → Advanced → Expert mode** in Manager before you pick the file. If you saved your own selection in Expert mode before, Manager may keep using it, so look over the list once.
 
 The source build patches Threads 459 only. Each release moves to the newest stable Threads and drops the one before, so v0.0.15 is the last release for 451.0.0.51.80, v0.0.16 the last for 452.0.0.50.64, v0.0.17 the last for 454.0.0.54.79, v0.0.18 the last for 455.0.0.55.72, v0.0.19 the last for 457.0.0.57.74 and v0.0.20 the last for 458.0.0.54.164. If a patch can't find what it needs in your build, patching stops with a message naming it, so you don't end up with an app where that patch does nothing.
 
@@ -82,7 +82,7 @@ On a new phone, import the key before you patch anything. Reinstalling Manager o
 
 ## Patches
 
-HushThreads has 41 patches. Morphe Manager's default selection has all but six: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets` and `Trust user-added certificates`. Those six change Threads when you patch and have no switch to undo them. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
+HushThreads has 42 patches. Morphe Manager's default selection has all but seven: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets`, `Skip analytics batch alarm` and `Trust user-added certificates`. The first six change Threads when you patch and have no switch to undo them; `Skip analytics batch alarm` is experimental and follows `Disable analytics`. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
 
 | Patch | What it does |
 |---|---|
@@ -125,6 +125,7 @@ HushThreads has 41 patches. Morphe Manager's default selection has all but six: 
 | `Spoof SIM region` | Threads sees a SIM and network from a country you pick, with one of that country's real carriers, instead of your own. Meta can still go by your connection and your account. Starts off. Turn it on in HushThreads settings > Privacy. |
 | `Save photos and videos` | Adds Save to a post's menu, below Copy link. It saves the photo or video to your gallery, every page of a carousel too, and on a text post it saves the video that post links or quotes. Separate switches in Downloads, off at first, can also write the poster, the post's text and the replies Threads already loaded to a text file in Documents with each saved video. Good for keeping posts you like. On by default. Turn it off in HushThreads settings > Downloads. |
 | `Show exact post times` | Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. A second switch keeps 3h or 2d next to it for posts from the past week. Good if you want to know exactly when something was posted. Both start off. Turn them on in HushThreads settings > Posts. |
+| `Skip analytics batch alarm` | Experimental, excluded by default. Skips new analytics batch alarms while `Disable analytics` is active with full address coverage. Existing alarms can still fire; turning `Disable analytics` off or pausing restores normal scheduling on the next trigger. |
 | `Strip photo location and camera data` | Photos you post go up without the GPS location and camera details saved in them, such as the phone's model and when the photo was taken. Threads uploads a copy of each JPEG without them, still turned the right way up, and the picture itself doesn't change. Videos and other files go up as they are. Starts off. Turn it on in HushThreads settings > Privacy. |
 | `Trust user-added certificates` | Lets Threads accept security certificates you installed yourself, such as for a work network or a debugging proxy. Meta's own checks stay, so a proxy can't read most traffic. It isn't selected by default. Works as soon as you patch it in, with no switch. |
 
