@@ -8936,22 +8936,16 @@ public class DexDiff {
         return body.stream().map(Instruction::getOpcode).toList().equals(opcodes);
     }
 
-    /** The invoke at [at] in [body] when it's an interface or virtual one, else a kind no body runs there. */
-    private static Opcode callOpcode(List<Instruction> body, int at) {
-        Opcode o = at < body.size() ? body.get(at).getOpcode() : Opcode.NOP;
-        return o == Opcode.INVOKE_INTERFACE || o == Opcode.INVOKE_VIRTUAL ? o : Opcode.INVOKE_SUPER_RANGE;
-    }
-
     /** Hold to repost's extension class, its hook and the stubs the patch writes, and the strings Threads logs around the repost button. */
     private static final String HOLD_TO_REPOST = "Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->";
     private static final String REPOST_HOLD = HOLD_TO_REPOST + "hold(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ZZ)Z";
     private static final String REPOST_MENU_MODEL = HOLD_TO_REPOST + "repostMenuModel(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;";
     private static final String REPOST_POST = HOLD_TO_REPOST + "post(Ljava/lang/Object;)Ljava/lang/Object;";
     private static final String REPOST_ASKS_FIRST = HOLD_TO_REPOST + "asksFirst(Ljava/lang/Object;)Z";
-    private static final String REPOST_REPOSTED = HOLD_TO_REPOST + "reposted(Ljava/lang/Object;)Ljava/lang/Boolean;";
+    private static final String REPOST_ROWS = HOLD_TO_REPOST + "repostRows(Ljava/lang/Object;)Ljava/util/List;";
     private static final String REPOST_WITH = HOLD_TO_REPOST + "repostWith(Ljava/lang/Object;)V";
     private static final String REPOST_OPEN_MENU = HOLD_TO_REPOST + "openMenu(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)V";
-    private static final List<String> REPOST_STUBS = List.of(REPOST_MENU_MODEL, REPOST_POST, REPOST_ASKS_FIRST, REPOST_REPOSTED,
+    private static final List<String> REPOST_STUBS = List.of(REPOST_MENU_MODEL, REPOST_POST, REPOST_ASKS_FIRST, REPOST_ROWS,
             REPOST_WITH, REPOST_OPEN_MENU);
     private static final String REPOST_BUTTON_TAP = "barcelona_organic_repost_button_tap", REPOST_QUOTE = "quote",
             REPOST_MENU_TAP = "barcelona_organic_repost_tap", REPOST_MENU_ROW = "repost_menu_repost_button";
@@ -9124,8 +9118,8 @@ public class DexDiff {
     /**
      * The stubs Hold to repost writes, each as the patch writes it and calling or reading what it
      * found: the model built by the menu's factory for the handler, the model's post and ask-first
-     * flag, whether a post was reposted read through the post's own fields, the model's repost, and
-     * the handler's tap with the arguments every layout passes it.
+     * flag, the factory's own choice of the menu's repost row run on the post into a new list, the
+     * model's repost, and the handler's tap with the arguments every layout passes it.
      */
     private static void featureRepostStubs(Map<String, List<Method>> patched, RepostSites sites) {
         String handler = sites.tap().getDefiningClass();
@@ -9173,15 +9167,19 @@ public class DexDiff {
                     && registerA(body.get(2)) == registerA(body.get(1)), read + " doesn't read a field of the repost model off what it's handed");
         }
 
-        List<Instruction> reposted = instructions(featureMethod(patched, REPOST_REPOSTED));
-        requireFeature(featureRuns(reposted, List.of(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IF_EQZ, Opcode.IGET_OBJECT,
-                Opcode.IF_EQZ, callOpcode(reposted, 5), Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, callOpcode(reposted, 8),
-                Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT, Opcode.CONST_4, Opcode.RETURN_OBJECT))
-                && reference(reposted.get(1)).startsWith(reference(reposted.get(0)) + "->")
-                && reference(reposted.get(8)).endsWith(")Ljava/lang/Boolean;")
-                && java.util.stream.IntStream.of(2, 4, 7).allMatch(n -> featureBranch(reposted.get(n), Opcode.IF_EQZ, 0,
-                        featureUnits(reposted, n, 11))),
-                REPOST_REPOSTED + " doesn't read the post's reposted flag through its fields, answering null where one is missing");
+        // The post, the value the factory hands its row choice built again from it, then a new list,
+        // the model's static adding the rows to it, and the list answered.
+        List<Instruction> rows = instructions(featureMethod(patched, REPOST_ROWS));
+        int n = rows.size();
+        requireFeature(n >= 6 && rows.get(0).getOpcode() == Opcode.CHECK_CAST
+                && rows.get(n - 4).getOpcode() == Opcode.NEW_INSTANCE && reference(rows.get(n - 4)).equals("Ljava/util/ArrayList;")
+                && rows.get(n - 3).getOpcode() == Opcode.INVOKE_DIRECT && reference(rows.get(n - 3)).equals("Ljava/util/ArrayList;-><init>()V")
+                && isStaticInvoke(rows.get(n - 2).getOpcode()) && reference(rows.get(n - 2)).startsWith(sites.model() + "->")
+                && reference(rows.get(n - 2)).endsWith("Ljava/util/List;)V")
+                && callRegisters(rows.get(n - 2)).size() == 2 && callRegisters(rows.get(n - 2)).get(1) == registerA(rows.get(n - 4))
+                && rows.get(n - 1).getOpcode() == Opcode.RETURN_OBJECT && registerA(rows.get(n - 1)) == registerA(rows.get(n - 4))
+                && rows.stream().noneMatch(i -> reference(i).endsWith(")Ljava/lang/Boolean;")),
+                REPOST_ROWS + " doesn't run the repost model's row choice on the post into a new list it answers");
     }
 
     /** Left out, the hold is as Threads shipped it, nothing in the host asks the extension, and every stub is as it ships. */
