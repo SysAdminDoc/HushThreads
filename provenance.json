@@ -197,6 +197,16 @@
     },
     {
       "paths": [
+        "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideLiveChatsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Removes Live Chats in-feed cards by feed unit type through FeedAds and BarcelonaFeedCache (#43)."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/ads/FeedAds.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/**"
       ],

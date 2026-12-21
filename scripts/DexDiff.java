@@ -208,7 +208,7 @@ public class DexDiff {
     /** The kind a first-call rule that asks only for a call leaving a class prefix is read into. */
     private static final String OUTSIDE_FIRST_CALL = "first-call-outside";
     private static final Set<String> THREADS_FEATURES = Set.of(
-            "hideAds", "hideSuggestedUsers", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
+            "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
             "hideNotificationPrompts");
@@ -2777,6 +2777,44 @@ public class DexDiff {
                 "isAd uses the wrong receiver or result");
         // A build whose extension can't take an opened post's ads out predates that hook.
         if (patched.containsKey(PERMALINK_ADS)) featurePermalinkAds(clean, patched);
+    }
+
+    private static void featureLiveChats(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        MethodReference mediaGetter = featureFeedPage(clean, patched);
+        String owner = mediaGetter.getDefiningClass();
+        Method unitType = featureMethod(patched, ADS + "itemUnitType(Ljava/lang/Object;)Ljava/lang/Object;");
+        List<Instruction> u = instructions(unitType);
+        requireFeature(u.size() == 7 && u.get(0).getOpcode() == Opcode.INSTANCE_OF
+                && u.get(1).getOpcode() == Opcode.IF_EQZ && u.get(2).getOpcode() == Opcode.CHECK_CAST
+                && u.get(3).getOpcode() == Opcode.IGET_OBJECT && u.get(4).getOpcode() == Opcode.RETURN_OBJECT
+                && u.get(5).getOpcode() == Opcode.CONST_4 && u.get(6).getOpcode() == Opcode.RETURN_OBJECT,
+                "itemUnitType is still a stub or has a different typed-accessor shape");
+        FieldReference field = (FieldReference) ((ReferenceInstruction) u.get(3)).getReference();
+        requireFeature(reference(u.get(0)).equals(owner) && reference(u.get(2)).equals(owner)
+                && field.getDefiningClass().equals(owner),
+                "itemUnitType does not read the feed item's unit type field");
+        int input = unitType.getImplementation().getRegisterCount() - 1;
+        requireFeature(((TwoRegisterInstruction) u.get(0)).getRegisterA() == 0
+                && ((TwoRegisterInstruction) u.get(0)).getRegisterB() == input
+                && ((OneRegisterInstruction) u.get(1)).getRegisterA() == 0
+                && ((OneRegisterInstruction) u.get(2)).getRegisterA() == input
+                && ((TwoRegisterInstruction) u.get(3)).getRegisterA() == 0
+                && ((TwoRegisterInstruction) u.get(3)).getRegisterB() == input
+                && ((OneRegisterInstruction) u.get(4)).getRegisterA() == 0
+                && ((WideLiteralInstruction) u.get(5)).getWideLiteral() == 0
+                && ((OneRegisterInstruction) u.get(5)).getRegisterA() == 0
+                && ((OneRegisterInstruction) u.get(6)).getRegisterA() == 0,
+                "itemUnitType uses the wrong registers");
+        Layout unitLayout = new Layout(unitType.getImplementation());
+        requireFeature(unitLayout.addresses.get(1) + ((OffsetInstruction) u.get(1)).getCodeOffset()
+                == unitLayout.addresses.get(5), "itemUnitType's non-item branch does not return null");
+        requireFeature(AccessFlags.STATIC.isSet(unitType.getAccessFlags())
+                && unitType.getImplementation().getTryBlocks().isEmpty(),
+                "itemUnitType is not an unprotected static accessor");
+        Method enumInit = featureTarget(clean, m -> m.getDefiningClass().equals(field.getType())
+                && m.getName().equals("<clinit>"), "feed unit type enum initializer");
+        requireFeature(holds(enumInit, "LIVE_CHAT_IN_FEED_UNIT", "text_app_live_chat_in_feed_unit"),
+                "feed unit type enum " + field.getType() + " lacks LIVE_CHAT_IN_FEED_UNIT");
     }
 
     /**
@@ -8163,6 +8201,7 @@ public class DexDiff {
             File cleanApk, File patchedApk) throws Exception {
         switch (feature) {
             case "hideSuggestedUsers": featureOmittedSuggested(clean, patched, cleanApk, patchedApk); break;
+            case "hideLiveChats": break;
             case "hideAds":
                 featureFalseStub(patched, ADS + "isAd(Ljava/lang/Object;)Z", true);
                 String post = featurePost().type();
@@ -8219,13 +8258,18 @@ public class DexDiff {
             case "settingsRow": featureOmittedSettingsRow(clean, patched); break;
             default: throw new IllegalArgumentException("Unknown omitted feature " + feature);
         }
-        if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers")) {
+        if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers") || feature.equals("hideLiveChats")) {
             boolean feed = false;
-            for (String flag : List.of("hideAds", "hideSuggestedUsers")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
+            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
             if (!feed) {
                 featureHostCalls(patched, FILTER_PAGE, Map.of());
                 featureFalseStub(patched, ADS + "itemMedia(Ljava/lang/Object;)Ljava/lang/Object;", true);
                 featurePreserveTargets(clean, patched, m -> m.getDefiningClass().equals(FEED));
+            }
+            boolean unit = false;
+            for (String flag : List.of("hideAds", "hideLiveChats")) if (patched.containsKey(STATUS + flag + "()Z")) unit |= featureConstant(patched, flag, "Z") == 1;
+            if (!unit) {
+                featureFalseStub(patched, ADS + "itemUnitType(Ljava/lang/Object;)Ljava/lang/Object;", true);
             }
         }
     }
@@ -8542,6 +8586,7 @@ public class DexDiff {
                 switch (feature) {
                     case "hideAds": featureFeed(clean, patched); break;
                     case "hideSuggestedUsers": featureSuggested(clean, patched, cleanApk, patchedApk); break;
+                    case "hideLiveChats": featureLiveChats(clean, patched); break;
                     case "sanitizeSharingLinks": featureLinks(clean, patched, parents); break;
                     case "openLinksExternally": featureBrowser(clean, patched); break;
                     case "disableAnalytics": featureAnalytics(clean, patched); break;
@@ -8572,7 +8617,7 @@ public class DexDiff {
      * The features added after v0.0.19, whose status a bundle from before them doesn't have: without
      * a selection, such a bundle is read as leaving them out.
      */
-    private static final Set<String> LATER_FEATURES = Set.of("disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
+    private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
             "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts");
 
     /**

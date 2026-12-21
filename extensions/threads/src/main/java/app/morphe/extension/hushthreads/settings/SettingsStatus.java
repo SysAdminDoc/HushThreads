@@ -33,6 +33,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideLiveChats() {
+        return false;
+    }
+
     public static boolean returnRefresh() {
         return false;
     }

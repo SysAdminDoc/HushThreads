@@ -147,6 +147,7 @@ function Invoke-DexDiff {
         $featureNames = [ordered]@{
             'Hide ads' = 'hideAds'
             'Hide suggested users' = 'hideSuggestedUsers'
+            'Hide live chats' = 'hideLiveChats'
             'Sanitize sharing links' = 'sanitizeSharingLinks'
             'Open links in browser' = 'openLinksExternally'
             'Disable analytics' = 'disableAnalytics'

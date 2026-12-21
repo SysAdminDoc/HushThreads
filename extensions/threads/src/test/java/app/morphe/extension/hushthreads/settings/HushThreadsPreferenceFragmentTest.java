@@ -105,6 +105,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_NOTIFICATION_PROMPTS, "Hide notification prompts");
         ROW_TITLES.put(PatchFamily.FLOATING_TAB_BAR, "Floating tab bar");
         ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
+        ROW_TITLES.put(PatchFamily.HIDE_LIVE_CHATS, "Hide live chats");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
         ROW_TITLES.put(PatchFamily.HOLD_TO_REPOST, "Hold to repost");
@@ -220,7 +221,7 @@ public class HushThreadsPreferenceFragmentTest {
                 List<String> sections = sections(page);
                 List<String> expected = new ArrayList<>();
                 if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
-                        || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS)
+                        || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                         || build.contains(PatchFamily.VIDEO_LOOPING)
                         || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -442,7 +443,7 @@ public class HushThreadsPreferenceFragmentTest {
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost and Hide notification prompts.
-            for (BooleanSetting setting : Arrays.asList(Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
+            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,
