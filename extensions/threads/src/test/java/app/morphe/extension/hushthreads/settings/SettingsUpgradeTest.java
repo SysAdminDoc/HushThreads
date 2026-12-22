@@ -25,6 +25,7 @@ import org.robolectric.annotation.Config;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,6 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import app.morphe.extension.hushthreads.download.DownloadQuality;
+import app.morphe.extension.hushthreads.download.SaveSettings;
+import app.morphe.extension.hushthreads.misc.SimRegions;
 import app.morphe.extension.shared.SettingsContextRule;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.FailingStore;
@@ -41,10 +45,10 @@ import app.morphe.extension.shared.settings.PauseForTests;
 import app.morphe.extension.shared.settings.Setting;
 
 /**
- * A later build's new default never turns a switch nobody stored. Each start is played the way
+ * A later build's new default never changes a setting nobody stored. Each start is played the way
  * Threads runs it: the switches load (onSwitchesLoaded), then Threads' start ends
  * (onThreadsStarted). Code defaults can't change inside one test run, so an earlier build is the
- * receipt it left: one naming a different default for a switch is a build whose default changed.
+ * receipt it left: one naming a different default for a setting is a build whose default changed.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30)
@@ -56,6 +60,7 @@ public class SettingsUpgradeTest {
     @Before
     public void fromDefaults() {
         for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) setting.resetToDefault();
+        for (Setting<?> setting : SettingsUpgrade.values().keySet()) setting.resetToDefault();
         PatchFamily.inBuildForTests = EVERY_FAMILY;
     }
 
@@ -63,6 +68,7 @@ public class SettingsUpgradeTest {
     public void restore() {
         PauseForTests.resume();
         for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) setting.resetToDefault();
+        for (Setting<?> setting : SettingsUpgrade.values().keySet()) setting.resetToDefault();
         PatchFamily.inBuildForTests = null;
     }
 
@@ -73,6 +79,8 @@ public class SettingsUpgradeTest {
         Set<BooleanSetting> filed = new HashSet<>(SettingsBackup.ALLOWLIST);
         filed.add(Settings.CHECK_FOR_RELEASES);
         assertEquals("a switch that isn't a person's choice is in the receipt", filed, SettingsUpgrade.switches().keySet());
+        assertEquals("the receipt and a settings file disagree on what else a person chooses",
+                new HashSet<>(SettingsBackup.VALUE_ALLOWLIST), SettingsUpgrade.values().keySet());
     }
 
     /**
@@ -116,6 +124,7 @@ public class SettingsUpgradeTest {
         for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) {
             assertEquals(setting.key, setting.defaultValue, receipt.defaults.get(setting.key));
         }
+        assertEquals(todaysValues(), receipt.values);
         assertTrue("the receipt for every family is past its bound",
                 receiptText().getBytes(StandardCharsets.UTF_8).length < SettingsUpgrade.MAX_BYTES / 2);
     }
@@ -142,6 +151,139 @@ public class SettingsUpgradeTest {
         assertStored(Settings.DISABLE_ANALYTICS, false);
         assertFalse(store().contains(Settings.HIDE_SUGGESTED_USERS.key));
         assertEquals("the receipt still names the earlier default", todaysDefaults(), receipt().defaults);
+    }
+
+    /**
+     * The settings that aren't switches keep their earlier default the same way, a choice, a number
+     * and a text alike. One the person stored stays as stored.
+     */
+    @Test
+    public void aChangedDefaultKeepsTheEarlierValueOfASettingThatIsntASwitch() {
+        Map<String, String> earlier = todaysValues();
+        earlier.put(SaveSettings.DOWNLOAD_QUALITY.key, DownloadQuality.P720.name());
+        earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
+        earlier.put(SaveSettings.SAVE_FOLDER.key, "Earlier folder");
+        earlier.put(SimRegions.REGION.key, "de");
+        writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+        assertTrue(SimRegions.REGION.save("fr"));
+
+        start(EVERY_FAMILY);
+
+        assertEquals(DownloadQuality.P720, SaveSettings.DOWNLOAD_QUALITY.savedValue());
+        assertEquals("P720", store().getString(SaveSettings.DOWNLOAD_QUALITY.key, null));
+        assertEquals(25, (int) SaveSettings.REPLY_LIMIT.savedValue());
+        assertEquals("25", store().getString(SaveSettings.REPLY_LIMIT.key, null));
+        assertEquals("Earlier folder", SaveSettings.SAVE_FOLDER.savedValue());
+        assertEquals("Earlier folder", store().getString(SaveSettings.SAVE_FOLDER.key, null));
+        assertEquals("fr", SimRegions.REGION.savedValue());
+        assertFalse("an unchanged default was stored", store().contains(SaveSettings.FILENAME_TEMPLATE.key));
+        assertEquals("the receipt still names the earlier defaults", todaysValues(), receipt().values);
+        assertEquals(todaysDefaults(), receipt().defaults);
+
+        // Taking today's default by hand afterwards sticks.
+        assertTrue(SaveSettings.REPLY_LIMIT.save(SaveSettings.REPLY_LIMIT.defaultValue));
+        start(EVERY_FAMILY);
+        assertEquals(SaveSettings.REPLY_LIMIT.defaultValue, SaveSettings.REPLY_LIMIT.savedValue());
+    }
+
+    /**
+     * 0.0.20's receipt names the switches alone. Nothing is guessed for the rest, the switches'
+     * earlier defaults still count, and the receipt names the rest from then on.
+     */
+    @Test
+    public void aReceiptWithoutTheOtherSettingsStillKeepsTheSwitches() throws Exception {
+        Map<String, Boolean> earlier = todaysDefaults();
+        earlier.put(Settings.PURE_BLACK.key, true);
+        JSONObject root = receiptJson(EVERY_FAMILY, earlier);
+        assertNotNull("the receipt had no such part to leave out", root.remove(SettingsUpgrade.VALUES_NAME));
+        store().edit().putString(SettingsUpgrade.RECEIPT, root.toString()).commit();
+
+        start(EVERY_FAMILY);
+
+        assertStored(Settings.PURE_BLACK, true);
+        for (Setting<?> setting : SettingsUpgrade.values().keySet()) {
+            assertFalse(setting.key + " was stored", store().contains(setting.key));
+        }
+        assertEquals(todaysValues(), receipt().values);
+    }
+
+    /** A choice or a number this build can't hold isn't stored, and the others still are. */
+    @Test
+    public void anEarlierValueThisBuildCantHoldIsLeftOut() {
+        Map<String, String> earlier = todaysValues();
+        earlier.put(SaveSettings.DOWNLOAD_QUALITY.key, "P1440");
+        earlier.put(SaveSettings.REPLY_DEPTH.key, "deep");
+        earlier.put(SaveSettings.SAVE_FOLDER.key, "Earlier folder");
+        writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+
+        start(EVERY_FAMILY);
+
+        assertFalse(store().contains(SaveSettings.DOWNLOAD_QUALITY.key));
+        assertFalse(store().contains(SaveSettings.REPLY_DEPTH.key));
+        assertEquals("Earlier folder", store().getString(SaveSettings.SAVE_FOLDER.key, null));
+        assertEquals(todaysValues(), receipt().values);
+    }
+
+    /** A setting whose patches no build here carried starts on the new build's default. */
+    @Test
+    public void aSettingWhosePatchesNoBuildHadIsntInTheReceipt() {
+        Set<PatchFamily> without = EnumSet.allOf(PatchFamily.class);
+        without.remove(PatchFamily.SPOOF_SIM_REGION);
+        without.remove(PatchFamily.FILTER_COMMENTS);
+        start(without);
+        Map<String, String> expected = todaysValues();
+        expected.remove(SimRegions.REGION.key);
+        assertEquals("the word list is Filter feed posts' too", expected, receipt().values);
+
+        // Left out later, it stays known.
+        start(EVERY_FAMILY);
+        assertEquals(todaysValues(), receipt().values);
+        start(without);
+        assertEquals(todaysValues(), receipt().values);
+    }
+
+    /** A value commit that fails changes nothing and keeps the receipt, and the next start finishes. */
+    @Test
+    public void anInterruptedValueUpgradeIsFinishedByTheNextStart() {
+        for (FailingStore.Fault fault : new FailingStore.Fault[]{FailingStore.Fault.COMMIT_THROWS,
+                FailingStore.Fault.LOST, FailingStore.Fault.EDIT_THROWS, FailingStore.Fault.STAGE_THROWS}) {
+            store().edit().clear().commit();
+            SaveSettings.REPLY_LIMIT.resetToDefault();
+            Map<String, String> earlier = todaysValues();
+            earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
+            writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+            String receipt = receiptText();
+
+            try (FailingStore ignored = FailingStore.install(fault)) {
+                start(EVERY_FAMILY);
+            }
+            assertFalse(fault + " saved the setting", store().contains(SaveSettings.REPLY_LIMIT.key));
+            assertEquals(fault + " changed the running value",
+                    SaveSettings.REPLY_LIMIT.defaultValue, SaveSettings.REPLY_LIMIT.savedValue());
+            assertEquals(fault + " replaced the receipt the next start needs", receipt, receiptText());
+
+            start(EVERY_FAMILY);
+            assertEquals(fault.name(), 25, (int) SaveSettings.REPLY_LIMIT.savedValue());
+            assertEquals(todaysValues(), receipt().values);
+        }
+
+        // The value lands and the full receipt doesn't: today's default, taken by hand, still sticks.
+        store().edit().clear().commit();
+        SaveSettings.REPLY_LIMIT.resetToDefault();
+        Set<PatchFamily> earlierBuild = EnumSet.allOf(PatchFamily.class);
+        earlierBuild.remove(PatchFamily.PURE_BLACK);
+        Map<String, String> earlier = todaysValues();
+        earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
+        writeReceipt(earlierBuild, todaysDefaults(), earlier);
+        try (FailingStore ignored = FailingStore.install(FailingStore.Fault.NONE, FailingStore.Fault.COMMIT_THROWS)) {
+            start(EVERY_FAMILY);
+        }
+        assertEquals("25", store().getString(SaveSettings.REPLY_LIMIT.key, null));
+        assertEquals("the failed receipt commit still replaced the families", earlierBuild.size(), receipt().families.size());
+        assertTrue(SaveSettings.REPLY_LIMIT.save(SaveSettings.REPLY_LIMIT.defaultValue));
+        start(EVERY_FAMILY);
+        assertFalse("the earlier value came back over the person's choice", store().contains(SaveSettings.REPLY_LIMIT.key));
+        assertEquals(EVERY_FAMILY.size(), receipt().families.size());
     }
 
     /** A second start of the same build finds nothing to do and opens no editor. */
@@ -332,19 +474,22 @@ public class SettingsUpgradeTest {
     public void aReceiptThisBuildCantReadIsntGuessedAt() throws Exception {
         String key = Settings.HIDE_ADS.key;
         String good = receiptJson(EVERY_FAMILY, Map.of(key, false)).toString();
-        StringBuilder huge = new StringBuilder(good.substring(0, good.length() - 2));
-        while (huge.length() <= SettingsUpgrade.MAX_BYTES) huge.append(",\"k").append(huge.length()).append("\":true");
-        huge.append("}}");
+        StringBuilder filler = new StringBuilder("\"defaults\":{");
+        while (filler.length() <= SettingsUpgrade.MAX_BYTES) filler.append("\"k").append(filler.length()).append("\":true,");
+        String huge = good.replace("\"defaults\":{", filler);
+        assertTrue("the oversized receipt isn't", huge.length() > SettingsUpgrade.MAX_BYTES);
         String[] unreadable = {
                 "not json",
                 good.substring(0, good.length() / 2),
-                huge.toString(),
+                huge,
                 "{\"schema\":1,\"families\":[],\"defaults\":{\"" + key + "\":false,\"" + key + "\":false}}",
                 "{\"schema\":1,\"families\":[],\"defaults\":{\"" + key + "\":\"false\"}}",
                 "{\"schema\":1,\"families\":[1],\"defaults\":{\"" + key + "\":false}}",
                 "{\"schema\":\"1\",\"families\":[],\"defaults\":{\"" + key + "\":false}}",
                 "{\"schema\":0,\"families\":[],\"defaults\":{\"" + key + "\":false}}",
                 "{\"families\":[],\"defaults\":{\"" + key + "\":false}}",
+                "{\"schema\":1,\"families\":[],\"defaults\":{\"" + key + "\":false},\"values\":[]}",
+                "{\"schema\":1,\"families\":[],\"defaults\":{\"" + key + "\":false},\"values\":{\"k\":1}}",
         };
         assertNotNull("the control receipt isn't readable", SettingsUpgrade.Receipt.parse(good));
         for (String text : unreadable) {
@@ -413,6 +558,15 @@ public class SettingsUpgradeTest {
         return defaults;
     }
 
+    private static Map<String, String> todaysValues() {
+        Map<String, String> values = new HashMap<>();
+        for (Setting<?> setting : SettingsUpgrade.values().keySet()) {
+            Object value = setting.defaultValue;
+            values.put(setting.key, value instanceof Enum ? ((Enum<?>) value).name() : String.valueOf(value));
+        }
+        return values;
+    }
+
     private static List<String> names(Set<PatchFamily> build) {
         List<String> names = new ArrayList<>();
         for (PatchFamily family : build) names.add(family.name());
@@ -420,11 +574,16 @@ public class SettingsUpgradeTest {
     }
 
     private static JSONObject receiptJson(Set<PatchFamily> build, Map<String, Boolean> defaults) throws Exception {
-        return new JSONObject(SettingsUpgrade.Receipt.write(names(build), defaults));
+        return new JSONObject(SettingsUpgrade.Receipt.write(names(build), defaults, Collections.emptyMap()));
     }
 
     private static void writeReceipt(Set<PatchFamily> build, Map<String, Boolean> defaults) {
-        store().edit().putString(SettingsUpgrade.RECEIPT, SettingsUpgrade.Receipt.write(names(build), defaults)).commit();
+        writeReceipt(build, defaults, todaysValues());
+    }
+
+    private static void writeReceipt(Set<PatchFamily> build, Map<String, Boolean> defaults, Map<String, String> values) {
+        store().edit().putString(SettingsUpgrade.RECEIPT,
+                SettingsUpgrade.Receipt.write(names(build), defaults, values)).commit();
     }
 
     private static String receiptText() {
