@@ -23,7 +23,7 @@ Changes in the source build, then released versions.
 * Blocked words and domains takes the commas other keyboards type (， 、 ،), so a list written with them is read as separate entries rather than one long one that never matched. Wide spaces and invisible marks pasted in around a word no longer keep it from matching either.
 * In a saved video's text file, an answer to a reply that's only a photo stays under that reply. It used to sit under whoever wrote before it. A quoted line that looks like someone's reply ("- @name: ...") gets a | in front, so it isn't mistaken for one.
 * Open links in browser treats a host written with DNS's trailing dot (threads.com.) as the same site. Such a link slipped past the tracker unwrap and the Meta links that stay in the app.
-* Custom font stops copying a picked font as soon as you cancel, two picks at once no longer share one temporary file, and a font loaded while a new pick lands isn't kept over the new one.
+* Custom font stops copying a picked font once it gives up waiting on the app the file came from, two picks at once no longer share one temporary file, and a font loaded while a new pick lands isn't kept over the new one.
 * Strip photo location and camera data copies a photo's image data in 16 KB pieces rather than a byte at a time, so large photos are ready sooner.
 * Saving a video whose sound track is empty no longer shifts every picture a microsecond late, and a video with a frame shown before its first one saves instead of failing with a write error.
 * The push process's thread watch counts every 10 seconds while it has fewer than 150 threads and every 2 seconds above that, so the usual 60 threads cost a fifth of the wakeups and a runaway still ends within seconds.
