@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.hushthreads.settings.FamilyNames;
@@ -82,6 +83,12 @@ public final class LinkCleaner {
     /** A post code, the last part of a post's own link. */
     private static final Pattern POST_CODE = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
+    /** A post's ID as Threads' server gives it: the post's number, and its author's after an underscore. */
+    private static final Pattern POST_ID = Pattern.compile("([0-9]{1,19})(?:_[0-9]+)?");
+
+    /** What a post code is written in: the post's number, six bits to a character, the high ones first. */
+    private static final String CODE_DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
     /**
      * Injected where Threads reads a post link it hands out when someone copies or shares. Answers the link
      * without its tracking keys, or as it came while the switch is off, HushThreads is paused or
@@ -123,6 +130,40 @@ public final class LinkCleaner {
         return on() ? longLink(url, author, code) : url;
     }
 
+    /**
+     * Injected where opening a post in an Instagram story reads the link it hands Instagram. That
+     * route has the post's ID and no author's name, so a short /share/ link becomes
+     * {@code https://www.threads.com/t/code}, which opens the same post. The ID is the one
+     * {@link #rememberPost} kept for this {@code coroutine} before the wait. Instagram knows the post
+     * by Threads' address, so the link keeps it whatever website is set. Answers the link as it came
+     * when it isn't a short one, when there's no ID to build from, or while the switch is off,
+     * HushThreads is paused or the settings aren't ready yet. Never throws.
+     */
+    public static String storyLink(String url, Object coroutine) {
+        if (!on() || !isShortLink(url)) return url;
+        String code = codeOf(rememberedPost(coroutine));
+        HookStatus.counted(FamilyNames.SANITIZE_SHARING_LINKS,
+                code == null ? "story links kept, no post ID" : "story links replaced");
+        return code == null ? url : withPath(url, "/t/" + code);
+    }
+
+    /** The code Threads writes the post with this ID as, or null for anything that isn't a post's ID. */
+    static String codeOf(Object id) {
+        if (!(id instanceof String)) return null;
+        Matcher parts = POST_ID.matcher((String) id);
+        if (!parts.matches()) return null;
+        long number;
+        try {
+            number = Long.parseLong(parts.group(1));
+        } catch (NumberFormatException tooLong) {
+            return null;
+        }
+        if (number == 0) return null;
+        StringBuilder code = new StringBuilder();
+        for (; number > 0; number >>= 6) code.append(CODE_DIGITS.charAt((int) (number & 63)));
+        return code.reverse().toString();
+    }
+
     /** Counts the call, and answers whether links are to be cleaned right now. */
     private static boolean on() {
         HookStatus.invoked(FamilyNames.SANITIZE_SHARING_LINKS);
@@ -147,14 +188,15 @@ public final class LinkCleaner {
      * The post each share coroutine fetched a link for, by the coroutine. Send, WhatsApp status and
      * Instagram story, and WhatsApp quick sends let go of the post while they wait for its link,
      * then come back as the same coroutine object, so the post waits here against that object for
-     * as long as it lives.
+     * as long as it lives. Opening a post in an Instagram story never holds the post itself, so
+     * what waits there is the post's ID.
      */
     private static final Map<Object, Object> POSTS = Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * Injected just before a share coroutine waits for a post's link, with the coroutine and the
-     * post. Keeps nothing for a null post, or while the switch is off, HushThreads is paused or the
-     * settings aren't ready yet. Never throws.
+     * post, or the post's ID for {@link #storyLink}. Keeps nothing for a null post, or while the
+     * switch is off, HushThreads is paused or the settings aren't ready yet. Never throws.
      */
     public static void rememberPost(Object coroutine, Object post) {
         if (coroutine == null || post == null) return;
@@ -189,9 +231,13 @@ public final class LinkCleaner {
     public static String ownLink(String url, String author, String code) {
         if (!isShortLink(url) || author == null || code == null
                 || !USERNAME.matcher(author).matches() || !POST_CODE.matcher(code).matches()) return url;
-        int path = url.indexOf('/', url.indexOf(':') + 3);
-        int end = pathEnd(url, path);
-        return clean(url.substring(0, path) + "/@" + author + "/post/" + code + url.substring(end));
+        return withPath(url, "/@" + author + "/post/" + code);
+    }
+
+    /** {@code url}, a short link, with {@code own} for its path, and the tracking keys taken out of what follows. */
+    private static String withPath(String url, String own) {
+        int path = threadsPath(url);
+        return clean(url.substring(0, path) + own + url.substring(pathEnd(url, path)));
     }
 
     /** Whether {@code url} is a short /share/ link on Threads' own host, as Threads hands them out. */

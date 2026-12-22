@@ -45,6 +45,10 @@ final class Names {
     static final String POST_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->postLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;";
     /** The link hook where the link stays inside Meta's apps, so no website of the person's own goes in it. */
     static final String IN_APP_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->inAppLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;";
+    /** The link of a post opened in an Instagram story, built from the post ID kept for the coroutine. */
+    static final String STORY_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->storyLink(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;";
+    /** The address of the link request, with the post's ID in it. One method in the app builds it. */
+    static final String LINK_REQUEST = "media/%s/permalink/";
     static final String REMEMBER_POST = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberPost(Ljava/lang/Object;Ljava/lang/Object;)V";
     static final String REMEMBERED_POST = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberedPost(Ljava/lang/Object;)Ljava/lang/Object;";
     static final String OPEN_LINK = "Lapp/morphe/extension/hushthreads/misc/ExternalBrowser;->open(Landroid/content/Context;Ljava/lang/String;)Z";

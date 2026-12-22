@@ -26,6 +26,7 @@ import app.morphe.patches.threads.misc.extension.freeLocalsAt
 import app.morphe.patches.threads.misc.extension.invokeStaticAt
 import app.morphe.patches.threads.misc.extension.localRegisterCount
 import app.morphe.patches.threads.misc.extension.parameterRegisterNumber
+import app.morphe.patches.threads.misc.extension.requireParameterIntact
 import app.morphe.patches.threads.misc.extension.requireThisIntact
 import app.morphe.patches.threads.misc.extension.threadsExtensionPatch
 import app.morphe.patches.threads.misc.settings.EXTENSION_ROOT
@@ -49,6 +50,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.util.BitSet
 
@@ -63,6 +65,13 @@ internal const val POST_LINK =
 /** [POST_LINK] for a link that stays inside Meta's own apps, so it keeps Threads' address whatever website is set. */
 internal const val IN_APP_LINK =
     "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->inAppLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+
+/** The hook for the one route that has a post's ID and no author's name: opening the post in an Instagram story. */
+internal const val STORY_LINK =
+    "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->storyLink(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;"
+
+/** The address behind every post link, with the post's ID in it. One builder in the app fills it in. */
+internal const val LINK_REQUEST = "media/%s/permalink/"
 
 internal const val REMEMBER_POST =
     "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberPost(Ljava/lang/Object;Ljava/lang/Object;)V"
@@ -379,6 +388,7 @@ private fun replaceShortLinksInHolders(reads: PostReads, types: Set<String>, get
  * post field before they wait. The coroutine is the one object there both times, so just before
  * the wait the post goes to the extension against it, and right after each read it comes back out
  * for the fetch's hook. A post that never went in comes back null, and the link stays as it came.
+ * Opening a post in an Instagram story never holds the post, so [rememberAtRequest] keeps its ID.
  *
  * A method that hands the plain fetch a post, outside the holders [hooked] already took, keeps it
  * against the continuation it hands the fetch: its own this, or a register it only ever fills with
@@ -399,6 +409,7 @@ private fun replaceShortLinksAfterResume(
     val postType = reads.post.type
     val fetchers = mutableListOf<Pair<String, String>>()
     val coroutines = mutableListOf<Pair<String, String>>()
+    val postless = mutableListOf<Pair<String, String>>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT) || classDef.type == PERMALINK_REPOSITORY) return@classDefForEach
         for (method in classDef.methods) {
@@ -406,8 +417,9 @@ private fun replaceShortLinksAfterResume(
             if (method.key() in hooked || body.linkReads(types, getters).isEmpty()) continue
             if (body.any { it.isPlainFetch(ownFetch, postType) }) {
                 fetchers += classDef.type to method.key()
-            } else if (method.isCoroutineBody() && !method.handsLinkStraightBack(postType, types, getters)) {
-                coroutines += classDef.type to method.key()
+            } else if (method.isCoroutineBody()) {
+                val kind = if (method.handsLinkStraightBack(postType, types, getters)) postless else coroutines
+                kind += classDef.type to method.key()
             }
         }
     }
@@ -416,7 +428,8 @@ private fun replaceShortLinksAfterResume(
     }
     fun mutable(type: String, key: String) = mutableClassDefBy(type).methods.single { it.key() == key }
     return fetchers.sumOf { (type, key) -> rememberAtFetch(reads, mutable(type, key), types, getters, ownFetch) } +
-        coroutines.sumOf { (type, key) -> rememberAtCast(reads, mutable(type, key), types, getters) }
+        coroutines.sumOf { (type, key) -> rememberAtCast(reads, mutable(type, key), types, getters) } +
+        postless.sumOf { (type, key) -> rememberAtRequest(mutable(type, key), types, getters) }
 }
 
 /** Code to put in front of an instruction, by that instruction's index before any of it goes in. */
@@ -524,6 +537,78 @@ private fun rememberAtCast(
     }
     edits.applyLastFirst()
     reads.size
+}
+
+/**
+ * [replaceShortLinksAfterResume] for a coroutine body that never holds a post. It hands the link
+ * request's builder a server record it made for the post, lets go of the record while it waits, and
+ * answers the link as its own result. So just before the builder's call the record's post ID, read
+ * the way the builder reads it, goes to the extension against the coroutine, and right after each
+ * read the link goes to [STORY_LINK] with the coroutine.
+ *
+ * Found by reading 460 (2026-12-22): Instagram got whatever link the server gave, a /share/ one too.
+ */
+private fun rememberAtRequest(method: MutableMethod, types: Set<String>, getters: Set<String>): Int = with(method) {
+    val where = "$definingClass->$name"
+    val body = implementation!!.instructions.toList()
+    val reads = body.linkReads(types, getters)
+    val (call, request) = body.indices.mapNotNull { at -> body[at].linkRequest()?.let { at to it } }
+        .singleOrPatchException("$PATCH: the link request $where makes before it answers its link")
+    val record = body[call].namedRegisters()[request.record]
+    val self = localRegisterCount()
+    requireThisIntact(PATCH, listOf(call) + reads.map { it + 2 })
+    val id = freeLocalsAt(PATCH, call, 1, excluding = listOf(record)).single()
+    val keep = listOf(
+        "move-object/from16 v$id, v$record",
+        "iget-object v$id, v$id, ${request.held}",
+        "invoke-static { v$id }, ${request.id}",
+        "move-result-object v$id",
+        invokeStaticAt(PATCH, call, REMEMBER_POST, listOf(self, id)),
+    ).joinToString("\n")
+    // At the call's own label, so a branch that jumped to the call keeps the ID too.
+    val edits: Edits = mutableListOf(call to { addInstructionsAtControlFlowLabel(call, keep) })
+    for (read in reads) {
+        val value = (body[read + 1] as OneRegisterInstruction).registerA
+        val replace = invokeStaticAt(PATCH, read + 2, STORY_LINK, listOf(value, self)) + "\nmove-result-object v$value"
+        edits += read + 2 to { addInstructions(read + 2, replace) }
+    }
+    edits.applyLastFirst()
+    reads.size
+}
+
+/** How a link request's builder gets the post's ID: argument [record], its field [held], then the static [id] on that. */
+private class LinkRequest(val record: Int, val held: FieldReference, val id: MethodReference)
+
+/** What this instruction calls, when that's the builder of the [LINK_REQUEST] address, or null. */
+private fun Instruction.linkRequest(): LinkRequest? {
+    if (opcode != Opcode.INVOKE_STATIC && opcode != Opcode.INVOKE_STATIC_RANGE) return null
+    val call = getReference<MethodReference>()!!
+    val builder = classDefByOrNull(call.definingClass)?.methods?.singleOrNull {
+        it.name == call.name && it.returnType == call.returnType &&
+            it.parameterTypes.map(Any::toString) == call.parameterTypes.map(Any::toString)
+    } ?: return null
+    val steps = builder.implementation?.instructions?.toList() ?: return null
+    val address = steps.indexOfFirst { it.getReference<StringReference>()?.string == LINK_REQUEST }
+    if (address < 0) return null
+    val where = "${builder.definingClass}->${builder.name}"
+    // The one String a static helper answers off a field of an argument, ahead of the address it goes into.
+    val asked = (1 until address).filter { at ->
+        val held = steps[at - 1]
+        val reader = steps[at]
+        reader.opcode == Opcode.INVOKE_STATIC && held.opcode == Opcode.IGET_OBJECT &&
+            reader.getReference<MethodReference>()!!.let {
+                it.returnType == "Ljava/lang/String;" && it.parameterTypes.map(Any::toString) == listOf(held.getReference<FieldReference>()!!.type)
+            } &&
+            reader.namedRegisters() == listOf((held as TwoRegisterInstruction).registerA)
+    }.singleOrPatchException("$PATCH: the post ID $where puts in its address")
+    val source = (steps[asked - 1] as TwoRegisterInstruction).registerB
+    val record = builder.parameterTypes.indices.singleOrNull { builder.parameterRegisterNumber(it) == source }
+        ?: throw PatchException("$PATCH: $where reads the post's ID off v$source, not off one of its arguments")
+    if (builder.parameterTypes.take(record).any { it.toString() == "J" || it.toString() == "D" }) {
+        throw PatchException("$PATCH: $where takes a wide argument before the post's record")
+    }
+    builder.requireParameterIntact(PATCH, record, listOf(asked - 1))
+    return LinkRequest(record, steps[asked - 1].getReference<FieldReference>()!!, steps[asked].getReference<MethodReference>()!!)
 }
 
 /**
@@ -741,10 +826,10 @@ private fun List<Instruction>.linkReads(types: Set<String>, getters: Set<String>
 
 /**
  * A body that never holds a post and answers each link it reads as its own result. 456's route for
- * opening a post in an Instagram story is one: it has only the post's server tree, and its link
- * already lost its tracking where the parser stored it, so there's no post to rebuild a link from.
- * Quick send's body looks the same once its cast to a post is gone, so every field of its own that
- * such a body holds has to be cast to something on the spot.
+ * opening a post in an Instagram story is one: it has only the post's server tree, so there's no
+ * author's name for the fetch's hook, and [rememberAtRequest] takes it. Quick send's body looks the
+ * same once its cast to a post is gone, so every field of its own that such a body holds has to be
+ * cast to something on the spot.
  */
 private fun Method.handsLinkStraightBack(post: String, types: Set<String>, getters: Set<String>): Boolean {
     val body = implementation!!.instructions.toList()

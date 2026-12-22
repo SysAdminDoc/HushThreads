@@ -64,6 +64,7 @@ final class Features {
                 featureHostCalls(patched, CLEAN_LINK, Map.of());
                 featureHostCalls(patched, POST_LINK, Map.of());
                 featureHostCalls(patched, IN_APP_LINK, Map.of());
+                featureHostCalls(patched, STORY_LINK, Map.of());
                 featureHostCalls(patched, REMEMBER_POST, Map.of());
                 featureHostCalls(patched, REMEMBERED_POST, Map.of());
                 featurePreserveTargets(clean, patched, m -> holds(m, "permalink", "XDTPermalinkResponse")

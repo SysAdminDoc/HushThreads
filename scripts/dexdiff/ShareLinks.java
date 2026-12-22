@@ -175,7 +175,7 @@ final class ShareLinks {
         // Send, WhatsApp status or Instagram story, and WhatsApp quick sends read the link in a
         // coroutine that has let go of its post. The post goes to the extension against the
         // coroutine before the wait, and comes back out for the same hook after each read.
-        Map<String, Integer> remembers = new TreeMap<>(), recalls = new TreeMap<>();
+        Map<String, Integer> remembers = new TreeMap<>(), recalls = new TreeMap<>(), stories = new TreeMap<>();
         boolean fetcher = false;
         for (List<Method> definitions : clean.values()) for (Method m : definitions) {
             String type = m.getDefiningClass();
@@ -204,7 +204,13 @@ final class ShareLinks {
                 fetcher = true;
             } else if (m.getName().equals("invokeSuspend") && !AccessFlags.STATIC.isSet(m.getAccessFlags())
                     && m.getParameterTypes().size() == 1 && m.getParameterTypes().get(0).toString().equals("Ljava/lang/Object;")
-                    && m.getReturnType().equals("Ljava/lang/Object;") && !featureHandsLinkStraightBack(resumedFlow, stockReads, type)) {
+                    && m.getReturnType().equals("Ljava/lang/Object;")) {
+                if (featureHandsLinkStraightBack(resumedFlow, stockReads, type)) {
+                    featureStoryLink(clean, m, featureMethod(patched, featureSig(m)), resumedFlow, stockReads, self);
+                    remembers.put(featureSig(m), 1);
+                    stories.put(featureSig(m), stockReads.size());
+                    continue;
+                }
                 List<Integer> ownCasts = java.util.stream.IntStream.range(1, stock.size()).boxed()
                         .filter(cast -> ownPostCast(resumedFlow, cast, self, type)).toList();
                 Set<Integer> postCasts = new TreeSet<>();
@@ -265,15 +271,75 @@ final class ShareLinks {
         featureHostCalls(patched, POST_LINK, calls);
         requireFeature(inAppCalls.size() == 3, "expected Send, the story share and Share to Instagram to keep Threads' address, found " + inAppCalls.keySet());
         featureHostCalls(patched, IN_APP_LINK, inAppCalls);
+        featureHostCalls(patched, STORY_LINK, stories);
         featureHostCalls(patched, REMEMBER_POST, remembers);
         featureHostCalls(patched, REMEMBERED_POST, recalls);
     }
 
     /**
+     * The story route [stock], which has only a server record of the post. Just before its one call to
+     * the link request's builder, the record's post ID goes to the extension against the coroutine,
+     * read with the field and helper the builder itself reads it with. After each of [reads] the link
+     * goes to [STORY_LINK] with the coroutine, and the answer takes the link's place.
+     */
+    static void featureStoryLink(Map<String, List<Method>> clean, Method stock, Method patched, FeatureFlow flow, List<Integer> reads, int self) {
+        String where = featureSig(stock);
+        List<Instruction> body = instructions(stock);
+        Method builder = featureTarget(clean, m -> holds(m, LINK_REQUEST), "link request builder");
+        List<Instruction> steps = instructions(builder);
+        int address = 0;
+        while (!reference(steps.get(address)).equals(LINK_REQUEST)) address++;
+        int locals = featureParameterRegister(builder, 0);
+        List<Integer> asked = new ArrayList<>();
+        for (int k = 1; k < address; k++) {
+            if (steps.get(k).getOpcode() == Opcode.INVOKE_STATIC && steps.get(k - 1).getOpcode() == Opcode.IGET_OBJECT
+                    && ((TwoRegisterInstruction) steps.get(k - 1)).getRegisterB() >= locals
+                    && Arrays.equals(invokeRegisters(steps.get(k)), new int[]{registerA(steps.get(k - 1))})
+                    && reference(steps.get(k)).endsWith(")Ljava/lang/String;")) asked.add(k);
+        }
+        int ask = featureOne(asked, featureSig(builder) + " read of the post's ID");
+        String field = reference(steps.get(ask - 1)), reader = reference(steps.get(ask));
+        int argument = ((TwoRegisterInstruction) steps.get(ask - 1)).getRegisterB() - locals;
+        requireFeature(builder.getParameterTypes().subList(0, argument).stream().allMatch(p -> slots(p.toString()) == 1),
+                featureSig(builder) + " takes a wide argument before the post's record");
+
+        List<Integer> requests = new ArrayList<>();
+        for (int k = 0; k < body.size(); k++) if (isStaticInvoke(body.get(k).getOpcode()) && reference(body.get(k)).equals(featureSig(builder))) requests.add(k);
+        int call = featureOne(requests, where + " link request");
+        int record = invokeRegisters(body.get(call))[argument];
+        requireFeature(flow.parameterOnEveryPath(call, self, self), where + " lets go of this before its link request");
+
+        Map<Integer, FeatureBlock> blocks = new HashMap<>();
+        blocks.put(call, (now, at) -> {
+            requireFeature(at + 4 < now.size() && now.get(at).getOpcode() == Opcode.MOVE_OBJECT_FROM16
+                    && ((TwoRegisterInstruction) now.get(at)).getRegisterB() == record, where + " doesn't take the request's record at " + at);
+            int id = registerA(now.get(at));
+            requireFeature(id < 16 && now.get(at + 1).getOpcode() == Opcode.IGET_OBJECT && registerA(now.get(at + 1)) == id
+                    && ((TwoRegisterInstruction) now.get(at + 1)).getRegisterB() == id && reference(now.get(at + 1)).equals(field)
+                    && now.get(at + 2).getOpcode() == Opcode.INVOKE_STATIC && reference(now.get(at + 2)).equals(reader)
+                    && Arrays.equals(invokeRegisters(now.get(at + 2)), new int[]{id})
+                    && now.get(at + 3).getOpcode() == Opcode.MOVE_RESULT_OBJECT && registerA(now.get(at + 3)) == id,
+                    where + " doesn't read the post's ID the way " + featureSig(builder) + " does at " + at);
+            featureScratch(flow, call, where + " post ID at instruction " + at, id);
+            return 4 + featureObjectPair(REMEMBER_POST, now, at + 4, self, id, flow, call);
+        });
+        for (int read : reads) {
+            int value = registerA(body.get(read + 1));
+            requireFeature(flow.parameterOnEveryPath(read + 2, self, self), where + " lets go of this before the story link");
+            blocks.put(read + 2, (FeatureInsert) (now, at) -> {
+                int hook = featureObjectPair(STORY_LINK, now, at, value, self, flow, read + 2);
+                requireFeature(at + hook < now.size() && now.get(at + hook).getOpcode() == Opcode.MOVE_RESULT_OBJECT
+                        && registerA(now.get(at + hook)) == value, where + " drops the story link's answer at " + (at + hook));
+                return hook + 1;
+            });
+        }
+        featureBody(stock, patched, 0, Map.of(), STORY_LINK, null, blocks);
+    }
+
+    /**
      * A body that never holds a post and answers each link it reads as its own result. 456's route
-     * for opening a post in an Instagram story is one: it has only the post's server tree, and its
-     * link already lost its tracking where the parser stored it, so there's no post to rebuild a link
-     * from. Quick send's body looks the same once its cast to a post is gone, so every Object field of
+     * for opening a post in an Instagram story is one: it has only the post's server tree, so it gets
+     * the story hook. Quick send's body looks the same once its cast to a post is gone, so every Object field of
      * its own [owner] that such a body reads on the way from its switch to a read has to be cast on the spot.
      */
     static boolean featureHandsLinkStraightBack(FeatureFlow flow, List<Integer> reads, String owner) {

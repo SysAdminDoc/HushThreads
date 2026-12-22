@@ -232,6 +232,13 @@ public class PausedHooksTest {
                     Object post = new Object();
                     LinkCleaner.rememberPost(coroutine, post);
                     return LinkCleaner.rememberedPost(coroutine) == post;
+                },
+                () -> {
+                    // A post opened in an Instagram story, whose ID waited in the extension for its link.
+                    String shared = "https://www.threads.com/share/BAXudaEdTE/";
+                    Object coroutine = new Object();
+                    LinkCleaner.rememberPost(coroutine, "4055147588488597719");
+                    return !shared.equals(LinkCleaner.storyLink(shared, coroutine));
                 }));
         // A tapped web link goes to the phone's browser instead of Threads' own.
         probes.put(PatchFamily.EXTERNAL_BROWSER, Collections.singletonList(
