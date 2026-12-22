@@ -57,6 +57,11 @@ final class Names {
     /** The clean build's classes by type, duplicates kept, filled in beside INTERFACES. */
     static final Map<String, List<ClassDef>> CLEAN_CLASSES = new HashMap<>();
     static final String ENDPOINT = "Lapp/morphe/extension/hushthreads/misc/Analytics;->endpoint(Ljava/lang/String;)Ljava/lang/String;";
+    static final String APP_UPLOADER = "Lapp/morphe/extension/hushthreads/misc/Analytics;->appUploader(I)Z";
+    static final String NATIVE_UPLOADS = "Lapp/morphe/extension/hushthreads/misc/Analytics;->nativeUploads()Z";
+    /** What tells Meta's native event queue to send by itself, and the class whose uploader it sends through otherwise. */
+    static final String NATIVE_UPLOAD_SWITCH = "Lcom/facebook/falco/fabric/FFSingletonJNILogger;->setOneFabricV2Upload()V";
+    static final String UPLOAD_BRIDGE = "Lcom/facebook/falco/sampling/FFSamplingBridgeJava;";
     static final String SKIP_BATCH_ALARM = "Lapp/morphe/extension/hushthreads/misc/Analytics;->skipBatchAlarm(Z)Z";
     static final String SIGNERS = "Lapp/morphe/extension/hushthreads/misc/ThreadsSignature;->originalSigners(Landroid/content/pm/PackageInfo;)Ljava/util/List;";
     static final String OPEN_REFUSED_TILE = "Lapp/morphe/extension/hushthreads/coexist/ShareTiles;->openRefused(ZLandroid/content/Context;Landroid/content/Intent;)Z";

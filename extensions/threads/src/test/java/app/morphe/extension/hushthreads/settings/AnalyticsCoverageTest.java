@@ -62,9 +62,13 @@ public class AnalyticsCoverageTest {
         for (int mask = 0; mask < 7; mask++) {
             Status.mask = mask;
             assertFalse(Analytics.skipBatchAlarm(false));
+            Status.mask = mask | 8;
+            assertFalse("only the three addresses count", Analytics.skipBatchAlarm(false));
         }
-        Status.mask = 7;
-        assertTrue(Analytics.skipBatchAlarm(false));
+        for (int mask : new int[]{7, 15}) {
+            Status.mask = mask;
+            assertTrue(Analytics.skipBatchAlarm(false));
+        }
         SettingsContextRule.withoutContext(() -> assertFalse(Analytics.skipBatchAlarm(false)));
         SettingsContextRule.beforeThePauseIsDecided(() -> assertFalse(Analytics.skipBatchAlarm(false)));
         Settings.DISABLE_ANALYTICS.save(false);
@@ -92,11 +96,11 @@ public class AnalyticsCoverageTest {
     @Test
     public void allPartialSelectionsAndCompleteCoverageReachSettingsAndExport() {
         Status.included = true;
-        for (int mask = 1; mask <= 7; mask++) {
+        for (int mask = 1; mask <= 15; mask++) {
             Status.mask = mask;
             List<String> matched = new ArrayList<>();
             List<String> missing = new ArrayList<>();
-            String[] kinds = {"PIGEON", "DEFAULT", "MQTT"};
+            String[] kinds = {"PIGEON", "DEFAULT", "MQTT", "NATIVE"};
             for (int i = 0; i < kinds.length; i++) {
                 ((mask & (1 << i)) != 0 ? matched : missing).add(kinds[i]);
             }
@@ -138,7 +142,7 @@ public class AnalyticsCoverageTest {
         assertEquals(original, Analytics.endpoint(original));
         List<String> paused = PatchFamily.reportLines(PatchFamily.inThisBuild(), true);
         assertTrue(paused.get(0).contains("disabled while paused"));
-        assertTrue(paused.contains("analytics addresses: matched=PIGEON, DEFAULT; missing=MQTT"));
+        assertTrue(paused.contains("analytics addresses: matched=PIGEON, DEFAULT; missing=MQTT, NATIVE"));
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             assertNotNull(titled(open(controller.get()), L10n.t("Analytics address coverage")));
         }
@@ -167,7 +171,7 @@ public class AnalyticsCoverageTest {
     @Test
     public void anUnrecordedOrUnknownMaskDoesNotClaimCompleteCoverage() {
         Status.included = true;
-        for (int mask : new int[]{0, 8}) {
+        for (int mask : new int[]{0, 16}) {
             Status.mask = mask;
             try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
                 Preference row = titled(open(controller.get()), L10n.t("Analytics address coverage"));

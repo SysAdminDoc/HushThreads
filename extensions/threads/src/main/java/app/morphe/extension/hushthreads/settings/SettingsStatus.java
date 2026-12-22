@@ -97,7 +97,7 @@ public final class SettingsStatus {
         return false;
     }
 
-    /** Patched address kinds: PIGEON=1, DEFAULT=2, MQTT=4. Zero means coverage wasn't recorded. */
+    /** Patched upload routes: PIGEON=1, DEFAULT=2, MQTT=4, NATIVE=8. Zero means coverage wasn't recorded. */
     public static int analyticsAddressMask() {
         return 0;
     }

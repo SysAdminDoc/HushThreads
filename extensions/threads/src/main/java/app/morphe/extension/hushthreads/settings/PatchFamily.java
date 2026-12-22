@@ -272,12 +272,12 @@ public enum PatchFamily {
         }
         if (inBuild.contains(DISABLE_ANALYTICS)) {
             int mask = SettingsStatus.analyticsAddressMask();
-            if (mask <= 0 || (mask & ~7) != 0) {
+            if (mask <= 0 || (mask & ~15) != 0) {
                 lines.add("analytics addresses: coverage not recorded");
             } else {
                 List<String> matched = new ArrayList<>();
                 List<String> missing = new ArrayList<>();
-                String[] kinds = {"PIGEON", "DEFAULT", "MQTT"};
+                String[] kinds = {"PIGEON", "DEFAULT", "MQTT", "NATIVE"};
                 for (int i = 0; i < kinds.length; i++) {
                     ((mask & (1 << i)) != 0 ? matched : missing).add(kinds[i]);
                 }

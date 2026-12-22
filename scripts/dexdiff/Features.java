@@ -81,6 +81,7 @@ final class Features {
             case "skipBatchAlarm": featureOmittedSkipBatchAlarm(clean, patched); break;
             case "disableAnalytics":
                 featureHostCalls(patched, ENDPOINT, Map.of());
+                featureOmittedNativeUploads(clean, patched);
                 if (patched.containsKey(STATUS + "analyticsAddressMask()I")) requireFeature(featureConstant(patched, "analyticsAddressMask", "I") == 0,
                         "omitted analytics feature has nonzero address coverage");
                 featurePreserveTargets(clean, patched, m -> holds(m, "/pigeon_nest", "/logging_client_events") || holds(m, LOGGING_URL)

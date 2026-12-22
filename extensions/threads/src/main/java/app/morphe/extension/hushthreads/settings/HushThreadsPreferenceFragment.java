@@ -444,13 +444,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                             + "off to send them as before.")));
                 int mask = SettingsStatus.analyticsAddressMask();
                 String coverage;
-                if (mask <= 0 || (mask & ~7) != 0) {
+                if (mask <= 0 || (mask & ~15) != 0) {
                     coverage = L10n.t("This build didn't record which report types it covers. Patch again to see "
                         + "them.");
                 } else {
                     List<String> matched = new ArrayList<>();
                     List<String> missing = new ArrayList<>();
-                    String[] kinds = {"PIGEON", "DEFAULT", "MQTT"};
+                    String[] kinds = {"PIGEON", "DEFAULT", "MQTT", "NATIVE"};
                     for (int i = 0; i < kinds.length; i++) {
                         ((mask & (1 << i)) != 0 ? matched : missing).add(kinds[i]);
                     }

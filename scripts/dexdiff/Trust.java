@@ -2,6 +2,8 @@ package dexdiff;
 
 import com.android.tools.smali.dexlib2.AccessFlags;
 import com.android.tools.smali.dexlib2.Opcode;
+import com.android.tools.smali.dexlib2.iface.ClassDef;
+import com.android.tools.smali.dexlib2.iface.Field;
 import com.android.tools.smali.dexlib2.iface.Method;
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction;
@@ -32,7 +34,7 @@ import static dexdiff.Support.*;
 final class Trust {
     static void featureAnalytics(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         int mask = featureConstant(patched, "analyticsAddressMask", "I");
-        requireFeature(mask > 0 && (mask & ~7) == 0, "analytics has no valid recorded address coverage");
+        requireFeature((mask & 7) != 0 && (mask & ~15) == 0, "analytics has no valid recorded address coverage");
         Map<Method, Map<Integer, Integer>> wraps = new LinkedHashMap<>();
         if ((mask & 1) != 0) {
             Method pigeon = featureTarget(clean, m -> AccessFlags.STATIC.isSet(m.getAccessFlags())
@@ -91,6 +93,69 @@ final class Trust {
             calls.put(featureSig(e.getKey()), e.getValue().size() + inserted.size());
         }
         featureHostCalls(patched, ENDPOINT, calls);
+        if ((mask & 8) != 0) featureNativeUploads(clean, patched);
+        else featureOmittedNativeUploads(clean, patched);
+    }
+
+    /**
+     * Where a build decides who sends the native event queue's reports: the calls that tell native
+     * code to, and the branches on the flag that gives the queue the app's own uploader.
+     */
+    record NativeUploadSites(Map<Method, List<Integer>> switches, Map<Method, List<Integer>> choices) {}
+
+    static NativeUploadSites featureNativeUploadSites(Map<String, List<Method>> clean) {
+        List<String> uploaders = new ArrayList<>();
+        for (ClassDef bridge : CLEAN_CLASSES.getOrDefault(UPLOAD_BRIDGE, List.of()))
+            for (Field f : bridge.getFields()) if (f.getName().equals("sUploader")) uploaders.add(f.getType());
+        requireFeature(uploaders.size() == 1, UPLOAD_BRIDGE + " keeps " + uploaders.size() + " uploaders");
+        NativeUploadSites sites = new NativeUploadSites(new LinkedHashMap<>(), new LinkedHashMap<>());
+        for (List<Method> definitions : clean.values()) for (Method m : definitions) {
+            List<Instruction> body = instructions(m);
+            List<Integer> calls = callSites(body, NATIVE_UPLOAD_SWITCH);
+            if (!calls.isEmpty()) sites.switches().put(m, calls);
+            for (int k = 0; k < body.size(); k++) {
+                if (body.get(k).getOpcode() != Opcode.NEW_INSTANCE || !reference(body.get(k)).equals(uploaders.get(0))) continue;
+                requireFeature(k >= 2 && body.get(k - 1).getOpcode() == Opcode.IF_EQZ && body.get(k - 2).getOpcode() == Opcode.IGET_BOOLEAN
+                        && registerA(body.get(k - 1)) == registerA(body.get(k - 2)), featureSig(m) + " creates the app's uploader without asking a flag");
+                sites.choices().computeIfAbsent(m, key -> new ArrayList<>()).add(k - 1);
+            }
+        }
+        return sites;
+    }
+
+    /** Native code is told to send only when the extension says so, and the app's uploader goes in when it does. */
+    static void featureNativeUploads(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        NativeUploadSites sites = featureNativeUploadSites(clean);
+        requireFeature(!sites.switches().isEmpty() && !sites.choices().isEmpty(), "NATIVE has nothing deciding who sends the event queue");
+        Map<String, Integer> asked = new TreeMap<>(), kept = new TreeMap<>();
+        for (Map.Entry<Method, List<Integer>> e : sites.switches().entrySet()) {
+            String sig = featureSig(e.getKey());
+            Map<Integer, FeatureBlock> guards = new TreeMap<>();
+            for (int call : e.getValue()) guards.put(call, (FeatureInsert) (now, at) -> {
+                requireFeature(at + 4 < now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(NATIVE_UPLOADS)
+                        && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT, sig + " doesn't ask " + NATIVE_UPLOADS + " before native code is told to send");
+                requireFeature(featureBranch(now.get(at + 2), Opcode.IF_EQZ, registerA(now.get(at + 1)), featureUnits(now, at + 2, at + 4)),
+                        sig + " doesn't step over the native upload on " + NATIVE_UPLOADS + "'s no");
+                return 3;
+            });
+            featureBody(e.getKey(), featureMethod(patched, sig), 0, Map.of(), "", null, guards);
+            asked.put(sig, guards.size());
+        }
+        for (Map.Entry<Method, List<Integer>> e : sites.choices().entrySet()) {
+            Map<Integer, Integer> flags = new TreeMap<>();
+            for (int branch : e.getValue()) flags.put(branch, registerA(instructions(e.getKey()).get(branch)));
+            featureBody(e.getKey(), featureMethod(patched, featureSig(e.getKey())), 0, flags, APP_UPLOADER);
+            kept.put(featureSig(e.getKey()), flags.size());
+        }
+        featureHostCalls(patched, NATIVE_UPLOADS, asked);
+        featureHostCalls(patched, APP_UPLOADER, kept);
+    }
+
+    /** Left out, or not found, the queue is set up as Threads shipped it and nothing asks the extension. */
+    static void featureOmittedNativeUploads(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, NATIVE_UPLOADS, Map.of());
+        featureHostCalls(patched, APP_UPLOADER, Map.of());
+        featurePreserveTargets(clean, patched, m -> !callSites(instructions(m), NATIVE_UPLOAD_SWITCH).isEmpty());
     }
 
     static void featureTrust(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {

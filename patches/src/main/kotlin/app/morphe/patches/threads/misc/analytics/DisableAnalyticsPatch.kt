@@ -8,14 +8,17 @@ package app.morphe.patches.threads.misc.analytics
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.misc.extension.enableStatus
+import app.morphe.patches.threads.misc.extension.freeLocalsAt
 import app.morphe.patches.threads.misc.extension.handleTargets
 import app.morphe.patches.threads.misc.extension.patchLog
 import app.morphe.patches.threads.misc.extension.requireStatusMethod
@@ -31,14 +34,21 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PATCH = "Disable analytics"
 
-private const val ENDPOINT =
-    "Lapp/morphe/extension/hushthreads/misc/Analytics;->endpoint(Ljava/lang/String;)Ljava/lang/String;"
+private const val ANALYTICS = "Lapp/morphe/extension/hushthreads/misc/Analytics;"
+private const val ENDPOINT = "$ANALYTICS->endpoint(Ljava/lang/String;)Ljava/lang/String;"
+
+/** Meta's native event queue, and the class native code hands its batches to. JNI keeps both names. */
+private const val NATIVE_QUEUE = "Lcom/facebook/falco/fabric/FFSingletonJNILogger;"
+private const val UPLOAD_BRIDGE = "Lcom/facebook/falco/sampling/FFSamplingBridgeJava;"
 
 /** Where Meta's apps post their event logs when nothing else says where. */
 private const val LOGGING_URL = "https://graph.facebook.com/logging_client_events"
@@ -77,6 +87,11 @@ internal object MqttSettingsFingerprint : Fingerprint(
  * Found by reading 449 (2026-09-29): the Pigeon logger builds its address from a host, a provider
  * and Redex's pool of shared strings each answer the default address as it is, and the MQTT
  * client's settings fall back on it. 460 has a second provider, and its settings ask the pool.
+ *
+ * Those three are where the app's own uploader posts. Two server flags can take Meta's native event
+ * queue away from it: one leaves the queue without that uploader, and one tells native code to send
+ * by itself, to an address inside the library. Both ask the extension, which keeps the answers
+ * Threads ships with while the switch is on. Found by reading 460 (2026-12-22); 459 has them too.
  */
 @Suppress("unused")
 val disableAnalyticsPatch = bytecodePatch(
@@ -118,9 +133,15 @@ val disableAnalyticsPatch = bytecodePatch(
             missing?.let { "${site.name}: $it" }
         }
 
-        writeStub(SETTINGS_STATUS, "analyticsAddressMask", 1, "const/4 v0, $matched\nreturn v0")
-        val found = AddressSite.entries.filter { matched and it.mask != 0 }.joinToString { it.name }
-        val missing = AddressSite.entries.filter { matched and it.mask == 0 }.joinToString { it.name }.ifEmpty { "none" }
+        // Not one of the kinds above: it keeps reports on the way to those addresses, and stops none by itself.
+        val unkept = keepUploadsInApp()
+        if (unkept == null) matched = matched or NATIVE_ROUTE
+        else patchLog.warning("$PATCH: NATIVE: $unkept. A server flag could still have native code send reports itself.")
+
+        writeStub(SETTINGS_STATUS, "analyticsAddressMask", 1, "const/16 v0, $matched\nreturn v0")
+        val routes = AddressSite.entries.associate { it.name to it.mask } + ("NATIVE" to NATIVE_ROUTE)
+        val found = routes.filterValues { matched and it != 0 }.keys.joinToString()
+        val missing = routes.filterValues { matched and it == 0 }.keys.joinToString().ifEmpty { "none" }
         patchLog.info("$PATCH: matched $found; missing $missing.")
         enableStatus("disableAnalytics")
     }
@@ -128,6 +149,86 @@ val disableAnalyticsPatch = bytecodePatch(
 
 /** The kinds of place Threads gets an analytics upload address from. */
 private enum class AddressSite(val mask: Int) { PIGEON(1), DEFAULT(2), MQTT(4) }
+
+/** Beside the [AddressSite] masks: native code was kept from sending reports itself. */
+private const val NATIVE_ROUTE = 8
+
+/** A method to change and the instructions in it to change it at. */
+private class Site(val owner: ClassDef, val method: Method, val indexes: List<Int>)
+
+/**
+ * Holds the native event queue to the app's own uploader while the switch is on, and answers null,
+ * or why this build has no such places. Threads sets the queue up in two classes, and each tells
+ * native code to upload by itself behind a flag of its own; that call is stepped over. The method
+ * that makes both creates an uploader for each only when another flag says so, and that flag goes
+ * through the extension first.
+ */
+private fun BytecodePatchContext.keepUploadsInApp(): String? {
+    val uploader = classDefByOrNull(UPLOAD_BRIDGE)?.fields?.singleOrNull { it.name == "sUploader" }?.type
+        ?: return "no $UPLOAD_BRIDGE keeps an uploader"
+    val switches = mutableListOf<Site>()
+    val choices = mutableListOf<Site>()
+    var creations = 0
+    classDefForEach { classDef ->
+        for (method in classDef.methods) {
+            val body = method.implementation?.instructions?.toList() ?: continue
+            val calls = mutableListOf<Int>()
+            val flags = mutableListOf<Int>()
+            body.forEachIndexed { index, instruction ->
+                if (instruction.opcode == Opcode.INVOKE_STATIC) {
+                    val call = instruction.getReference<MethodReference>()
+                    if (call?.definingClass == NATIVE_QUEUE && call.name == "setOneFabricV2Upload") calls += index
+                } else if (instruction.opcode == Opcode.NEW_INSTANCE &&
+                    instruction.getReference<TypeReference>()?.type == uploader) {
+                    creations++
+                    if (body.readsFlagAt(index - 2)) flags += index - 1
+                }
+            }
+            if (calls.isNotEmpty()) switches += Site(classDef, method, calls)
+            if (flags.isNotEmpty()) choices += Site(classDef, method, flags)
+        }
+    }
+    if (switches.isEmpty()) return "nothing calls $NATIVE_QUEUE->setOneFabricV2Upload()"
+    val guarded = choices.sumOf { it.indexes.size }
+    if (creations == 0 || guarded != creations) return "$guarded of $creations places create $uploader behind a flag"
+
+    switches.forEach { site ->
+        val method = mutableClassDefBy(site.owner).findMutableMethodOf(site.method)
+        site.indexes.asReversed().forEach { index ->
+            val answer = method.freeLocalsAt(PATCH, index, 1, targets = listOf(index + 1), highest = 255).single()
+            method.addInstructionsWithLabels(
+                index,
+                """
+                    invoke-static {}, $ANALYTICS->nativeUploads()Z
+                    move-result v$answer
+                    if-eqz v$answer, :kept_off
+                """,
+                ExternalLabel("kept_off", method.getInstruction(index + 1)),
+            )
+        }
+    }
+    choices.forEach { site ->
+        val method = mutableClassDefBy(site.owner).findMutableMethodOf(site.method)
+        site.indexes.asReversed().forEach { index ->
+            val flag = method.getInstruction<OneRegisterInstruction>(index).registerA
+            method.addInstructionsAtControlFlowLabel(
+                index,
+                """
+                    invoke-static/range { v$flag .. v$flag }, $ANALYTICS->appUploader(I)Z
+                    move-result v$flag
+                """,
+            )
+        }
+    }
+    return null
+}
+
+/** A boolean field read at [index], and the branch right after it skipping ahead when it's false. */
+private fun List<Instruction>.readsFlagAt(index: Int): Boolean {
+    val read = getOrNull(index)?.takeIf { it.opcode == Opcode.IGET_BOOLEAN } as? TwoRegisterInstruction ?: return false
+    val branch = this[index + 1].takeIf { it.opcode == Opcode.IF_EQZ } as? OneRegisterInstruction ?: return false
+    return branch.registerA == read.registerA
+}
 
 /**
  * Sends [LOGGING_URL] through the extension wherever a method loads it and returns it straight
