@@ -1571,7 +1571,7 @@
     },
     {
       "name": "Sanitize sharing links",
-      "description": "Removes tracking tags from links you copy or share from Threads, and turns short share links into the post's own link. The link still opens the same post. On by default. Turn it off in HushThreads settings > Privacy.",
+      "description": "Removes tracking tags from links you copy or share from Threads, and turns short share links into the post's own link. The link still opens the same post. You can also have those links open on a website you name. On by default. Turn it off in HushThreads settings > Privacy.",
       "category": "Privacy",
       "use": true,
       "dependencies": [

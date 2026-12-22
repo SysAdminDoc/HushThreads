@@ -70,8 +70,8 @@ public final class LinkCleaner {
     /** Threads' and Instagram's hosts, each with its subdomains. */
     private static final String[] META_HOSTS = {"threads.com", "threads.net", "instagram.com"};
 
-    /** The hosts Threads' short /share/ links come from. */
-    private static final Set<String> SHORT_LINK_HOSTS = keys("threads.com", "www.threads.com", "threads.net", "www.threads.net");
+    /** The hosts Threads hands out a post's links on, short /share/ ones included. */
+    static final Set<String> THREADS_HOSTS = keys("threads.com", "www.threads.com", "threads.net", "www.threads.net");
 
     /** A short link's path: one code, with or without the closing slash. */
     private static final Pattern SHORT_PATH = Pattern.compile("/share/[A-Za-z0-9_-]+/?");
@@ -107,16 +107,35 @@ public final class LinkCleaner {
      * ({@code Object} because the patch hands over whatever the author's name read gave, null
      * included) and code. Answers the post's own link in place of a short /share/ one, or the link
      * as it came while the switch is off, HushThreads is paused or the settings aren't ready yet.
+     * A link that is the post's own then moves to the website in {@link ShareDomain}, if there is one.
      * Never throws.
      */
     public static String postLink(String url, Object author, String code) {
+        return on() ? ShareDomain.moved(longLink(url, author, code)) : url;
+    }
+
+    /**
+     * {@link #postLink} for a link that goes into Meta's own apps: Send to a Threads chat, Share to
+     * Instagram, and an Instagram story or WhatsApp status. Those know the post by Threads' address,
+     * so the link keeps it whatever website is set. Never throws.
+     */
+    public static String inAppLink(String url, Object author, String code) {
+        return on() ? longLink(url, author, code) : url;
+    }
+
+    /** Counts the call, and answers whether links are to be cleaned right now. */
+    private static boolean on() {
         HookStatus.invoked(FamilyNames.SANITIZE_SHARING_LINKS);
         try {
-            if (!Utils.settingsReady() || !Settings.SANITIZE_SHARING_LINKS.get()) return url;
+            return Utils.settingsReady() && Settings.SANITIZE_SHARING_LINKS.get();
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.SANITIZE_SHARING_LINKS, "switch read", t);
-            return url;
+            return false;
         }
+    }
+
+    /** The post's own link in place of a short one, counted, or {@code url} itself when it isn't short. */
+    private static String longLink(String url, Object author, String code) {
         if (!isShortLink(url)) return url;
         String own = ownLink(url, author instanceof String ? (String) author : null, code);
         HookStatus.counted(FamilyNames.SANITIZE_SHARING_LINKS,
@@ -148,7 +167,7 @@ public final class LinkCleaner {
     }
 
     /**
-     * Injected where that coroutine reads the link, before {@link #postLink}: the post kept for it,
+     * Injected where that coroutine reads the link, before {@link #postLink} or {@link #inAppLink}: the post kept for it,
      * or null, which leaves the link as it came. Never throws.
      */
     public static Object rememberedPost(Object coroutine) {
@@ -177,26 +196,27 @@ public final class LinkCleaner {
 
     /** Whether {@code url} is a short /share/ link on Threads' own host, as Threads hands them out. */
     private static boolean isShortLink(String url) {
-        if (url == null) return false;
-        try {
-            int colon = url.indexOf(':');
-            if (colon <= 0) return false;
-            String scheme = url.substring(0, colon).toLowerCase(Locale.ROOT);
-            if (!scheme.equals("http") && !scheme.equals("https")) return false;
-            if (!url.startsWith("//", colon + 1)) return false;
-            int path = url.indexOf('/', colon + 3);
-            if (path < 0) return false;
-            // No user, port or other host: the whole authority is one of Threads' hosts.
-            String authority = url.substring(colon + 3, path);
-            if (!SHORT_LINK_HOSTS.contains(authority.toLowerCase(Locale.ROOT))) return false;
-            return SHORT_PATH.matcher(url.substring(path, pathEnd(url, path))).matches();
-        } catch (Throwable t) {
-            return false;
-        }
+        int path = threadsPath(url);
+        return path >= 0 && SHORT_PATH.matcher(url.substring(path, pathEnd(url, path))).matches();
+    }
+
+    /** Where the path starts in an http or https link on Threads' own host, or -1 for any other text. */
+    static int threadsPath(String url) {
+        if (url == null) return -1;
+        int colon = url.indexOf(':');
+        if (colon <= 0) return -1;
+        String scheme = url.substring(0, colon).toLowerCase(Locale.ROOT);
+        if (!scheme.equals("http") && !scheme.equals("https")) return -1;
+        if (!url.startsWith("//", colon + 1)) return -1;
+        int path = url.indexOf('/', colon + 3);
+        if (path < 0) return -1;
+        // No user, port or other host: the whole authority is one of Threads' hosts.
+        String authority = url.substring(colon + 3, path);
+        return THREADS_HOSTS.contains(authority.toLowerCase(Locale.ROOT)) ? path : -1;
     }
 
     /** Where the path that starts at {@code path} ends: the query, the fragment or the link's end. */
-    private static int pathEnd(String url, int path) {
+    static int pathEnd(String url, int path) {
         int end = url.length();
         int query = url.indexOf('?', path);
         int fragment = url.indexOf('#', path);

@@ -59,6 +59,10 @@ private const val SANITIZE =
 internal const val POST_LINK =
     "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->postLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
 
+/** [POST_LINK] for a link that stays inside Meta's own apps, so it keeps Threads' address whatever website is set. */
+internal const val IN_APP_LINK =
+    "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->inAppLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+
 internal const val REMEMBER_POST =
     "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberPost(Ljava/lang/Object;Ljava/lang/Object;)V"
 
@@ -67,6 +71,15 @@ internal const val REMEMBERED_POST =
 
 /** The share sheet's repository of post links. A kept class, renamed in 458. */
 internal const val PERMALINK_REPOSITORY = "Lcom/instagram/barcelona/share/permalink/data/PermalinkUrlRepository;"
+
+/** Share to Instagram's use case. Its coroutine casts to it after the wait for the link. A kept name. */
+internal const val SHARE_TO_INSTAGRAM = "Lcom/instagram/barcelona/share/usecase/ShareToInstagramFeedUseCase;"
+
+/** Send to a Threads chat, and the Instagram story or WhatsApp status share. Kept names, and each reads its own link. */
+private val SHARES_INSIDE_META = setOf(
+    "Lcom/instagram/barcelona/share/viewmodel/usecases/SendUseCase;",
+    "Lcom/instagram/barcelona/share/usecase/CreateWAStatusOrIGStoryUseCase;",
+)
 
 /**
  * The share sheet's fetch of a post's link: a suspend function taking the post second, which reads
@@ -145,8 +158,8 @@ internal object PermalinkResponseParserFingerprint : Fingerprint(
 val sanitizeSharingLinksPatch = bytecodePatch(
     name = "Sanitize sharing links",
     description = "Removes tracking tags from links you copy or share from Threads, and turns short share links " +
-        "into the post's own link. The link still opens the same post. On by default. Turn it off in " +
-        "HushThreads settings > Privacy.",
+        "into the post's own link. The link still opens the same post. You can also have those links open on a " +
+        "website you name. On by default. Turn it off in HushThreads settings > Privacy.",
     default = true,
 ) {
     category("Privacy")
@@ -300,7 +313,7 @@ private fun BytecodePatchContext.replaceShortLinks(link: FieldReference) {
         // The hook's getters name 4-bit registers too, so a post above v15 goes through a copy.
         val held = if (media > 15) extra.next() else media
         val copy = if (held == media) "" else "move-object/from16 v$held, v$media\n"
-        method.addInstructionsWithLabels(after, throughLowLink(value, link, copy + postLinkHook(reads, link, held, scratch[0], scratch[1])))
+        method.addInstructionsWithLabels(after, throughLowLink(value, link, copy + postLinkHook(reads, link, held, scratch[0], scratch[1], POST_LINK)))
     }
 
     val hooked = replaceShortLinksInHolders(reads, types, getters)
@@ -348,7 +361,7 @@ private fun BytecodePatchContext.replaceShortLinksInHolders(reads: PostReads, ty
                 val hook = """
                     move-object/from16 v$media, v$self
                     iget-object v$media, v$media, $type->${post.name}:$postType
-                """ + postLinkHook(reads, link, media, postCode, name)
+                """ + postLinkHook(reads, link, media, postCode, name, method.linkHook())
                 method.addInstructionsWithLabels(after, throughLowLink(value, link, hook))
             }
             hooked += method.key()
@@ -439,7 +452,7 @@ private fun BytecodePatchContext.rememberAtFetch(
         val remember = invokeStaticAt(PATCH, call, REMEMBER_POST, listOf(coroutine, registers[2]))
         edits += call to { addInstructionsAtControlFlowLabel(call, remember) }
     }
-    recallAfter(postReads, this, edits, where, body, reads, coroutine)
+    recallAfter(postReads, this, edits, body, reads, coroutine, linkHook())
     edits.applyLastFirst()
     reads.size
 }
@@ -493,7 +506,7 @@ private fun BytecodePatchContext.rememberAtCast(
         }
         // The read finds the post through this, which requireThisIntact keeps to every read. 452 reuses
         // the alias for an instance-of between the cast and the read.
-        recallAfter(postReads, this, edits, where, body, early, owner)
+        recallAfter(postReads, this, edits, body, early, owner, linkHook())
     }
     for ((read, cast) in castAfter) {
         val value = (body[read + 1] as OneRegisterInstruction).registerA
@@ -503,7 +516,7 @@ private fun BytecodePatchContext.rememberAtCast(
         val link = if (value > 15) free[2] else value
         val media = if (post > 15) free.last() else post
         val copy = if (media != post) listOf("move-object/from16 v$media, v$post") else emptyList()
-        val hook = (copy + postLinkHook(postReads, link, media, postCode, name)).joinToString("\n")
+        val hook = (copy + postLinkHook(postReads, link, media, postCode, name, linkHook())).joinToString("\n")
         // At the cast's own index, not its label: a branch to the instruction after it came some
         // other way, with no link from this read.
         edits += cast + 1 to { addInstructionsWithLabels(cast + 1, throughLowLink(value, link, hook)) }
@@ -533,17 +546,17 @@ private fun castAfterRead(flow: ControlFlow, body: List<Instruction>, casts: Lis
 
 /**
  * Right after each of [reads], the post kept against the coroutine in [key] comes out of the
- * extension into a free local and the fetch's hook runs with it. [key] is read before any of the
- * hook's own registers is written, and stays out of them so a later read still finds it.
+ * extension into a free local and [hook] runs with it. [key] is read before any of the hook's own
+ * registers is written, and stays out of them so a later read still finds it.
  */
 private fun BytecodePatchContext.recallAfter(
     postReads: PostReads,
     method: MutableMethod,
     edits: Edits,
-    where: String,
     body: List<Instruction>,
     reads: List<Int>,
     key: Int,
+    hook: String,
 ) {
     for (read in reads) {
         val after = read + 2
@@ -552,12 +565,12 @@ private fun BytecodePatchContext.recallAfter(
         val free = method.freeLocalsAt(PATCH, after, needed).let { if (key in it) method.freeLocalsAt(PATCH, after, needed + 1) - key else it }
         val (post, postCode, name) = free
         val link = free.getOrElse(3) { value }
-        val hook = """
+        val recall = """
             ${if (key > 15) "invoke-static/range { v$key .. v$key }" else "invoke-static { v$key }"}, $REMEMBERED_POST
             move-result-object v$post
             check-cast v$post, ${postReads.post.type}
-        """ + postLinkHook(postReads, link, post, postCode, name)
-        edits += after to { method.addInstructionsWithLabels(after, throughLowLink(value, link, hook)) }
+        """ + postLinkHook(postReads, link, post, postCode, name, hook)
+        edits += after to { method.addInstructionsWithLabels(after, throughLowLink(value, link, recall)) }
     }
 }
 
@@ -685,13 +698,25 @@ private fun throughLowLink(value: Int, link: Int, hook: String): String =
     if (link == value) hook else "move-object/from16 v$link, v$value\n$hook\nmove-object/from16 v$value, v$link"
 
 /**
+ * The hook for the links this method reads. A Threads chat, Instagram and a WhatsApp status know a
+ * post by Threads' own address, so those shares keep it. Copy link, Share to another app and
+ * WhatsApp quick sends hand theirs out for anyone to open.
+ */
+private fun Method.linkHook(): String {
+    val staysInside = definingClass in SHARES_INSIDE_META || implementation!!.instructions.any {
+        it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()!!.type == SHARE_TO_INSTAGRAM
+    }
+    return if (staysInside) IN_APP_LINK else POST_LINK
+}
+
+/**
  * Null code and name, the post's code and its author's username when there is a post and an
- * author, then the extension with the link, the name and the code, its answer replacing the link.
+ * author, then [hook] with the link, the name and the code, its answer replacing the link.
  * Each value is two reads, the model's data then the field on it (see [PostReads]); a model always
  * holds its data, so only the post and the author are checked for null. The name register holds
  * the author before its username, so the extension takes it as an Object.
  */
-private fun postLinkHook(reads: PostReads, value: Int, media: Int, postCode: Int, name: Int): String = """
+private fun postLinkHook(reads: PostReads, value: Int, media: Int, postCode: Int, name: Int, hook: String): String = """
     const/4 v$postCode, 0x0
     const/4 v$name, 0x0
     if-eqz v$media, :link
@@ -700,7 +725,7 @@ private fun postLinkHook(reads: PostReads, value: Int, media: Int, postCode: Int
     if-eqz v$name, :link
     ${reads.user.read(reads.username, "v$name")}
     :link
-    invoke-static { v$value, v$name, v$postCode }, $POST_LINK
+    invoke-static { v$value, v$name, v$postCode }, $hook
     move-result-object v$value
 """
 

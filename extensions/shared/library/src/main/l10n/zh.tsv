@@ -531,3 +531,11 @@ AI-labeled posts in your feed	动态消息中带 AI 标签的帖子
 Ask Meta AI in search and on posts	搜索和帖子中的“询问 Meta AI”
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	按词语或域名过滤动态消息中的帖子
+# context: a settings row that opens a box for one website address, for example example.com. Post links the person copies or shares outside Meta's apps then open on that website.
+Website for shared links	分享链接使用的网站
+Post links you copy or share keep Threads' address. Type a website to use instead.	你复制或分享的帖子链接会保留 Threads 的网址。可输入一个网站来代替。
+# context: %1$s is the website the person typed, for example example.com
+Post links you copy or share open on %1$s instead of Threads.	你复制或分享的帖子链接会在 %1$s 打开，而不是 Threads。
+Type a website that can show Threads posts, and the post links you copy or share open there. That website sees every post opened through it. Put threads.com back in a link to get the original. Links in Threads chats, on Instagram and in your WhatsApp status stay on Threads. Leave it empty to keep Threads' address everywhere.	输入一个能显示 Threads 帖子的网站，你复制或分享的帖子链接就会在那里打开。该网站能看到通过它打开的每个帖子。把链接中的网址改回 threads.com 即可得到原链接。Threads 聊天、Instagram 和你的 WhatsApp 状态中的链接仍使用 Threads。留空则在所有地方保留 Threads 的网址。
+# context: a short message after typing something that isn't a website address
+That isn't a website address.	这不是网站地址。

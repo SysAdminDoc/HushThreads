@@ -549,3 +549,11 @@ AI-labeled posts in your feed	피드의 AI 라벨 게시물
 Ask Meta AI in search and on posts	검색과 게시물의 Meta AI에 질문하기
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	단어나 도메인으로 거르는 피드 게시물
+# context: a settings row that opens a box for one website address, for example example.com. Post links the person copies or shares outside Meta's apps then open on that website.
+Website for shared links	공유 링크에 쓸 웹사이트
+Post links you copy or share keep Threads' address. Type a website to use instead.	복사하거나 공유하는 게시물 링크는 Threads 주소를 그대로 씁니다. 대신 쓸 웹사이트를 입력하세요.
+# context: %1$s is the website the person typed, for example example.com
+Post links you copy or share open on %1$s instead of Threads.	복사하거나 공유하는 게시물 링크가 Threads 대신 %1$s에서 열립니다.
+Type a website that can show Threads posts, and the post links you copy or share open there. That website sees every post opened through it. Put threads.com back in a link to get the original. Links in Threads chats, on Instagram and in your WhatsApp status stay on Threads. Leave it empty to keep Threads' address everywhere.	Threads 게시물을 보여줄 수 있는 웹사이트를 입력하면 복사하거나 공유하는 게시물 링크가 그곳에서 열립니다. 그 웹사이트는 그곳을 통해 열리는 모든 게시물을 볼 수 있습니다. 원래 링크를 얻으려면 링크에 threads.com을 다시 넣으세요. Threads 채팅, Instagram, WhatsApp 상태의 링크는 Threads 주소로 유지됩니다. 비워 두면 어디서나 Threads 주소를 그대로 씁니다.
+# context: a short message after typing something that isn't a website address
+That isn't a website address.	웹사이트 주소가 아닙니다.

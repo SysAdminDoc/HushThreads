@@ -91,6 +91,7 @@ public class SettingsNavigationTest {
         Settings.EXACT_POST_TIMES_KEEP_SHORT.resetToDefault();
         Settings.HIDE_REPOSTS.resetToDefault();
         app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.resetToDefault();
+        app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.resetToDefault();
         Settings.PURE_BLACK.resetToDefault();
         Settings.SAVE_POST_LIKES.resetToDefault();
         Settings.HIDE_INSTAGRAM_BUTTON.resetToDefault();
@@ -488,6 +489,33 @@ public class SettingsNavigationTest {
         ShadowLooper.idleMainLooper();
         assertFalse(accounts.isEnabled());
         assertEquals("alice\nbob", app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.savedValue());
+    }
+
+    @Test public void theWebsiteFollowsTheSharedLinksSwitchAndKeepsABareHost() {
+        page.navigation.open(page.findPreference(Settings.SANITIZE_SHARING_LINKS.key));
+        String key = app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.key;
+        ShareDomainRow website = (ShareDomainRow) page.findPreference(key);
+        assertTrue(website.isEnabled());
+        assertTrue(website.getOnPreferenceChangeListener().onPreferenceChange(website, "example.com"));
+        assertFalse(website.getOnPreferenceChangeListener().onPreferenceChange(website, "https://Example.org/@a/post/b"));
+        ShadowLooper.idleMainLooper();
+        assertEquals("example.org", website.getText());
+        assertEquals("example.org", app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.savedValue());
+        assertEquals(ShareDomainRow.summary("example.org"), String.valueOf(website.getSummary()));
+        // Something that isn't a website changes nothing.
+        assertFalse(website.getOnPreferenceChangeListener().onPreferenceChange(website, "not a website"));
+        assertEquals("example.org", website.getText());
+        tap(Settings.SANITIZE_SHARING_LINKS.key);
+        ShadowLooper.idleMainLooper();
+        assertFalse(website.isEnabled());
+        assertEquals("example.org", app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.savedValue());
+        tap(Settings.SANITIZE_SHARING_LINKS.key);
+        ShadowLooper.idleMainLooper();
+        // Threads' own address is the same as none.
+        assertFalse(website.getOnPreferenceChangeListener().onPreferenceChange(website, "www.threads.com"));
+        ShadowLooper.idleMainLooper();
+        assertEquals("", app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.savedValue());
+        assertEquals(ShareDomainRow.summary(""), String.valueOf(website.getSummary()));
     }
 
     @Test public void keepingTheShortTimeFollowsTheDateAndTimeSwitchWithoutLosingItsChoice() {
@@ -1399,10 +1427,11 @@ public class SettingsNavigationTest {
         recreate();
         assertEquals("Privacy", page.navigation.route());
         assertTrue(contains(Settings.SANITIZE_SHARING_LINKS.key));
-        // Privacy includes its nine switches, the SIM region under Spoof SIM region and the address
-        // coverage disclosed by this build, under its name and over Reset to defaults.
-        assertEquals(11, categoryCount("Privacy"));
-        assertEquals(1 + 11 + 1, list().getCount());
+        // Privacy includes its nine switches, the website under the shared links switch, the SIM region
+        // under Spoof SIM region and the address coverage disclosed by this build, under its name and
+        // over Reset to defaults.
+        assertEquals(12, categoryCount("Privacy"));
+        assertEquals(1 + 12 + 1, list().getCount());
         assertTrue(titles().contains("Analytics address coverage"));
         findSearch(dialog.getView()).setText("shared links");
         recreate();

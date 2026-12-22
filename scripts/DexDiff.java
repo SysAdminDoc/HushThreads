@@ -2169,6 +2169,8 @@ public class DexDiff {
     private static final String PERMALINK_ADS_SOURCE = "Lcom/instagram/barcelona/sponsored/permalink/data/remote/RestPermalinkAdsRemoteDataSource;";
     private static final String CLEAN_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->sanitizeShared(Ljava/lang/String;)Ljava/lang/String;";
     private static final String POST_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->postLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;";
+    /** The link hook where the link stays inside Meta's apps, so no website of the person's own goes in it. */
+    private static final String IN_APP_LINK = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->inAppLink(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;";
     private static final String REMEMBER_POST = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberPost(Ljava/lang/Object;Ljava/lang/Object;)V";
     private static final String REMEMBERED_POST = "Lapp/morphe/extension/hushthreads/misc/LinkCleaner;->rememberedPost(Ljava/lang/Object;)Ljava/lang/Object;";
     private static final String OPEN_LINK = "Lapp/morphe/extension/hushthreads/misc/ExternalBrowser;->open(Landroid/content/Context;Ljava/lang/String;)Z";
@@ -4445,7 +4447,7 @@ public class DexDiff {
         for (int read : reads) {
             int value = ((OneRegisterInstruction) body.get(read + 1)).getRegisterA();
             blocks.put(read + 2, (now, at) -> featureLowLink(now, at, value, fetchFlow, read + 2, "post link hook",
-                    (from, low) -> featureFetchLink(postReads, now, from, low, post, fetchFlow, read + 2)));
+                    (from, low) -> featureFetchLink(postReads, POST_LINK, now, from, low, post, fetchFlow, read + 2)));
         }
         featureBody(fetch, featureMethod(patched, featureSig(fetch)), 0, Map.of(), POST_LINK, null, blocks);
 
@@ -4456,6 +4458,8 @@ public class DexDiff {
             for (Field f : cd.getInstanceFields()) if (f.getType().equals(media)) postFields.computeIfAbsent(cd.getType(), k -> new ArrayList<>()).add(f.getName());
         }
         Map<String, Integer> calls = new HashMap<>(Map.of(featureSig(fetch), reads.size()));
+        // The methods whose link stays inside Meta's apps, which have to call the other hook.
+        Set<String> inApp = new HashSet<>();
         for (List<Method> definitions : clean.values()) for (Method m : definitions) {
             String type = m.getDefiningClass();
             List<String> heldPosts = postFields.getOrDefault(type, List.of());
@@ -4468,11 +4472,13 @@ public class DexDiff {
                     - (int) m.getParameterTypes().stream().filter(p -> p.toString().equals("J") || p.toString().equals("D")).count();
             String held = type + "->" + heldPosts.get(0) + ":" + media;
             FeatureFlow holderFlow = new FeatureFlow(m);
+            String holderHook = sharesInsideMeta(m) ? IN_APP_LINK : POST_LINK;
+            if (holderHook.equals(IN_APP_LINK)) inApp.add(featureSig(m));
             Map<Integer, FeatureBlock> holderBlocks = new HashMap<>();
             for (int read : holderReads) {
                 int value = ((OneRegisterInstruction) holder.get(read + 1)).getRegisterA();
                 holderBlocks.put(read + 2, (now, at) -> featureLowLink(now, at, value, holderFlow, read + 2, "holder link hook",
-                        (from, low) -> featureHolderLink(postReads, now, from, low, self, held, holderFlow, read + 2)));
+                        (from, low) -> featureHolderLink(postReads, holderHook, now, from, low, self, held, holderFlow, read + 2)));
             }
             featureBody(m, featureMethod(patched, featureSig(m)), 0, Map.of(), POST_LINK, null, holderBlocks);
             calls.put(featureSig(m), holderReads.size());
@@ -4497,6 +4503,7 @@ public class DexDiff {
             FeatureFlow resumedFlow = new FeatureFlow(m);
             Map<Integer, FeatureBlock> resumed = new HashMap<>();
             List<Integer> recalled = stockReads;
+            String resumedHook = sharesInsideMeta(m) ? IN_APP_LINK : POST_LINK;
             final int key, recall;
             if (!fetches.isEmpty()) {
                 // The receiver, then the four arguments: the post is the second and the continuation the last.
@@ -4541,7 +4548,7 @@ public class DexDiff {
                     requireFeature(!resumed.containsKey(cast + 1), featureSig(m) + " hooks the cast at " + cast + " twice");
                     int value = registerA(stock.get(read + 1)), made = registerA(stock.get(cast));
                     resumed.put(cast + 1, (FeatureInsert) (now, at) -> featureLowLink(now, at, value, resumedFlow, cast + 1, "after-cast link hook",
-                            (from, low) -> featureFetchLink(postReads, now, from, low, made, resumedFlow, cast + 1)));
+                            (from, low) -> featureFetchLink(postReads, resumedHook, now, from, low, made, resumedFlow, cast + 1)));
                 }
                 // The recall goes through this itself: 452 reuses the alias for an instance-of
                 // between the cast and the read.
@@ -4557,14 +4564,20 @@ public class DexDiff {
                 int value = registerA(stock.get(read + 1));
                 requireFeature(!resumed.containsKey(read + 2), featureSig(m) + " hooks instruction " + (read + 2) + " twice");
                 resumed.put(read + 2, (now, at) -> featureLowLink(now, at, value, resumedFlow, read + 2, "resumed link hook",
-                        (from, low) -> featureResumeLink(postReads, now, from, low, recall, resumedFlow, read + 2)));
+                        (from, low) -> featureResumeLink(postReads, resumedHook, now, from, low, recall, resumedFlow, read + 2)));
             }
             featureBody(m, featureMethod(patched, featureSig(m)), 0, Map.of(), POST_LINK, null, resumed);
             if (!recalled.isEmpty()) recalls.put(featureSig(m), recalled.size());
             calls.put(featureSig(m), stockReads.size());
+            if (resumedHook.equals(IN_APP_LINK)) inApp.add(featureSig(m));
         }
         requireFeature(fetcher, "nothing outside a holder hands the plain fetch a post and reads the permalink");
+        Map<String, Integer> inAppCalls = new TreeMap<>(calls);
+        inAppCalls.keySet().retainAll(inApp);
+        calls.keySet().removeAll(inApp);
         featureHostCalls(patched, POST_LINK, calls);
+        requireFeature(inAppCalls.size() == 3, "expected Send, the story share and Share to Instagram to keep Threads' address, found " + inAppCalls.keySet());
+        featureHostCalls(patched, IN_APP_LINK, inAppCalls);
         featureHostCalls(patched, REMEMBER_POST, remembers);
         featureHostCalls(patched, REMEMBERED_POST, recalls);
     }
@@ -4702,25 +4715,37 @@ public class DexDiff {
     }
 
     /**
+     * Whether the link [m] reads stays inside Meta's apps: Send, the story or WhatsApp status share, or
+     * Share to Instagram, whose coroutine casts to its use case after the wait for the link.
+     */
+    private static boolean sharesInsideMeta(Method m) {
+        String share = "Lcom/instagram/barcelona/share/";
+        return m.getDefiningClass().equals(share + "viewmodel/usecases/SendUseCase;")
+                || m.getDefiningClass().equals(share + "usecase/CreateWAStatusOrIGStoryUseCase;")
+                || instructions(m).stream().anyMatch(i -> i.getOpcode() == Opcode.CHECK_CAST
+                        && reference(i).equals(share + "usecase/ShareToInstagramFeedUseCase;"));
+    }
+
+    /**
      * The fetch's hook on the link in [link]: the post the fetch stores, in [post], and copied into
      * a free local first when it sits above v15, since the hook's getters name 4-bit registers.
      */
-    private static int featureFetchLink(FeaturePostReads reads, List<Instruction> body, int at, int link, int post,
+    private static int featureFetchLink(FeaturePostReads reads, String hook, List<Instruction> body, int at, int link, int post,
             FeatureFlow stock, int site) {
-        if (post <= 15) return featurePostLink(reads, body, at, link, post, stock, site);
+        if (post <= 15) return featurePostLink(reads, hook, body, at, link, post, stock, site);
         requireFeature(at < body.size() && body.get(at).getOpcode() == Opcode.MOVE_OBJECT_FROM16
                 && ((TwoRegisterInstruction) body.get(at)).getRegisterB() == post, "post link hook doesn't copy the post in v" + post + " down at " + at);
         int held = registerA(body.get(at));
         requireFeature(held < 16 && held != link, "post link hook copies the post into v" + held + " at " + at);
         featureScratch(stock, site, "post link hook at instruction " + at, held);
-        return 1 + featurePostLink(reads, body, at + 1, link, held, stock, site);
+        return 1 + featurePostLink(reads, hook, body, at + 1, link, held, stock, site);
     }
 
     /**
      * A resumed share's hook in front of [stock]'s instruction [site]: the post kept against [key]
      * back out of the extension into a free local, cast to a post, then the fetch's hook with it.
      */
-    private static int featureResumeLink(FeaturePostReads reads, List<Instruction> body, int at, int link, int key,
+    private static int featureResumeLink(FeaturePostReads reads, String hook, List<Instruction> body, int at, int link, int key,
             FeatureFlow stock, int site) {
         requireFeature(at + 3 <= body.size() && isStaticInvoke(body.get(at).getOpcode()) && reference(body.get(at)).equals(REMEMBERED_POST)
                 && Arrays.equals(invokeRegisters(body.get(at)), new int[]{key}) && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
@@ -4730,7 +4755,7 @@ public class DexDiff {
                 && registerA(body.get(at + 2)) == post && reference(body.get(at + 2)).equals(reads.post().type()),
                 "resumed link hook doesn't cast the post it got back at " + (at + 2));
         featureScratch(stock, site, "resumed link hook at instruction " + at, post);
-        return 3 + featurePostLink(reads, body, at + 3, link, post, stock, site);
+        return 3 + featurePostLink(reads, hook, body, at + 3, link, post, stock, site);
     }
 
     /**
@@ -4767,7 +4792,7 @@ public class DexDiff {
      * A holder's hook in front of [stock]'s instruction [site]: this into a free local, the post out
      * of the holder's post field, then the fetch's hook with that post.
      */
-    private static int featureHolderLink(FeaturePostReads reads, List<Instruction> body, int at, int link, int self, String post,
+    private static int featureHolderLink(FeaturePostReads reads, String hook, List<Instruction> body, int at, int link, int self, String post,
             FeatureFlow stock, int site) {
         requireFeature(at + 2 <= body.size() && body.get(at).getOpcode() == Opcode.MOVE_OBJECT_FROM16
                 && body.get(at + 1).getOpcode() == Opcode.IGET_OBJECT, "holder link hook doesn't load its post at " + at);
@@ -4777,7 +4802,7 @@ public class DexDiff {
         requireFeature(load.getRegisterA() == media && load.getRegisterB() == media && reference(body.get(at + 1)).equals(post),
                 "holder link hook reads another field than " + post);
         featureScratch(stock, site, "holder link hook at instruction " + at, media);
-        return 2 + featurePostLink(reads, body, at + 2, link, media, stock, site);
+        return 2 + featurePostLink(reads, hook, body, at + 2, link, media, stock, site);
     }
 
     /**
@@ -4795,13 +4820,13 @@ public class DexDiff {
 
     /**
      * The hook after one link read, in front of [stock]'s instruction [site]: null code and name,
-     * the post's code and its author's username when there is a post and an author, then the
-     * extension with the link, the name and the code, its answer replacing the link. Since 458 each
+     * the post's code and its author's username when there is a post and an author, then [hook] in
+     * the extension with the link, the name and the code, its answer replacing the link. Since 458 each
      * value is two reads into its own register, the model's data then the field on it, and only the
      * post and the author are checked for null. The code and the name go in registers nothing reads
      * from the site on.
      */
-    private static int featurePostLink(FeaturePostReads reads, List<Instruction> body, int at, int link, int post,
+    private static int featurePostLink(FeaturePostReads reads, String hook, List<Instruction> body, int at, int link, int post,
             FeatureFlow stock, int site) {
         Opcode[] shape = {Opcode.CONST_4, Opcode.CONST_4, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT,
                 Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT,
@@ -4820,8 +4845,8 @@ public class DexDiff {
         requireFeature(registerA(body.get(at + 7)) == name && lands(body, at + 7) == at + 10, "post link hook's author check skips the wrong way");
         requireFeature(featureReadsInto(body, at + 8, name, name, reads.user().reads(reads.username())),
                 "post link hook doesn't read " + reads.user().reads(reads.username()) + " off the author into v" + name);
-        requireFeature(reference(body.get(at + 10)).equals(POST_LINK) && Arrays.equals(invokeRegisters(body.get(at + 10)), new int[]{link, name, code})
-                && registerA(body.get(at + 11)) == link, "missing or miswired " + POST_LINK + " at instruction " + (at + 10));
+        requireFeature(reference(body.get(at + 10)).equals(hook) && Arrays.equals(invokeRegisters(body.get(at + 10)), new int[]{link, name, code})
+                && registerA(body.get(at + 11)) == link, "missing or miswired " + hook + " at instruction " + (at + 10));
         featureScratch(stock, site, "post link hook at instruction " + at, code, name);
         return shape.length;
     }
@@ -8324,6 +8349,7 @@ public class DexDiff {
             case "sanitizeSharingLinks":
                 featureHostCalls(patched, CLEAN_LINK, Map.of());
                 featureHostCalls(patched, POST_LINK, Map.of());
+                featureHostCalls(patched, IN_APP_LINK, Map.of());
                 featureHostCalls(patched, REMEMBER_POST, Map.of());
                 featureHostCalls(patched, REMEMBERED_POST, Map.of());
                 featurePreserveTargets(clean, patched, m -> holds(m, "permalink", "XDTPermalinkResponse")

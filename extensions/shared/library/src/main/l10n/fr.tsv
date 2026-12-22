@@ -528,3 +528,11 @@ AI-labeled posts in your feed	Publications étiquetées IA dans votre fil
 Ask Meta AI in search and on posts	Demander à Meta AI dans la recherche et sur les publications
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	Publications du fil par mots ou domaines
+# context: a settings row that opens a box for one website address, for example example.com. Post links the person copies or shares outside Meta's apps then open on that website.
+Website for shared links	Site web pour les liens partagés
+Post links you copy or share keep Threads' address. Type a website to use instead.	Les liens de publications que vous copiez ou partagez gardent l'adresse de Threads. Saisissez un site web à utiliser à la place.
+# context: %1$s is the website the person typed, for example example.com
+Post links you copy or share open on %1$s instead of Threads.	Les liens de publications que vous copiez ou partagez s'ouvrent sur %1$s au lieu de Threads.
+Type a website that can show Threads posts, and the post links you copy or share open there. That website sees every post opened through it. Put threads.com back in a link to get the original. Links in Threads chats, on Instagram and in your WhatsApp status stay on Threads. Leave it empty to keep Threads' address everywhere.	Saisissez un site web capable d'afficher les publications Threads, et les liens de publications que vous copiez ou partagez s'y ouvriront. Ce site web voit chaque publication ouverte en passant par lui. Remettez threads.com dans un lien pour retrouver l'original. Les liens dans les discussions Threads, sur Instagram et dans votre statut WhatsApp restent sur Threads. Laissez vide pour garder l'adresse de Threads partout.
+# context: a short message after typing something that isn't a website address
+That isn't a website address.	Ce n'est pas l'adresse d'un site web.

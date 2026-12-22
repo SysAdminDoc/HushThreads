@@ -428,6 +428,9 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                         L10n.t("Remove tracking from shared links"),
                         L10n.t("Takes tracking tags such as xmt and slof off the post links you copy or share. A short "
                                 + "share link becomes the post's own link.")));
+                ShareDomainRow website = ShareDomainRow.create(context);
+                privacy.addPreference(website);
+                website.setDependency(Settings.SANITIZE_SHARING_LINKS.key);
             }
             if (build.contains(PatchFamily.EXTERNAL_BROWSER)) {
                 privacy.addPreference(toggle(context, Settings.OPEN_LINKS_EXTERNALLY,

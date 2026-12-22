@@ -548,3 +548,11 @@ AI-labeled posts in your feed	Postingan berlabel AI di feed Anda
 Ask Meta AI in search and on posts	Tanya Meta AI di pencarian dan postingan
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	Postingan feed berdasarkan kata atau domain
+# context: a settings row that opens a box for one website address, for example example.com. Post links the person copies or shares outside Meta's apps then open on that website.
+Website for shared links	Situs web untuk tautan yang dibagikan
+Post links you copy or share keep Threads' address. Type a website to use instead.	Tautan postingan yang Anda salin atau bagikan tetap memakai alamat Threads. Ketik situs web untuk menggantikannya.
+# context: %1$s is the website the person typed, for example example.com
+Post links you copy or share open on %1$s instead of Threads.	Tautan postingan yang Anda salin atau bagikan terbuka di %1$s, bukan di Threads.
+Type a website that can show Threads posts, and the post links you copy or share open there. That website sees every post opened through it. Put threads.com back in a link to get the original. Links in Threads chats, on Instagram and in your WhatsApp status stay on Threads. Leave it empty to keep Threads' address everywhere.	Ketik situs web yang bisa menampilkan postingan Threads, lalu tautan postingan yang Anda salin atau bagikan akan terbuka di sana. Situs web itu melihat setiap postingan yang dibuka melaluinya. Kembalikan threads.com ke dalam tautan untuk mendapatkan aslinya. Tautan di chat Threads, di Instagram, dan di status WhatsApp Anda tetap di Threads. Biarkan kosong untuk tetap memakai alamat Threads di mana saja.
+# context: a short message after typing something that isn't a website address
+That isn't a website address.	Itu bukan alamat situs web.

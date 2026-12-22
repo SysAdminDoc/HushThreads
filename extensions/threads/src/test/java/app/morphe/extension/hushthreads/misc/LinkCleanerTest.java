@@ -45,6 +45,7 @@ public class LinkCleanerTest {
     public void restore() {
         ThrowingSettingsRead.fail = false;
         Settings.SANITIZE_SHARING_LINKS.resetToDefault();
+        ShareDomain.DOMAIN.resetToDefault();
         HookStatus.clear();
     }
 
@@ -89,6 +90,35 @@ public class LinkCleanerTest {
                 LinkCleaner.ownLink("http://WWW.Threads.com/share/abc?xmt=AQ&keep=1&igsh=z", "u", "C"));
         assertEquals(Collections.singletonList("Sanitize sharing links: invoked 1, 0 found, 0 missing. "
                 + "Counted: short links replaced 1"), HookStatus.report());
+    }
+
+    @Test
+    public void aLinkThatLeavesOpensOnYourWebsiteAndOneInsideMetasAppsStays() throws Exception {
+        String own = "https://www.threads.com/@threads/post/Dd9gVqImmyx";
+        String shortLink = "https://www.threads.com/share/BAXudaEdTE/";
+        ShareDomain.DOMAIN.save("example.com");
+        assertEquals("https://example.com/@threads/post/Dd9gVqImmyx", LinkCleaner.postLink(own, "threads", "Dd9gVqImmyx"));
+        assertEquals("https://example.com/@threads/post/Dd9gVqImmyx", LinkCleaner.postLink(shortLink, "threads", "Dd9gVqImmyx"));
+        // A short link the post couldn't be read for opens nowhere else, so it stays on Threads.
+        assertSame(shortLink, LinkCleaner.postLink(shortLink, null, "Dd9gVqImmyx"));
+        assertSame(own, LinkCleaner.inAppLink(own, "threads", "Dd9gVqImmyx"));
+        assertEquals(own, LinkCleaner.inAppLink(shortLink, "threads", "Dd9gVqImmyx"));
+        assertNull(LinkCleaner.postLink(null, "threads", "C"));
+        assertEquals(Collections.singletonList("Sanitize sharing links: invoked 6, 0 found, 0 missing. Counted: "
+                + "links moved to your website 2, short links kept, no author or code 1, short links replaced 2"), HookStatus.report());
+
+        Settings.SANITIZE_SHARING_LINKS.save(false);
+        assertSame(own, LinkCleaner.postLink(own, "threads", "Dd9gVqImmyx"));
+        assertSame(shortLink, LinkCleaner.inAppLink(shortLink, "threads", "Dd9gVqImmyx"));
+        Settings.SANITIZE_SHARING_LINKS.save(true);
+        java.lang.reflect.Method pause = Setting.class.getDeclaredMethod("setPausedForProcess", boolean.class);
+        pause.setAccessible(true);
+        try {
+            pause.invoke(null, true);
+            assertSame(own, LinkCleaner.postLink(own, "threads", "Dd9gVqImmyx"));
+        } finally {
+            pause.invoke(null, false);
+        }
     }
 
     @Test

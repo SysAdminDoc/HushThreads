@@ -222,6 +222,11 @@ public class PausedHooksTest {
                     return !shared.equals(LinkCleaner.postLink(shared, "zuck", "C8abc"));
                 },
                 () -> {
+                    // The same in a link that stays inside Meta's apps.
+                    String shared = "https://www.threads.com/share/BAXudaEdTE/";
+                    return !shared.equals(LinkCleaner.inAppLink(shared, "zuck", "C8abc"));
+                },
+                () -> {
                     // A share coroutine's post waits in the extension for its link.
                     Object coroutine = new Object();
                     Object post = new Object();

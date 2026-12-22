@@ -41,6 +41,7 @@ import app.morphe.extension.hushthreads.download.DownloadQuality;
 import app.morphe.extension.hushthreads.download.FileNameTemplate;
 import app.morphe.extension.hushthreads.download.SaveFolder;
 import app.morphe.extension.hushthreads.download.SaveSettings;
+import app.morphe.extension.hushthreads.misc.ShareDomain;
 import app.morphe.extension.hushthreads.misc.SimRegions;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.IntegerSetting;
@@ -152,7 +153,8 @@ public final class SettingsBackup {
             SaveSettings.FILENAME_TEMPLATE,
             SaveSettings.REPLY_LIMIT,
             SaveSettings.REPLY_DEPTH,
-            SimRegions.REGION));
+            SimRegions.REGION,
+            ShareDomain.DOMAIN));
 
     /** Every setting a schema 2 file carries, switches first then value preferences. */
     static List<Setting<?>> allAllowlisted() {
@@ -345,6 +347,7 @@ public final class SettingsBackup {
             SimRegions.Region region = SimRegions.find((String) saved);
             return region != null ? region.iso : SimRegions.REGION.defaultValue;
         }
+        if (setting == ShareDomain.DOMAIN && saved instanceof String) return ShareDomain.clean((String) saved);
         return saved;
     }
 
@@ -424,6 +427,13 @@ public final class SettingsBackup {
             SimRegions.Region region = SimRegions.find((String) raw);
             if (region == null || !region.iso.equals(raw)) {
                 throw new Rejected(Reason.VALUE, "Unknown region code: " + setting.key);
+            }
+            return raw;
+        }
+        if (setting == ShareDomain.DOMAIN) {
+            // Empty is Threads' own address. Anything else has to be the bare host the row keeps.
+            if (!(raw instanceof String) || !ShareDomain.clean((String) raw).equals(raw)) {
+                throw new Rejected(Reason.VALUE, "Not a website's host: " + setting.key);
             }
             return raw;
         }

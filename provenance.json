@@ -614,6 +614,19 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/ShareDomain.java",
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/ShareDomainRow.java"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [
+        "https://github.com/SysAdminDoc/hushfeed"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "Website for shared links: the host of a post's own link becomes the website the person typed when the link is copied or shared out of Threads, with Hushfeed's custom share domain as the behavior reference. Written for Threads' post links, and links sent inside Threads, Instagram and a WhatsApp status keep Threads' host."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/ThreadsSettingsRow.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/misc/settings/ThreadsSettingsRow.kt"
       ],

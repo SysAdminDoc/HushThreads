@@ -76,6 +76,7 @@ import app.morphe.extension.hushthreads.comments.CommentSettings;
 import app.morphe.extension.hushthreads.comments.LoadedReplies;
 import app.morphe.extension.hushthreads.download.DownloadQuality;
 import app.morphe.extension.hushthreads.download.SaveSettings;
+import app.morphe.extension.hushthreads.misc.ShareDomain;
 import app.morphe.extension.hushthreads.misc.SimRegions;
 import app.morphe.extension.shared.L10n;
 import app.morphe.extension.shared.SettingsContextRule;
@@ -1752,6 +1753,7 @@ public class SettingsBackupTest {
         SaveSettings.REPLY_LIMIT.save(42);
         SaveSettings.REPLY_DEPTH.save(3);
         SimRegions.REGION.save("jp");
+        ShareDomain.DOMAIN.save("example.com");
 
         String exported = SettingsBackup.create();
         JSONObject json = new JSONObject(exported);
@@ -1765,23 +1767,24 @@ public class SettingsBackupTest {
         assertEquals(42, vals.getInt(SaveSettings.REPLY_LIMIT.key));
         assertEquals(3, vals.getInt(SaveSettings.REPLY_DEPTH.key));
         assertEquals("jp", vals.getString(SimRegions.REGION.key));
+        assertEquals("example.com", vals.getString(ShareDomain.DOMAIN.key));
 
         for (Setting<?> setting : SettingsBackup.VALUE_ALLOWLIST) setting.resetToDefault();
         SettingsBackup.Snapshot snapshot = SettingsBackup.parse(exported);
         assertEquals(0, snapshot.unknown);
-        assertEquals(8, snapshot.changes().size());
+        assertEquals(9, snapshot.changes().size());
         // Survives bundle round-trip with tamper filtering.
         Bundle state = snapshot.toBundle();
         state.getBundle("preferences").putString(SimRegions.REGION.key, "xx");
         SettingsBackup.Snapshot filtered = SettingsBackup.Snapshot.fromBundle(state);
         assertNotNull(filtered);
         assertFalse(filtered.values.containsKey(SimRegions.REGION));
-        assertEquals(7, filtered.changes().size());
+        assertEquals(8, filtered.changes().size());
         SettingsBackup.Snapshot restored = SettingsBackup.Snapshot.fromBundle(snapshot.toBundle());
         assertNotNull(restored);
         assertEquals(snapshot.values, restored.values);
 
-        assertEquals(8, SettingsBackup.apply(restored));
+        assertEquals(9, SettingsBackup.apply(restored));
         assertEquals("shopee.vn\nspamword", CommentSettings.FILTER_COMMENT_PATTERNS.savedValue());
         assertEquals("alice\n@bob", RepostSettings.ACCOUNTS.savedValue());
         assertEquals(DownloadQuality.P720, SaveSettings.DOWNLOAD_QUALITY.savedValue());
@@ -1790,6 +1793,7 @@ public class SettingsBackupTest {
         assertEquals(Integer.valueOf(42), SaveSettings.REPLY_LIMIT.savedValue());
         assertEquals(Integer.valueOf(3), SaveSettings.REPLY_DEPTH.savedValue());
         assertEquals("jp", SimRegions.REGION.savedValue());
+        assertEquals("example.com", ShareDomain.DOMAIN.savedValue());
         assertEquals(exported, SettingsBackup.create());
 
         // Schema 1 files continue to import switches cleanly while counting non-boolean keys as unknown.
@@ -1840,6 +1844,10 @@ public class SettingsBackupTest {
                 {SimRegions.REGION.key, "xx"},
                 {SimRegions.REGION.key, ""},
                 {SimRegions.REGION.key, 1},
+                {ShareDomain.DOMAIN.key, 1},
+                {ShareDomain.DOMAIN.key, "https://example.com/"},
+                {ShareDomain.DOMAIN.key, "Example.com"},
+                {ShareDomain.DOMAIN.key, "example"},
         };
         for (Object[] test : badValues) {
             JSONObject file = new JSONObject(base);
@@ -1877,6 +1885,7 @@ public class SettingsBackupTest {
         SaveSettings.REPLY_LIMIT.save(60);
         SaveSettings.REPLY_DEPTH.save(2);
         SimRegions.REGION.save("jp");
+        ShareDomain.DOMAIN.save("old.example");
 
         JSONObject file = new JSONObject(SettingsBackup.create());
         file.getJSONObject("settings")
@@ -1888,7 +1897,8 @@ public class SettingsBackupTest {
                 .put(SaveSettings.FILENAME_TEMPLATE.key, "{video_id}_{date}")
                 .put(SaveSettings.REPLY_LIMIT.key, 25)
                 .put(SaveSettings.REPLY_DEPTH.key, 4)
-                .put(SimRegions.REGION.key, "de");
+                .put(SimRegions.REGION.key, "de")
+                .put(ShareDomain.DOMAIN.key, "new.example");
         Map<String, ?> before = store();
 
         SettingsBackup.ApplyFailed failure = failedApply(file.toString(),
@@ -1904,6 +1914,7 @@ public class SettingsBackupTest {
         assertEquals(Integer.valueOf(60), SaveSettings.REPLY_LIMIT.savedValue());
         assertEquals(Integer.valueOf(2), SaveSettings.REPLY_DEPTH.savedValue());
         assertEquals("jp", SimRegions.REGION.savedValue());
+        assertEquals("old.example", ShareDomain.DOMAIN.savedValue());
 
         // When rollback itself fails after landing, ApplyFailed reports rolledBack=false and syncs live state.
         SettingsBackup.ApplyFailed lost = failedApply(file.toString(),
@@ -1913,6 +1924,7 @@ public class SettingsBackupTest {
         assertEquals("bob", RepostSettings.ACCOUNTS.savedValue());
         assertEquals(DownloadQuality.P480, SaveSettings.DOWNLOAD_QUALITY.savedValue());
         assertEquals("de", SimRegions.REGION.savedValue());
+        assertEquals("new.example", ShareDomain.DOMAIN.savedValue());
     }
 
     /** A file naming only these switches, as [setting, value] pairs. */

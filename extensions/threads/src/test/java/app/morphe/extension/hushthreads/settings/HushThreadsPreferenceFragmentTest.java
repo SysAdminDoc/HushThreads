@@ -391,6 +391,16 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Threads sees your SIM and network as the region picked below. Meta can still go by your "
                 + "connection and your account. Restart Threads to see the change.",
                     String.valueOf(page.findPreference(Settings.SPOOF_SIM_REGION.key).getSummary()));
+            // The website's row sits right under the shared links switch and starts on Threads' own.
+            android.preference.EditTextPreference website = (android.preference.EditTextPreference) page.findPreference(
+                    app.morphe.extension.hushthreads.misc.ShareDomain.DOMAIN.key);
+            assertEquals("Website for shared links", String.valueOf(website.getTitle()));
+            assertEquals("Post links you copy or share keep Threads' address. Type a website to use instead.",
+                    String.valueOf(website.getSummary()));
+            assertEquals("", website.getText());
+            assertEquals("Save", String.valueOf(website.getPositiveButtonText()));
+            assertEquals("Cancel", String.valueOf(website.getNegativeButtonText()));
+            assertEquals(Settings.SANITIZE_SHARING_LINKS.key, website.getDependency());
             // The region's row sits right under its switch, and names the country it starts on.
             android.preference.ListPreference region = (android.preference.ListPreference) page.findPreference(
                     app.morphe.extension.hushthreads.misc.SimRegions.REGION.key);
