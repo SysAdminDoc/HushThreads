@@ -50,7 +50,7 @@ final class PostFilters {
                 POST_AUTHOR + " doesn't read " + reads.user().reads(reads.username()) + " off the post's author");
     }
 
-    /** The read of a post's reposted post, which Hide reposts and Hide AI-labeled posts share. */
+    /** The read of a post's reposted post, which Hide reposts, Hide AI-labeled posts and Filter feed posts share. */
     static void featureRepostedPost(Map<String, List<Method>> clean, Map<String, List<Method>> patched, TreeModel post) {
         FieldReference info = featureModelField(post, "text_post_app_info", null);
         List<Instruction> reposted = instructions(featureMethod(patched, REPOSTED_POST));

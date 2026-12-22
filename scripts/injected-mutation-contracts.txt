@@ -101,9 +101,9 @@ threads-feature saveMedia
 # parameter register, and the two id reads (a reply thread's getId(), the answer's thread
 # then getId()) key the replies a saved video's text file lists.
 threads-feature filterComments
-# Filter feed posts keeps the feed filter Hide ads hooks, and its three reads of a feed post (the
-# post's text, its caption and its link preview's address) answer Threads' own, as Filter
-# comments' do.
+# Filter feed posts keeps the feed filter Hide ads hooks and Hide reposts' read of the reposted
+# post, and its three reads of a feed post (the post's text, its caption and its link preview's
+# address) answer Threads' own, as Filter comments' do.
 threads-feature filterFeedPosts
 # Hide reposts keeps the feed filter Hide ads hooks, and its two reads of a feed post answer
 # Threads' own: the post's reposted post, through its Threads info's share info, and the username

@@ -65,6 +65,11 @@ class FilterFeedPostsFixtureTest {
     }
 
     @Test
+    fun `the read of a repost's own post comes with the patch`() {
+        assertTrue(filterFeedPostsPatch.dependencies.any { it === repostedPostPatch })
+    }
+
+    @Test
     fun `selected with Filter comments, the reads are written the same and both switches turn on`() {
         for (build in Fixtures.declaredBuilds()) {
             RepliesParseFingerprint.clearMatch()

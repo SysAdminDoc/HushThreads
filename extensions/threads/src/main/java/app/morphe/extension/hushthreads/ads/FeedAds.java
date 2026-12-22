@@ -58,8 +58,8 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * both with the post, so nothing is guessed from what a post says or looks like.
  *
  * <p>A post matches Filter feed posts when its text, its caption or the address of a link preview
- * it carries holds one of the patterns Filter comments saves ({@link CommentFilter#matchesSaved}).
- * That rule reads only the items the others keep, so an ad or a repost is counted under its own
+ * it carries holds one of the patterns Filter comments saves ({@link CommentFilter#matchesSaved}),
+ * and a repost when the post it reposts does. That rule reads only the items the others keep, so an ad or a repost is counted under its own
  * rule alone.
  *
  * <p>Trending topic cards are feed items of the kinds in {@link #TREND_UNIT_TYPES}, which Hide trends
@@ -437,11 +437,17 @@ public final class FeedAds {
         return null;
     }
 
-    /** Whether the post this feed item carries holds one of the saved patterns. */
+    /**
+     * Whether the post this feed item carries holds one of the saved patterns, or the post it
+     * reposts, which is the one the feed draws. A repost has no text of its own.
+     */
     static boolean isMatchingPost(Object item) {
         if (item == null) return false;
         Object media = itemMedia(item);
-        return media != null && CommentFilter.matchesSaved(postText(media));
+        if (media == null) return false;
+        if (CommentFilter.matchesSaved(postText(media))) return true;
+        Object reposted = repostedPost(media);
+        return reposted != null && CommentFilter.matchesSaved(postText(reposted));
     }
 
     /**

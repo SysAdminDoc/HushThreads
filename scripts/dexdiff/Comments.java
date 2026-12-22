@@ -20,6 +20,7 @@ import java.util.TreeSet;
 import static dexdiff.FeedPage.*;
 import static dexdiff.Flow.*;
 import static dexdiff.Names.*;
+import static dexdiff.PostFilters.*;
 import static dexdiff.Registers.*;
 import static dexdiff.SaveMedia.*;
 import static dexdiff.ShareLinks.*;
@@ -99,10 +100,12 @@ final class Comments {
     /**
      * Filter feed posts rides the feed filter Hide ads hooks, and matches a feed post through the
      * three reads Filter comments writes: the post's text, its caption and its link preview's
-     * address, each answering Threads' own.
+     * address, each answering Threads' own. A repost matches by the post it carries, through Hide
+     * reposts' read of it.
      */
     static void featureFeedPosts(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureFeedPage(clean, patched);
+        featureRepostedPost(clean, patched, featurePost());
         featureTextStub(patched);
         featureCaptionStub(patched);
         featureLinkStub(patched);

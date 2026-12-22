@@ -104,6 +104,23 @@ public class FeedAdsTest {
     }
 
     /**
+     * A repost says nothing itself, so it matches by the post it carries, the one the feed draws. A
+     * quote's quoted post doesn't count, and a repost of a post that says something else stays.
+     */
+    @Test
+    public void aRepostOfAMatchingPostComesOut() {
+        wordsOnly("spoiler");
+        Object matching = new ShadowFeedAds.Repost("alice", "SPOILER for the finale");
+        Object other = new ShadowFeedAds.Repost("bob", "a photo of my cat");
+        List<Object> page = Arrays.asList("post", matching, ShadowFeedAds.QUOTE, other);
+        assertEquals(Arrays.asList("post", ShadowFeedAds.QUOTE, other), FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Filter feed posts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 4, matching posts taken out 1"), HookStatus.report());
+        assertTrue(FeedAds.forYouItem(matching));
+        assertFalse(FeedAds.forYouItem(other));
+    }
+
+    /**
      * A post another rule takes out is that rule's alone: an ad or a repost holding a saved pattern
      * is counted under Hide ads or Hide reposts, never under Filter feed posts too.
      */

@@ -125,7 +125,7 @@ private fun Instruction.noArgumentInterfaceCall(returns: String): MethodReferenc
 
 /**
  * Writes {@code FeedAds.repostedPost(Object)} once for each patch that asks what a post reposts (Hide
- * reposts, Hide AI-labeled posts), so either on its own still wires the read. It answers null for
+ * reposts, Hide AI-labeled posts, Filter feed posts), so any one on its own still wires the read. It answers null for
  * anything that isn't a post, and for a post that reposts nothing.
  */
 internal val repostedPostPatch = bytecodePatch {

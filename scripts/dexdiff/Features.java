@@ -116,11 +116,14 @@ final class Features {
             // comments writes too, and the feed filter's calls are checked below.
             case "filterFeedPosts": break;
             // Its two reads stay the extension's stubs, answering nothing; the feed filter's calls
-            // are checked below. Hide AI-labeled posts asks for the reposted post as well.
+            // are checked below. Hide AI-labeled posts and Filter feed posts ask for the reposted
+            // post as well.
             case "hideReposts":
-                if (!patched.containsKey(STATUS + "hideAiLabeledPosts()Z") || featureConstant(patched, "hideAiLabeledPosts", "Z") != 1) {
-                    featureFalseStub(patched, REPOSTED_POST, true);
+                boolean asked = false;
+                for (String flag : List.of("hideAiLabeledPosts", "filterFeedPosts")) {
+                    asked |= patched.containsKey(STATUS + flag + "()Z") && featureConstant(patched, flag, "Z") == 1;
                 }
+                if (!asked) featureFalseStub(patched, REPOSTED_POST, true);
                 featureFalseStub(patched, POST_AUTHOR, true);
                 break;
             case "hideAiLabeledPosts":

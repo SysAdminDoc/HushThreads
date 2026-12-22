@@ -24,7 +24,8 @@ private const val PATCH = "Filter feed posts"
  *
  * Each page goes to the extension before the feed cache merges it (the boundary Hide ads uses), and
  * a post whose text, caption or link preview address holds one of the listed patterns doesn't come
- * back. The reads of a post's text are the ones Filter comments matches a reply's posts with, written
+ * back. A repost says nothing itself, so the post it carries is read too, the way Hide reposts finds
+ * it. The reads of a post's text are the ones Filter comments matches a reply's posts with, written
  * into the same extension class, so either patch can be selected without the other. A post another
  * feed rule takes out, such as an ad or a repost, is left to that rule and isn't counted twice.
  */
@@ -39,6 +40,7 @@ val filterFeedPostsPatch = bytecodePatch(
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
     dependsOn(feedPageFilterPatch)
+    dependsOn(repostedPostPatch)
     compatibleWith(*AppCompatibilities.threads())
 
     execute {
