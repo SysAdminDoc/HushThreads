@@ -1043,9 +1043,12 @@ final class Support {
     /** The nullable counter unboxed and serialized under key on text_post_app_info, never the outer media. */
     static String featureCountGetter(Map<String, List<ClassDef>> classes, Method writer, List<Instruction> code,
                                              String info, String key) {
+        // The outer media writes a count under the same key, on 460 in this same method.
         List<Integer> keys = new ArrayList<>();
-        for (int i = 0; i < code.size(); i++) if (featureIsString(code.get(i), key)) keys.add(i);
-        int n = featureOne(keys, key + " in " + featureSig(writer));
+        for (int i = 5; i < code.size(); i++) {
+            if (featureIsString(code.get(i), key) && reference(code.get(i - 5)).startsWith(info + "->")) keys.add(i);
+        }
+        int n = featureOne(keys, key + " of " + info + " in " + featureSig(writer));
         requireFeature(n >= 5 && n + 1 < code.size() && code.get(n - 5).getOpcode() == Opcode.INVOKE_INTERFACE
                 && code.get(n - 4).getOpcode() == Opcode.MOVE_RESULT_OBJECT && code.get(n - 3).getOpcode() == Opcode.IF_EQZ
                 && code.get(n - 2).getOpcode() == Opcode.INVOKE_VIRTUAL && code.get(n - 1).getOpcode() == Opcode.MOVE_RESULT

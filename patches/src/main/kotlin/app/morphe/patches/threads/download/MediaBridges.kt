@@ -308,11 +308,14 @@ internal fun BytecodePatchContext.linkedPostBridges(patch: String): () -> Unit {
 }
 
 /**
- * Follow the boxed count all the way to the JSON writer. The same APK also serializes a
- * top-level media.reshare_count; the owner here must be the post's text_post_app_info interface.
+ * Follow the boxed count all the way to the JSON writer. The app also serializes a top-level
+ * media.reshare_count, on 460 in this same method; the owner here must be the post's
+ * text_post_app_info interface.
  */
-private fun countGetter(code: List<Instruction>, info: String, key: String): MethodReference? {
-    val n = code.indices.singleOrNull { code[it].isString(key) } ?: return null
+private fun countGetter(code: List<Instruction>, info: String, key: String): MethodReference? =
+    code.indices.filter { code[it].isString(key) }.mapNotNull { countWrittenAt(code, info, it) }.singleOrNull()
+
+private fun countWrittenAt(code: List<Instruction>, info: String, n: Int): MethodReference? {
     if (n < 5 || n + 1 >= code.size || code[n - 5].opcode != Opcode.INVOKE_INTERFACE ||
         code[n - 4].opcode != Opcode.MOVE_RESULT_OBJECT || code[n - 3].opcode != Opcode.IF_EQZ ||
         code[n - 2].opcode != Opcode.INVOKE_VIRTUAL || code[n - 1].opcode != Opcode.MOVE_RESULT ||
