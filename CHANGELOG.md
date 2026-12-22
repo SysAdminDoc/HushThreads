@@ -59,6 +59,7 @@ Changes in the source build, then released versions.
 * **Tooling:** The final APK check knows `Hide suggested people when sharing`. When a build has it, the share sheet's merged list has to go through the filter right before Threads copies and returns it, and the filter has to take for a person the class Threads' own cache writes out as one.
 * **Tooling:** The final APK check knows `Hide Activity suggestions`. When a build has it, each of Activity's lists has to go through the filter right after it's read off Meta's answer, and the read of an entry's name has to be written in.
 * **Tooling:** The final APK check knows `Hide Meta AI`. When a build has it, the switch's call has to come first in each of the four Ask Meta AI composables, once in the search suggestions' list and at every Ask Meta AI gate of the post menu, with the answer going back into the register the gate branches on. A build without it calls none of them, and older bundles still pass. Three contract rules also pick the search results' Ask Meta AI, the tip on a post's page and the suggestions' list by their strings.
+* Hide post buttons, Hold to repost, Show exact post times and Filter comments are listed under Posts in Morphe Manager now, since the Feed group had grown too long.
 
 ## 0.0.20 (2026-12-12)
 
