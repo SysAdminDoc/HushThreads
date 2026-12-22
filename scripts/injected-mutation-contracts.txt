@@ -1,4 +1,4 @@
-# Call sites a patched Threads must have, checked across every dex of the APK by DexDiff.java.
+# Call sites a patched Threads must have, checked across every dex of the APK by scripts/dexdiff.
 #   single-call <method reference> in <caller method name>
 #   first-call <method reference> on <class>
 #   first-call <method reference> on-type-named <type name>
