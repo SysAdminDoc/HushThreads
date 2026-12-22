@@ -115,10 +115,42 @@ public class SavedVideosTest {
         SavedVideos.Entry entry = only();
         assertEquals("My day.mp4", entry.name);
         assertEquals(WORDS, SavedVideos.text(context, entry));
+        library.version = "volume-version-3";
         library.db.execSQL("UPDATE files SET _display_name='Another.txt' WHERE _id=" + ContentUris.parseId(words));
         assertNull("another file has the text's ID", SavedVideos.text(context, entry));
         library.db.execSQL("UPDATE files SET date_added=date_added+9 WHERE _id=" + ContentUris.parseId(video));
         assertTrue("another video has its ID", SavedVideos.list(context).isEmpty());
+    }
+
+    /** Renamed in the gallery, a video and its text keep their IDs, and the next new version doesn't lose them. */
+    @Test public void aRenamedVideoStaysAfterANewMediaStoreVersion() throws Exception {
+        gallery();
+        Uri video = add("video/mp4", "Movies/Previous/", "My day.mp4", owner, time);
+        Uri words = text("Documents/Previous/", "My day.txt", owner, time, WORDS);
+        SavedVideos.record(context, video, words);
+        library.db.execSQL("UPDATE files SET _display_name='Beach.mp4' WHERE _id=" + ContentUris.parseId(video));
+        library.db.execSQL("UPDATE files SET _display_name='Beach.txt' WHERE _id=" + ContentUris.parseId(words));
+        assertEquals("Beach.mp4", only().name);
+        library.version = "volume-version-2";
+        assertEquals("Beach.mp4", only().name);
+        library.db.execSQL("UPDATE files SET _display_name='Sand.mp4' WHERE _id=" + ContentUris.parseId(video));
+        assertEquals("Sand.mp4", only().name);
+        library.version = "volume-version-3";
+        SavedVideos.Entry entry = only();
+        assertEquals("Sand.mp4", entry.name);
+        assertEquals(WORDS, SavedVideos.text(context, entry));
+    }
+
+    /** A new version that comes with another file under the text's ID never makes that file the video's text. */
+    @Test public void aListedVideoDoesntVouchForAnotherFilesText() throws Exception {
+        gallery();
+        Uri video = add("video/mp4", "Movies/Previous/", "My day.mp4", owner, time);
+        Uri words = text("Documents/Previous/", "My day.txt", owner, time, WORDS);
+        SavedVideos.record(context, video, words);
+        library.version = "volume-version-2";
+        library.db.execSQL("UPDATE files SET _display_name='Another.txt' WHERE _id=" + ContentUris.parseId(words));
+        assertEquals("My day.mp4", only().name);
+        assertNull(SavedVideos.text(context, only()));
     }
 
     /** After the IDs are renumbered, a receipt says nothing about the video that has its ID now. */
@@ -144,6 +176,23 @@ public class SavedVideosTest {
         Files.write(new File(entry.video.getPath()).toPath(), new byte[] {1, 2, 3});
         assertEquals(entry.name, only().name);
         assertNull("its receipt was for the file before", SavedVideos.text(context, only()));
+    }
+
+    /** The same for a video named by a template, saved to a folder that isn't the save folder now. */
+    @Test @Config(sdk = 28) public void anEditedVideoWithItsOwnNameAndFolderStaysListedOnAndroidNine() throws Exception {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        SaveSettings.FILENAME_TEMPLATE.save("{video_id}");
+        MediaStoreWriter writer = new MediaStoreWriter(context, true, PostDetails.of("123").withTextFile(WORDS));
+        writer.open("video/mp4").write(1);
+        writer.commit();
+        SaveSettings.SAVE_FOLDER.save("Elsewhere");
+        SavedVideos.Entry entry = only();
+        assertEquals("123.mp4", entry.name);
+        Files.write(new File(entry.video.getPath()).toPath(), new byte[] {1, 2, 3});
+        assertEquals("123.mp4", only().name);
+        assertNull("its receipt was for the file before", SavedVideos.text(context, only()));
+        assertTrue(new File(entry.video.getPath()).delete());
+        assertTrue(SavedVideos.list(context).isEmpty());
     }
 
     @Test public void oldTextNeedsOneContemporaneousSameOwnerPairAndAnUnindexedVideo() throws Exception {

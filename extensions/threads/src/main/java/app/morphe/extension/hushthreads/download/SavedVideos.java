@@ -52,6 +52,7 @@ public final class SavedVideos {
             + "[0-9]{8}_[0-9]{6}(?:_[0-9]+_[0-9]{2})?(?: \\([0-9]+\\))?\\.(?:mp4|m4v|mov|webm|3gp)");
     private static final String[] VIDEO_COLUMNS = {MediaColumns._ID, MediaColumns.DISPLAY_NAME,
             MediaColumns.DATE_ADDED, MediaColumns.DATE_MODIFIED, MediaColumns.RELATIVE_PATH};
+    private static final String[] TEXT_COLUMNS = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED};
     private static final int ID_BATCH = 250;
     private static final DateTimeFormatter SAVE_TIME = DateTimeFormatter.ofPattern("uuuuMMdd_HHmmss", java.util.Locale.US);
     private static final int PUBLICATION_SLOP_SECONDS = 5;
@@ -74,17 +75,13 @@ public final class SavedVideos {
         }
     }
 
+    /** What was saved, each file with its {@link #fileStamp}, or for a MediaStore row its {@link #rowStamp}. */
     private static final class Receipt {
-        /** A file's stamp. For a MediaStore row, its version when the video was saved. */
-        final String stamp;
-        /** The video's {@link #rowStamp}, or null for a file. */
-        final String row;
-        final String textStamp;
+        final String video, stamp, textStamp;
         final Uri text;
-        Receipt(String stamp, String text, String textStamp) {
-            int cut = stamp == null ? -1 : stamp.indexOf('\n');
-            this.stamp = cut < 0 ? stamp : stamp.substring(0, cut);
-            this.row = cut < 0 ? null : stamp.substring(cut + 1);
+        Receipt(String video, String stamp, String text, String textStamp) {
+            this.video = video;
+            this.stamp = stamp;
             this.text = text == null ? null : fromLocator(text);
             this.textStamp = textStamp;
         }
@@ -112,10 +109,9 @@ public final class SavedVideos {
                 row.put("stamp", fileStamp(video));
                 if (text != null) row.put("textstamp", fileStamp(text));
             } else {
-                // MediaStore IDs can change after a database rebuild, which changes its version. So does
-                // an Android or media update that keeps them all, and then the row itself tells.
-                row.put("stamp", mediaVersion(context) + "\n" + rowStamp(context, video));
-                if (text != null) row.put("textstamp", rowStamp(context, text));
+                String version = mediaVersion(context);
+                row.put("stamp", rowStamp(context, version, video));
+                if (text != null) row.put("textstamp", rowStamp(context, version, text));
             }
             if (text != null) row.put("sidecar", locator(text));
             receipts.getWritableDatabase().replaceOrThrow("saves", null, row);
@@ -140,13 +136,14 @@ public final class SavedVideos {
             String version = scoped ? mediaVersion(context) : null;
             while (rows.moveToNext()) {
                 Uri uri = fromLocator(rows.getString(0));
-                Receipt receipt = new Receipt(rows.getString(1), rows.getString(2), rows.getString(3));
+                Receipt receipt = new Receipt(rows.getString(0), rows.getString(1), rows.getString(2), rows.getString(3));
                 if (isFile(uri)) {
-                    // One edited in place no longer matches, and is left for the folder to list.
-                    if (matchesFile(uri, receipt.stamp) && new File(uri.getPath()).canRead()) {
+                    File file = new File(uri.getPath());
+                    if (Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS) && file.canRead()) {
                         files.add(uri);
-                        File file = new File(uri.getPath());
-                        found.add(new Entry(uri, file.getName(), file.lastModified() / 1000, 0, receipt, null));
+                        // One edited in place is still listed. Its receipt, and so its text, is for the file before.
+                        found.add(new Entry(uri, file.getName(), file.lastModified() / 1000, 0,
+                                matchesFile(uri, receipt.stamp) ? receipt : null, null));
                     }
                 } else if (scoped) {
                     indexed.put(ContentUris.parseId(uri), receipt);
@@ -154,7 +151,9 @@ public final class SavedVideos {
             }
             String leaf = SaveFolder.leaf();
             if (scoped) {
-                listRows(context, indexed, version, leaf, found, files);
+                List<String[]> renewed = new ArrayList<>();
+                Map<Long, Receipt> texts = listRows(context, indexed, version, leaf, found, files, renewed);
+                renew(context, receipts, texts, version, renewed);
             } else {
                 listFolder(SaveFolder.DEFAULT, files, found);
                 if (!SaveFolder.DEFAULT.equals(leaf)) listFolder(leaf, files, found);
@@ -221,16 +220,28 @@ public final class SavedVideos {
         return Build.VERSION.SDK_INT >= 29 ? MediaStore.getVersion(context) : "";
     }
 
-    /** What tells a row from another that has its ID after MediaStore renumbered them. */
-    private static String rowStamp(Context context, Uri uri) {
+    private static String rowStamp(Context context, String version, Uri uri) {
         try (Cursor rows = context.getContentResolver().query(uri,
                 new String[] {MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED}, null, null, null)) {
-            return rows != null && rows.moveToFirst() ? rowStamp(rows.getString(0), rows.getLong(1)) : null;
+            return rows != null && rows.moveToFirst() ? rowStamp(version, rows.getString(0), rows.getLong(1)) : version;
         }
     }
 
-    private static String rowStamp(String name, long added) {
-        return added + ":" + name;
+    /**
+     * MediaStore's version and what the row was then. IDs can change after a database rebuild, which
+     * changes the version. So does an Android or media update that keeps them all, and then the
+     * row's name and the time it was added tell it from another that has its ID.
+     */
+    private static String rowStamp(String version, String name, long added) {
+        return version + "\n" + added + ":" + name;
+    }
+
+    /** Whether the row under a stamped ID is the one it names: always while the version is the same. */
+    private static boolean sameRow(String stamp, String version, String name, long added) {
+        if (stamp == null) return false;
+        int cut = stamp.indexOf('\n');
+        return version.equals(cut < 0 ? stamp : stamp.substring(0, cut))
+                || (cut >= 0 && stamp.substring(cut + 1).equals(added + ":" + name));
     }
 
     private static String visible() {
@@ -242,19 +253,27 @@ public final class SavedVideos {
         return MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
     }
 
-    private static void listRows(Context context, Map<Long, Receipt> indexed, String version, String leaf, List<Entry> found,
-                                 Set<Uri> files) throws IOException {
+    /** Answers the receipts of the listed videos that have a text file, by its ID. */
+    private static Map<Long, Receipt> listRows(Context context, Map<Long, Receipt> indexed, String version, String leaf,
+                                               List<Entry> found, Set<Uri> files, List<String[]> renewed) throws IOException {
         ContentResolver resolver = context.getContentResolver();
-        List<String> ids = new ArrayList<>(ID_BATCH);
         Set<Long> listed = new HashSet<>();
-        for (Long id : indexed.keySet()) {
-            ids.add(Long.toString(id));
-            if (ids.size() == ID_BATCH) {
-                indexedRows(resolver, indexed, version, ids, found, listed);
-                ids.clear();
+        Map<Long, Receipt> texts = new HashMap<>();
+        for (String[] ids : batches(indexed.keySet())) {
+            try (Cursor rows = query(resolver, videos(), VIDEO_COLUMNS, ids)) {
+                if (rows == null) throw new IOException("Saved videos unavailable");
+                while (rows.moveToNext()) {
+                    long id = rows.getLong(0), added = rows.getLong(2);
+                    String name = rows.getString(1);
+                    Receipt receipt = indexed.get(id);
+                    if (!sameRow(receipt.stamp, version, name, added)) continue;
+                    listed.add(id);
+                    found.add(new Entry(ContentUris.withAppendedId(videos(), id), name, added, rows.getLong(3), receipt, null));
+                    if (receipt.text != null && !isFile(receipt.text)) texts.put(ContentUris.parseId(receipt.text), receipt);
+                    renewed.add(new String[] {"stamp", receipt.video, receipt.stamp, rowStamp(version, name, added)});
+                }
             }
         }
-        if (!ids.isEmpty()) indexedRows(resolver, indexed, version, ids, found, listed);
 
         // API 29 has no public owner column. The distinctive default filename AND folder are the
         // only historical evidence there; on 30+ require the host's ownership as well.
@@ -283,24 +302,60 @@ public final class SavedVideos {
                         Build.VERSION.SDK_INT >= 30 && name.indexOf('(') < 0 ? folder : null));
             }
         }
+        return texts;
     }
 
-    /** Lists the receipts' rows under [ids] that are still the videos they were written for. */
-    private static void indexedRows(ContentResolver resolver, Map<Long, Receipt> indexed, String version, List<String> ids,
-                                    List<Entry> found, Set<Long> listed) throws IOException {
-        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
-        try (Cursor rows = resolver.query(videos(), VIDEO_COLUMNS,
-                visible() + " AND " + MediaColumns._ID + " IN (" + placeholders + ")", ids.toArray(new String[0]), null)) {
-            if (rows == null) throw new IOException("Saved videos unavailable");
-            while (rows.moveToNext()) {
-                long id = rows.getLong(0);
-                Receipt receipt = indexed.get(id);
-                if (!sameRow(receipt, version, receipt.row, rows.getString(1), rows.getLong(2))) continue;
-                listed.add(id);
-                found.add(new Entry(ContentUris.withAppendedId(videos(), id), rows.getString(1), rows.getLong(2),
-                        rows.getLong(3), receipt, null));
+    /**
+     * Brings the listed videos' receipts, and their text files', up to the version and names of now.
+     * A file renamed in the gallery keeps its ID, and its new name is what finds it after the next
+     * new version. A receipt that can't be brought up to date is still good for as long as it was.
+     */
+    private static void renew(Context context, Receipts receipts, Map<Long, Receipt> texts, String version,
+                              List<String[]> renewed) {
+        try {
+            for (String[] ids : batches(texts.keySet())) {
+                try (Cursor rows = query(context.getContentResolver(),
+                        MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), TEXT_COLUMNS, ids)) {
+                    while (rows != null && rows.moveToNext()) {
+                        Receipt receipt = texts.get(rows.getLong(0));
+                        String name = rows.getString(1);
+                        long added = rows.getLong(2);
+                        if (!sameRow(receipt.textStamp, version, name, added)) continue;
+                        renewed.add(new String[] {"textstamp", receipt.video, receipt.textStamp, rowStamp(version, name, added)});
+                    }
+                }
+            }
+            for (String[] change : renewed) {
+                if (change[3].equals(change[2])) continue;
+                ContentValues row = new ContentValues();
+                row.put(change[0], change[3]);
+                // A save finished meanwhile may have written its own receipt under this ID.
+                receipts.getWritableDatabase().update("saves", row, "video = ? AND " + change[0] + " = ?",
+                        new String[] {change[1], change[2]});
+            }
+        } catch (RuntimeException failure) {
+            Logger.diagnosticError(DiagnosticCategory.DOWNLOADS, "SavedVideos",
+                    () -> "could not renew the saved video index", null);
+        }
+    }
+
+    private static List<String[]> batches(Set<Long> ids) {
+        List<String[]> batches = new ArrayList<>();
+        List<String> batch = new ArrayList<>(ID_BATCH);
+        for (Long id : ids) {
+            batch.add(Long.toString(id));
+            if (batch.size() == ID_BATCH) {
+                batches.add(batch.toArray(new String[0]));
+                batch.clear();
             }
         }
+        if (!batch.isEmpty()) batches.add(batch.toArray(new String[0]));
+        return batches;
+    }
+
+    private static Cursor query(ContentResolver resolver, Uri table, String[] columns, String[] ids) {
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.length, "?"));
+        return resolver.query(table, columns, visible() + " AND " + MediaColumns._ID + " IN (" + placeholders + ")", ids, null);
     }
 
     /** Only read the published sidecar. Deleting it or disabling it at save time means no text. */
@@ -315,8 +370,8 @@ public final class SavedVideos {
                     if (!matchesFile(entry.video, r.stamp) || !matchesFile(text, r.textStamp)) return null;
                 } else {
                     String version = mediaVersion(context);
-                    if (!published(context, entry.video, r, version, r.row, visible(), null)
-                            || !published(context, text, r, version, r.textStamp,
+                    if (!published(context, entry.video, version, r.stamp, visible(), null)
+                            || !published(context, text, version, r.textStamp,
                                     visible() + " AND " + MediaColumns.MIME_TYPE + " = ?", new String[] {PostTextFile.MIME})) {
                         return null;
                     }
@@ -344,18 +399,12 @@ public final class SavedVideos {
         }
     }
 
-    /** Whether [uri] is published and still the file the receipt [r] was written for. */
-    private static boolean published(Context context, Uri uri, Receipt r, String version, String stamp, String where,
-                                     String[] args) {
+    /** Whether [uri] is published and still the file it was stamped as. */
+    private static boolean published(Context context, Uri uri, String version, String stamp, String where, String[] args) {
         try (Cursor rows = context.getContentResolver().query(uri,
                 new String[] {MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED}, where, args, null)) {
-            return rows != null && rows.moveToFirst() && sameRow(r, version, stamp, rows.getString(0), rows.getLong(1));
+            return rows != null && rows.moveToFirst() && sameRow(stamp, version, rows.getString(0), rows.getLong(1));
         }
-    }
-
-    /** Whether the row under a receipt's ID is the one it names: always while the version is the same. */
-    private static boolean sameRow(Receipt r, String version, String stamp, String name, long added) {
-        return (version != null && version.equals(r.stamp)) || rowStamp(name, added).equals(stamp);
     }
 
     /** Old exports have no receipts. Never try to reconstruct an independently numbered pair. */
