@@ -13,8 +13,8 @@ import app.morphe.extension.shared.settings.StringSetting;
 
 /**
  * Whose reposts Hide reposts takes out, which isn't a switch. {@link
- * app.morphe.extension.hushthreads.settings.Settings} holds only switches, which is all a settings
- * file carries, so the list is kept here, the way Filter comments keeps its words.
+ * app.morphe.extension.hushthreads.settings.Settings} holds only switches, so the list is kept
+ * here, the way Filter comments keeps its words. A settings file carries it as a value.
  */
 public final class RepostSettings {
     private RepostSettings() {

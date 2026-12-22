@@ -35,6 +35,7 @@ import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import app.morphe.extension.hushthreads.ads.RepostSettings;
 import app.morphe.extension.hushthreads.comments.CommentSettings;
 import app.morphe.extension.hushthreads.download.DownloadQuality;
 import app.morphe.extension.hushthreads.download.FileNameTemplate;
@@ -67,7 +68,7 @@ import app.morphe.extension.shared.settings.SettingsJson;
 public final class SettingsBackup {
     /** Far more than a settings file needs: one is a few hundred bytes, plus any comment filter list. */
     public static final int MAX_BYTES = 64 * 1024;
-    /** Longest comment-filter pattern list accepted in a settings file, in UTF-8 bytes. */
+    /** Longest comment-filter pattern list, or list of accounts, accepted in a settings file, in UTF-8 bytes. */
     static final int MAX_PATTERNS_BYTES = 16 * 1024;
     public static final String FORMAT = "hushthreads-settings";
     /** The file shape this build writes and the newest it reads. A file declaring more is refused. */
@@ -145,6 +146,7 @@ public final class SettingsBackup {
      */
     static final List<Setting<?>> VALUE_ALLOWLIST = Collections.unmodifiableList(Arrays.<Setting<?>>asList(
             CommentSettings.FILTER_COMMENT_PATTERNS,
+            RepostSettings.ACCOUNTS,
             SaveSettings.DOWNLOAD_QUALITY,
             SaveSettings.SAVE_FOLDER,
             SaveSettings.FILENAME_TEMPLATE,
@@ -330,7 +332,7 @@ public final class SettingsBackup {
     private static Object encodeValue(Setting<?> setting) {
         Object saved = setting.savedValue();
         if (saved instanceof DownloadQuality) return ((DownloadQuality) saved).fileValue;
-        if (setting == CommentSettings.FILTER_COMMENT_PATTERNS && saved instanceof String) {
+        if (isTypedList(setting) && saved instanceof String) {
             return boundPatterns((String) saved);
         }
         if (setting == SaveSettings.SAVE_FOLDER && saved instanceof String) {
@@ -344,6 +346,11 @@ public final class SettingsBackup {
             return region != null ? region.iso : SimRegions.REGION.defaultValue;
         }
         return saved;
+    }
+
+    /** Whether [setting] is a list the person types: the words Filter comments goes by, or whose reposts come out. */
+    private static boolean isTypedList(Setting<?> setting) {
+        return setting == CommentSettings.FILTER_COMMENT_PATTERNS || setting == RepostSettings.ACCOUNTS;
     }
 
     /** Removes NULs and truncates [text] to at most {@link #MAX_PATTERNS_BYTES} UTF-8 bytes on a code-point boundary. */
@@ -370,13 +377,13 @@ public final class SettingsBackup {
             }
             return raw;
         }
-        if (setting == CommentSettings.FILTER_COMMENT_PATTERNS) {
+        if (isTypedList(setting)) {
             if (!(raw instanceof String)) {
                 throw new Rejected(Reason.VALUE, "Not text: " + setting.key);
             }
             String text = (String) raw;
             if (text.getBytes(StandardCharsets.UTF_8).length > MAX_PATTERNS_BYTES || text.indexOf('\0') >= 0) {
-                throw new Rejected(Reason.VALUE, "Pattern list too long or invalid: " + setting.key);
+                throw new Rejected(Reason.VALUE, "List too long or invalid: " + setting.key);
             }
             return text;
         }

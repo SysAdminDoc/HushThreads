@@ -71,6 +71,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
+import app.morphe.extension.hushthreads.ads.RepostSettings;
 import app.morphe.extension.hushthreads.comments.CommentSettings;
 import app.morphe.extension.hushthreads.comments.LoadedReplies;
 import app.morphe.extension.hushthreads.download.DownloadQuality;
@@ -1744,6 +1745,7 @@ public class SettingsBackupTest {
     @Test
     public void schema2RoundTripsAllNonBooleanUserPreferencesAndSupportsSchema1() throws Exception {
         CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn\nspamword");
+        RepostSettings.ACCOUNTS.save("alice\n@bob");
         SaveSettings.DOWNLOAD_QUALITY.save(DownloadQuality.P720);
         SaveSettings.SAVE_FOLDER.save("Clips");
         SaveSettings.FILENAME_TEMPLATE.save("{owner}_{video_id}");
@@ -1756,6 +1758,7 @@ public class SettingsBackupTest {
         assertEquals(2, json.getInt("schema"));
         JSONObject vals = json.getJSONObject("settings");
         assertEquals("shopee.vn\nspamword", vals.getString(CommentSettings.FILTER_COMMENT_PATTERNS.key));
+        assertEquals("alice\n@bob", vals.getString(RepostSettings.ACCOUNTS.key));
         assertEquals("720p", vals.getString(SaveSettings.DOWNLOAD_QUALITY.key));
         assertEquals("Clips", vals.getString(SaveSettings.SAVE_FOLDER.key));
         assertEquals("{owner}_{video_id}", vals.getString(SaveSettings.FILENAME_TEMPLATE.key));
@@ -1766,20 +1769,21 @@ public class SettingsBackupTest {
         for (Setting<?> setting : SettingsBackup.VALUE_ALLOWLIST) setting.resetToDefault();
         SettingsBackup.Snapshot snapshot = SettingsBackup.parse(exported);
         assertEquals(0, snapshot.unknown);
-        assertEquals(7, snapshot.changes().size());
+        assertEquals(8, snapshot.changes().size());
         // Survives bundle round-trip with tamper filtering.
         Bundle state = snapshot.toBundle();
         state.getBundle("preferences").putString(SimRegions.REGION.key, "xx");
         SettingsBackup.Snapshot filtered = SettingsBackup.Snapshot.fromBundle(state);
         assertNotNull(filtered);
         assertFalse(filtered.values.containsKey(SimRegions.REGION));
-        assertEquals(6, filtered.changes().size());
+        assertEquals(7, filtered.changes().size());
         SettingsBackup.Snapshot restored = SettingsBackup.Snapshot.fromBundle(snapshot.toBundle());
         assertNotNull(restored);
         assertEquals(snapshot.values, restored.values);
 
-        assertEquals(7, SettingsBackup.apply(restored));
+        assertEquals(8, SettingsBackup.apply(restored));
         assertEquals("shopee.vn\nspamword", CommentSettings.FILTER_COMMENT_PATTERNS.savedValue());
+        assertEquals("alice\n@bob", RepostSettings.ACCOUNTS.savedValue());
         assertEquals(DownloadQuality.P720, SaveSettings.DOWNLOAD_QUALITY.savedValue());
         assertEquals("Clips", SaveSettings.SAVE_FOLDER.savedValue());
         assertEquals("{owner}_{video_id}", SaveSettings.FILENAME_TEMPLATE.savedValue());
@@ -1811,6 +1815,9 @@ public class SettingsBackupTest {
                 {CommentSettings.FILTER_COMMENT_PATTERNS.key, repeat('a', SettingsBackup.MAX_PATTERNS_BYTES + 1)},
                 // Multi-byte UTF-8: 5,462 3-byte Vietnamese chars = 16,386 bytes > 16 KB cap.
                 {CommentSettings.FILTER_COMMENT_PATTERNS.key, repeat('\u1EC7', (SettingsBackup.MAX_PATTERNS_BYTES / 3) + 1)},
+                {RepostSettings.ACCOUNTS.key, 123},
+                {RepostSettings.ACCOUNTS.key, "alice" + (char) 0 + "bob"},
+                {RepostSettings.ACCOUNTS.key, repeat('a', SettingsBackup.MAX_PATTERNS_BYTES + 1)},
                 {SaveSettings.DOWNLOAD_QUALITY.key, "BEST"},
                 {SaveSettings.DOWNLOAD_QUALITY.key, "4k"},
                 {SaveSettings.DOWNLOAD_QUALITY.key, 720},
@@ -1863,6 +1870,7 @@ public class SettingsBackupTest {
         // Start from non-default values so post-landing rollback writes real entries back.
         Settings.HIDE_ADS.save(false);
         CommentSettings.FILTER_COMMENT_PATTERNS.save("old.example");
+        RepostSettings.ACCOUNTS.save("alice");
         SaveSettings.DOWNLOAD_QUALITY.save(DownloadQuality.P720);
         SaveSettings.SAVE_FOLDER.save("OldFolder");
         SaveSettings.FILENAME_TEMPLATE.save("{owner}_{date}");
@@ -1874,6 +1882,7 @@ public class SettingsBackupTest {
         file.getJSONObject("settings")
                 .put(Settings.HIDE_ADS.key, true)
                 .put(CommentSettings.FILTER_COMMENT_PATTERNS.key, "new.example")
+                .put(RepostSettings.ACCOUNTS.key, "bob")
                 .put(SaveSettings.DOWNLOAD_QUALITY.key, "480p")
                 .put(SaveSettings.SAVE_FOLDER.key, "NewFolder")
                 .put(SaveSettings.FILENAME_TEMPLATE.key, "{video_id}_{date}")
@@ -1888,6 +1897,7 @@ public class SettingsBackupTest {
         assertEquals(before, store());
         assertFalse(Settings.HIDE_ADS.savedValue());
         assertEquals("old.example", CommentSettings.FILTER_COMMENT_PATTERNS.savedValue());
+        assertEquals("alice", RepostSettings.ACCOUNTS.savedValue());
         assertEquals(DownloadQuality.P720, SaveSettings.DOWNLOAD_QUALITY.savedValue());
         assertEquals("OldFolder", SaveSettings.SAVE_FOLDER.savedValue());
         assertEquals("{owner}_{date}", SaveSettings.FILENAME_TEMPLATE.savedValue());
@@ -1900,6 +1910,7 @@ public class SettingsBackupTest {
                 FailingStore.Fault.COMMIT_FALSE, FailingStore.Fault.LOST);
         assertFalse(lost.rolledBack);
         assertEquals("new.example", CommentSettings.FILTER_COMMENT_PATTERNS.savedValue());
+        assertEquals("bob", RepostSettings.ACCOUNTS.savedValue());
         assertEquals(DownloadQuality.P480, SaveSettings.DOWNLOAD_QUALITY.savedValue());
         assertEquals("de", SimRegions.REGION.savedValue());
     }
