@@ -22,6 +22,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.preference.Preference;
 import android.preference.PreferenceGroup;
+import android.text.TextDirectionHeuristics;
 import android.view.Choreographer;
 
 import org.junit.After;
@@ -229,6 +230,26 @@ public class SettingsL10nTest {
             assertTrue(language[0] + " doesn't show its own title for the first switch",
                     shown.contains(table.get("Hide ads")));
         }
+    }
+
+    /**
+     * Android puts a line on the side its first letter belongs to, so an Arabic line that starts
+     * with "HushThreads" or "GPL-3.0" sat on the left with its words in the wrong order.
+     */
+    @Test
+    @Config(qualifiers = "ar-ldrtl")
+    public void everyArabicLineReadsFromTheRight() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        int fromTheRight = 0;
+        for (String text : everythingShown()) {
+            for (String line : text.split("\n")) {
+                if (!TextDirectionHeuristics.ANYRTL_LTR.isRtl(line, 0, line.length())) continue;
+                if (TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(line, 0, line.length())) fromTheRight++;
+                else wrong.add(line);
+            }
+        }
+        assertEquals("read from the left: " + wrong, 0, wrong.size());
+        assertTrue("hardly any Arabic on the screen: " + fromTheRight, fromTheRight > 60);
     }
 
     /**

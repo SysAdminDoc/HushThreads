@@ -293,6 +293,20 @@ public class L10nTest {
         assertFalse(formatted, formatted.contains(override + "Download"));
     }
 
+    /** Only an Arabic line that would start from the left gets the mark, whether its first word is ours or a value's. */
+    @Test
+    public void anArabicLineThatStartsInLatinIsMarkedRightToLeft() {
+        Context arabic = in(new Locale("ar"));
+        String mark = String.valueOf((char) 0x200F);
+        assertEquals(mark + table("ar").get("HushThreads is on"), L10n.t(arabic, "HushThreads is on"));
+        assertEquals(table("ar").get(KEY), L10n.t(arabic, KEY));
+        assertEquals(mark + table("ar").get("%1$s of %2$s").replace("%1$s", "4 MB").replace("%2$s", "9 MB"),
+                L10n.f(arabic, "%1$s of %2$s", "4 MB", "9 MB"));
+        assertEquals("no row for it, so it stays English", "HushThreads has no row for this",
+                L10n.t(arabic, "HushThreads has no row for this"));
+        assertEquals(table("de").get("HushThreads is on"), L10n.t(in(Locale.GERMANY), "HushThreads is on"));
+    }
+
     @Test
     public void anIsolatedValueIsWrappedInFirstStrongIsolates() {
         String isolated = L10n.isolate("450.0.0.51.78");
