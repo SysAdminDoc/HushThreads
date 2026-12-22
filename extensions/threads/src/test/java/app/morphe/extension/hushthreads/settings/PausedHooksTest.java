@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.hushthreads.ads.FeedAds;
+import app.morphe.extension.hushthreads.ads.FeedTrends;
 import app.morphe.extension.hushthreads.ads.ShadowFeedAds;
 import app.morphe.extension.hushthreads.comments.CommentFilter;
 import app.morphe.extension.hushthreads.comments.CommentSettings;
@@ -124,6 +125,7 @@ public class PausedHooksTest {
         ShadowFeedAds.Status.liveChats = true;
         ShadowFeedAds.Status.reposts = true;
         ShadowFeedAds.Status.words = true;
+        ShadowFeedAds.Status.trends = true;
         Map<PatchFamily, List<Probe>> probes = new EnumMap<>(PatchFamily.class);
         // A feed page with a post holding a listed domain comes back without that post.
         probes.put(PatchFamily.FILTER_FEED_POSTS, Collections.singletonList(() -> {
@@ -156,6 +158,15 @@ public class PausedHooksTest {
                 () -> !ProfileSuggestions.showRow(),
                 () -> !SearchSuggestions.showCarousel(),
                 () -> SuggestedThreads.relatedThreads(Collections.singletonList("a related thread")).isEmpty()));
+        // A feed page loses its trending topic card, the ticker's fetch hears its server switch is
+        // off, and the welcome card isn't asked for.
+        probes.put(PatchFamily.HIDE_TRENDS, Arrays.asList(
+                () -> {
+                    List<Object> page = Arrays.asList("a post", ShadowFeedAds.TRENDING, "another post");
+                    return FeedAds.filter(page).size() != page.size();
+                },
+                () -> !FeedTrends.ticker(1),
+                () -> !FeedTrends.welcomeCard()));
         // Each of Threads' return checks, straight after its screens were hidden, keeps the feed.
         probes.put(PatchFamily.RETURN_REFRESH, Arrays.asList(
                 () -> {

@@ -447,6 +447,9 @@ Leave it empty to hide every repost, or list the usernames whose reposts you don
 # context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
 Hide Meta AI	隱藏 Meta AI
 Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	從搜尋、空白的收件匣、貼文頁面和貼文選單移除「萬事問 Meta AI」。搜尋、你的訊息和貼文不受影響。
+# context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
+Hide trends and promo cards	隱藏趨勢和宣傳卡片
+Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	移除「為你推薦」頂端的趨勢跑馬燈和歡迎卡片，以及動態消息中的趨勢話題卡片。重新啟動 Threads 以查看變更。
 Hide the Activity badge	隱藏動態徽章
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	移除「動態」分頁上的紅點或數字，新的回覆和讚就不會顯示徽章。訊息會保留自己的徽章。重新啟動 Threads 以查看變更。
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -492,6 +495,7 @@ Threads' older way of signing up for notifications could crash on Android 12 and
 the notification setup fix	通知設定修正
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	動態消息中的興趣詢問
+Trends and promo cards in your feed	動態消息中的趨勢和宣傳卡片
 Full size photos in your feed	動態消息中的完整尺寸相片
 Swiping from your feed into Search	從動態消息滑動進入搜尋
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

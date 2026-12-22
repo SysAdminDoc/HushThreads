@@ -234,9 +234,13 @@ private fun Method.strings(): Set<String> =
 internal fun BytecodePatchContext.isFeedUnitType(type: String): Boolean {
     val enum = classDefByOrNull(type) ?: return false
     if (enum.superclass != "Ljava/lang/Enum;") return false
-    val names = enum.methods.singleOrNull { it.name == "<clinit>" }?.strings() ?: return false
+    val names = feedUnitTypeNames(type)
     return UNIT_TYPE_NAMES.all { it in names }
 }
+
+/** Every string the enum [type] makes its constants from: the constants' names and their names on the wire. */
+internal fun BytecodePatchContext.feedUnitTypeNames(type: String): Set<String> =
+    classDefByOrNull(type)?.methods?.singleOrNull { it.name == "<clinit>" }?.strings().orEmpty()
 
 /**
  * The feed item's field holding its unit type, as smali names it: the item's one instance field of

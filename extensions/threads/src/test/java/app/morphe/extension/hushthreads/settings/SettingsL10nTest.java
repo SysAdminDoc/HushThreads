@@ -252,8 +252,8 @@ public class SettingsL10nTest {
             String comments = SettingsNavigation.commentsDetail();
             if (comments != null) englishLines.add(comments);
         }
-        // Eleven Feed lines, four Posts lines and two Comments lines.
-        assertEquals(englishLines.toString(), 17, englishLines.size());
+        // Twelve Feed lines, four Posts lines and two Comments lines.
+        assertEquals(englishLines.toString(), 18, englishLines.size());
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);

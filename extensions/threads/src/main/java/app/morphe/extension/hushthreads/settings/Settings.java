@@ -91,6 +91,17 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_META_AI =
             new BooleanSetting("hushthreads_hide_meta_ai", FALSE);
 
+    /**
+     * The trends ticker and the welcome card at the top of For you aren't fetched
+     * ({@link app.morphe.extension.hushthreads.ads.FeedTrends}), and the trending topic cards
+     * between posts come out of each page by their feed unit type
+     * ({@link app.morphe.extension.hushthreads.ads.FeedAds}). The ticker and the card are fetched
+     * as the feed starts, so a change shows after a restart. A later addition to the feed filters,
+     * so it starts off.
+     */
+    public static final BooleanSetting HIDE_TRENDS =
+            new BooleanSetting("hushthreads_hide_trends", FALSE, true);
+
     /** Keep the current feed when returning to Threads within ten minutes. */
     public static final BooleanSetting BLOCK_RETURN_REFRESH =
             new BooleanSetting("hushthreads_block_return_refresh", FALSE);

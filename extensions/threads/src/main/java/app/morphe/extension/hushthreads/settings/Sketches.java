@@ -51,6 +51,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_LIVE_CHATS, (p, on) -> insertInFeed(p, on, Sketches::liveChats));
         put(sketches, Settings.HIDE_REPOSTS, (p, on) -> insertInFeed(p, on, Sketches::repost));
         put(sketches, Settings.HIDE_META_AI, Sketches::metaAi);
+        put(sketches, Settings.HIDE_TRENDS, Sketches::trends);
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
         put(sketches, Settings.DISABLE_VIDEO_LOOPING, Sketches::looping);
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
@@ -173,6 +174,30 @@ final class Sketches {
         p.text(0.24f, y + 0.05f, 0.56f, accent);
         p.box(0.24f, y + 0.08f, 0.68f, 0.07f, 0.04f, accent);
         return 0.19f;
+    }
+
+    /**
+     * The top of For you: the ticker's row of topics and a welcome card over the posts while off, the
+     * posts moved up to the top while on.
+     */
+    private static void trends(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        top(p, quiet);
+        float y = 0.11f;
+        if (!on) {
+            int accent = p.palette.changed;
+            for (int i = 0; i < 3; i++) p.box(0.06f + i * 0.3f, y, 0.27f, 0.045f, 0.1f, accent);
+            y += 0.07f;
+            p.box(0.06f, y, 0.88f, 0.16f, 0.05f, p.palette.quieter);
+            p.text(0.12f, y + 0.03f, 0.45f, accent);
+            p.text(0.12f, y + 0.07f, 0.6f, accent);
+            p.box(0.12f, y + 0.11f, 0.22f, 0.03f, 0.1f, accent);
+            y += 0.19f;
+        }
+        p.post(y, 4, quiet);
+        p.post(y + 0.18f, 4, quiet);
+        p.post(y + 0.36f, 4, quiet);
+        tabs(p, -1, 0);
     }
 
     private static void searchSuggestions(PicturePair.Pen p, boolean on) {

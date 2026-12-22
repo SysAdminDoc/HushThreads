@@ -1547,6 +1547,7 @@ public class SettingsNavigationTest {
                 {PatchFamily.HIDE_LIVE_CHATS, "Live Chats cards in your feed"},
                 {PatchFamily.HIDE_REPOSTS, "Reposts in your feed"},
                 {PatchFamily.HIDE_META_AI, "Ask Meta AI in search and on posts"},
+                {PatchFamily.HIDE_TRENDS, "Trends and promo cards in your feed"},
                 {PatchFamily.MAX_IMAGE_QUALITY, "Full size photos in your feed"},
                 {PatchFamily.SWIPE_TO_SEARCH, "Swiping from your feed into Search"},
         };

@@ -211,7 +211,7 @@ public class DexDiff {
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
-            "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideMetaAi");
+            "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideMetaAi", "hideTrends");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -2781,6 +2781,14 @@ public class DexDiff {
     }
 
     private static void featureLiveChats(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureUnitTypeRead(clean, patched, "LIVE_CHAT_IN_FEED_UNIT", "text_app_live_chat_in_feed_unit");
+    }
+
+    /**
+     * The feed page filter, and itemUnitType reading the feed item's own unit type field: the one its
+     * feedItemType getter answers, of the enum that names every one of [kinds].
+     */
+    private static void featureUnitTypeRead(Map<String, List<Method>> clean, Map<String, List<Method>> patched, String... kinds) {
         MethodReference mediaGetter = featureFeedPage(clean, patched);
         String owner = mediaGetter.getDefiningClass();
         Method unitType = featureMethod(patched, ADS + "itemUnitType(Ljava/lang/Object;)Ljava/lang/Object;");
@@ -2814,8 +2822,8 @@ public class DexDiff {
                 "itemUnitType is not an unprotected static accessor");
         Method enumInit = featureTarget(clean, m -> m.getDefiningClass().equals(field.getType())
                 && m.getName().equals("<clinit>"), "feed unit type enum initializer");
-        requireFeature(holds(enumInit, "LIVE_CHAT_IN_FEED_UNIT", "text_app_live_chat_in_feed_unit"),
-                "feed unit type enum " + field.getType() + " lacks LIVE_CHAT_IN_FEED_UNIT");
+        requireFeature(holds(enumInit, kinds),
+                "feed unit type enum " + field.getType() + " doesn't name all of " + String.join(", ", kinds));
     }
 
     /**
@@ -8243,6 +8251,7 @@ public class DexDiff {
             case "stripPhotoMetadata": featureOmittedPhotoMetadata(clean, patched); break;
             case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
             case "hideNotificationPrompts": featureOmittedNotificationPrompts(clean, patched); break;
+            case "hideTrends": featureOmittedTrends(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8270,19 +8279,20 @@ public class DexDiff {
             case "settingsRow": featureOmittedSettingsRow(clean, patched); break;
             default: throw new IllegalArgumentException("Unknown omitted feature " + feature);
         }
-        if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers") || feature.equals("hideLiveChats")) {
+        if (feature.equals("hideAds") || feature.equals("hideSuggestedUsers") || feature.equals("hideLiveChats")
+                || feature.equals("hideTrends")) {
             // The feed filter stays in while any family that rides it is selected: Hide reposts and
             // Filter feed posts use the same boundary, with Hide ads and Hide suggested users both
             // left out.
             boolean feed = false;
-            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats", "hideReposts", "filterFeedPosts")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
+            for (String flag : List.of("hideAds", "hideSuggestedUsers", "hideLiveChats", "hideTrends", "hideReposts", "filterFeedPosts")) if (patched.containsKey(STATUS + flag + "()Z")) feed |= featureConstant(patched, flag, "Z") == 1;
             if (!feed) {
                 featureHostCalls(patched, FILTER_PAGE, Map.of());
                 featureFalseStub(patched, ADS + "itemMedia(Ljava/lang/Object;)Ljava/lang/Object;", true);
                 featurePreserveTargets(clean, patched, m -> m.getDefiningClass().equals(FEED));
             }
             boolean unit = false;
-            for (String flag : List.of("hideAds", "hideLiveChats")) if (patched.containsKey(STATUS + flag + "()Z")) unit |= featureConstant(patched, flag, "Z") == 1;
+            for (String flag : List.of("hideAds", "hideLiveChats", "hideTrends")) if (patched.containsKey(STATUS + flag + "()Z")) unit |= featureConstant(patched, flag, "Z") == 1;
             if (!unit) {
                 featureFalseStub(patched, ADS + "itemUnitType(Ljava/lang/Object;)Ljava/lang/Object;", true);
             }
@@ -8735,6 +8745,7 @@ public class DexDiff {
                     case "stripPhotoMetadata": featurePhotoMetadata(clean, patched); break;
                     case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
                     case "hideNotificationPrompts": featureNotificationPrompts(clean, patched); break;
+                    case "hideTrends": featureTrends(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8759,7 +8770,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideMetaAi");
+            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideMetaAi", "hideTrends");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -9513,6 +9524,94 @@ public class DexDiff {
     private static void featureOmittedSkipBatchAlarm(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, SKIP_BATCH_ALARM, Map.of());
         featureShipped(patched, featureBatchAlarmTarget(clean).method());
+    }
+
+    private static final String TRENDS = "Lapp/morphe/extension/hushthreads/ads/FeedTrends;->";
+    private static final String TRENDS_TICKER = TRENDS + "ticker(I)Z";
+    private static final String TRENDS_WELCOME = TRENDS + "welcomeCard()Z";
+    private static final String TICKER_REPOSITORY = "Lcom/instagram/barcelona/feed/trends/CommunityTrendsTickerRepository;";
+    private static final String TICKER_FETCH = "Lcom/instagram/barcelona/feed/trends/CommunityTrendsTickerRepository$fetch$1;";
+    private static final String WELCOME_USE_CASE = "Lcom/instagram/barcelona/feed/viewmodel/WelcomeCardUseCase;";
+    private static final String WELCOME_REPOSITORY = "Lcom/instagram/barcelona/feed/welcomecard/WelcomeCardNuxRepository;";
+    /** Threads' interface for asking a server switch. */
+    private static final String SERVER_SWITCH = "Lcom/facebook/mobileconfig/factory/MobileConfigUnsafeContext;";
+
+    /**
+     * The ticker's fetch, its branch on its server switch and the register holding the answer; the
+     * welcome card use case, its call for the card and the Unit it answers after.
+     */
+    private record TrendSites(Method fetch, int branch, int answer, Method useCase, int call, int done) {}
+
+    /**
+     * Read off the clean build as the patch reads them: the ticker repository's one method making its
+     * fetch coroutine, whose one boolean interface question taking a long is kept and branched on at
+     * once, and the welcome card use case's one call into the welcome card repository, followed by
+     * a read of Unit it returns.
+     */
+    private static TrendSites featureTrendSites(Map<String, List<Method>> clean) {
+        Method fetch = featureTarget(clean, m -> m.getDefiningClass().equals(TICKER_REPOSITORY) && instructions(m).stream()
+                .anyMatch(i -> i.getOpcode() == Opcode.NEW_INSTANCE && reference(i).equals(TICKER_FETCH)), "trends ticker fetch");
+        List<Instruction> f = instructions(fetch);
+        int ask = featureOne(java.util.stream.IntStream.range(0, f.size()).boxed().filter(k -> f.get(k).getOpcode() == Opcode.INVOKE_INTERFACE
+                && ((ReferenceInstruction) f.get(k)).getReference() instanceof MethodReference m && m.getDefiningClass().equals(SERVER_SWITCH)
+                && m.getReturnType().equals("Z") && String.join("", m.getParameterTypes()).equals("J")).toList(),
+                "the ticker fetch's server switch question");
+        requireFeature(ask + 2 < f.size() && f.get(ask + 1).getOpcode() == Opcode.MOVE_RESULT
+                && (f.get(ask + 2).getOpcode() == Opcode.IF_EQZ || f.get(ask + 2).getOpcode() == Opcode.IF_NEZ)
+                && registerA(f.get(ask + 2)) == registerA(f.get(ask + 1)),
+                featureSig(fetch) + " doesn't branch on its server switch right after asking");
+        Method useCase = featureTarget(clean, m -> m.getDefiningClass().equals(WELCOME_USE_CASE) && instructions(m).stream()
+                .anyMatch(i -> i.getOpcode() == Opcode.INVOKE_VIRTUAL && reference(i).startsWith(WELCOME_REPOSITORY + "->")), "welcome card use case");
+        List<Instruction> u = instructions(useCase);
+        int call = featureOne(java.util.stream.IntStream.range(0, u.size()).boxed().filter(k -> u.get(k).getOpcode() == Opcode.INVOKE_VIRTUAL
+                && reference(u.get(k)).startsWith(WELCOME_REPOSITORY + "->")).toList(), "the welcome card use case's call for the card");
+        int done = -1;
+        for (int k = call + 1; k + 1 < u.size() && done < 0; k++) {
+            if (u.get(k).getOpcode() == Opcode.SGET_OBJECT && reference(u.get(k)).equals("Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;")
+                    && u.get(k + 1).getOpcode() == Opcode.RETURN_OBJECT) done = k;
+        }
+        requireFeature(done > 0, featureSig(useCase) + " doesn't answer Unit after its call for the card");
+        return new TrendSites(fetch, ask + 2, registerA(f.get(ask + 1)), useCase, call, done);
+    }
+
+    /**
+     * Hide trends and promo cards: the ticker's fetch hands its server switch's answer to the
+     * extension where it branches on it, the welcome card use case asks the extension before its
+     * call for the card and goes to its Unit answer on a no, in a register that call doesn't read,
+     * and the trending topic cards ride the feed page filter through itemUnitType. Nothing else in
+     * Threads asks either question.
+     */
+    private static void featureTrends(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        TrendSites sites = featureTrendSites(clean);
+        String fetch = featureSig(sites.fetch()), useCase = featureSig(sites.useCase());
+        System.out.println("[diff] threads-feature hideTrends: the ticker's fetch is " + fetch + ", the welcome card's use case " + useCase);
+        featureBody(sites.fetch(), featureMethod(patched, fetch), 0, Map.of(sites.branch(), sites.answer()), TRENDS_TICKER);
+        int[] read = invokeRegisters(instructions(sites.useCase()).get(sites.call()));
+        FeatureInsert ask = (now, at) -> {
+            int unit = at + 3 + sites.done() - sites.call();
+            requireFeature(unit < now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(TRENDS_WELCOME)
+                    && invokeRegisters(now.get(at)).length == 0 && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT,
+                    useCase + " doesn't ask " + TRENDS_WELCOME + " before its call for the card");
+            int answer = registerA(now.get(at + 1));
+            requireFeature(Arrays.stream(read).noneMatch(r -> r == answer),
+                    useCase + " keeps " + TRENDS_WELCOME + "'s answer in v" + answer + ", which its call for the card reads");
+            requireFeature(featureBranch(now.get(at + 2), Opcode.IF_EQZ, answer, featureUnits(now, at + 2, unit)),
+                    useCase + " doesn't go to its Unit answer on " + TRENDS_WELCOME + "'s no");
+            return 3;
+        };
+        featureBody(sites.useCase(), featureMethod(patched, useCase), 0, Map.of(), TRENDS_WELCOME, null, Map.of(sites.call(), ask));
+        featureHostCalls(patched, TRENDS_TICKER, Map.of(fetch, 1));
+        featureHostCalls(patched, TRENDS_WELCOME, Map.of(useCase, 1));
+        featureUnitTypeRead(clean, patched, "TRENDING_TOPICS", "TRENDING_TOPICS_INSPIRATION");
+    }
+
+    /** Left out, the ticker's fetch and the welcome card use case are as Threads shipped them, and nothing asks the extension. */
+    private static void featureOmittedTrends(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, TRENDS_TICKER, Map.of());
+        featureHostCalls(patched, TRENDS_WELCOME, Map.of());
+        TrendSites sites = featureTrendSites(clean);
+        featureShipped(patched, sites.fetch());
+        featureShipped(patched, sites.useCase());
     }
 
     public static void main(String[] args) throws Exception {

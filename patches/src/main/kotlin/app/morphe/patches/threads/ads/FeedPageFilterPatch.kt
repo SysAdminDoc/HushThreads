@@ -120,7 +120,8 @@ internal val feedPageFilterPatch = bytecodePatch {
 
 /**
  * Writes {@code FeedAds.itemUnitType(Object)} once for every feed patch that filters by feed unit
- * type (Hide ads, Hide live chats), so selecting either patch on its own still wires the field read.
+ * type (Hide ads, Hide live chats, Hide trends and promo cards), so any one of them on its own still
+ * wires the field read.
  */
 internal val feedUnitTypePatch = bytecodePatch {
     dependsOn(feedPageFilterPatch)

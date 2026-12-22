@@ -321,6 +321,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                 || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
                 || build.contains(PatchFamily.HIDE_META_AI)
+                || build.contains(PatchFamily.HIDE_TRENDS)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                 || build.contains(PatchFamily.VIDEO_LOOPING)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -366,6 +367,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 feed.addPreference(toggle(context, Settings.HIDE_META_AI, L10n.t("Hide Meta AI"),
                         L10n.t("Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in "
                                 + "a post's menu. Search, your messages and the post stay as they are.")));
+            }
+            if (build.contains(PatchFamily.HIDE_TRENDS)) {
+                // The ticker and the welcome card are fetched as the feed starts, so this one asks for a restart.
+                feed.addPreference(toggle(context, Settings.HIDE_TRENDS, L10n.t("Hide trends and promo cards"),
+                        L10n.t("Takes the trends ticker and the welcome card off the top of For you, and trending topic "
+                                + "cards out of your feed. Restart Threads to see the change.")));
             }
             if (build.contains(PatchFamily.RETURN_REFRESH)) {
                 feed.addPreference(toggle(context, Settings.BLOCK_RETURN_REFRESH,
@@ -1301,6 +1308,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_LIVE_CHATS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.HIDE_REPOSTS) icon = SettingsIcons.UPDATES;
         else if (setting == Settings.HIDE_META_AI) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.HIDE_TRENDS) icon = SettingsIcons.ANALYTICS;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DISABLE_VIDEO_LOOPING

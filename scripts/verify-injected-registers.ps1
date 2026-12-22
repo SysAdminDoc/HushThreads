@@ -168,6 +168,7 @@ function Invoke-DexDiff {
             'Hide notification prompts' = 'hideNotificationPrompts'
             'Hide reposts' = 'hideReposts'
             'Hide Meta AI' = 'hideMetaAi'
+            'Hide trends and promo cards' = 'hideTrends'
         }
         foreach ($name in $SelectedPatches) {
             if ($name -cnotin @($catalog.patches | ForEach-Object { $_.name })) { throw "Unknown selected patch: $name" }

@@ -65,7 +65,9 @@ with no mutability flag. None of Reseam's code is used.
 Disable video looping is forked from KazeXor's patch of the same name in
 Threads X0R, which found the video player's setLooping and asks about it
 first thing. Strip photo location and camera data and Filter feed posts take
-only their ideas from KazeXor's patches. None of that code is used.
+only their ideas from KazeXor's patches, and Hide trends and promo cards takes
+only the two places it stops the trends ticker and the welcome card from
+KazeXor's Hide feed trends & promo cards. None of that code is used.
 
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushThreads (NikolaJyun)    https://github.com/NikolaJyun/HushThreads

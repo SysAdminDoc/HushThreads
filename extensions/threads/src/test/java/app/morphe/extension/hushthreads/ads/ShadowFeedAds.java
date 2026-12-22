@@ -24,6 +24,10 @@ public class ShadowFeedAds {
     public static final Object SUGGESTED = new Object();
     public static final Object KICKSTART = new Object();
     public static final Object BROKEN_SUGGESTED = new Object();
+    /** A trending topic card: an item whose unit type has the name Threads gives that kind. */
+    public static final Object TRENDING = TrendUnit.TRENDING_TOPICS;
+
+    private enum TrendUnit { TRENDING_TOPICS }
 
     /** Models independently selected named patches, rather than enabling every rule. */
     @Implements(SettingsStatus.class)
@@ -33,12 +37,14 @@ public class ShadowFeedAds {
         public static boolean liveChats;
         public static boolean reposts;
         public static boolean words;
+        public static boolean trends;
 
         @Implementation protected static boolean hideAds() { return ads; }
         @Implementation protected static boolean hideSuggestedUsers() { return suggestions; }
         @Implementation protected static boolean hideLiveChats() { return liveChats; }
         @Implementation protected static boolean hideReposts() { return reposts; }
         @Implementation protected static boolean filterFeedPosts() { return words; }
+        @Implementation protected static boolean hideTrends() { return trends; }
     }
 
     /** A post whose text read throws. */

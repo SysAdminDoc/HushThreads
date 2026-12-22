@@ -58,6 +58,10 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * That rule reads only the items the others keep, so an ad or a repost is counted under its own
  * rule alone.
  *
+ * <p>Trending topic cards are feed items of the kinds in {@link #TREND_UNIT_TYPES}, which Hide trends
+ * and promo cards drops by their type's name. The ticker and the welcome card above the feed don't
+ * come with its pages ({@link FeedTrends}).
+ *
  * <p>An opened post fetches its own ads to show among its replies, apart from the feed. Those come
  * through {@link #permalinkAds}, where every item is an ad.
  *
@@ -99,6 +103,11 @@ public final class FeedAds {
             @Override boolean enabled() { return Settings.FILTER_FEED_POSTS.get() && CommentFilter.hasSavedPatterns(); }
             @Override boolean matches(Object item) { return isMatchingPost(item); }
             @Override boolean onlyWhatOthersKeep() { return true; }
+        },
+        TRENDS(FamilyNames.HIDE_TRENDS, "trending topic cards taken out") {
+            @Override boolean selected() { return SettingsStatus.hideTrends(); }
+            @Override boolean enabled() { return Settings.HIDE_TRENDS.get(); }
+            @Override boolean matches(Object item) { return isTrendItem(item); }
         };
 
         final String family;
@@ -305,6 +314,20 @@ public final class FeedAds {
     /** Whether a feed item's unit type is a Live Chats card. Anything but an enum constant isn't. */
     static boolean isLiveChatUnitType(Object unitType) {
         return unitType instanceof Enum && LIVE_CHAT_UNIT_TYPES.contains(((Enum<?>) unitType).name());
+    }
+
+    /** The feed unit types of the trending topic cards Threads puts between posts. */
+    static final Set<String> TREND_UNIT_TYPES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "TRENDING_TOPICS", "TRENDING_TOPICS_INSPIRATION")));
+
+    /** Whether this feed item is a trending topic card, by its unit type alone. */
+    static boolean isTrendItem(Object item) {
+        return item != null && isTrendUnitType(itemUnitType(item));
+    }
+
+    /** Whether a feed item's unit type is a trending topic kind, matched whole. Anything but an enum constant isn't. */
+    static boolean isTrendUnitType(Object unitType) {
+        return unitType instanceof Enum && TREND_UNIT_TYPES.contains(((Enum<?>) unitType).name());
     }
 
     /**

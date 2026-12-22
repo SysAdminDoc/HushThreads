@@ -155,6 +155,13 @@ with hideNotificationPrompts once-call Lapp/morphe/extension/hushthreads/notific
 threads-feature hideNotificationPrompts
 threads-feature hideLiveChats
 threads-feature skipBatchAlarm
+# Hide trends and promo cards (in the default selection, its switch off) hands the trends ticker's
+# fetch its server switch's answer where it branches on it, and asks the extension before the
+# welcome card use case's one call for the card. The patch finds both by names Threads keeps, not
+# by strings, so no once-call rule picks them; the feature's own check holds each to that one call
+# and the rest of Threads to none. Trending topic cards ride the feed page filter and the unit type
+# read, as live chat cards do.
+threads-feature hideTrends
 # Filter comments hands the opened post's replies answer and loader to the extension first thing in the
 # replies parser, for a saved video's text file, and the reply list the parser reads to its own
 # filter, once. The parser is the one static method taking the answer that logs as

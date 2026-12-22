@@ -46,6 +46,7 @@ public class FeedAdsTest {
         ShadowFeedAds.Status.liveChats = false;
         ShadowFeedAds.Status.reposts = false;
         ShadowFeedAds.Status.words = false;
+        ShadowFeedAds.Status.trends = false;
         HookStatus.clear();
     }
 
@@ -60,8 +61,10 @@ public class FeedAdsTest {
         Settings.FILTER_COMMENTS.resetToDefault();
         Settings.HIDE_COMMENT_LINKS.resetToDefault();
         CommentSettings.FILTER_COMMENT_PATTERNS.resetToDefault();
+        Settings.HIDE_TRENDS.resetToDefault();
         ShadowFeedAds.Status.reposts = false;
         ShadowFeedAds.Status.words = false;
+        ShadowFeedAds.Status.trends = false;
         HookStatus.clear();
     }
 
@@ -323,7 +326,82 @@ public class FeedAdsTest {
     private enum UnitType {
         THREAD, MEDIA, AD, ADS, AD4AD, INTENT_AWARE_AD_PIVOT, STAND_ALONE_MULTI_AD_PIVOT, ADS_FEEDBACK_INTERFACE,
         ADS_FEEDBACK_INTERFACE_INTERESTS_PICKER, ADS_FEEDBACK_INTERFACE_REPETITION, SUGGESTED_USERS,
-        SUGGESTED_BUSINESSES, STORIES_NETEGO, CLIPS_NETEGO, BLOKS_NETEGO, LIVE_CHAT_IN_FEED_UNIT
+        SUGGESTED_BUSINESSES, STORIES_NETEGO, CLIPS_NETEGO, BLOKS_NETEGO, LIVE_CHAT_IN_FEED_UNIT,
+        TRENDING_TOPICS, TRENDING_TOPICS_INSPIRATION, TRENDING
+    }
+
+    /** Hide trends on: the trending topic cards come out by their unit types, and every other item stays in its order. */
+    @Test
+    public void trendCardsComeOutAndEverythingElseKeepsItsOrder() {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.trends = true;
+        Settings.HIDE_TRENDS.save(true);
+        List<Object> page = Arrays.asList(UnitType.THREAD, "first", UnitType.TRENDING_TOPICS, "second",
+                UnitType.TRENDING_TOPICS_INSPIRATION, UnitType.TRENDING, "TRENDING_TOPICS", UnitType.LIVE_CHAT_IN_FEED_UNIT,
+                ShadowFeedAds.AD, "third");
+        assertEquals(Arrays.asList(UnitType.THREAD, "first", "second", UnitType.TRENDING, "TRENDING_TOPICS",
+                UnitType.LIVE_CHAT_IN_FEED_UNIT, ShadowFeedAds.AD, "third"), FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Hide trends and promo cards: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 10, trending topic cards taken out 2"), HookStatus.report());
+        // A name is matched whole, and only an enum constant has one.
+        assertTrue(FeedAds.isTrendUnitType(UnitType.TRENDING_TOPICS_INSPIRATION));
+        assertFalse(FeedAds.isTrendUnitType(UnitType.TRENDING));
+        assertFalse(FeedAds.isTrendUnitType("TRENDING_TOPICS"));
+        assertFalse(FeedAds.isTrendUnitType(null));
+    }
+
+    /** The switch starts off, so a build patched with the defaults keeps the cards until it's turned on. */
+    @Test
+    public void trendCardsStayWhileTheSwitchIsOffOrPaused() throws Exception {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.trends = true;
+        assertFalse("the switch starts off", Settings.HIDE_TRENDS.defaultValue);
+        List<Object> page = Arrays.asList("first", UnitType.TRENDING_TOPICS, "second");
+        assertSame(page, FeedAds.filter(page));
+        assertFalse(FeedAds.forYouItem(UnitType.TRENDING_TOPICS));
+        Settings.HIDE_TRENDS.save(true);
+        java.lang.reflect.Method pause = Setting.class.getDeclaredMethod("setPausedForProcess", boolean.class);
+        pause.setAccessible(true);
+        try {
+            pause.invoke(null, true);
+            assertSame(page, FeedAds.filter(page));
+            assertSame(page, FeedAds.forYouWrite(page));
+            assertFalse(FeedAds.forYouItem(UnitType.TRENDING_TOPICS));
+        } finally {
+            pause.invoke(null, false);
+        }
+        String report = HookStatus.report().toString();
+        assertTrue(report, report.contains("Hide trends and promo cards: invoked"));
+        assertTrue(report, !report.contains("Counted:"));
+    }
+
+    /** Hide trends' rule isn't asked in a build without it, even with its saved switch on. */
+    @Test
+    public void trendCardsStayInABuildWithoutTheSwitch() {
+        ShadowFeedAds.Status.ads = false;
+        Settings.HIDE_TRENDS.save(true);
+        List<Object> page = Arrays.asList(UnitType.TRENDING_TOPICS, "first");
+        assertSame(page, FeedAds.filter(page));
+        assertEquals(Collections.emptyList(), HookStatus.report());
+    }
+
+    /** With Hide live chats and Hide trends both on, each takes out its own cards, in For You's writes too, and counts only those. */
+    @Test
+    public void liveChatsAndTrendCardsComeOutTogetherAndCountApart() {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.liveChats = true;
+        ShadowFeedAds.Status.trends = true;
+        Settings.HIDE_LIVE_CHATS.save(true);
+        Settings.HIDE_TRENDS.save(true);
+        assertEquals(Arrays.asList("first", "second"), FeedAds.forYouWrite(Arrays.asList(UnitType.TRENDING_TOPICS, "first",
+                UnitType.LIVE_CHAT_IN_FEED_UNIT, "second")));
+        assertTrue(FeedAds.forYouItem(UnitType.TRENDING_TOPICS_INSPIRATION));
+        assertEquals(Arrays.asList(
+                "Hide live chats: invoked 2, 0 found, 0 missing. Counted: For You cache writes checked 1, feed items checked 5, "
+                        + "live chat cards taken out 1, For You item writes checked 1",
+                "Hide trends and promo cards: invoked 2, 0 found, 0 missing. Counted: For You cache writes checked 1, "
+                        + "feed items checked 5, trending topic cards taken out 2, For You item writes checked 1"),
+                HookStatus.report());
     }
 
     /** Live Chats cards come out when enabled (independently of Hide ads) and stay when off. */

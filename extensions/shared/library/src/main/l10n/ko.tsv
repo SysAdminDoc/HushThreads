@@ -446,6 +446,9 @@ Leave it empty to hide every repost, or list the usernames whose reposts you don
 # context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
 Hide Meta AI	Meta AI 숨기기
 Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	검색, 빈 메시지함, 게시물 페이지와 게시물 메뉴에서 Meta AI에 질문하기를 제거합니다. 검색, 메시지, 게시물은 그대로 유지됩니다.
+# context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
+Hide trends and promo cards	트렌드 및 프로모션 카드 숨기기
+Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	추천 상단의 트렌드 티커와 환영 카드, 피드의 트렌드 주제 카드를 제거합니다. 변경 사항을 보려면 Threads를 다시 시작하세요.
 Hide the Activity badge	활동 배지 숨기기
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	활동 탭의 빨간 점이나 숫자를 없애서 새 답글과 좋아요에 배지가 표시되지 않습니다. 메시지는 배지를 유지합니다. 변경 사항을 보려면 Threads를 다시 시작하세요.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -491,6 +494,7 @@ Threads' older way of signing up for notifications could crash on Android 12 and
 the notification setup fix	알림 설정 수정
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	피드의 관심 질문
+Trends and promo cards in your feed	피드의 트렌드 및 프로모션 카드
 Full size photos in your feed	피드의 원본 크기 사진
 Swiping from your feed into Search	피드에서 검색으로 스와이프
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

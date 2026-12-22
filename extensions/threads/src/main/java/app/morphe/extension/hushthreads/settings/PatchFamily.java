@@ -49,6 +49,8 @@ public enum PatchFamily {
             Settings.HIDE_REPOSTS),
     HIDE_META_AI(FamilyNames.HIDE_META_AI, "hideMetaAi", null,
             Settings.HIDE_META_AI),
+    HIDE_TRENDS(FamilyNames.HIDE_TRENDS, "hideTrends", null,
+            Settings.HIDE_TRENDS),
     RETURN_REFRESH(FamilyNames.RETURN_REFRESH, "returnRefresh", null,
             Settings.BLOCK_RETURN_REFRESH, Settings.RETURN_REFRESH_NO_LIMIT),
     VIDEO_AUTOPLAY(FamilyNames.VIDEO_AUTOPLAY, "disableVideoAutoplay", null,

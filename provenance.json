@@ -399,6 +399,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/ads/FeedTrends.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideTrendsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide trends and promo cards: the trends ticker's fetch hands its server switch's answer to the extension where it branches on it, so a hidden ticker takes Threads' own way for one that's off, and the welcome card use case asks the extension before its call for the card and answers Unit without it. Trending topic cards between posts ride the feed filter by their unit types. Found by reading 459. The two places to stop the ticker and the welcome card are the ones KazeXor's kazexor-patches anchors its Hide feed trends & promo cards on. None of its code is used."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/tabs/ActivityBadge.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/tabs/**"
       ],

@@ -45,6 +45,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideTrends() {
+        return false;
+    }
+
     public static boolean returnRefresh() {
         return false;
     }
