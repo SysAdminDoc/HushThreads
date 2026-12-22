@@ -711,7 +711,7 @@ class DisableVideoAutoplayFixtureTest {
         val callers = FixtureDex.methodsWhere(build, { true }) { method ->
             method.implementation?.instructions?.any { it.reference() == skip.reference() } == true
         }
-        // The dispatcher and two others on 459, read by hand.
+        // The dispatcher and two others on 460, read by hand.
         assertEquals("${build.name}: the skip test's callers", 3, callers.size)
         val types = (callers.map { it.definingClass } + skip.definingClass + saver.definingClass).toSet()
         val classes = (holders + FixtureDex.classes(build, types).values).distinctBy { it.type }
