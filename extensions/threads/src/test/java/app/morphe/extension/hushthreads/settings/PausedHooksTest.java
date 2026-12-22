@@ -313,8 +313,10 @@ public class PausedHooksTest {
                         || !"Nov 14, 2023".equals(PostTime.older("Nov 14, 2023")),
                 () -> PostTime.exact(RuntimeEnvironment.getApplication(), java.lang.System.currentTimeMillis() / 1000d - 3600) != null
                         || !"1h".equals(PostTime.recent("1h"))));
-        // A search result you open stays out of Recent, on the phone and on Meta's side.
-        probes.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, Collections.singletonList(() -> !RecentSearches.keep()));
+        // A search result you open stays out of Recent, on the phone and on Meta's side, and the
+        // phone's list isn't swapped for the servers'.
+        probes.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, Arrays.asList(
+                () -> !RecentSearches.keep(), () -> !RecentSearches.allowSync()));
         // A chat isn't told you started typing.
         probes.put(PatchFamily.HIDE_TYPING, Collections.singletonList(() -> TypingStatus.hold(1)));
         // A chat's seen receipt stays home.

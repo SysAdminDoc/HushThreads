@@ -129,9 +129,9 @@ with fixPushRegistration sole-call Lapp/morphe/extension/hushthreads/misc/PushRe
 threads-feature fixPushRegistration
 # Don't save recent searches asks first thing in the method that sends a tapped search to the
 # server, and returns on a no. 460's lambda that sends the searches saved on the phone names the
-# same endpoint and asks too, further in, so the method's own log tag tells the two apart. The
-# recent searches cache's add and the messages search's add hold no string to pick them by. The
-# feature's own check holds all of them to the same question and counts every call.
+# same endpoint and is left alone, so the method's own log tag tells the two apart. The recent
+# searches cache's add, the messages search's add and the start of 460's sync job hold no string to
+# pick them by. The feature's own check holds all of them to their question and counts every call.
 with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/ RegisterRecentStoreApiKt
 threads-feature dontSaveRecentSearches
 # Hide that you're typing asks first thing in the method that tells a chat you're typing, handing

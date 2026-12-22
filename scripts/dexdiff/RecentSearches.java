@@ -5,8 +5,7 @@ import com.android.tools.smali.dexlib2.Opcode;
 import com.android.tools.smali.dexlib2.iface.Method;
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction;
-import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
-import com.android.tools.smali.dexlib2.iface.reference.StringReference;
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +23,8 @@ import static dexdiff.Support.*;
 final class RecentSearches {
     /** Don't save recent searches: the extension's question, and the strings, kept class and list calls its three sites are found by. */
     static final String KEEP_SEARCH = "Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z";
+    /** The question 460's job for Recent asks. */
+    static final String ALLOW_SYNC = "Lapp/morphe/extension/hushthreads/search/RecentSearches;->allowSync()Z";
     static final String REGISTER_RECENT = "fbsearch/register_recent_search_click/";
     static final List<String> REGISTER_PARAMETERS = List.of("Lcom/instagram/common/session/UserSession;", FEATURE_STRING, FEATURE_STRING, "I");
     static final String RECENT_CACHE = "RecentSearchCache", RECENT_CACHE_FAILED = "Error saving recent searches. Clearing results.";
@@ -38,43 +39,41 @@ final class RecentSearches {
                 && types.subList(0, REGISTER_PARAMETERS.size()).equals(REGISTER_PARAMETERS);
     }
 
-    /** 460's lambda sending the searches saved on the phone: where it starts a request, and its way out with nothing to send. */
-    record SavedSearchUpload(FeatureFlow flow, int request, int exit) {}
+    /** Whether [m] makes its class from the session alone. */
+    static boolean featureFromSession(Method m) {
+        return m.getName().equals("<init>") && featureParams(m).equals(REGISTER_PARAMETERS.subList(0, 1));
+    }
+
+    /** The types [m] makes. */
+    static Set<String> featureMakes(Method m) {
+        Set<String> made = new TreeSet<>();
+        for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.NEW_INSTANCE) made.add(reference(i));
+        return made;
+    }
 
     /**
-     * The one other method sending [REGISTER_RECENT], a function of two objects. Its request is the
-     * static call on the session two instructions ahead of the endpoint, and its way out is the one
-     * static (Z, Function1)V call handed the boolean and the function that the request's path
-     * carries, each written in the same place.
+     * Where 460's job for Recent starts. The one other method sending [REGISTER_RECENT] is a lambda
+     * for the searches saved on the phone. The uploader is made from the session alone and makes that
+     * lambda. The job is made from the session alone, makes the uploader and has an onAppForegrounded,
+     * and it starts in its one static method that takes the job, returns nothing and reads the uploader.
      */
-    static SavedSearchUpload featureSavedSearchUpload(Map<String, List<Method>> clean) {
-        Method upload = featureOne(featureHolders(clean, REGISTER_RECENT).stream().filter(m -> !featureSendsOneResult(m)).toList(),
-                "the method sending \"" + REGISTER_RECENT + "\" for the searches saved on the phone,");
-        String signature = featureSig(upload), object = "Ljava/lang/Object;";
-        requireFeature(!AccessFlags.STATIC.isSet(upload.getAccessFlags()) && upload.getReturnType().equals(object)
-                && featureParams(upload).equals(List.of(object, object)), signature + " has another shape");
-        FeatureFlow flow = new FeatureFlow(upload);
-        List<Instruction> body = flow.layout.instructions;
-        int request = featureOne(java.util.stream.IntStream.range(0, body.size()).boxed()
-                .filter(n -> body.get(n) instanceof ReferenceInstruction named && named.getReference() instanceof StringReference s
-                        && s.getString().equals(REGISTER_RECENT)).toList(), "the endpoint in " + signature) - 2;
-        requireFeature(request >= 0 && isStaticInvoke(body.get(request).getOpcode())
-                && ((ReferenceInstruction) body.get(request)).getReference() instanceof MethodReference made
-                && made.getParameterTypes().stream().map(Object::toString).toList().equals(REGISTER_PARAMETERS.subList(0, 1))
-                && body.get(request + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT, signature + " doesn't start its request just before the endpoint");
-        List<Integer> exits = new ArrayList<>();
-        for (int n = 0; n < body.size(); n++) {
-            if (!isStaticInvoke(body.get(n).getOpcode()) || !(((ReferenceInstruction) body.get(n)).getReference() instanceof MethodReference done)
-                    || !done.getReturnType().equals("V")
-                    || !done.getParameterTypes().stream().map(Object::toString).toList().equals(List.of("Z", "Lkotlin/jvm/functions/Function1;"))) continue;
-            boolean same = true;
-            for (int register : invokeRegisters(body.get(n))) {
-                Set<Integer> handed = flow.reaching(n, register);
-                if (handed.isEmpty() || handed.contains(-1) || !handed.equals(flow.reaching(request, register))) same = false;
-            }
-            if (same) exits.add(n);
+    static Method featureSavedSearchSync(Map<String, List<Method>> clean) {
+        String lambda = featureOne(featureHolders(clean, REGISTER_RECENT).stream().filter(m -> !featureSendsOneResult(m)).toList(),
+                "the method sending \"" + REGISTER_RECENT + "\" for the searches saved on the phone,").getDefiningClass();
+        Map<String, Set<String>> makes = new TreeMap<>();
+        Set<String> foregrounded = new TreeSet<>();
+        for (List<Method> definitions : clean.values()) for (Method m : definitions) {
+            if (featureFromSession(m)) makes.put(m.getDefiningClass(), featureMakes(m));
+            if (m.getName().equals("onAppForegrounded")) foregrounded.add(m.getDefiningClass());
         }
-        return new SavedSearchUpload(flow, request, featureOne(exits, "the way out with nothing to send in " + signature + ","));
+        Set<String> uploaders = new TreeSet<>(), jobs = new TreeSet<>();
+        makes.forEach((type, made) -> { if (made.contains(lambda)) uploaders.add(type); });
+        makes.forEach((type, made) -> { if (foregrounded.contains(type) && made.stream().anyMatch(uploaders::contains)) jobs.add(type); });
+        return featureTarget(clean, m -> jobs.contains(m.getDefiningClass()) && AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && featureParams(m).equals(List.of(m.getDefiningClass()))
+                && instructions(m).stream().anyMatch(i -> i instanceof ReferenceInstruction named
+                        && named.getReference() instanceof FieldReference field && uploaders.contains(field.getType())),
+                "the start of the job that syncs recent searches");
     }
 
     /**
@@ -103,42 +102,33 @@ final class RecentSearches {
 
     /**
      * Don't save recent searches asks first thing in each of the three, into v0, and returns on a no
-     * before anything is sent or saved. The lambda sending the saved searches asks where its request
-     * starts, on every way there, into a register neither path reads, and on a no takes its own way
-     * out. Nothing else in the host asks.
+     * before anything is sent or saved. The job that sends the phone's searches and then swaps the
+     * list for the servers' asks its own question the same way. Nothing else in the host asks either.
      */
     static void featureRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
-        List<Method> sites = featureSearchSites(clean);
         Map<String, Integer> asked = new TreeMap<>();
-        for (Method stock : sites) {
-            String signature = featureSig(stock);
-            asked.put(signature, 1);
-            FeatureInsert ask = featureAskFirst(signature, KEEP_SEARCH, Opcode.IF_NEZ, List.of(Opcode.RETURN_VOID));
-            featureBody(stock, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
+        for (Method stock : featureSearchSites(clean)) {
+            featureAsksFirst(patched, stock, KEEP_SEARCH);
+            asked.put(featureSig(stock), 1);
         }
-        SavedSearchUpload upload = featureSavedSearchUpload(clean);
-        String lambda = featureSig(upload.flow().method);
-        asked.put(lambda, 1);
-        FeatureBlock askBeforeRequest = (now, at) -> {
-            requireFeature(at + 2 < now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(KEEP_SEARCH)
-                    && invokeRegisters(now.get(at)).length == 0 && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT,
-                    lambda + " doesn't ask " + KEEP_SEARCH + " where its request starts");
-            int borrowed = registerA(now.get(at + 1));
-            featureScratch(upload.flow(), upload.request(), lambda + "'s question", borrowed);
-            featureScratch(upload.flow(), upload.exit(), lambda + "'s question", borrowed);
-            requireFeature(featureBranch(now.get(at + 2), Opcode.IF_EQZ, borrowed,
-                    featureUnits(now, at + 2, at + 3 + upload.exit() - upload.request())), lambda + " doesn't leave its own way on a no");
-            return 3;
-        };
-        featureBody(upload.flow().method, featureMethod(patched, lambda), 0, Map.of(), "", null, Map.of(upload.request(), askBeforeRequest));
-        System.out.println("[diff] threads-feature dontSaveRecentSearches: asked in " + asked.keySet());
+        Method sync = featureSavedSearchSync(clean);
+        featureAsksFirst(patched, sync, ALLOW_SYNC);
+        System.out.println("[diff] threads-feature dontSaveRecentSearches: asked in " + asked.keySet() + ", and before the sync in " + featureSig(sync));
         featureHostCalls(patched, KEEP_SEARCH, asked);
+        featureHostCalls(patched, ALLOW_SYNC, Map.of(featureSig(sync), 1));
     }
 
-    /** Left out, the three and the lambda are as Threads shipped them and nothing in the host asks the extension. */
+    private static void featureAsksFirst(Map<String, List<Method>> patched, Method stock, String question) {
+        String signature = featureSig(stock);
+        FeatureInsert ask = featureAskFirst(signature, question, Opcode.IF_NEZ, List.of(Opcode.RETURN_VOID));
+        featureBody(stock, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
+    }
+
+    /** Left out, the three and the job are as Threads shipped them and nothing in the host asks the extension. */
     static void featureOmittedRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, KEEP_SEARCH, Map.of());
+        featureHostCalls(patched, ALLOW_SYNC, Map.of());
         for (Method stock : featureSearchSites(clean)) featureShipped(patched, stock);
-        featureShipped(patched, featureSavedSearchUpload(clean).flow().method);
+        featureShipped(patched, featureSavedSearchSync(clean));
     }
 }

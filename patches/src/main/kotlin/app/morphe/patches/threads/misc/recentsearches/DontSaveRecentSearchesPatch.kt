@@ -13,6 +13,7 @@ import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefByStrings
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -20,33 +21,32 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
-import app.morphe.patches.threads.feed.reaching
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.threads.misc.extension.enableStatus
-import app.morphe.patches.threads.misc.extension.freeLocalsAt
 import app.morphe.patches.threads.misc.extension.requireFreeAt
 import app.morphe.patches.threads.misc.extension.requireLocals
 import app.morphe.patches.threads.misc.extension.requireStatusMethod
 import app.morphe.patches.threads.misc.extension.threadsExtensionPatch
 import app.morphe.patches.threads.misc.screenshot.holdsString
 import app.morphe.patches.threads.misc.settings.settingsPatch
-import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
-import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PATCH = "Don't save recent searches"
 internal const val RECENT_SEARCHES = "$EXTENSION_PACKAGE/search/RecentSearches;"
 internal const val KEEP = "$RECENT_SEARCHES->keep()Z"
+private const val ALLOW_SYNC = "$RECENT_SEARCHES->allowSync()Z"
 
 private const val USER_SESSION = "Lcom/instagram/common/session/UserSession;"
-private const val OBJECT = "Ljava/lang/Object;"
-private const val FUNCTION1 = "Lkotlin/jvm/functions/Function1;"
+
+/** What Threads calls on whatever wants to know it came to the front. It keeps this name. */
+private const val FOREGROUNDED = "onAppForegrounded"
 
 /** The endpoint Search tells about each result you open, which keeps Recent on Meta's side. */
 internal const val REGISTER_RECENT = "fbsearch/register_recent_search_click/"
@@ -77,13 +77,15 @@ internal const val ABSTRACT_LIST_ADD_AT = "Ljava/util/AbstractList;->add(ILjava/
  * its add does the same there. The extension is asked first thing in all three, and on a no each
  * returns before it does anything. All three return nothing, so leaving early needs no answer.
  *
- * 460 adds a fourth: a lambda that goes through the searches saved on the phone and tells Meta's
- * servers about each. It has its own way out for an entry with nothing to send, which reports it
- * done, so on a no the lambda takes that instead of starting the request ([SavedSearchUpload]).
+ * 460 adds a job that runs each time Threads comes to the front. The first time, it tells Meta's
+ * servers about each search saved on the phone. Once that's done it asks them for their list, at most
+ * once an hour, and swaps the phone's list for it. Stopping only the sending would let the swap drop
+ * every search the servers never heard of, so the job asks its own question where it starts
+ * ([savedSearchSync]) and on a no does neither. It marks nothing as done, so it picks up from there
+ * once the switch is off.
  *
- * The cache's remove and clear, and the sync that fills it from the servers, aren't touched, so
- * what's already in Recent stays and clearing it works as before. Searching itself never goes
- * through these methods.
+ * The cache's remove and clear aren't touched, so what's already in Recent stays and clearing it
+ * works as before. Searching itself never goes through these methods.
  *
  * Each anchor is a string, a kept class name or a framework call, and the patch refuses rather than
  * guessing when one of them isn't there exactly once.
@@ -103,11 +105,10 @@ val dontSaveRecentSearchesPatch = patch(
         requireStatusMethod("dontSaveRecentSearches")
         // Everything is found before anything changes, so a refusal leaves the app as it was.
         val writes = listOf(registerRecentSearch(), recentSearchAdd(), messagesRecentSearchAdd())
-        val upload = savedSearchUpload()
-        writes.forEach { it.requireAskable() }
-        val borrowed = upload.method.freeLocalsAt(PATCH, upload.request, 1, listOf(upload.exit)).single()
-        writes.forEach { it.askFirst() }
-        upload.askBeforeRequest(borrowed)
+        val sync = savedSearchSync()
+        (writes + sync).forEach { it.requireAskable() }
+        writes.forEach { it.askFirst(KEEP) }
+        sync.askFirst(ALLOW_SYNC)
         enableStatus("dontSaveRecentSearches")
     }
 }
@@ -138,49 +139,45 @@ internal fun registerRecentSearch(): MutableMethod {
         ?: refuse("expected one method sending \"$REGISTER_RECENT\" for a result you open, found ${single.size} of ${senders.size}")
 }
 
-/**
- * Where 460's lambda sends a search saved on the phone to Meta's servers: the [request] it starts
- * for the session it's in, and the [exit] it takes with nothing to send, which hands the function it
- * was given a done.
- */
-internal class SavedSearchUpload(val method: MutableMethod, val request: Int, val exit: Int)
+/** Whether [this] makes its class from the session alone. */
+private fun Method.isSessionConstructor(): Boolean =
+    name == "<init>" && parameterTypes.map { it.toString() } == listOf(USER_SESSION)
 
 /**
- * The one other method sending [REGISTER_RECENT]: a function taking two objects. Redex merges it
- * with other lambdas, so its way out is told apart by what it's handed: the same boolean and the
- * same function, written in the same place, that the request's path carries.
+ * Where 460's job for Recent starts: the one static method of its class that takes the job, returns
+ * nothing and reads the uploader it holds.
+ *
+ * Nothing in the job is named or holds a string of its own, so it's found from the lambda that sends
+ * [REGISTER_RECENT] for the searches saved on the phone. Redex merges that lambda with others and a
+ * dozen classes make one, but the uploader is made from the session alone, and the job is made from
+ * the session alone too, makes the uploader and is told when Threads comes to the front.
  */
-internal fun savedSearchUpload(): SavedSearchUpload {
+internal fun savedSearchSync(): MutableMethod {
     val senders = recentSenders().filterNot { it.sendsOneResult() }
-    val method = senders.singleOrNull()
+    val lambda = senders.singleOrNull()?.definingClass
         ?: refuse("expected one method sending \"$REGISTER_RECENT\" for the searches saved on the phone, found ${senders.size}")
-    val shape = method.parameterTypes.map { it.toString() }
-    if (AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != OBJECT || shape != listOf(OBJECT, OBJECT)) {
-        refuse("${method.signature()} sends \"$REGISTER_RECENT\" but has another shape")
+    // What each class made from the session makes in turn.
+    val makes = mutableMapOf<String, Set<String>>()
+    val foregrounded = mutableSetOf<String>()
+    classDefForEach { classDef ->
+        val constructor = classDef.methods.firstOrNull { it.isSessionConstructor() } ?: return@classDefForEach
+        makes[classDef.type] = constructor.implementation?.instructions.orEmptyList()
+            .filter { it.opcode == Opcode.NEW_INSTANCE }.mapNotNull { it.getReference<TypeReference>()?.type }.toSet()
+        if (classDef.methods.any { it.name == FOREGROUNDED }) foregrounded += classDef.type
     }
-    val body = method.implementation!!.instructions.toList()
-    // The request is made two instructions ahead of the endpoint it's given: the call, then its result.
-    val request = body.indices.singleOrNull { body[it].getReference<StringReference>()?.string == REGISTER_RECENT }?.minus(2)
-    if (request == null || request < 0 || !body[request].isStaticCall(listOf(USER_SESSION)) || body[request + 1].opcode != Opcode.MOVE_RESULT_OBJECT) {
-        refuse("${method.signature()} doesn't start its request for \"$REGISTER_RECENT\" from the session just before naming it")
-    }
-    fun written(at: Int, register: Int) = method.reaching(at, setOf(register))
-        .takeIf { it.writes.isNotEmpty() && !it.fromEntry }?.writes
-    val exits = body.indices.filter { at ->
-        body[at].isStaticCall(listOf("Z", FUNCTION1), "V") && body[at].namedRegisters().all { register ->
-            written(at, register).let { it != null && it == written(request, register) }
+    val uploaders = makes.filterValues { lambda in it }.keys
+    val starts = foregrounded.filter { job -> makes.getValue(job).any { it in uploaders } }.flatMap { job ->
+        mutableClassDefBy(job).methods.filter { method ->
+            AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "V" &&
+                method.parameterTypes.map { it.toString() } == listOf(job) &&
+                method.implementation?.instructions.orEmptyList().any { it.getReference<FieldReference>()?.type in uploaders }
         }
     }
-    val exit = exits.singleOrNull() ?: refuse("${method.signature()} has ${exits.size} ways out with nothing to send, not one")
-    return SavedSearchUpload(method, request, exit)
+    return starts.singleOrNull()
+        ?: refuse("expected one start of the job that syncs recent searches, found ${starts.size}")
 }
 
-/** Whether [this] calls a static method taking [parameters] and, when it's given, answering [answer]. */
-private fun Instruction.isStaticCall(parameters: List<String>, answer: String? = null): Boolean {
-    if (opcode != Opcode.INVOKE_STATIC && opcode != Opcode.INVOKE_STATIC_RANGE) return false
-    val called = getReference<MethodReference>() ?: return false
-    return called.parameterTypes.map { it.toString() } == parameters && (answer == null || called.returnType == answer)
-}
+private fun Iterable<Instruction>?.orEmptyList(): List<Instruction> = this?.toList() ?: emptyList()
 
 /** Whether [this] is the recent searches cache's add: an instance method taking an object, returning nothing, that calls [LIST_ADD_AT]. */
 internal fun Method.isCacheAdd(): Boolean =
@@ -218,34 +215,18 @@ private fun MutableMethod.requireAskable() {
 }
 
 /**
- * Puts [KEEP] first: on a false the method returns before doing anything, so nothing is saved or
- * sent. It borrows v0, which holds nothing before the method's own first instruction runs.
+ * Puts [question] first: on a false the method returns before doing anything, so nothing is saved,
+ * sent or swapped. It borrows v0, which holds nothing before the method's own first instruction runs.
  */
-private fun MutableMethod.askFirst() {
+private fun MutableMethod.askFirst(question: String) {
     addInstructions(
         0,
         """
-            invoke-static { }, $KEEP
+            invoke-static { }, $question
             move-result v0
             if-nez v0, :keep
             return-void
         """,
         ExternalLabel("keep", getInstruction(0)),
-    )
-}
-
-/**
- * Asks [KEEP] where the request starts, on every way there, and on a false goes to the lambda's own
- * way out for an entry with nothing to send. It borrows v[borrowed], which neither path reads.
- */
-private fun SavedSearchUpload.askBeforeRequest(borrowed: Int) {
-    method.addInstructionsAtControlFlowLabel(
-        request,
-        """
-            invoke-static { }, $KEEP
-            move-result v$borrowed
-            if-eqz v$borrowed, :nothing
-        """,
-        ExternalLabel("nothing", method.getInstruction(exit)),
     )
 }

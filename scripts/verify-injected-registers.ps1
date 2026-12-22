@@ -29,7 +29,8 @@
     and its media bridges.
     Disable video looping holds its question at the top of the video player's setLooping.
     Fix notification setup crash holds the push sign-up's stand-in for getBroadcast.
-    Don't save recent searches holds its question at the top of all three places a search is saved.
+    Don't save recent searches holds its question at the top of all three places a search is saved,
+    and another at the top of the job that sends the phone's searches and takes the servers' list.
     Hide that you're typing holds its question at the top of the method that tells a chat you're typing.
     Hide that you've seen messages holds its question at the top of the method that sends a chat's seen receipt.
     Hide Activity suggestions holds its filter right after each list Activity reads off the server's answer.

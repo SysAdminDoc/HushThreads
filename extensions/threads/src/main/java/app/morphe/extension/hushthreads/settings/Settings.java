@@ -207,7 +207,8 @@ public class Settings extends BaseSettings {
     /**
      * A search result you open or a word you search for isn't added to Search's Recent list, in
      * Search or in messages, and Meta's servers aren't told about it
-     * ({@link app.morphe.extension.hushthreads.search.RecentSearches}). Searches already there stay.
+     * ({@link app.morphe.extension.hushthreads.search.RecentSearches}). Searches already there stay:
+     * the job that would swap the phone's list for the servers' waits while it's on.
      * Each search reads it, so no restart is needed.
      */
     public static final BooleanSetting DONT_SAVE_RECENT_SEARCHES =
