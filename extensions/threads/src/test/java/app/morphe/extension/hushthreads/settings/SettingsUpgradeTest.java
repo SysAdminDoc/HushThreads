@@ -55,13 +55,16 @@ import app.morphe.extension.shared.settings.Setting;
 public class SettingsUpgradeTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    private static final Set<PatchFamily> EVERY_FAMILY = EnumSet.allOf(PatchFamily.class);
+    /** Asked for inside a test only: naming a family loads every setting, which needs the rule's context first. */
+    private static Set<PatchFamily> everyFamily() {
+        return EnumSet.allOf(PatchFamily.class);
+    }
 
     @Before
     public void fromDefaults() {
         for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) setting.resetToDefault();
         for (Setting<?> setting : SettingsUpgrade.values().keySet()) setting.resetToDefault();
-        PatchFamily.inBuildForTests = EVERY_FAMILY;
+        PatchFamily.inBuildForTests = everyFamily();
     }
 
     @After
@@ -94,9 +97,9 @@ public class SettingsUpgradeTest {
         List<BooleanSetting> added = Arrays.asList(Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT,
                 Settings.SAVE_POST_LIKES, Settings.SAVE_POST_REPLIES);
         for (BooleanSetting setting : added) earlier.remove(setting.key);
-        writeReceipt(EVERY_FAMILY, earlier);
+        writeReceipt(everyFamily(), earlier);
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         for (BooleanSetting setting : added) {
             assertTrue(setting.key + " isn't one of Save's switches", PatchFamily.SAVE_MEDIA.switches.contains(setting));
@@ -113,14 +116,14 @@ public class SettingsUpgradeTest {
         assertTrue(Settings.HIDE_ADS.save(false));
         Map<String, ?> before = new HashMap<>(store().getAll());
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         Map<String, Object> after = new HashMap<>(store().getAll());
         assertNotNull("no receipt was kept", after.remove(SettingsUpgrade.RECEIPT));
         assertEquals("a switch was saved without a receipt to go on", before, after);
         assertFalse(Settings.HIDE_ADS.savedValue());
         SettingsUpgrade.Receipt receipt = receipt();
-        assertEquals(EVERY_FAMILY.size(), receipt.families.size());
+        assertEquals(everyFamily().size(), receipt.families.size());
         for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) {
             assertEquals(setting.key, setting.defaultValue, receipt.defaults.get(setting.key));
         }
@@ -139,11 +142,11 @@ public class SettingsUpgradeTest {
         earlier.put(Settings.HIDE_ADS.key, false);                // on today
         earlier.put(Settings.PURE_BLACK.key, true);               // off today
         earlier.put(Settings.SANITIZE_SHARING_LINKS.key, false);  // on today, stored on below
-        writeReceipt(EVERY_FAMILY, earlier);
+        writeReceipt(everyFamily(), earlier);
         store().edit().putBoolean(Settings.SANITIZE_SHARING_LINKS.key, true).commit();
         assertTrue(Settings.DISABLE_ANALYTICS.save(false));
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         assertStored(Settings.HIDE_ADS, false);
         assertStored(Settings.PURE_BLACK, true);
@@ -164,10 +167,10 @@ public class SettingsUpgradeTest {
         earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
         earlier.put(SaveSettings.SAVE_FOLDER.key, "Earlier folder");
         earlier.put(SimRegions.REGION.key, "de");
-        writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+        writeReceipt(everyFamily(), todaysDefaults(), earlier);
         assertTrue(SimRegions.REGION.save("fr"));
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         assertEquals(DownloadQuality.P720, SaveSettings.DOWNLOAD_QUALITY.savedValue());
         assertEquals("P720", store().getString(SaveSettings.DOWNLOAD_QUALITY.key, null));
@@ -182,7 +185,7 @@ public class SettingsUpgradeTest {
 
         // Taking today's default by hand afterwards sticks.
         assertTrue(SaveSettings.REPLY_LIMIT.save(SaveSettings.REPLY_LIMIT.defaultValue));
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertEquals(SaveSettings.REPLY_LIMIT.defaultValue, SaveSettings.REPLY_LIMIT.savedValue());
     }
 
@@ -194,11 +197,11 @@ public class SettingsUpgradeTest {
     public void aReceiptWithoutTheOtherSettingsStillKeepsTheSwitches() throws Exception {
         Map<String, Boolean> earlier = todaysDefaults();
         earlier.put(Settings.PURE_BLACK.key, true);
-        JSONObject root = receiptJson(EVERY_FAMILY, earlier);
+        JSONObject root = receiptJson(everyFamily(), earlier);
         assertNotNull("the receipt had no such part to leave out", root.remove(SettingsUpgrade.VALUES_NAME));
         store().edit().putString(SettingsUpgrade.RECEIPT, root.toString()).commit();
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         assertStored(Settings.PURE_BLACK, true);
         for (Setting<?> setting : SettingsUpgrade.values().keySet()) {
@@ -214,9 +217,9 @@ public class SettingsUpgradeTest {
         earlier.put(SaveSettings.DOWNLOAD_QUALITY.key, "P1440");
         earlier.put(SaveSettings.REPLY_DEPTH.key, "deep");
         earlier.put(SaveSettings.SAVE_FOLDER.key, "Earlier folder");
-        writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+        writeReceipt(everyFamily(), todaysDefaults(), earlier);
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
 
         assertFalse(store().contains(SaveSettings.DOWNLOAD_QUALITY.key));
         assertFalse(store().contains(SaveSettings.REPLY_DEPTH.key));
@@ -236,7 +239,7 @@ public class SettingsUpgradeTest {
         assertEquals("the word list is Filter feed posts' too", expected, receipt().values);
 
         // Left out later, it stays known.
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertEquals(todaysValues(), receipt().values);
         start(without);
         assertEquals(todaysValues(), receipt().values);
@@ -251,18 +254,18 @@ public class SettingsUpgradeTest {
             SaveSettings.REPLY_LIMIT.resetToDefault();
             Map<String, String> earlier = todaysValues();
             earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
-            writeReceipt(EVERY_FAMILY, todaysDefaults(), earlier);
+            writeReceipt(everyFamily(), todaysDefaults(), earlier);
             String receipt = receiptText();
 
             try (FailingStore ignored = FailingStore.install(fault)) {
-                start(EVERY_FAMILY);
+                start(everyFamily());
             }
             assertFalse(fault + " saved the setting", store().contains(SaveSettings.REPLY_LIMIT.key));
             assertEquals(fault + " changed the running value",
                     SaveSettings.REPLY_LIMIT.defaultValue, SaveSettings.REPLY_LIMIT.savedValue());
             assertEquals(fault + " replaced the receipt the next start needs", receipt, receiptText());
 
-            start(EVERY_FAMILY);
+            start(everyFamily());
             assertEquals(fault.name(), 25, (int) SaveSettings.REPLY_LIMIT.savedValue());
             assertEquals(todaysValues(), receipt().values);
         }
@@ -276,14 +279,14 @@ public class SettingsUpgradeTest {
         earlier.put(SaveSettings.REPLY_LIMIT.key, "25");
         writeReceipt(earlierBuild, todaysDefaults(), earlier);
         try (FailingStore ignored = FailingStore.install(FailingStore.Fault.NONE, FailingStore.Fault.COMMIT_THROWS)) {
-            start(EVERY_FAMILY);
+            start(everyFamily());
         }
         assertEquals("25", store().getString(SaveSettings.REPLY_LIMIT.key, null));
         assertEquals("the failed receipt commit still replaced the families", earlierBuild.size(), receipt().families.size());
         assertTrue(SaveSettings.REPLY_LIMIT.save(SaveSettings.REPLY_LIMIT.defaultValue));
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertFalse("the earlier value came back over the person's choice", store().contains(SaveSettings.REPLY_LIMIT.key));
-        assertEquals(EVERY_FAMILY.size(), receipt().families.size());
+        assertEquals(everyFamily().size(), receipt().families.size());
     }
 
     /** A second start of the same build finds nothing to do and opens no editor. */
@@ -291,13 +294,13 @@ public class SettingsUpgradeTest {
     public void repeatedStartsWriteNothing() {
         Map<String, Boolean> earlier = todaysDefaults();
         earlier.put(Settings.PURE_BLACK.key, true);
-        writeReceipt(EVERY_FAMILY, earlier);
-        start(EVERY_FAMILY);
+        writeReceipt(everyFamily(), earlier);
+        start(everyFamily());
         Map<String, ?> settled = new HashMap<>(store().getAll());
 
         try (FailingStore store = FailingStore.install(FailingStore.Fault.EDIT_THROWS)) {
-            start(EVERY_FAMILY);
-            start(EVERY_FAMILY);
+            start(everyFamily());
+            start(everyFamily());
             assertEquals("a repeated start opened an editor", 0, store.editors.get());
         }
         assertEquals(settled, store().getAll());
@@ -323,7 +326,7 @@ public class SettingsUpgradeTest {
         assertTrue("the entry's own new switch isn't in the receipt",
                 receipt().defaults.containsKey(Settings.COPY_TEXT.key));
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertFalse(store().contains(Settings.PURE_BLACK.key));
         assertFalse(store().contains(Settings.COPY_TEXT.key));
         assertEquals(Settings.PURE_BLACK.defaultValue, receipt().defaults.get(Settings.PURE_BLACK.key));
@@ -340,7 +343,7 @@ public class SettingsUpgradeTest {
         without.remove(PatchFamily.VIDEO_AUTOPLAY);
         Map<String, Boolean> earlier = todaysDefaults();
         earlier.put(Settings.HIDE_INSTAGRAM_BUTTON.key, true);
-        writeReceipt(EVERY_FAMILY, earlier);
+        writeReceipt(everyFamily(), earlier);
 
         start(without);
         assertStored(Settings.HIDE_INSTAGRAM_BUTTON, true);
@@ -348,7 +351,7 @@ public class SettingsUpgradeTest {
                 receipt().defaults.containsKey(Settings.DISABLE_VIDEO_AUTOPLAY.key));
         assertFalse(receipt().families.contains(PatchFamily.VIDEO_AUTOPLAY.name()));
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertStored(Settings.HIDE_INSTAGRAM_BUTTON, true);
         assertFalse(store().contains(Settings.DISABLE_VIDEO_AUTOPLAY.key));
         assertTrue(receipt().families.contains(PatchFamily.VIDEO_AUTOPLAY.name()));
@@ -363,11 +366,11 @@ public class SettingsUpgradeTest {
             for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) setting.resetToDefault();
             Map<String, Boolean> earlier = todaysDefaults();
             earlier.put(Settings.PURE_BLACK.key, true);
-            writeReceipt(EVERY_FAMILY, earlier);
+            writeReceipt(everyFamily(), earlier);
             assertTrue(Settings.SAVE_MEDIA.save(false));
             PauseForTests.pause(reason);
             try {
-                start(EVERY_FAMILY);
+                start(everyFamily());
                 assertFalse("paused, the switch should answer off", Settings.PURE_BLACK.get());
             } finally {
                 PauseForTests.resume();
@@ -396,17 +399,17 @@ public class SettingsUpgradeTest {
             for (BooleanSetting setting : SettingsUpgrade.switches().keySet()) setting.resetToDefault();
             Map<String, Boolean> earlier = todaysDefaults();
             earlier.put(Settings.HIDE_ADS.key, false);
-            writeReceipt(EVERY_FAMILY, earlier);
+            writeReceipt(everyFamily(), earlier);
             String receipt = receiptText();
 
             try (FailingStore ignored = FailingStore.install(fault)) {
-                start(EVERY_FAMILY);
+                start(everyFamily());
             }
             assertFalse(fault + " saved the switch", store().contains(Settings.HIDE_ADS.key));
             assertTrue(fault + " changed the running value", Settings.HIDE_ADS.savedValue());
             assertEquals(fault + " replaced the receipt the next start needs", receipt, receiptText());
 
-            start(EVERY_FAMILY);
+            start(everyFamily());
             assertStored(Settings.HIDE_ADS, false);
             assertEquals(todaysDefaults(), receipt().defaults);
         }
@@ -421,7 +424,7 @@ public class SettingsUpgradeTest {
         earlier.put(Settings.HIDE_ADS.key, false);
         writeReceipt(earlierBuild, earlier);
         try (FailingStore ignored = FailingStore.install(FailingStore.Fault.NONE, FailingStore.Fault.COMMIT_THROWS)) {
-            start(EVERY_FAMILY);
+            start(everyFamily());
         }
         assertStored(Settings.HIDE_ADS, false);
         assertEquals("the failed receipt commit still replaced the families", earlierBuild.size(), receipt().families.size());
@@ -429,10 +432,10 @@ public class SettingsUpgradeTest {
         assertTrue(Settings.HIDE_ADS.save(true));
         assertFalse(store().contains(Settings.HIDE_ADS.key));
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertFalse("the earlier default came back over the person's choice", store().contains(Settings.HIDE_ADS.key));
         assertTrue(Settings.HIDE_ADS.savedValue());
-        assertEquals(EVERY_FAMILY.size(), receipt().families.size());
+        assertEquals(everyFamily().size(), receipt().families.size());
     }
 
     /**
@@ -445,11 +448,11 @@ public class SettingsUpgradeTest {
         Map<String, Boolean> newer = todaysDefaults();
         newer.put(Settings.HIDE_ADS.key, false);
         newer.put("hushthreads_a_later_switch", true);
-        JSONObject root = receiptJson(EVERY_FAMILY, newer);
+        JSONObject root = receiptJson(everyFamily(), newer);
         root.getJSONArray(SettingsUpgrade.FAMILIES_NAME).put("A_LATER_FAMILY");
         store().edit().putString(SettingsUpgrade.RECEIPT, root.toString()).commit();
 
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertStored(Settings.HIDE_ADS, false);
         assertFalse(receipt().defaults.containsKey("hushthreads_a_later_switch"));
         assertFalse(receipt().families.contains("A_LATER_FAMILY"));
@@ -457,14 +460,14 @@ public class SettingsUpgradeTest {
 
         // Up again: the newer build's receipt comes back, and the choice is stored by now.
         store().edit().putString(SettingsUpgrade.RECEIPT, root.toString()).commit();
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertStored(Settings.HIDE_ADS, false);
 
         store().edit().clear().commit();
         Settings.HIDE_ADS.resetToDefault();
-        JSONObject laterShape = receiptJson(EVERY_FAMILY, newer).put(SettingsUpgrade.SCHEMA_NAME, SettingsUpgrade.SCHEMA + 1);
+        JSONObject laterShape = receiptJson(everyFamily(), newer).put(SettingsUpgrade.SCHEMA_NAME, SettingsUpgrade.SCHEMA + 1);
         store().edit().putString(SettingsUpgrade.RECEIPT, laterShape.toString()).commit();
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertFalse("a receipt in a newer shape was guessed at", store().contains(Settings.HIDE_ADS.key));
         assertEquals(todaysDefaults(), receipt().defaults);
     }
@@ -473,7 +476,7 @@ public class SettingsUpgradeTest {
     @Test
     public void aReceiptThisBuildCantReadIsntGuessedAt() throws Exception {
         String key = Settings.HIDE_ADS.key;
-        String good = receiptJson(EVERY_FAMILY, Map.of(key, false)).toString();
+        String good = receiptJson(everyFamily(), Map.of(key, false)).toString();
         StringBuilder filler = new StringBuilder("\"defaults\":{");
         while (filler.length() <= SettingsUpgrade.MAX_BYTES) filler.append("\"k").append(filler.length()).append("\":true,");
         String huge = good.replace("\"defaults\":{", filler);
@@ -494,13 +497,13 @@ public class SettingsUpgradeTest {
         assertNotNull("the control receipt isn't readable", SettingsUpgrade.Receipt.parse(good));
         for (String text : unreadable) {
             store().edit().clear().putString(SettingsUpgrade.RECEIPT, text).commit();
-            start(EVERY_FAMILY);
+            start(everyFamily());
             assertFalse("guessed from " + text, store().contains(key));
             assertTrue(Settings.HIDE_ADS.savedValue());
             assertEquals(todaysDefaults(), receipt().defaults);
         }
         store().edit().clear().putBoolean(SettingsUpgrade.RECEIPT, true).commit();
-        start(EVERY_FAMILY);
+        start(everyFamily());
         assertFalse(store().contains(key));
         assertEquals(todaysDefaults(), receipt().defaults);
     }
@@ -510,13 +513,13 @@ public class SettingsUpgradeTest {
     public void anotherProcessRunsOnTheEarlierDefaultsAndWritesNothing() {
         Map<String, Boolean> earlier = todaysDefaults();
         earlier.put(Settings.HIDE_ADS.key, false);
-        writeReceipt(EVERY_FAMILY, earlier);
+        writeReceipt(everyFamily(), earlier);
         Map<String, ?> before = new HashMap<>(store().getAll());
         ApplicationInfo info = RuntimeEnvironment.getApplication().getApplicationInfo();
         String mainProcess = info.processName;
         info.processName = RuntimeEnvironment.getApplication().getPackageName() + ":fbns";
         try {
-            start(EVERY_FAMILY);
+            start(everyFamily());
             assertFalse("the push process doesn't run on the earlier default", Settings.HIDE_ADS.savedValue());
         } finally {
             info.processName = mainProcess;
@@ -527,7 +530,7 @@ public class SettingsUpgradeTest {
     /** The receipt is HushThreads' own: a settings file never carries it, and can't write it. */
     @Test
     public void settingsFilesNeitherCarryNorWriteTheReceipt() throws Exception {
-        start(EVERY_FAMILY);
+        start(everyFamily());
         String receipt = receiptText();
         assertFalse(SettingsBackup.create().contains(SettingsUpgrade.RECEIPT));
 
