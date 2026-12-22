@@ -36,9 +36,9 @@ public final class Analytics {
         HookStatus.invoked(FamilyNames.SKIP_BATCH_ALARM);
         if (alreadyScheduled) return true;
         try {
-            if (!Utils.settingsReady() || HushThreadsPause.isPaused()
-                    || !SettingsStatus.disableAnalytics() || (SettingsStatus.analyticsAddressMask() & 7) != 7
-                    || !Settings.DISABLE_ANALYTICS.get()) {
+            String why = alarmStaysBecause();
+            if (why != null) {
+                HookStatus.counted(FamilyNames.SKIP_BATCH_ALARM, "left the batch alarm to Threads: " + why);
                 return false;
             }
         } catch (Throwable unavailable) {
@@ -47,6 +47,16 @@ public final class Analytics {
         }
         HookStatus.counted(FamilyNames.SKIP_BATCH_ALARM, "batch alarm skipped");
         return true;
+    }
+
+    /** Why Threads sets its batch alarm now, or null when it's skipped. Reads no setting before they're ready. */
+    private static String alarmStaysBecause() {
+        if (!Utils.settingsReady()) return "settings not ready";
+        if (HushThreadsPause.isPaused()) return "HushThreads paused";
+        if (!SettingsStatus.disableAnalytics() || (SettingsStatus.analyticsAddressMask() & 7) != 7) {
+            return "an upload address isn't covered";
+        }
+        return Settings.DISABLE_ANALYTICS.get() ? null : "switch off";
     }
 
     /** Where an upload goes while the switch is on: this phone, on a port nothing listens on. */

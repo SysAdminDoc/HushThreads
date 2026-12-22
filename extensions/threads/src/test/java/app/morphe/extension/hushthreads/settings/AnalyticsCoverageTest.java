@@ -18,6 +18,7 @@ import android.preference.SwitchPreference;
 import app.morphe.extension.hushthreads.misc.Analytics;
 import app.morphe.extension.shared.L10n;
 import app.morphe.extension.shared.SettingsContextRule;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.HushThreadsPause;
 import app.morphe.extension.shared.settings.PauseForTests;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
@@ -81,6 +82,31 @@ public class AnalyticsCoverageTest {
             PauseForTests.pause(reason);
             assertFalse(Analytics.skipBatchAlarm(false));
             assertTrue(Analytics.skipBatchAlarm(true));
+        }
+    }
+
+    /** An alarm left to Threads says why in the report, so one after an app update can be explained. */
+    @Test
+    public void anAlarmLeftToThreadsSaysWhy() {
+        HookStatus.clear();
+        Status.included = true;
+        Status.mask = 7;
+        Settings.DISABLE_ANALYTICS.save(true);
+        SettingsContextRule.beforeThePauseIsDecided(() -> Analytics.skipBatchAlarm(false));
+        Status.mask = 5;
+        Analytics.skipBatchAlarm(false);
+        Status.mask = 7;
+        PauseForTests.pause(HushThreadsPause.Reason.SWITCH);
+        Analytics.skipBatchAlarm(false);
+        PauseForTests.resume();
+        Settings.DISABLE_ANALYTICS.save(false);
+        Analytics.skipBatchAlarm(false);
+        Analytics.skipBatchAlarm(true);
+
+        String report = String.join("\n", HookStatus.report());
+        for (String why : new String[] { "settings not ready 1", "an upload address isn't covered 1",
+                "HushThreads paused 1", "switch off 1" }) {
+            assertTrue(report, report.contains("left the batch alarm to Threads: " + why));
         }
     }
 
