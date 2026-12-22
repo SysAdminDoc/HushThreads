@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.LruCache;
 import android.util.Size;
 import android.view.Gravity;
@@ -31,7 +32,9 @@ import android.widget.TextView;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -48,6 +51,8 @@ final class SavedPostsGallery extends BaseAdapter {
     private final LruCache<Uri, Bitmap> thumbnails = new LruCache<Uri, Bitmap>(4 * 1024 * 1024) {
         @Override protected int sizeOf(Uri key, Bitmap value) { return value.getByteCount(); }
     };
+    /** What each video's text file calls it, once read. Only the main thread touches it. */
+    private final Map<Uri, Label> labels = new HashMap<>();
     private List<SavedVideos.Entry> entries = Collections.emptyList();
     private boolean closed;
     private WeakReference<Dialog> detail = new WeakReference<>(null);
@@ -115,9 +120,30 @@ final class SavedPostsGallery extends BaseAdapter {
     @Override public SavedVideos.Entry getItem(int position) { return entries.get(position); }
     @Override public long getItemId(int position) { return position; }
 
+    /** The author and the first words a text file kept, either of them null when it has none. */
+    private static final class Label {
+        /** Far more than a row shows, and all that's looked at of a caption someone's editor made huge. */
+        private static final int LONGEST = 300;
+        final String author, words;
+
+        Label(SavedPostView.Post post) {
+            author = brief(post.author);
+            words = brief(post.caption);
+        }
+
+        /** The start of [text] on one line, or null when it's blank. */
+        private static String brief(String text) {
+            if (text == null) return null;
+            int end = Math.min(text.length(), LONGEST);
+            if (end < text.length() && Character.isHighSurrogate(text.charAt(end - 1))) end--;
+            String line = text.substring(0, end).replaceAll("[ \\t\\r\\n]+", " ").trim();
+            return line.isEmpty() ? null : line;
+        }
+    }
+
     private final class Row extends LinearLayout {
         final ImageView image;
-        final TextView name;
+        final TextView name, words;
         SavedVideos.Entry bound;
         Runnable pending;
 
@@ -130,11 +156,32 @@ final class SavedPostsGallery extends BaseAdapter {
             image.setBackgroundColor(ScreenColors.DEFAULT.card);
             image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(image, new LinearLayout.LayoutParams(dp(88), dp(60)));
-            name = new TextView(context);
-            name.setTextSize(16);
-            name.setTextColor(ScreenColors.DEFAULT.title);
-            name.setPaddingRelative(dp(12), 0, 0, 0);
-            addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout lines = new LinearLayout(context);
+            lines.setOrientation(VERTICAL);
+            lines.setPaddingRelative(dp(12), 0, 0, 0);
+            name = line(lines, 16, ScreenColors.DEFAULT.title);
+            words = line(lines, 14, ScreenColors.DEFAULT.summary);
+            addView(lines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        }
+
+        private TextView line(LinearLayout lines, int size, int color) {
+            TextView line = new TextView(context);
+            line.setTextSize(size);
+            line.setTextColor(color);
+            line.setEllipsize(TextUtils.TruncateAt.END);
+            lines.addView(line, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return line;
+        }
+
+        /** The author over the first words. The file's name stands in for one that's missing, or shows alone for both. */
+        void show(SavedVideos.Entry entry, Label label) {
+            boolean named = label != null && (label.author != null || label.words != null);
+            name.setText(!named ? entry.name : label.author != null ? label.author : label.words);
+            name.setMaxLines(named ? 2 : Integer.MAX_VALUE);
+            words.setText(!named ? null : label.author != null && label.words != null ? label.words : entry.name);
+            words.setMaxLines(2);
+            words.setVisibility(named ? VISIBLE : GONE);
         }
     }
 
@@ -144,12 +191,22 @@ final class SavedPostsGallery extends BaseAdapter {
         if (row.bound == entry) return row;
         if (row.pending != null) worker.remove(row.pending);
         row.bound = entry;
-        row.name.setText(entry.name);
+        boolean read = labels.containsKey(entry.video);
+        row.show(entry, labels.get(entry.video));
         Bitmap cached = thumbnails.get(entry.video);
         row.image.setImageBitmap(cached);
-        if (cached == null && !closed) {
-            row.image.setImageResource(android.R.drawable.ic_media_play);
+        if (cached == null) row.image.setImageResource(android.R.drawable.ic_media_play);
+        if ((cached == null || !read) && !closed) {
             row.pending = () -> {
+                if (!read) {
+                    Label label = label(entry);
+                    main.post(() -> {
+                        if (closed) return;
+                        labels.put(entry.video, label);
+                        if (row.bound == entry) row.show(entry, label);
+                    });
+                }
+                if (cached != null) return;
                 Bitmap frame = thumbnail(entry);
                 main.post(() -> {
                     if (closed || frame == null) return;
@@ -160,6 +217,17 @@ final class SavedPostsGallery extends BaseAdapter {
             worker.execute(row.pending);
         }
         return row;
+    }
+
+    private Label label(SavedVideos.Entry entry) {
+        SavedPostView.Post post;
+        try {
+            post = SavedPostView.Post.parse(SavedVideos.text(context, entry));
+        } catch (IOException | SecurityException unavailable) {
+            // The file's own name says enough here, and the post page says its text is unavailable.
+            post = new SavedPostView.Post();
+        }
+        return new Label(post);
     }
 
     private Bitmap thumbnail(SavedVideos.Entry entry) {

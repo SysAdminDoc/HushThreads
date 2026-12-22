@@ -59,6 +59,14 @@ public class SavedVideosTest {
         SaveSettings.SAVE_FOLDER.save("Archive");
     }
 
+    /** Saves a video named [id] and, unless they're null, its text file's [words], the way Android 9 and older do. */
+    public static void saveForTests(Context context, String id, String words) throws Exception {
+        PostDetails post = PostDetails.of(id);
+        MediaStoreWriter writer = new MediaStoreWriter(context, true, words == null ? post : post.withTextFile(words));
+        writer.open("video/mp4").write(1);
+        writer.commit();
+    }
+
     @After public void tearDown() {
         SaveSettings.SAVE_FOLDER.resetToDefault();
         SaveSettings.FILENAME_TEMPLATE.resetToDefault();
