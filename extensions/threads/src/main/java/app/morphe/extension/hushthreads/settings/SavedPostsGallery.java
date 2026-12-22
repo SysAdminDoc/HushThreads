@@ -62,8 +62,12 @@ final class SavedPostsGallery extends BaseAdapter {
         FrameLayout body = new FrameLayout(context);
         ListView list = new ListView(context);
         list.setAdapter(this);
-        list.setOnItemClickListener((parent, row, position, id) ->
-                detail = new WeakReference<>(SavedPostView.show(context, getItem(position))));
+        list.setOnItemClickListener((parent, row, position, id) -> {
+            // A second quick tap lands before the first one's window is up.
+            Dialog open = detail.get();
+            if (open != null && open.isShowing()) return;
+            detail = new WeakReference<>(SavedPostView.show(context, getItem(position)));
+        });
         body.addView(list);
         ProgressBar progress = new ProgressBar(context);
         body.addView(progress, new FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER));

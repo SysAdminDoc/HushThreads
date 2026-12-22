@@ -10,7 +10,9 @@ package app.morphe.extension.hushthreads.settings;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -18,14 +20,17 @@ import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.os.Environment;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceGroup;
 import android.preference.SwitchPreference;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import app.morphe.extension.hushthreads.download.SaveFolder;
 import app.morphe.extension.shared.L10n;
 import app.morphe.extension.shared.SettingsContextRule;
 import app.morphe.extension.shared.diagnostics.DiagnosticCategory;
@@ -49,6 +54,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -667,6 +674,52 @@ public class HushThreadsPreferenceFragmentTest {
                 assertFalse(Shadows.shadowOf(dialog).getTitle() + " outlived the page", dialog.isShowing());
             }
         }
+    }
+
+    /** Two quick taps opened a saved video twice, and only the second one closed with the page. */
+    @Test @Config(sdk = 28)
+    public void twoTapsOnASavedVideoOpenItOnce() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_MEDIA);
+        File folder = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), SaveFolder.DEFAULT);
+        assertTrue(folder.isDirectory() || folder.mkdirs());
+        Files.write(new File(folder, "TH_VID_20260615_142513.mp4").toPath(), new byte[] {0});
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = rowsOf(controller);
+            Preference row = rows.get(indexOfKey(rows, "hushthreads_saved_posts"));
+            row.getOnPreferenceClickListener().onPreferenceClick(row);
+            AlertDialog gallery = ShadowAlertDialog.getLatestAlertDialog();
+            ListView list = listIn(gallery.getWindow().getDecorView());
+            assertNotNull("no list in the gallery", list);
+            // The folder is read on the gallery's own thread.
+            for (int i = 0; i < 400 && list.getCount() == 0; i++) {
+                Thread.sleep(25);
+                ShadowLooper.idleMainLooper();
+            }
+            assertEquals(1, list.getCount());
+
+            list.performItemClick(null, 0, 0);
+            AlertDialog post = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotSame("the tap opened nothing", gallery, post);
+            assertTrue(post.isShowing());
+            list.performItemClick(null, 0, 0);
+            assertSame("the second tap opened it again", post, ShadowAlertDialog.getLatestAlertDialog());
+
+            post.dismiss();
+            ShadowLooper.idleMainLooper();
+            list.performItemClick(null, 0, 0);
+            assertNotSame("a closed video can't be opened again", post, ShadowAlertDialog.getLatestAlertDialog());
+        }
+    }
+
+    private static ListView listIn(View view) {
+        if (view instanceof ListView) return (ListView) view;
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            ListView found = listIn(group.getChildAt(i));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Test
