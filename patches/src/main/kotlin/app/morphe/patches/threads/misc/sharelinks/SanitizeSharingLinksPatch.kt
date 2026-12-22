@@ -426,6 +426,9 @@ private fun replaceShortLinksAfterResume(
     if (fetchers.isEmpty()) {
         throw PatchException("$PATCH: nothing outside a holder hands the plain fetch a post and reads its link, so Send would keep short links")
     }
+    if (postless.isEmpty()) {
+        throw PatchException("$PATCH: nothing reads a post's link with only the server's record of the post, so an Instagram story would keep the short link")
+    }
     fun mutable(type: String, key: String) = mutableClassDefBy(type).methods.single { it.key() == key }
     return fetchers.sumOf { (type, key) -> rememberAtFetch(reads, mutable(type, key), types, getters, ownFetch) } +
         coroutines.sumOf { (type, key) -> rememberAtCast(reads, mutable(type, key), types, getters) } +

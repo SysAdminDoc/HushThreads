@@ -588,6 +588,12 @@ class SanitizeSharingLinksFixtureTest {
                 val refused = assertThrows("${build.name} $label", PatchException::class.java) { sanitizeSharingLinksPatch.execute(context) }
                 assertTrue("${build.name} $label: ${refused.message}", refused.message!!.contains(expected))
             }
+            // And a build whose story route reads its link some other way.
+            clearMatches()
+            val refused = assertThrows("${build.name} no route", PatchException::class.java) {
+                sanitizeSharingLinksPatch.execute(PatchContexts.of(ExtensionDex.classes() + classes.filter { it.type != stock.definingClass }))
+            }
+            assertTrue("${build.name} no route: ${refused.message}", refused.message!!.contains("so an Instagram story would keep the short link"))
         }
     }
 

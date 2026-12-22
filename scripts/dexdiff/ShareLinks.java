@@ -271,6 +271,7 @@ final class ShareLinks {
         featureHostCalls(patched, POST_LINK, calls);
         requireFeature(inAppCalls.size() == 3, "expected Send, the story share and Share to Instagram to keep Threads' address, found " + inAppCalls.keySet());
         featureHostCalls(patched, IN_APP_LINK, inAppCalls);
+        requireFeature(!stories.isEmpty(), "nothing reads a post's link with only the server's record of the post, so an Instagram story would keep the short link");
         featureHostCalls(patched, STORY_LINK, stories);
         featureHostCalls(patched, REMEMBER_POST, remembers);
         featureHostCalls(patched, REMEMBERED_POST, recalls);
