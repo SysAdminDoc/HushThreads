@@ -2278,6 +2278,12 @@ public class DexDiff {
     private static final String IMAGE_INFO = "Lcom/instagram/model/mediasize/ImageInfo;";
     private static final String PANDO_IMAGE_INFO = "Lcom/instagram/model/mediasize/ImmutablePandoImageInfo;";
     private static final String IMAGE_URL = "Lcom/instagram/common/typedurl/ImageUrl;";
+    private static final String GIPHY_INFO = "Lcom/instagram/api/schemas/CommentGiphyMediaInfoIntf;";
+    private static final String PANDO_GIPHY_INFO = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaInfo;";
+    private static final String GIPHY_IMAGES = "Lcom/instagram/api/schemas/CommentGiphyMediaImagesIntf;";
+    private static final String PANDO_GIPHY_IMAGES = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaImages;";
+    private static final String GIPHY_RENDITION = "Lcom/instagram/api/schemas/CommentGiphyMediaFixedHeightImages;";
+    private static final String PANDO_GIPHY_RENDITION = "Lcom/instagram/api/schemas/ImmutablePandoCommentGiphyMediaFixedHeightImages;";
 
     /** Keep duplicate definitions visible: choosing whichever dex was visited last hides corruption. */
     private static Map<String, List<Method>> featureMethods(File apk, Map<String, String> parents) throws Exception {
@@ -7399,8 +7405,8 @@ public class DexDiff {
      * host method that calls add. showRow draws Threads' row the way Copy link's is drawn, each
      * argument read back to the calls and literals the patch found; media, activity and dismiss read
      * the menu's post, activity and controller fields and close it with Copy link's call; the click
-     * is a kotlin Function0; and every static method on InstagramMedia is a bridge the patch
-     * wrote, casting its argument to the model and returning what the getter the patch found answers.
+     * is a kotlin Function0; and each InstagramMedia bridge casts its argument to the model and
+     * returns the field or getter the patch found.
      */
     private static void featureSaveMedia(Map<String, List<Method>> clean, Map<String, List<Method>> patched,
             File cleanApk, File patchedApk) throws Exception {
@@ -7871,7 +7877,8 @@ public class DexDiff {
     /**
      * The getter on [type] for the model field [field]: the one instance method taking nothing and
      * answering [returns] that loads the Java hash of the field's name, which the models read the
-     * server's tree by however the release shortened the getter's own name.
+     * server's tree by however the release shortened the getter's own name. It may load it in a
+     * static method it shares, see [featurePandoReads].
      */
     private static Method featurePandoGetter(Map<String, List<ClassDef>> classes, String type, String field, String returns) {
         int key = field.hashCode();
@@ -7879,11 +7886,30 @@ public class DexDiff {
         for (Method m : featureSaveClass(classes, type).getMethods()) {
             if (!m.getParameterTypes().isEmpty() || AccessFlags.STATIC.isSet(m.getAccessFlags())) continue;
             if (returns == null ? !m.getReturnType().startsWith("L") : !m.getReturnType().equals(returns)) continue;
-            if (instructions(m).stream().anyMatch(i -> java.util.Objects.equals(featureSaveConstant(i), key))) getters.add(m);
+            if (featurePandoReads(classes, m, key)) getters.add(m);
         }
         requireFeature(getters.size() == 1, "expected one getter on " + type + " answering " + returns + " for " + field + ", found "
                 + (getters.isEmpty() ? "none" : String.join(", ", getters.stream().map(Method::getName).toList())));
         return getters.get(0);
+    }
+
+    /**
+     * Whether [getter] loads [key] itself, or does nothing but hand itself to a static method that
+     * loads it and answer with the result, as 460's arm64 builds do for a field many models have.
+     */
+    private static boolean featurePandoReads(Map<String, List<ClassDef>> classes, Method getter, int key) {
+        List<Instruction> body = instructions(getter);
+        if (body.stream().anyMatch(i -> java.util.Objects.equals(featureSaveConstant(i), key))) return true;
+        if (body.size() != 3 || body.get(0).getOpcode() != Opcode.INVOKE_STATIC || body.get(1).getOpcode() != Opcode.MOVE_RESULT_OBJECT
+                || body.get(2).getOpcode() != Opcode.RETURN_OBJECT || registerA(body.get(1)) != registerA(body.get(2))
+                || !Arrays.equals(invokeRegisters(body.get(0)), new int[]{getter.getImplementation().getRegisterCount() - 1})) return false;
+        MethodReference shared = callee(body.get(0));
+        if (!shared.getReturnType().equals(getter.getReturnType())) return false;
+        for (ClassDef owner : classes.getOrDefault(shared.getDefiningClass(), List.of())) for (Method m : owner.getMethods()) {
+            if (AccessFlags.STATIC.isSet(m.getAccessFlags()) && featureSig(m).equals(featureSig(shared))
+                    && instructions(m).stream().anyMatch(i -> java.util.Objects.equals(featureSaveConstant(i), key))) return true;
+        }
+        return false;
     }
 
     /** [type], which the bridges call through invoke-interface, so it has to be an interface. */
@@ -7934,12 +7960,21 @@ public class DexDiff {
                 new SaveBridge("dashManifest", post.type(), null, null, media.apply("video_dash_manifest", "Ljava/lang/String;")),
                 new SaveBridge("mediaId", post.type(), null, null, featureMediaIdReads(classes)),
                 new SaveBridge("owner", post.type(), null, null, media.apply("user", user.type())),
+                new SaveBridge("storedLikeCount", post.type(), null, null, media.apply("like_count", "Ljava/lang/Integer;")),
+                new SaveBridge("likeCountsDisabled", post.type(), null, null, media.apply("like_and_view_counts_disabled", "Ljava/lang/Boolean;")),
+                new SaveBridge("shareCountDisabled", post.type(), null, null, media.apply("share_count_disabled", "Ljava/lang/Boolean;")),
                 new SaveBridge("takenAt", post.type(), null, null, media.apply("taken_at", "Ljava/lang/Long;")),
                 new SaveBridge("carouselMedia", post.type(), null, null, media.apply("carousel_media", "Ljava/util/List;")),
                 new SaveBridge("username", user.type(), null, null, user.reads(featureModelField(user, "username", "Ljava/lang/String;"))),
                 new SaveBridge("versionUrl", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "url", "Ljava/lang/String;")),
                 new SaveBridge("versionWidth", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "width", "Ljava/lang/Integer;")),
                 new SaveBridge("versionHeight", VIDEO_VERSION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, VIDEO_VERSION, PANDO_VIDEO_VERSION, "height", "Ljava/lang/Integer;")),
+                new SaveBridge("giphyInfo", post.type(), null, null, media.apply("giphy_media_info", GIPHY_INFO)),
+                new SaveBridge("giphyImages", GIPHY_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_INFO, PANDO_GIPHY_INFO, "images", GIPHY_IMAGES)),
+                new SaveBridge("proxiedGiphyImages", GIPHY_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_INFO, PANDO_GIPHY_INFO, "first_party_cdn_proxied_images", GIPHY_IMAGES)),
+                new SaveBridge("giphyFixedHeight", GIPHY_IMAGES, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_IMAGES, PANDO_GIPHY_IMAGES, "fixed_height", GIPHY_RENDITION)),
+                new SaveBridge("giphyUrl", GIPHY_RENDITION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_RENDITION, PANDO_GIPHY_RENDITION, "url", "Ljava/lang/String;")),
+                new SaveBridge("giphyWebp", GIPHY_RENDITION, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, GIPHY_RENDITION, PANDO_GIPHY_RENDITION, "webp", "Ljava/lang/String;")),
                 new SaveBridge("imageVersions", post.type(), null, null, media.apply("image_versions2", IMAGE_INFO)),
                 new SaveBridge("imageCandidates", IMAGE_INFO, Opcode.INVOKE_INTERFACE, featureSaveThrough(classes, IMAGE_INFO, PANDO_IMAGE_INFO, "candidates", "Ljava/util/List;")),
                 new SaveBridge("candidateUrl", IMAGE_URL, Opcode.INVOKE_INTERFACE, kept.apply("getUrl", "Ljava/lang/String;")),
@@ -8004,13 +8039,42 @@ public class DexDiff {
             requireFeature(getter.getReturnType().equals(model.type()), "the getter for " + key + " answers " + getter.getReturnType() + ", not " + model.type());
             return new SaveBridge(name, owner, Opcode.INVOKE_INTERFACE, owner + "->" + getter.getName() + "()" + model.type());
         };
+        List<Instruction> code = instructions(writer);
+        java.util.function.BiFunction<String, String, SaveBridge> count = (name, key) -> new SaveBridge(name, info,
+                Opcode.INVOKE_INTERFACE, featureCountGetter(classes, writer, code, info, key));
         return List.of(
                 new SaveBridge("textPostInfo", model.type(), null, null, model.reads(infoField)),
+                count.apply("storedForwardCount", "reshare_count"),
+                count.apply("storedRepostCount", "repost_count"),
+                count.apply("storedQuoteCount", "quote_count"),
                 post.apply("linkedInlineMedia", "linked_inline_media"),
                 new SaveBridge("shareInfo", info, Opcode.INVOKE_INTERFACE, info + "->" + share.getName() + "()" + share.getReturnType()),
                 post.apply("quotedAttachmentPost", "quoted_attachment_post"),
                 post.apply("repostedPost", "reposted_post"),
                 post.apply("quotedPost", "quoted_post"));
+    }
+
+    /** The nullable counter unboxed and serialized under key on text_post_app_info, never the outer media. */
+    private static String featureCountGetter(Map<String, List<ClassDef>> classes, Method writer, List<Instruction> code,
+                                             String info, String key) {
+        List<Integer> keys = new ArrayList<>();
+        for (int i = 0; i < code.size(); i++) if (featureIsString(code.get(i), key)) keys.add(i);
+        int n = featureOne(keys, key + " in " + featureSig(writer));
+        requireFeature(n >= 5 && n + 1 < code.size() && code.get(n - 5).getOpcode() == Opcode.INVOKE_INTERFACE
+                && code.get(n - 4).getOpcode() == Opcode.MOVE_RESULT_OBJECT && code.get(n - 3).getOpcode() == Opcode.IF_EQZ
+                && code.get(n - 2).getOpcode() == Opcode.INVOKE_VIRTUAL && code.get(n - 1).getOpcode() == Opcode.MOVE_RESULT
+                && code.get(n + 1).getOpcode() == Opcode.INVOKE_VIRTUAL, "unrecognized " + key + " write in " + featureSig(writer));
+        MethodReference getter = callee(code.get(n - 5)), unbox = callee(code.get(n - 2)), write = callee(code.get(n + 1));
+        int boxed = registerA(code.get(n - 4));
+        int[] args = invokeRegisters(code.get(n + 1));
+        requireFeature(getter.getDefiningClass().equals(info) && getter.getReturnType().equals("Ljava/lang/Integer;")
+                && getter.getParameterTypes().isEmpty() && featureDeclares(featureSaveInterface(classes, info), getter.getName(), getter.getReturnType())
+                && boxed == registerA(code.get(n - 3)) && Arrays.equals(invokeRegisters(code.get(n - 2)), new int[]{boxed})
+                && Set.of("Ljava/lang/Number;->intValue()I", "Ljava/lang/Integer;->intValue()I").contains(unbox.toString())
+                && featureParams(write).equals(List.of("Ljava/lang/String;", "I")) && write.getReturnType().equals("V")
+                && args.length == 3 && args[1] == registerA(code.get(n)) && args[2] == registerA(code.get(n - 1)),
+                key + " does not serialize a nullable Integer from " + info + " in " + featureSig(writer));
+        return getter.toString();
     }
 
     private static boolean featureIsString(Instruction i, String value) {
@@ -8059,9 +8123,13 @@ public class DexDiff {
         return patched.keySet().stream().filter(s -> s.startsWith(prefix)).sorted().toList();
     }
 
-    /** Every static method InstagramMedia has, each a bridge, whether written or still its stub. */
+    /** All the static stubs, excluding the Java readers that combine the underlying model reads. */
     private static List<String> featureSaveBridgeSigs(Map<String, List<Method>> patched) {
         return patched.entrySet().stream().filter(e -> e.getKey().startsWith(INSTAGRAM_MEDIA + "->")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->likeCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->forwardCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->repostCount(Ljava/lang/Object;)J")
+                && !e.getKey().equals(INSTAGRAM_MEDIA + "->replyGifUrl(Ljava/lang/Object;)Ljava/lang/String;")
                 && e.getValue().stream().anyMatch(m -> AccessFlags.STATIC.isSet(m.getAccessFlags()) && !m.getName().startsWith("<")))
                 .map(Map.Entry::getKey).sorted().toList();
     }
@@ -8228,8 +8296,7 @@ public class DexDiff {
     /**
      * Left out, Save photos and videos makes no call to add, leaves the post menu lambdas that check
      * for Copy link as Threads wrote them, and leaves showRow, media, activity, dismiss and every
-     * static method on InstagramMedia, its bridges, when the extension has them, the empty stubs
-     * they ship as.
+     * InstagramMedia bridge, when the extension has them, the empty stubs they ship as.
      */
     private static void featureOmittedSaveMedia(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, ADD_SAVE_ROW, Map.of());

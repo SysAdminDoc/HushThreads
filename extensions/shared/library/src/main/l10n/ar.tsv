@@ -1,4 +1,31 @@
 # Arabic for HushThreads, contributed by hamedhani1998: the English key, a tab, the translation. One row per string.
+Saved posts	المنشورات المحفوظة
+Open saved videos and their comments.	افتح مقاطع الفيديو المحفوظة وتعليقاتها.
+Couldn't read saved videos.	تعذرت قراءة الفيديوهات المحفوظة.
+No saved videos yet. Use Save video on a post to add one here.	لا توجد فيديوهات محفوظة بعد. اختر حفظ الفيديو من قائمة المنشور لإضافته هنا.
+Saved post	منشور محفوظ
+Unknown author	كاتب غير معروف
+No post text was saved.	لم يتم حفظ نص المنشور.
+No comments were saved.	لم يتم حفظ أي تعليقات.
+Saved text is unavailable.	النص المحفوظ غير متاح.
+Video unavailable	الفيديو غير متاح
+Play	تشغيل
+Video position	موضع تشغيل الفيديو
+Saved reposts: %1$d	مرات إعادة النشر المحفوظة: %1$d
+Saved forwards: %1$d	مرات الإرسال المحفوظة: %1$d
+Saved comment	تعليق محفوظ
+No replies were saved.	لم تُحفظ أي ردود.
+Open saved comment	فتح التعليق المحفوظ
+Saved likes: %1$d	عدد الإعجابات المحفوظ: %1$d
+Collapse replies to %1$s	طي الردود على %1$s
+Expand replies to %1$s	عرض الردود على %1$s
+View %1$d reply	عرض %1$d رد
+View %1$d replies	عرض %1$d رد
+Save dates and counts with a video	حفظ التواريخ والأعداد مع الفيديو
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	عند حفظ فيديو، يُكتب أيضًا في ملف نصي وقت نشر كل رد وأعداد الإعجابات وإعادة النشر والإرسال التي حمّلها Threads. لا يتم تحديثها لاحقًا.
+View %1$d replies|few	عرض %1$d ردود
+View %1$d replies|two	عرض الردين (%1$d)
+View %1$d replies|many	عرض %1$d ردًا
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	البناء %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d عنصر في ذلك الملف ليس إعدادًا تعرفه هذه النسخة من HushThreads، لذا سيُستبعد.

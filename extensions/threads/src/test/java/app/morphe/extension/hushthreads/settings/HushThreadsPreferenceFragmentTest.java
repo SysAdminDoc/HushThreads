@@ -597,6 +597,7 @@ public class HushThreadsPreferenceFragmentTest {
      */
     @Test
     public void thePagesDialogsCloseWhenItsViewGoes() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_MEDIA);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             List<Preference> rows = rowsOf(controller);
             List<AlertDialog> open = new ArrayList<>();
@@ -605,6 +606,9 @@ public class HushThreadsPreferenceFragmentTest {
             open.add(ShadowAlertDialog.getLatestAlertDialog());
             Preference export = rows.get(indexOfKey(rows, "action_export_diagnostic_report"));
             export.getOnPreferenceClickListener().onPreferenceClick(export);
+            open.add(ShadowAlertDialog.getLatestAlertDialog());
+            Preference gallery = rows.get(indexOfKey(rows, "hushthreads_saved_posts"));
+            gallery.getOnPreferenceClickListener().onPreferenceClick(gallery);
             open.add(ShadowAlertDialog.getLatestAlertDialog());
             Preference licenses = null;
             for (Preference row : rows) if ("Licenses".contentEquals(row.getTitle())) licenses = row;
@@ -617,7 +621,7 @@ public class HushThreadsPreferenceFragmentTest {
                 assertTrue(dialog.isShowing());
                 titles.add(String.valueOf(Shadows.shadowOf(dialog).getTitle()));
             }
-            assertEquals(Arrays.asList("Jump to a section", "Export diagnostic report", "Licenses"), titles);
+            assertEquals(Arrays.asList("Jump to a section", "Export diagnostic report", "Saved posts", "Licenses"), titles);
 
             controller.recreate();
             ShadowLooper.idleMainLooper();

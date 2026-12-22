@@ -156,6 +156,59 @@ class SaveMediaFixtureTest {
                 .filter { it.name in BRIDGES && it.body().first().opcode != Opcode.CHECK_CAST }.map { it.name }
             assertEquals("$where: every bridge is written", emptyList<String>(), unwritten)
 
+            // The host reads these from LiveTreeJNI as optional values: like_count itself, not the
+            // separate fb_like_count or a UI's fallback zero. Read off 513008701 by hand: the post's
+            // reader switches answer each key's hash with these fields of its data.
+            val models = TreeModelFixtures.of(build)
+            for ((stub, key, descriptor) in listOf(
+                Triple("storedLikeCount", "like_count", "Ljava/lang/Integer;"),
+                Triple("likeCountsDisabled", "like_and_view_counts_disabled", "Ljava/lang/Boolean;"),
+                Triple("shareCountDisabled", "share_count_disabled", "Ljava/lang/Boolean;"),
+            )) {
+                val field = models.field(fixture.post, key)
+                val bridge = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == stub }
+                assertEquals("$where: $key remains nullable", descriptor, bridge.returnType)
+                assertEquals("$where: $key type", descriptor, field.type)
+                assertEquals("$where: $key is read from the post's own data",
+                    listOf(models.data(fixture.post), field.toString()), bridge.body().mapNotNull { it.getReference<FieldReference>()?.toString() })
+                if ("513008701" in build.name) {
+                    val stock = when (key) {
+                        "like_count" -> "A5t"
+                        "share_count_disabled" -> "A56"
+                        else -> "A4x"
+                    }
+                    assertEquals("$where: stock $key", "LX/AA0;->$stock:$descriptor", field.toString())
+                }
+            }
+
+            // A reply's GIF: the post's giphy_media_info, its images or their first party copy, the
+            // fixed height rendition, then that rendition's url and webp. The same rendition also
+            // has an MP4, which neither URL bridge may pick.
+            val gif = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.associateBy { it.name }
+            assertEquals("$where: GIPHY info comes from the reply itself",
+                listOf(models.data(fixture.post), models.field(fixture.post, "giphy_media_info").toString()),
+                gif.getValue("giphyInfo").body().mapNotNull { it.getReference<FieldReference>()?.toString() })
+            val gifCalls = listOf("giphyImages", "proxiedGiphyImages", "giphyFixedHeight", "giphyUrl", "giphyWebp")
+                .associateWith { gif.getValue(it).body().mapNotNull { instruction -> instruction.method() }.single() }
+            for ((stub, owner) in mapOf("giphyImages" to GIPHY_INFO, "proxiedGiphyImages" to GIPHY_INFO,
+                    "giphyFixedHeight" to GIPHY_IMAGES, "giphyUrl" to GIPHY_RENDITION, "giphyWebp" to GIPHY_RENDITION)) {
+                assertEquals("$where: $stub reads its own model", owner, gifCalls.getValue(stub).definingClass)
+            }
+            assertTrue("$where: two different image lists", gifCalls.getValue("giphyImages").name != gifCalls.getValue("proxiedGiphyImages").name)
+            assertTrue("$where: two different addresses", gifCalls.getValue("giphyUrl").name != gifCalls.getValue("giphyWebp").name)
+            // Read off 513008701 by hand: the Pando getters asking for the hash of each key.
+            if ("513008701" in build.name) {
+                assertEquals("$where: GIPHY info, read by hand", listOf("LX/A6m;->A09:LX/AA0;", "LX/AA0;->A0c:$GIPHY_INFO"),
+                    gif.getValue("giphyInfo").body().mapNotNull { it.getReference<FieldReference>()?.toString() })
+                for ((stub, target) in mapOf(
+                    "giphyImages" to "$GIPHY_INFO->BfJ()$GIPHY_IMAGES",
+                    "proxiedGiphyImages" to "$GIPHY_INFO->BRT()$GIPHY_IMAGES",
+                    "giphyFixedHeight" to "$GIPHY_IMAGES->BRl()$GIPHY_RENDITION",
+                    "giphyUrl" to "$GIPHY_RENDITION->getUrl()$STRING",
+                    "giphyWebp" to "$GIPHY_RENDITION->D1N()$STRING",
+                )) assertEquals("$where: $stub", target, gifCalls.getValue(stub).signature())
+            }
+
             // 457 dropped the post's getId(), so the id's bridge makes the two reads its hashCode() makes.
             val id = context.mutableClassDefBy(INSTAGRAM_MEDIA).methods.single { it.name == "mediaId" }.body().take(4)
             assertEquals("$where: the id's reads", listOf(Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT),
@@ -197,6 +250,22 @@ class SaveMediaFixtureTest {
             assertEquals("$where: then off what that holds", infoReads[0].type, infoReads[1].definingClass)
             val info = infoReads[1].type
             val linked = call("linkedInlineMedia")
+            val forward = call("storedForwardCount")
+            val repost = call("storedRepostCount")
+            val quote = call("storedQuoteCount")
+            val counts = listOf(forward, repost, quote)
+            assertEquals("$where: three distinct count getters", 3, counts.map { it.name }.toSet().size)
+            for (count in counts) {
+                assertEquals("$where: $count comes from the Threads post info", info, count.definingClass)
+                assertEquals("$where: $count preserves null", "Ljava/lang/Integer;", count.returnType)
+            }
+            if ("513008701" in build.name) {
+                // Read by hand off the info's Pando model: the getters asking for the hashes of
+                // reshare_count (the paper plane), repost_count and quote_count.
+                assertEquals("$where: stock paper plane", "LX/A9n;->CNU()Ljava/lang/Integer;", forward.signature())
+                assertEquals("$where: stock reposts", "LX/A9n;->CMO()Ljava/lang/Integer;", repost.signature())
+                assertEquals("$where: stock quotes", "LX/A9n;->CI2()Ljava/lang/Integer;", quote.signature())
+            }
             val share = call("shareInfo")
             assertEquals("$where: the linked post comes from the post's info", info, linked.definingClass)
             assertEquals("$where: the share info comes from the post's info", info, share.definingClass)
@@ -271,6 +340,33 @@ class SaveMediaFixtureTest {
                 assertTrue("$where: Save wrote Filter comments' $stub", body.none { it is ReferenceInstruction })
             }
         }
+    }
+
+    /**
+     * 460's arm64 builds read "url" in one static method that every model's getUrl() hands itself
+     * to. The bridge follows that call, and only counts it when the shared method reads the field
+     * asked for: with another field's hash in there the patch stops.
+     */
+    @Test
+    fun `a GIF address read through a shared method is refused when that method reads another field`() {
+        var shared = 0
+        for (build in Fixtures.declaredBuilds()) {
+            val fixture = fixture(build)
+            val getter = fixture.classes.single { it.type == PANDO_GIPHY_RENDITION }.methods.single { it.name == "getUrl" }
+            val called = getter.body().singleOrNull { it.opcode == Opcode.INVOKE_STATIC }?.method() ?: continue
+            shared++
+            val context = context(fixture)
+            val read = context.mutableClassDefBy(called.definingClass).methods.single { method ->
+                method.name == called.name && method.parameterTypes.map { it.toString() } == called.parameterTypes.map { it.toString() }
+            }
+            val at = read.body().indexOfFirst { it.opcode == Opcode.CONST }
+            val load = read.body()[at]
+            assertEquals("${build.name}: the hash of url", "url".hashCode(), (load as NarrowLiteralInstruction).narrowLiteral)
+            read.replaceInstruction(at, "const v${(load as OneRegisterInstruction).registerA}, ${"webp".hashCode()}")
+            val refused = assertThrows(build.name, PatchException::class.java) { saveMediaPatch.execute(context) }.message.orEmpty()
+            assertTrue("${build.name}: $refused", "$PANDO_GIPHY_RENDITION answering $STRING for url, found none" in refused)
+        }
+        assertTrue("460's arm64 builds share the read", shared > 0)
     }
 
     @Test
@@ -429,7 +525,12 @@ class SaveMediaFixtureTest {
             .let { it.getReference<TypeReference>()?.type ?: it.method()!!.returnType }
         val clickTypes = read.getValue(click).methods.flatMap { m -> m.body().flatMap { it.types() } }.toSet() - read.keys
         val interfaces = linkedPosts.flatMap { read.getValue(it).interfaces }.toSet() - read.keys
-        val more = FixtureDex.classes(build, clickTypes + interfaces + mediaHash - read.keys)
+        // A model's getter may read its field through a static method it shares with other models' getters.
+        val sharedReads = MODEL.flatMap { read.getValue(it).methods }.flatMap { it.body() }
+            .filter { it.opcode == Opcode.INVOKE_STATIC }.mapNotNull { it.method() }
+            .filter { called -> called.parameterTypes.map { it.toString() } == listOf("Lcom/facebook/pando/TreeJNI;") }
+            .map { it.definingClass }.toSet()
+        val more = FixtureDex.classes(build, clickTypes + interfaces + mediaHash + sharedReads - read.keys)
         // The post's text and caption, with the caption's Pando models, for the text file's reads.
         val text = filterCommentsClasses(build, setOf(TEXT_WITH_ENTITIES))
         Fixture((found + read.values + more.values + text.values).distinctBy { it.type }, menu, copyLink, click, models.post)
@@ -496,14 +597,19 @@ class SaveMediaFixtureTest {
         val fixtures = PerBuild<Fixture>()
 
         /** The kept classes the bridges read; the post's and user's models come from [TreeModelFixtures]. */
-        val MODEL = setOf(VIDEO_VERSION, PANDO_VIDEO_VERSION, IMAGE_INFO, PANDO_IMAGE_INFO, IMAGE_URL)
+        val MODEL = setOf(
+            VIDEO_VERSION, PANDO_VIDEO_VERSION, IMAGE_INFO, PANDO_IMAGE_INFO, IMAGE_URL,
+            GIPHY_INFO, PANDO_GIPHY_INFO, GIPHY_IMAGES, PANDO_GIPHY_IMAGES, GIPHY_RENDITION, PANDO_GIPHY_RENDITION,
+        )
 
         val BRIDGES = setOf(
             "videoVersions", "dashManifest", "mediaId", "owner", "takenAt", "carouselMedia", "username",
             "versionUrl", "versionWidth", "versionHeight",
             "imageVersions", "imageCandidates", "candidateUrl", "candidateWidth", "candidateHeight",
             "textPostInfo", "linkedInlineMedia", "shareInfo", "quotedAttachmentPost", "repostedPost", "quotedPost",
-            "postText", "textBody", "postCaption", "captionText",
+            "postText", "textBody", "postCaption", "captionText", "storedLikeCount", "likeCountsDisabled",
+            "storedForwardCount", "storedRepostCount", "storedQuoteCount", "shareCountDisabled",
+            "giphyInfo", "giphyImages", "proxiedGiphyImages", "giphyFixedHeight", "giphyUrl", "giphyWebp",
         )
 
         const val STRING = "Ljava/lang/String;"

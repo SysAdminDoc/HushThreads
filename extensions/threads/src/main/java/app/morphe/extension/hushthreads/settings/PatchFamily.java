@@ -82,7 +82,7 @@ public enum PatchFamily {
             Settings.HIDE_TYPING),
     SAVE_MEDIA(FamilyNames.SAVE_MEDIA, "saveMedia", null,
             Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE, Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT,
-            Settings.SAVE_POST_REPLIES),
+            Settings.SAVE_POST_LIKES, Settings.SAVE_POST_REPLIES),
     PURE_BLACK(FamilyNames.PURE_BLACK, "pureBlack", null,
             Settings.PURE_BLACK),
     HEADER_LOGO(FamilyNames.HEADER_LOGO, "headerLogo", null,

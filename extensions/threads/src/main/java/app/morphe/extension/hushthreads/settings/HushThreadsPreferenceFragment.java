@@ -521,6 +521,17 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         saves = null;
         if (build.contains(PatchFamily.SAVE_MEDIA)) {
             PreferenceCategory downloads = category(screen, L10n.t("Downloads"));
+            // The saved videos and what their text files kept, read from this phone only.
+            Row gallery = new Row(context);
+            gallery.setKey("hushthreads_saved_posts");
+            gallery.setTitle(L10n.t("Saved posts"));
+            gallery.setSummary(L10n.t("Open saved videos and their comments."));
+            gallery.setPersistent(false);
+            gallery.setOnPreferenceClickListener(p -> {
+                SavedPostsGallery.show(context, this);
+                return true;
+            });
+            downloads.addPreference(mark(gallery, SettingsIcons.DOWNLOADS));
             downloads.addPreference(toggle(context, Settings.SAVE_MEDIA, L10n.t("Save photos and videos"),
                     L10n.t("Adds Save to a post's menu. A post with several photos or videos saves them all. Off or "
                         + "paused, you get Threads' normal menu.")));
@@ -538,6 +549,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_AUTHOR.key, leaf)));
             downloads.addPreference(toggle(context, Settings.SAVE_POST_TEXT, L10n.t("Save the post's text with a video"),
                     SaveSettingsRows.textFileSummary(Settings.SAVE_POST_TEXT.key, leaf)));
+            downloads.addPreference(toggle(context, Settings.SAVE_POST_LIKES, L10n.t("Save dates and counts with a video"),
+                    SaveSettingsRows.textFileSummary(Settings.SAVE_POST_LIKES.key, leaf)));
             // The replies are the ones Filter comments' hook kept, so without it the switch and
             // its two rows stay greyed out and say why.
             boolean replies = build.contains(PatchFamily.FILTER_COMMENTS);
@@ -945,8 +958,16 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
     /** A manually created dialog must leave with the view that owns it. */
     private void trackDialog(Dialog dialog) {
+        trackDialog(dialog, null);
+    }
+
+    /** {@link #trackDialog(Dialog)}, running [cleanup] once the dialog goes, whoever closes it. */
+    void trackDialog(Dialog dialog, @Nullable Runnable cleanup) {
         shownDialogs.add(dialog);
-        dialog.setOnDismissListener(shownDialogs::remove);
+        dialog.setOnDismissListener(closed -> {
+            shownDialogs.remove(closed);
+            if (cleanup != null) cleanup.run();
+        });
     }
 
     /** Android 9 saves reports in the app's own folder rather than the shared Downloads folder. */
@@ -1340,6 +1361,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
         else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
         else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.SAVE_POST_LIKES) icon = SettingsIcons.HEART;
         else if (setting == Settings.SAVE_POST_REPLIES) icon = SettingsIcons.CHAT;
         else if (setting == Settings.PURE_BLACK) icon = SettingsIcons.MOON;
         else if (setting == Settings.HEADER_LOGO) icon = SettingsIcons.APPEARANCE;

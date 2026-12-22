@@ -900,6 +900,19 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/download/SavedVideos.java",
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/SavedAvatar.java",
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/SavedPostView.java",
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/settings/SavedPostsGallery.java"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Saved posts: a list of the videos Save kept, each played beside the replies its text file holds, offline. Contributed by kuro1337WStuff in pull request #45."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/VersionCode.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/misc/versioncode/**"
       ],

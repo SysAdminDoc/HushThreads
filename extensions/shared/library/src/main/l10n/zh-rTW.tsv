@@ -1,4 +1,28 @@
 # Traditional Chinese (Taiwan) for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	已儲存的貼文
+Open saved videos and their comments.	開啟已儲存的影片和留言。
+Couldn't read saved videos.	無法讀取已儲存的影片。
+No saved videos yet. Use Save video on a post to add one here.	還沒有已儲存的影片。在貼文選單中選擇「儲存影片」，即可在這裡看到影片。
+Saved post	已儲存的貼文
+Unknown author	未知作者
+No post text was saved.	未儲存貼文內文。
+No comments were saved.	未儲存任何留言。
+Saved text is unavailable.	無法讀取已儲存的文字。
+Video unavailable	影片無法播放
+Play	播放
+Video position	影片播放位置
+Saved reposts: %1$d	已儲存的轉發次數：%1$d
+Saved forwards: %1$d	已儲存的轉傳次數：%1$d
+Saved comment	已儲存的留言
+No replies were saved.	沒有已儲存的回覆。
+Open saved comment	開啟已儲存的留言
+Saved likes: %1$d	已儲存的讚數：%1$d
+Collapse replies to %1$s	收合給 %1$s 的回覆
+Expand replies to %1$s	展開給 %1$s 的回覆
+View %1$d reply	查看 %1$d 則回覆
+View %1$d replies	查看 %1$d 則回覆
+Save dates and counts with a video	儲存影片時一併儲存日期和次數
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	儲存影片時，也會把每則回覆的發布時間，以及 Threads 已載入的讚數、轉發和轉傳次數寫入文字檔。之後不會更新。
 # Started from NikolaJyun's translation, https://github.com/NikolaJyun/HushThreads (GPL-3.0), with the
 # rows shared with https://github.com/SysAdminDoc/HushGram taken from its zh-rTW table.
 # After editing, run python scripts/gen-l10n.py from the repository root.

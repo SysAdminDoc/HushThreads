@@ -1,4 +1,28 @@
 # Indonesian for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Postingan tersimpan
+Open saved videos and their comments.	Buka video tersimpan beserta komentarnya.
+Couldn't read saved videos.	Video tersimpan tidak dapat dibaca.
+No saved videos yet. Use Save video on a post to add one here.	Belum ada video tersimpan. Pilih Simpan video pada postingan untuk menambahkannya di sini.
+Saved post	Postingan tersimpan
+Unknown author	Penulis tidak diketahui
+No post text was saved.	Teks postingan tidak disimpan.
+No comments were saved.	Tidak ada komentar yang disimpan.
+Saved text is unavailable.	Teks tersimpan tidak tersedia.
+Video unavailable	Video tidak tersedia
+Play	Putar
+Video position	Posisi pemutaran video
+Saved reposts: %1$d	Postingan ulang tersimpan: %1$d
+Saved forwards: %1$d	Jumlah penerusan tersimpan: %1$d
+Saved comment	Komentar tersimpan
+No replies were saved.	Tidak ada balasan yang disimpan.
+Open saved comment	Buka komentar tersimpan
+Saved likes: %1$d	Jumlah suka tersimpan: %1$d
+Collapse replies to %1$s	Sembunyikan balasan untuk %1$s
+Expand replies to %1$s	Tampilkan balasan untuk %1$s
+View %1$d reply	Lihat %1$d balasan
+View %1$d replies	Lihat %1$d balasan
+Save dates and counts with a video	Simpan tanggal dan jumlah bersama video
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	Saat menyimpan video, waktu setiap balasan diposting serta jumlah suka, postingan ulang, dan penerusan yang sudah dimuat Threads juga ditulis ke file teks. Angka ini tidak diperbarui nanti.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Versi build %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d item dalam file itu bukan pengaturan yang dikenali versi HushThreads ini, jadi tidak akan disertakan.

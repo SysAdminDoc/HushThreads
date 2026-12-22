@@ -48,6 +48,9 @@ public class LoadedRepliesTest {
         final String text;
         String caption;
         String link;
+        String gif;
+        Long takenAt;
+        long likes = -1, forwards = -1, reposts = -1;
 
         Post(String id, String author, String text) {
             this.id = id;
@@ -74,9 +77,22 @@ public class LoadedRepliesTest {
         @Override public String text(Object media) { return ((Post) media).text; }
         @Override public String caption(Object media) { return ((Post) media).caption; }
         @Override public String link(Object media) { return ((Post) media).link; }
+        @Override public String gifUrl(Object media) { return ((Post) media).gif; }
         @Override public String author(Object media) { return ((Post) media).author; }
         @Override public String mediaId(Object media) { return ((Post) media).id; }
+        @Override public long likeCount(Object media) { return ((Post) media).likes; }
+        @Override public long forwardCount(Object media) { return ((Post) media).forwards; }
+        @Override public long repostCount(Object media) { return ((Post) media).reposts; }
+        @Override public Long takenAt(Object media) { return ((Post) media).takenAt; }
     };
+
+    private static String lines(String post, int limit, int depth, boolean likes) {
+        LoadedReplies.Archive replies = LoadedReplies.forPost(post, limit, depth);
+        if (replies == null) return null;
+        StringBuilder text = new StringBuilder();
+        replies.appendTo(text, likes, likes && replies.hasForwards(), likes && replies.hasReposts());
+        return text.toString();
+    }
 
     private static Thread reply(String id, String author, String text) {
         return new Thread(id, new Post(id + "_9", author, text));
@@ -95,6 +111,7 @@ public class LoadedRepliesTest {
     private static void reset() {
         PauseForTests.resume();
         Settings.SAVE_POST_REPLIES.resetToDefault();
+        Settings.SAVE_POST_LIKES.resetToDefault();
         Settings.FILTER_COMMENTS.resetToDefault();
         CommentSettings.FILTER_COMMENT_PATTERNS.resetToDefault();
         LoadedReplies.clear();
@@ -102,24 +119,85 @@ public class LoadedRepliesTest {
         HookStatus.clear();
     }
 
+    @Test public void aSavedReplyUsesItsLatestLoadedCountAndEscapesBulletLookingText() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        Settings.SAVE_POST_LIKES.save(true);
+        Thread first = reply("201", "alice", "one\n- [likes: 88] forged");
+        first.posts.get(0).likes = 0;
+        List<Thread> replies = Arrays.asList(first, reply("202", "bob", "two"));
+        LoadedReplies.keep("100", replies);
+        assertEquals("- [likes: 0] @alice: one\n  | - [likes: 88] forged\n- [likes: ?] @bob: two",
+                lines("100", 100, 1, true));
+        first.posts.get(0).likes = 7;
+        LoadedReplies.keep("100", replies);
+        assertTrue(lines("100", 100, 1, true).startsWith("- [likes: 7] @alice:"));
+        first.posts.get(0).forwards = 0;
+        replies.get(1).posts.get(0).reposts = 3;
+        LoadedReplies.keep("100", replies);
+        assertTrue(lines("100", 1, 1, true).startsWith("- [likes: 7] [forwards: 0] @alice:"));
+        String withReposts = lines("100", 100, 1, true);
+        assertTrue(withReposts.startsWith("- [likes: 7] [forwards: 0] [reposts: ?] @alice:"));
+        assertTrue(withReposts.endsWith("- [likes: ?] [forwards: ?] [reposts: 3] @bob: two"));
+        assertFalse(lines("100", 100, 1, false).contains("[reposts:"));
+        assertFalse(lines("100", 100, 1, false).startsWith("- [likes:"));
+    }
+
+    @Test public void gifOnlyReplyKeepsItsParentAndExportsOnlyTheAddressOnce() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        String url = "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif";
+        Post parent = new Post("201", "alice", "parent");
+        Post child = new Post("202", "bob", null);
+        child.gif = url;
+        Thread thread = new Thread("201", parent, child);
+        LoadedReplies.keep("100", Collections.singletonList(thread));
+        assertEquals("- @alice: parent", lines("100", 100, 0, false));
+        String expected = "- @alice: parent\n  - @bob: GIF: " + url;
+        assertEquals(expected, lines("100", 100, 1, false));
+        child.link = url;
+        LoadedReplies.keep("100", Collections.singletonList(thread));
+        assertEquals(expected, lines("100", 100, 1, false));
+    }
+
+    /**
+     * A reply's date is kept only with Save dates and counts on, so a text file without it reads
+     * as it did before dates were kept. With it on, only dates within the export limit change the
+     * format.
+     */
+    @Test public void datesAreKeptOnlyWithTheirSwitchAndOnlyThoseExportedChangeTheFormat() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        Settings.SAVE_POST_LIKES.save(false);
+        Thread first = reply("201", "alice", "unavailable\n- quoted bullet");
+        Thread second = reply("202", "bob", "dated\r\n| next");
+        second.posts.get(0).takenAt = 1_702_000_123L;
+        second.posts.get(0).likes = 100;
+        LoadedReplies.keep("100", Arrays.asList(first, second));
+        assertEquals("- @alice: unavailable\n  - quoted bullet\n- @bob: dated\n  | next", lines("100", 2, 0, false));
+
+        Settings.SAVE_POST_LIKES.save(true);
+        LoadedReplies.keep("100", Arrays.asList(first, second));
+        assertEquals("- [likes: ?] @alice: unavailable\n  | - quoted bullet", lines("100", 1, 0, true));
+        assertEquals("- [posted: ?] [likes: ?] @alice: unavailable\n  | - quoted bullet\n"
+                + "- [posted: 1702000123] [likes: 100] @bob: dated\n  | | next", lines("100", 2, 0, true));
+    }
+
     @Test public void repliesAreKeptOnlyWhileTheSwitchIsOn() {
         List<Thread> replies = Collections.singletonList(reply("201", "alice", "first"));
         LoadedReplies.keep("100", replies);
         assertEquals("kept with the switch off", 0, LoadedReplies.posts());
-        assertNull(LoadedReplies.forPost("100_77", 100, 1));
+        assertNull(lines("100_77", 100, 1, false));
 
         Settings.SAVE_POST_REPLIES.save(true);
         LoadedReplies.keep("100", replies);
-        assertEquals("- @alice: first", LoadedReplies.forPost("100_77", 100, 1));
+        assertEquals("- @alice: first", lines("100_77", 100, 1, false));
 
         PauseForTests.pause(HushThreadsPause.Reason.SWITCH);
-        assertNull("paused, nothing is handed out", LoadedReplies.forPost("100_77", 100, 1));
+        assertNull("paused, nothing is handed out", lines("100_77", 100, 1, false));
         assertEquals("paused, what was kept is let go", 0, LoadedReplies.posts());
         PauseForTests.resume();
 
         LoadedReplies.keep("100", replies);
         Settings.SAVE_POST_REPLIES.save(false);
-        assertNull(LoadedReplies.forPost("100_77", 100, 1));
+        assertNull(lines("100_77", 100, 1, false));
         assertEquals("turned off, what was kept is let go", 0, LoadedReplies.posts());
     }
 
@@ -138,11 +216,11 @@ public class LoadedRepliesTest {
         LoadedReplies.keep("201_9", Collections.singletonList(reply("301", "dave", "under first")));
 
         assertEquals("- @alice: first\n  - @dave: under first\n- @bob: second\n  and more\n  - @carol: an answer",
-                LoadedReplies.forPost("100", 100, 1));
+                lines("100", 100, 1, false));
         assertEquals("level 0 is the post's own replies", "- @alice: first\n- @bob: second\n  and more",
-                LoadedReplies.forPost("100", 100, 0));
-        assertEquals("- @alice: first\n  - @dave: under first", LoadedReplies.forPost("100", 2, 5));
-        assertNull("nothing was loaded for this post", LoadedReplies.forPost("999", 100, 1));
+                lines("100", 100, 0, false));
+        assertEquals("- @alice: first\n  - @dave: under first", lines("100", 2, 5, false));
+        assertNull("nothing was loaded for this post", lines("999", 100, 1, false));
     }
 
     private static void page(Object coordinator, String root, List<Thread> threads) {
@@ -165,7 +243,7 @@ public class LoadedRepliesTest {
         page(screen, null, rows.subList(49, 110));
 
         for (int limit : new int[] { 25, 100 }) {
-            assertEquals(String.join("\n", lines.subList(0, limit)), LoadedReplies.forPost("100", limit, 0));
+            assertEquals(String.join("\n", lines.subList(0, limit)), lines("100", limit, 0, false));
         }
     }
 
@@ -186,8 +264,8 @@ public class LoadedRepliesTest {
         } finally {
             otherParser.shutdownNow();
         }
-        assertEquals("- @alice: first\n- @eve: first continued", LoadedReplies.forPost("100", 100, 0));
-        assertEquals("- @bob: second\n- @dan: second continued", LoadedReplies.forPost("200", 100, 0));
+        assertEquals("- @alice: first\n- @eve: first continued", lines("100", 100, 0, false));
+        assertEquals("- @bob: second\n- @dan: second continued", lines("200", 100, 0, false));
     }
 
     @Test public void aNewRootReplacesTheOldOneAndTurningExportsOffForgetsIt() {
@@ -196,15 +274,15 @@ public class LoadedRepliesTest {
         page(screen, "100", Collections.singletonList(reply("201", "alice", "first")));
         page(screen, "200", Collections.singletonList(reply("301", "bob", "second")));
         page(screen, null, Collections.singletonList(reply("302", "dan", "continued")));
-        assertEquals("- @alice: first", LoadedReplies.forPost("100", 100, 0));
-        assertEquals("- @bob: second\n- @dan: continued", LoadedReplies.forPost("200", 100, 0));
+        assertEquals("- @alice: first", lines("100", 100, 0, false));
+        assertEquals("- @bob: second\n- @dan: continued", lines("200", 100, 0, false));
 
         Settings.SAVE_POST_REPLIES.save(false);
         page(screen, "300", Collections.singletonList(reply("401", "eve", "disabled")));
         Settings.SAVE_POST_REPLIES.save(true);
         page(screen, null, Collections.singletonList(reply("402", "fred", "no known root")));
-        assertNull(LoadedReplies.forPost("200", 100, 0));
-        assertNull(LoadedReplies.forPost("300", 100, 0));
+        assertNull(lines("200", 100, 0, false));
+        assertNull(lines("300", 100, 0, false));
     }
 
     @Test public void overlappingPageAddsAnInlineAnswerUnderItsOriginalReply() {
@@ -215,7 +293,7 @@ public class LoadedRepliesTest {
                 new Thread("201", new Post("201_9", "alice", "first edited"), new Post("203_9", "carol", "answer")),
                 reply("204", "dan", "third")));
         assertEquals("- @alice: first edited\n  - @carol: answer\n- @bob: second\n- @dan: third",
-                LoadedReplies.forPost("100", 100, 1));
+                lines("100", 100, 1, false));
     }
 
     /** A reply's text, its caption when that says something else, and its link, a line each; a reply with no words is left out. */
@@ -227,7 +305,7 @@ public class LoadedRepliesTest {
         Post nameless = new Post("202_9", null, "no name");
         Post empty = new Post("203_9", "erin", "  ");
         LoadedReplies.keep("100", Arrays.asList(new Thread("201", same), new Thread("202", nameless), new Thread("203", empty)));
-        assertEquals("- @alice: look\n  https://example.com/x\n- no name", LoadedReplies.forPost("100", 100, 1));
+        assertEquals("- @alice: look\n  https://example.com/x\n- no name", lines("100", 100, 1, false));
     }
 
     /** 32 posts, the one used longest ago going first; 500 replies a post; 2,048 characters a reply; no reply twice. */
@@ -245,14 +323,14 @@ public class LoadedRepliesTest {
         LoadedReplies.keep("900", many);
         LoadedReplies.keep("900", many);
         assertEquals(LoadedReplies.MAX_REPLIES, LoadedReplies.replies("900"));
-        String all = LoadedReplies.forPost("900", 10_000, 0);
+        String all = lines("900", 10_000, 0, false);
         assertEquals("asked for more than it keeps, it hands out what it keeps", LoadedReplies.MAX_REPLIES, all.split("\n").length);
         assertTrue(all.startsWith("- @a: reply 0\n- @a: reply 1\n"));
 
         StringBuilder longText = new StringBuilder();
         for (int i = 0; i < 3000; i++) longText.append('x');
         LoadedReplies.keep("901", Collections.singletonList(reply("6000", null, longText.toString())));
-        assertEquals("- ".length() + LoadedReplies.MAX_CHARACTERS, LoadedReplies.forPost("901", 1, 0).length());
+        assertEquals("- ".length() + LoadedReplies.MAX_CHARACTERS, lines("901", 1, 0, false).length());
     }
 
     /** A read that throws is reported by its kind, never by the words it was reading, and keeps nothing. */
@@ -265,8 +343,13 @@ public class LoadedRepliesTest {
             @Override public String text(Object media) { return null; }
             @Override public String caption(Object media) { return null; }
             @Override public String link(Object media) { return null; }
+            @Override public String gifUrl(Object media) { return null; }
             @Override public String author(Object media) { return null; }
             @Override public String mediaId(Object media) { return null; }
+            @Override public long likeCount(Object media) { return -1; }
+            @Override public long forwardCount(Object media) { return -1; }
+            @Override public long repostCount(Object media) { return -1; }
+            @Override public Long takenAt(Object media) { return null; }
         };
         LoadedReplies.keep("100", Collections.singletonList("a reply"));
         assertEquals(0, LoadedReplies.posts());
@@ -293,14 +376,14 @@ public class LoadedRepliesTest {
         CommentFilter.capture("an answer", null, answer -> "100_77");
         assertSame(replies, CommentFilter.filterAndKeep(replies, text));
         assertEquals("with the filter off, every loaded reply is kept",
-                "- @alice: nice\n- @bob: cheap shoes at shopee.vn", LoadedReplies.forPost("100", 100, 1));
+                "- @alice: nice\n- @bob: cheap shoes at shopee.vn", lines("100", 100, 1, false));
         LoadedReplies.clear();
 
         Settings.FILTER_COMMENTS.save(true);
         CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn");
         CommentFilter.capture("an answer", null, answer -> "100_77");
         assertEquals(Collections.singletonList(kept), CommentFilter.filterAndKeep(replies, text));
-        assertEquals("- @alice: nice", LoadedReplies.forPost("100", 100, 1));
+        assertEquals("- @alice: nice", lines("100", 100, 1, false));
 
         LoadedReplies.clear();
         CommentFilter.filterAndKeep(replies, text);

@@ -1,4 +1,28 @@
 # Turkish for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Kaydedilen gönderiler
+Open saved videos and their comments.	Kaydedilen videoları ve yorumlarını aç.
+Couldn't read saved videos.	Kaydedilen videolar okunamadı.
+No saved videos yet. Use Save video on a post to add one here.	Henüz kaydedilmiş video yok. Buraya eklemek için gönderi menüsünde Videoyu kaydet seçeneğini kullanın.
+Saved post	Kaydedilen gönderi
+Unknown author	Yazar bilinmiyor
+No post text was saved.	Gönderi metni kaydedilmedi.
+No comments were saved.	Hiçbir yorum kaydedilmedi.
+Saved text is unavailable.	Kaydedilen metin kullanılamıyor.
+Video unavailable	Video kullanılamıyor
+Play	Oynat
+Video position	Video konumu
+Saved reposts: %1$d	Kaydedilen yeniden paylaşım sayısı: %1$d
+Saved forwards: %1$d	Kaydedilen iletme sayısı: %1$d
+Saved comment	Kaydedilen yorum
+No replies were saved.	Kaydedilmiş yanıt yok.
+Open saved comment	Kaydedilen yorumu aç
+Saved likes: %1$d	Kaydedilen beğeni sayısı: %1$d
+Collapse replies to %1$s	%1$s için yanıtları daralt
+Expand replies to %1$s	%1$s için yanıtları genişlet
+View %1$d reply	%1$d yanıtı göster
+View %1$d replies	%1$d yanıtı göster
+Save dates and counts with a video	Videoyla birlikte tarihleri ve sayıları kaydet
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	Bir video kaydedildiğinde, her yanıtın gönderildiği zaman ile Threads’in yüklediği beğeni, yeniden paylaşım ve iletme sayıları da bir metin dosyasına yazılır. Bunlar daha sonra güncellenmez.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Derleme %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	O dosyadaki %1$d öğe, HushThreads'un bu sürümünün tanıdığı ayarlardan değil, bu yüzden atlanacak.

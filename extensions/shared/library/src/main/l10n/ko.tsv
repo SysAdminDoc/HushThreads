@@ -1,4 +1,28 @@
 # Korean for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	저장한 게시물
+Open saved videos and their comments.	저장한 동영상과 댓글을 엽니다.
+Couldn't read saved videos.	저장한 동영상을 읽을 수 없습니다.
+No saved videos yet. Use Save video on a post to add one here.	아직 저장한 동영상이 없습니다. 게시물 메뉴에서 동영상 저장을 선택하면 여기에 추가됩니다.
+Saved post	저장한 게시물
+Unknown author	알 수 없는 작성자
+No post text was saved.	저장된 게시물 본문이 없습니다.
+No comments were saved.	저장된 댓글이 없습니다.
+Saved text is unavailable.	저장된 텍스트를 불러올 수 없습니다.
+Video unavailable	동영상을 재생할 수 없습니다
+Play	재생
+Video position	동영상 재생 위치
+Saved reposts: %1$d	저장된 리포스트 수: %1$d
+Saved forwards: %1$d	저장된 공유 횟수: %1$d
+Saved comment	저장된 댓글
+No replies were saved.	저장된 답글이 없습니다.
+Open saved comment	저장된 댓글 열기
+Saved likes: %1$d	저장된 좋아요 수: %1$d
+Collapse replies to %1$s	%1$s님의 답글 접기
+Expand replies to %1$s	%1$s님의 답글 펼치기
+View %1$d reply	답글 %1$d개 보기
+View %1$d replies	답글 %1$d개 보기
+Save dates and counts with a video	동영상과 함께 날짜와 횟수 저장
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	동영상을 저장하면 각 답글이 게시된 시간과 Threads가 불러온 좋아요, 리포스트, 공유 횟수도 텍스트 파일에 기록됩니다. 나중에 업데이트되지 않습니다.
 # Rows shared with https://github.com/SysAdminDoc/HushGram are taken from its Korean table.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	빌드 %1$s

@@ -1,4 +1,28 @@
 # Italian for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Post salvati
+Open saved videos and their comments.	Apri i video salvati e i relativi commenti.
+Couldn't read saved videos.	Impossibile leggere i video salvati.
+No saved videos yet. Use Save video on a post to add one here.	Non hai ancora salvato video. Scegli Salva video nel menu di un post per aggiungerlo qui.
+Saved post	Post salvato
+Unknown author	Autore sconosciuto
+No post text was saved.	Il testo del post non è stato salvato.
+No comments were saved.	Nessun commento salvato.
+Saved text is unavailable.	Il testo salvato non è disponibile.
+Video unavailable	Video non disponibile
+Play	Riproduci
+Video position	Posizione nel video
+Saved reposts: %1$d	Repost salvati: %1$d
+Saved forwards: %1$d	Inoltri salvati: %1$d
+Saved comment	Commento salvato
+No replies were saved.	Nessuna risposta salvata.
+Open saved comment	Apri commento salvato
+Saved likes: %1$d	Mi piace salvati: %1$d
+Collapse replies to %1$s	Nascondi le risposte a %1$s
+Expand replies to %1$s	Mostra le risposte a %1$s
+View %1$d reply	Mostra %1$d risposta
+View %1$d replies	Mostra %1$d risposte
+Save dates and counts with a video	Salva date e conteggi con il video
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	Quando salvi un video, anche la data di ogni risposta e i Mi piace, i repost e gli inoltri che Threads ha caricato vengono scritti in un file di testo. Non vengono aggiornati in seguito.
 # Rows shared with https://github.com/SysAdminDoc/HushGram are taken from its Italian table.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Build %1$s

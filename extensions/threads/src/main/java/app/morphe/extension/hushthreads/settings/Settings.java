@@ -326,6 +326,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_save_post_text", FALSE);
 
     /**
+     * The same text file holds when each reply was posted and the like, repost and forward counts
+     * Threads had loaded, as they were then. Read as replies load, never fetched. Off by default.
+     */
+    public static final BooleanSetting SAVE_POST_LIKES =
+            new BooleanSetting("hushthreads_save_post_likes", FALSE);
+
+    /**
      * The same text file lists the replies Threads already loaded for the post, kept by Filter
      * comments' hook ({@link app.morphe.extension.hushthreads.comments.LoadedReplies}) only while
      * this is on. Off by default. A build without Filter comments greys it out.

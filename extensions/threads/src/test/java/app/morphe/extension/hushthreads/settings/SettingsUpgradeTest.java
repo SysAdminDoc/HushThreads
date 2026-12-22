@@ -84,7 +84,7 @@ public class SettingsUpgradeTest {
     public void theTextFileSwitchesStartOffForAnInstallThatHadSave() {
         Map<String, Boolean> earlier = todaysDefaults();
         List<BooleanSetting> added = Arrays.asList(Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT,
-                Settings.SAVE_POST_REPLIES);
+                Settings.SAVE_POST_LIKES, Settings.SAVE_POST_REPLIES);
         for (BooleanSetting setting : added) earlier.remove(setting.key);
         writeReceipt(EVERY_FAMILY, earlier);
 

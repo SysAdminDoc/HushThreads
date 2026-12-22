@@ -92,6 +92,7 @@ public class SettingsNavigationTest {
         Settings.HIDE_REPOSTS.resetToDefault();
         app.morphe.extension.hushthreads.ads.RepostSettings.ACCOUNTS.resetToDefault();
         Settings.PURE_BLACK.resetToDefault();
+        Settings.SAVE_POST_LIKES.resetToDefault();
         Settings.HIDE_INSTAGRAM_BUTTON.resetToDefault();
         Settings.HIDE_GHOST_POST_BUBBLES.resetToDefault();
         BaseSettings.PAUSED.resetToDefault();
@@ -1279,16 +1280,35 @@ public class SettingsNavigationTest {
         search.setText("text file");
         assertTrue(contains(Settings.SAVE_POST_AUTHOR.key));
         assertTrue(contains(Settings.SAVE_POST_TEXT.key));
+        assertTrue(contains(Settings.SAVE_POST_LIKES.key));
         assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
         search.setText("Documents");
         assertTrue(contains(Settings.SAVE_POST_AUTHOR.key));
         assertTrue(contains(Settings.SAVE_POST_TEXT.key));
+        assertTrue(contains(Settings.SAVE_POST_LIKES.key));
         assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
         assertFalse(contains(Settings.SAVE_MEDIA.key));
         search.setText("replies Threads has already loaded");
         assertTrue(contains(Settings.SAVE_POST_REPLIES.key));
         assertTrue(contains(app.morphe.extension.hushthreads.download.SaveSettings.REPLY_LIMIT.key));
         assertFalse(contains(Settings.SAVE_POST_TEXT.key));
+    }
+
+    /**
+     * Downloads opens with Saved posts. The switch that came with it, for dates and counts, sits
+     * beside the text file's other switches and starts off.
+     */
+    @Test public void downloadsListsSavedPostsFirstAndDatesAndCountsStartOff() {
+        tap("section_Downloads");
+        int gallery = position("hushthreads_saved_posts");
+        assertTrue(gallery >= 0 && gallery < position(Settings.SAVE_MEDIA.key));
+        int text = position(Settings.SAVE_POST_TEXT.key);
+        int counts = position(Settings.SAVE_POST_LIKES.key);
+        int replies = position(Settings.SAVE_POST_REPLIES.key);
+        assertTrue(text + " " + counts + " " + replies, text >= 0 && text < counts && counts < replies);
+        assertFalse(Settings.SAVE_POST_LIKES.savedValue());
+        tap(Settings.SAVE_POST_LIKES.key);
+        assertTrue(Settings.SAVE_POST_LIKES.savedValue());
     }
 
     /**

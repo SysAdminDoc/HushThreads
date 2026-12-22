@@ -1,4 +1,28 @@
 # Brazilian Portuguese for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Publicações salvas
+Open saved videos and their comments.	Abra os vídeos salvos e seus comentários.
+Couldn't read saved videos.	Não foi possível ler os vídeos salvos.
+No saved videos yet. Use Save video on a post to add one here.	Nenhum vídeo salvo ainda. Use Salvar vídeo em uma publicação para adicioná-lo aqui.
+Saved post	Publicação salva
+Unknown author	Autor desconhecido
+No post text was saved.	O texto da publicação não foi salvo.
+No comments were saved.	Nenhum comentário foi salvo.
+Saved text is unavailable.	O texto salvo não está disponível.
+Video unavailable	Vídeo indisponível
+Play	Reproduzir
+Video position	Posição do vídeo
+Saved reposts: %1$d	Republicações salvas: %1$d
+Saved forwards: %1$d	Encaminhamentos salvos: %1$d
+Saved comment	Comentário salvo
+No replies were saved.	Nenhuma resposta foi salva.
+Open saved comment	Abrir comentário salvo
+Saved likes: %1$d	Curtidas salvas: %1$d
+Collapse replies to %1$s	Recolher respostas a %1$s
+Expand replies to %1$s	Expandir respostas a %1$s
+View %1$d reply	Ver %1$d resposta
+View %1$d replies	Ver %1$d respostas
+Save dates and counts with a video	Salvar datas e contagens com o vídeo
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	Ao salvar um vídeo, a data de cada resposta e as curtidas, republicações e encaminhamentos que o Threads carregou também são gravados em um arquivo de texto. Eles não são atualizados depois.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Compilação %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d item desse arquivo não é uma configuração conhecida por esta versão do HushThreads e será ignorado.

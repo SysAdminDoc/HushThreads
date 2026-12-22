@@ -1,4 +1,28 @@
 # Spanish for HushThreads: the English key, a tab, the translation. One row per string.
+Saved posts	Publicaciones guardadas
+Open saved videos and their comments.	Abre los vídeos guardados y sus comentarios.
+Couldn't read saved videos.	No se pudieron leer los vídeos guardados.
+No saved videos yet. Use Save video on a post to add one here.	Aún no hay vídeos guardados. Usa Guardar vídeo en una publicación para añadirlo aquí.
+Saved post	Publicación guardada
+Unknown author	Autor desconocido
+No post text was saved.	No se guardó el texto de la publicación.
+No comments were saved.	No se guardaron comentarios.
+Saved text is unavailable.	El texto guardado no está disponible.
+Video unavailable	Vídeo no disponible
+Play	Reproducir
+Video position	Posición del vídeo
+Saved reposts: %1$d	Republicaciones guardadas: %1$d
+Saved forwards: %1$d	Reenvíos guardados: %1$d
+Saved comment	Comentario guardado
+No replies were saved.	No se guardaron respuestas.
+Open saved comment	Abrir comentario guardado
+Saved likes: %1$d	Me gusta guardados: %1$d
+Collapse replies to %1$s	Ocultar respuestas a %1$s
+Expand replies to %1$s	Mostrar respuestas a %1$s
+View %1$d reply	Ver %1$d respuesta
+View %1$d replies	Ver %1$d respuestas
+Save dates and counts with a video	Guardar fechas y cifras con el video
+Saving a video also writes when each reply was posted and the likes, reposts and forwards Threads has loaded into a text file. They aren't updated later.	Al guardar un video, también se escriben en un archivo de texto la fecha de cada respuesta y los Me gusta, republicaciones y reenvíos que Threads ya cargó. No se actualizan después.
 # After editing, run python scripts/gen-l10n.py from the repository root.
 Build %1$s	Compilación %1$s
 %1$d item in that file isn't a setting this version of HushThreads knows, so it'll be left out.	%1$d elemento de ese archivo no es un ajuste que conozca esta versión de HushThreads, así que se omitirá.
