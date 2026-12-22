@@ -81,11 +81,11 @@ public class SwitchHelpTest {
     }
 
     /**
-     * The six switches that change what Threads tells Meta end with a red "Meta can see this."
+     * The seven switches that change what Threads tells Meta end with a red "Meta can see this."
      * and wear the red ! for their icon. No other switch says it.
      */
     @Test public void theSwitchesMetaCanSeeEndWithTheRedLine() {
-        assertEquals(6, MetaSees.KEYS.size());
+        assertEquals(7, MetaSees.KEYS.size());
         int marked = 0;
         for (TwoStatePreference row : switches()) {
             View view = bound(row);
@@ -216,7 +216,7 @@ public class SwitchHelpTest {
             off.recycle();
             on.recycle();
         }
-        assertEquals(32, count);
+        assertEquals(33, count);
         assertNull(SettingPictures.view(controller.get(), Settings.SANITIZE_SHARING_LINKS.key, "Clean shared links"));
         assertNull(SettingPictures.view(controller.get(), null, "Nothing"));
     }

@@ -210,7 +210,7 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "stripPhotoMetadata", "holdToRepost",
+            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "hideTyping", "stripPhotoMetadata", "holdToRepost",
             "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
@@ -8284,6 +8284,7 @@ public class DexDiff {
             case "holdToRepost": featureOmittedHoldToRepost(clean, patched); break;
             case "stripPhotoMetadata": featureOmittedPhotoMetadata(clean, patched); break;
             case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
+            case "hideTyping": featureOmittedTyping(clean, patched); break;
             case "hideNotificationPrompts": featureOmittedNotificationPrompts(clean, patched); break;
             case "hideTrends": featureOmittedTrends(clean, patched); break;
             case "restoreTrust":
@@ -8873,6 +8874,7 @@ public class DexDiff {
                     case "holdToRepost": featureHoldToRepost(clean, patched); break;
                     case "stripPhotoMetadata": featurePhotoMetadata(clean, patched); break;
                     case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
+                    case "hideTyping": featureTyping(clean, patched); break;
                     case "hideNotificationPrompts": featureNotificationPrompts(clean, patched); break;
                     case "hideTrends": featureTrends(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
@@ -8900,7 +8902,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends");
+            "hideTyping", "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -9061,14 +9063,15 @@ public class DexDiff {
 
     /**
      * A question put first in a method, as the patches that let the extension stop one write it: the
-     * extension's static boolean [asked], taking nothing, answered into v0, then a test of v0 by
-     * [test] that jumps past [leave] to the method's own first instruction. Answers the hook's length.
+     * extension's static boolean [asked], taking the registers [handed], answered into v0, then a test
+     * of v0 by [test] that jumps past [leave] to the method's own first instruction. Answers the
+     * hook's length.
      */
-    private static FeatureInsert featureAskFirst(String signature, String asked, Opcode test, List<Opcode> leave) {
+    private static FeatureInsert featureAskFirst(String signature, String asked, Opcode test, List<Opcode> leave, int... handed) {
         return (now, at) -> {
             int end = at + 3 + leave.size();
             requireFeature(end <= now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(asked)
-                    && invokeRegisters(now.get(at)).length == 0 && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                    && Arrays.equals(invokeRegisters(now.get(at)), handed) && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
                     && registerA(now.get(at + 1)) == 0, signature + " doesn't ask " + asked + " into v0 first thing");
             requireFeature(featureBranch(now.get(at + 2), test, 0, featureUnits(now, at + 2, end)),
                     signature + " doesn't go on to its own first instruction on " + asked + "'s " + (test == Opcode.IF_NEZ ? "yes" : "no"));
@@ -9198,6 +9201,38 @@ public class DexDiff {
         featureHostCalls(patched, KEEP_SEARCH, Map.of());
         for (Method stock : featureSearchSites(clean)) featureShipped(patched, stock);
         featureShipped(patched, featureSavedSearchUpload(clean).flow().method);
+    }
+
+    /** Hide that you're typing: the extension's question, and the mutation, its field and the parameters its sender is found by. */
+    private static final String HOLD_TYPING = "Lapp/morphe/extension/hushthreads/misc/TypingStatus;->hold(I)Z";
+    private static final String TYPING_MUTATION = "BcnPublishTypingIndicatorEventMutation", TYPING_FIELD = "activityStatus";
+    private static final List<String> TYPING_PARAMETERS = List.of("J", FEATURE_STRING, "Z");
+
+    /** The method that tells a chat you're typing, found as the patch finds it. */
+    private static Method featureTypingSite(Map<String, List<Method>> clean) {
+        return featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("V") && featureParams(m).equals(TYPING_PARAMETERS)
+                && holds(m, TYPING_MUTATION, TYPING_FIELD), "the method that tells a chat you're typing");
+    }
+
+    /**
+     * Hide that you're typing asks first thing in that method, handing over the typing flag's own
+     * register, and returns on a yes. Nothing else in the host asks.
+     */
+    private static void featureTyping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        Method stock = featureTypingSite(clean);
+        String signature = featureSig(stock);
+        int flag = featureParameterRegister(stock, 2);
+        FeatureInsert ask = featureAskFirst(signature, HOLD_TYPING, Opcode.IF_EQZ, List.of(Opcode.RETURN_VOID), flag);
+        featureBody(stock, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
+        System.out.println("[diff] threads-feature hideTyping: " + signature + " asks about v" + flag);
+        featureHostCalls(patched, HOLD_TYPING, Map.of(signature, 1));
+    }
+
+    /** Left out, the sender is as Threads shipped it and nothing in the host asks the extension. */
+    private static void featureOmittedTyping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, HOLD_TYPING, Map.of());
+        featureShipped(patched, featureTypingSite(clean));
     }
 
     private static final Set<Opcode> FEATURE_OBJECT_MOVES = Set.of(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16);

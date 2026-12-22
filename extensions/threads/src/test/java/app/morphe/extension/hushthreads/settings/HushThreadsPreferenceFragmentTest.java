@@ -96,6 +96,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.STRIP_PHOTO_METADATA, "Remove location from photos");
         ROW_TITLES.put(PatchFamily.SPOOF_SIM_REGION, "Spoof SIM region");
         ROW_TITLES.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, "Don't save recent searches");
+        ROW_TITLES.put(PatchFamily.HIDE_TYPING, "Hide that you're typing");
         ROW_TITLES.put(PatchFamily.SAVE_MEDIA, "Save photos and videos");
         ROW_TITLES.put(PatchFamily.PURE_BLACK, "Pure black dark mode");
         ROW_TITLES.put(PatchFamily.HEADER_LOGO, "Use the HushThreads logo");
@@ -246,7 +247,8 @@ public class HushThreadsPreferenceFragmentTest {
                 if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                         || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
                         || build.contains(PatchFamily.STRIP_PHOTO_METADATA) || build.contains(PatchFamily.SPOOF_SIM_REGION)
-                        || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
+                        || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)
+                        || build.contains(PatchFamily.HIDE_TYPING)) {
                     expected.add("Privacy");
                 }
                 if (build.contains(PatchFamily.FILTER_COMMENTS) || build.contains(PatchFamily.FILTER_FEED_POSTS)) {
@@ -390,6 +392,10 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Accounts and words you search for stay out of your Recent list, in Search and in messages. "
                 + "Searches already there stay until you clear them.",
                     String.valueOf(page.findPreference(Settings.DONT_SAVE_RECENT_SEARCHES.key).getSummary()));
+            // Read each time you start typing, so no restart line here either.
+            assertEquals("Hide that you're typing", String.valueOf(page.findPreference(Settings.HIDE_TYPING.key).getTitle()));
+            assertEquals("The people you're chatting with don't see when you're typing. You still see when they type.",
+                    String.valueOf(page.findPreference(Settings.HIDE_TYPING.key).getSummary()));
             assertEquals("Pure black dark mode", String.valueOf(page.findPreference(Settings.PURE_BLACK.key).getTitle()));
             assertEquals("Dark mode uses true black instead of dark gray. Turn on dark mode in Threads to see it. "
                 + "Restart Threads to see the change.",
@@ -498,13 +504,13 @@ public class HushThreadsPreferenceFragmentTest {
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost, Hide notification prompts, Hide live chats, Hide
-            // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts and Hide trends and
-            // promo cards.
+            // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts, Hide trends and
+            // promo cards and Hide that you're typing.
             for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_AI_LABELED_POSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
                     Settings.HIDE_TRENDS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
-                    Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,
+                    Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES, Settings.HIDE_TYPING,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                     Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,

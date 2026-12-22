@@ -40,6 +40,7 @@ public final class FamilyNames {
     public static final String STRIP_PHOTO_METADATA = "Strip photo location and camera data";
     public static final String SPOOF_SIM_REGION = "Spoof SIM region";
     public static final String DONT_SAVE_RECENT_SEARCHES = "Don't save recent searches";
+    public static final String HIDE_TYPING = "Hide that you're typing";
     public static final String PURE_BLACK = "Pure black dark mode";
     public static final String HEADER_LOGO = "HushThreads header logo";
     public static final String CUSTOM_FONT = "Custom font";

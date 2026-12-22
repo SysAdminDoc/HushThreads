@@ -106,6 +106,7 @@ public final class SettingsBackup {
             Settings.STRIP_PHOTO_METADATA,
             Settings.SPOOF_SIM_REGION,
             Settings.DONT_SAVE_RECENT_SEARCHES,
+            Settings.HIDE_TYPING,
             Settings.PURE_BLACK,
             Settings.HEADER_LOGO,
             Settings.CUSTOM_FONT,

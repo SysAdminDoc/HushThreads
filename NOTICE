@@ -28,7 +28,8 @@ and Licenses.
 Saving photos and videos comes from HushGram, the Instagram sibling, which
 took Hushfacebook's save engine and fitted it to Meta's media model that
 Threads shares. Don't save recent searches was ported from HushGram's patch
-of the same name, since Threads runs Instagram's search code.
+of the same name, since Threads runs Instagram's search code. Hide that
+you're typing is HushGram's as well, fitted to Threads' own messages.
 
 The count of changes waiting on a restart, and the way Threads reopens on the
 same settings page after it, come from HushPinterest, the Pinterest sibling.

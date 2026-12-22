@@ -132,6 +132,10 @@ threads-feature fixPushRegistration
 # no string to pick them by, so the feature's own check holds those two to the same question.
 with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/
 threads-feature dontSaveRecentSearches
+# Hide that you're typing asks first thing in the method that tells a chat you're typing, handing
+# over its typing flag, and returns on a yes. The feature's own check holds the flag's register.
+with hideTyping start-call Lapp/morphe/extension/hushthreads/misc/TypingStatus;->hold(I)Z in instance (JLjava/lang/String;Z)V holding BcnPublishTypingIndicatorEventMutation activityStatus
+threads-feature hideTyping
 # Strip photo location and camera data asks for the path to upload first thing in both uploaders,
 # and asks first thing in the camera details reader, answering an empty map on a yes. The Exif
 # reader hands each of its two coordinates to the extension right before it stores it, which the

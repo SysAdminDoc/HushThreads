@@ -413,7 +413,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                 || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
                 || build.contains(PatchFamily.STRIP_PHOTO_METADATA) || build.contains(PatchFamily.SPOOF_SIM_REGION)
-                || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)) {
+                || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES) || build.contains(PatchFamily.HIDE_TYPING)) {
             PreferenceCategory privacy = category(screen, L10n.t("Privacy"));
             if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS)) {
                 privacy.addPreference(toggle(context, Settings.SANITIZE_SHARING_LINKS,
@@ -472,6 +472,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                         L10n.t("Don't save recent searches"),
                         L10n.t("Accounts and words you search for stay out of your Recent list, in Search and in "
                             + "messages. Searches already there stay until you clear them.")));
+            }
+            if (build.contains(PatchFamily.HIDE_TYPING)) {
+                // Read each time you start typing, so no restart line.
+                privacy.addPreference(toggle(context, Settings.HIDE_TYPING, L10n.t("Hide that you're typing"),
+                        L10n.t("The people you're chatting with don't see when you're typing. You still see when "
+                            + "they type.")));
             }
         }
 
@@ -1330,6 +1336,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.STRIP_PHOTO_METADATA) icon = SettingsIcons.PHOTO;
         else if (setting == Settings.SPOOF_SIM_REGION) icon = SettingsIcons.SIM_CARD;
         else if (setting == Settings.DONT_SAVE_RECENT_SEARCHES) icon = SettingsIcons.SEARCH;
+        else if (setting == Settings.HIDE_TYPING) icon = SettingsIcons.CHAT;
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
         else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
         else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;

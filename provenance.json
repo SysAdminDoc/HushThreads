@@ -912,6 +912,18 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/TypingStatus.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/misc/typing/HideTypingPatch.kt"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushGram",
+      "commit": "595ff5dbc7a19d22e4b6dd6e03b484f434346111",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "HushGram's Hide that you're typing, moved from app.morphe.patches.instagram.direct.typing and its extension's direct package to app.morphe.patches.threads.misc.typing and app.morphe.extension.hushthreads.misc with Threads' names. Threads sends the indicator through a GraphQL mutation of its own, so the sender is found by that mutation's name, its field and its parameters. The stop goes through the same method and does send something here, so the extension also holds a stop when no start went out since Threads opened. The status method is hideTyping, the switch sits on the Privacy page, the test seam is named holdWhen, and HushGram's Ghost mode entry is left out."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/search/RecentSearches.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/misc/recentsearches/DontSaveRecentSearchesPatch.kt"
       ],

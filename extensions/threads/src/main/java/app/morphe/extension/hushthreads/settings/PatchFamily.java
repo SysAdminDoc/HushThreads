@@ -78,6 +78,8 @@ public enum PatchFamily {
             Settings.SPOOF_SIM_REGION),
     DONT_SAVE_RECENT_SEARCHES(FamilyNames.DONT_SAVE_RECENT_SEARCHES, "dontSaveRecentSearches", null,
             Settings.DONT_SAVE_RECENT_SEARCHES),
+    HIDE_TYPING(FamilyNames.HIDE_TYPING, "hideTyping", null,
+            Settings.HIDE_TYPING),
     SAVE_MEDIA(FamilyNames.SAVE_MEDIA, "saveMedia", null,
             Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE, Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT,
             Settings.SAVE_POST_REPLIES),

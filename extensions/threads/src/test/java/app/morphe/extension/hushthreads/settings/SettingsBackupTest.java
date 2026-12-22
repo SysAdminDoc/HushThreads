@@ -196,7 +196,7 @@ public class SettingsBackupTest {
                 Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SWIPE_TO_SEARCH,
                 Settings.SANITIZE_SHARING_LINKS, Settings.OPEN_LINKS_EXTERNALLY,
                 Settings.DISABLE_ANALYTICS, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
-                Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES,
+                Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES, Settings.HIDE_TYPING,
                 Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                 Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                 Settings.HIDE_NOTIFICATION_PROMPTS, Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES,

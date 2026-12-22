@@ -205,6 +205,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_dont_save_recent_searches", FALSE);
 
     /**
+     * The people you're chatting with aren't told when you're typing
+     * ({@link app.morphe.extension.hushthreads.misc.TypingStatus}). You still see when they type.
+     * Each time you start typing reads it, so no restart is needed.
+     */
+    public static final BooleanSetting HIDE_TYPING =
+            new BooleanSetting("hushthreads_hide_typing", FALSE);
+
+    /**
      * Dark mode's background is pure black instead of Threads' dark gray. Threads builds its colors
      * once a start, so a change waits for a restart.
      */

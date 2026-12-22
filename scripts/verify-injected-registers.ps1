@@ -30,6 +30,7 @@
     Disable video looping holds its question at the top of the video player's setLooping.
     Fix notification setup crash holds the push sign-up's stand-in for getBroadcast.
     Don't save recent searches holds its question at the top of all three places a search is saved.
+    Hide that you're typing holds its question at the top of the method that tells a chat you're typing.
     Strip photo location and camera data holds its hooks in both uploaders and both photo readers.
     Hold to repost holds its question at the top of the repost button's hold, and the stubs it fills.
     Hide notification prompts holds its questions at Activity's branch on the prompt pacer's answer
@@ -163,6 +164,7 @@ function Invoke-DexDiff {
             'Disable video looping' = 'disableVideoLooping'
             'Fix notification setup crash' = 'fixPushRegistration'
             "Don't save recent searches" = 'dontSaveRecentSearches'
+            "Hide that you're typing" = 'hideTyping'
             'Strip photo location and camera data' = 'stripPhotoMetadata'
             'Hold to repost' = 'holdToRepost'
             'Hide notification prompts' = 'hideNotificationPrompts'

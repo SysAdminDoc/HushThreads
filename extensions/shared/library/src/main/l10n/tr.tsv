@@ -309,6 +309,9 @@ Threads sees your SIM and network as the region picked below. Meta can still go 
 # context: Don't save recent searches: the Privacy switch and its summary. Recent is the list of recent searches under Search's search field; it's described here, not quoted, since its live label wasn't read in this language.
 Don't save recent searches	Son aramaları kaydetme
 Accounts and words you search for stay out of your Recent list, in Search and in messages. Searches already there stay until you clear them.	Aradığın hesaplar ve kelimeler, Arama'da ve mesajlarda son aramalar listene eklenmez. Zaten orada olan aramalar sen temizleyene kadar kalır.
+# context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
+Hide that you're typing	Yazdığını gizle
+The people you're chatting with don't see when you're typing. You still see when they type.	Sohbet ettiğin kişiler ne zaman yazdığını görmez. Sen onların ne zaman yazdığını görmeye devam edersin.
 SIM region	SIM bölgesi
 Full size photos	Tam boyutlu fotoğraflar
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	Fotoğraflar ekranına göre seçilen bir boyutta değil, Threads'te bulunan en büyük boyutta yüklenir. Daha net görünür ve daha fazla veri kullanır.

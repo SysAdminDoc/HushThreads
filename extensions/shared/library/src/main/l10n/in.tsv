@@ -309,6 +309,9 @@ Threads sees your SIM and network as the region picked below. Meta can still go 
 # context: Don't save recent searches: the Privacy switch and its summary. Recent is the list of recent searches under Search's search field; it's described here, not quoted, since its live label wasn't read in this language.
 Don't save recent searches	Jangan simpan pencarian terbaru
 Accounts and words you search for stay out of your Recent list, in Search and in messages. Searches already there stay until you clear them.	Akun dan kata yang Anda cari tidak masuk ke daftar pencarian terbaru Anda, di Pencarian maupun di pesan. Pencarian yang sudah ada tetap di sana sampai Anda menghapusnya.
+# context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
+Hide that you're typing	Sembunyikan bahwa Anda sedang mengetik
+The people you're chatting with don't see when you're typing. You still see when they type.	Orang yang Anda ajak chat tidak melihat saat Anda mengetik. Anda tetap melihat saat mereka mengetik.
 SIM region	Wilayah SIM
 Full size photos	Foto ukuran penuh
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	Foto dimuat dalam ukuran terbesar yang dimiliki Threads, bukan ukuran yang dipilih untuk layarmu. Foto terlihat lebih tajam dan memakai lebih banyak data.

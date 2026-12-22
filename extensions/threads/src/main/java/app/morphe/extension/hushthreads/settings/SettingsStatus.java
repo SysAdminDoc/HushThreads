@@ -114,6 +114,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideTyping() {
+        return false;
+    }
+
     public static boolean pureBlack() {
         return false;
     }
