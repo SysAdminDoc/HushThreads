@@ -42,7 +42,10 @@ were ported straight from HushGram.
 
 The Traditional Chinese translation started from the one NikolaJyun made in
 their HushThreads fork. Rows HushThreads shares with HushGram came from
-HushGram's Italian, Korean and Chinese tables.
+HushGram's Italian, Korean and Chinese tables. The French, Vietnamese and
+Simplified Chinese tables take the rows they share with Hushfacebook and
+HushGram from those projects. HushGram's Simplified Chinese table is
+converted from the Traditional Chinese translation JhouHank contributed there.
 
 The Hide the Create group button patch was contributed by NikolaJyun in
 pull request #31, with the idea taken from HushGram's share sheet group

@@ -213,8 +213,9 @@ public class SettingsL10nTest {
      */
     @Test
     public void inEveryShippedLanguageNothingOnTheScreenStaysEnglish() throws Exception {
-        String[][] languages = {{"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"it", "it"}, {"ko", "ko"},
-                {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}, {"zh-rTW", "zh-rtw"}};
+        String[][] languages = {{"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"fr", "fr"}, {"in-rID", "in"}, {"it", "it"},
+                {"ja", "ja"}, {"ko", "ko"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}, {"vi", "vi"},
+                {"zh-rCN", "zh"}, {"zh-rTW", "zh-rtw"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -241,8 +242,9 @@ public class SettingsL10nTest {
         builds.add(EnumSet.of(PatchFamily.HIDE_ADS, PatchFamily.HIDE_SUGGESTED_USERS));
         builds.add(EnumSet.of(PatchFamily.EXACT_POST_TIMES, PatchFamily.HOLD_TO_REPOST));
         builds.add(EnumSet.noneOf(PatchFamily.class));
-        String[][] languages = {{"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"it", "it"}, {"ko", "ko"},
-                {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}, {"zh-rTW", "zh-rtw"}};
+        String[][] languages = {{"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"fr", "fr"}, {"in-rID", "in"}, {"it", "it"},
+                {"ja", "ja"}, {"ko", "ko"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}, {"vi", "vi"},
+                {"zh-rCN", "zh"}, {"zh-rTW", "zh-rtw"}};
         Set<String> englishLines = new LinkedHashSet<>();
         for (EnumSet<PatchFamily> build : builds) {
             PatchFamily.inBuildForTests = build;
@@ -340,8 +342,9 @@ public class SettingsL10nTest {
                 + "again and leave out that patch.";
         String other = "%1$s. They were set when you patched, so Pause can't turn them off. To rule one out, "
                 + "patch again and leave out the patch in brackets after it.";
-        String[][] languages = {{"en", null}, {"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"it", "it"},
-                {"ko", "ko"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}, {"zh-rTW", "zh-rtw"}};
+        String[][] languages = {{"en", null}, {"ar", "ar"}, {"de", "de"}, {"es", "es"}, {"fr", "fr"}, {"in-rID", "in"},
+                {"it", "it"}, {"ja", "ja"}, {"ko", "ko"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"},
+                {"vi", "vi"}, {"zh-rCN", "zh"}, {"zh-rTW", "zh-rtw"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = language[1] == null ? null : TranslationsForTests.of(language[1]);
@@ -391,7 +394,8 @@ public class SettingsL10nTest {
                 + ").", "Remove the advertising ID"));
 
         List<String> repeats = new ArrayList<>();
-        for (String language : new String[]{"en", "ar", "de", "es", "in-rID", "it", "ko", "pt-rBR", "ru", "tr", "zh-rTW"}) {
+        for (String language : new String[]{"en", "ar", "de", "es", "fr", "in-rID", "it", "ja", "ko", "pt-rBR", "ru", "tr",
+                "vi", "zh-rCN", "zh-rTW"}) {
             RuntimeEnvironment.setQualifiers("+" + language);
             for (PatchFamily family : PatchFamily.values()) {
                 if (family.staysWhilePaused == null) continue;

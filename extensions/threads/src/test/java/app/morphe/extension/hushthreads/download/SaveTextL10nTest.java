@@ -104,9 +104,9 @@ public class SaveTextL10nTest {
         assertEquals(String.format(german, "4,2 MB", "100 MB"), SaveControl.progressText((long) (4.2 * mib), 100 * mib));
     }
 
-    /** A French phone has no French table: an English sentence, French numbers. */
+    /** A Polish phone has no Polish table: an English sentence, Polish numbers. */
     @Test
-    @Config(qualifiers = "fr-rFR")
+    @Config(qualifiers = "pl-rPL")
     public void aPhoneWithNoTableReadsEnglishWithItsOwnNumbers() {
         long mib = 1024L * 1024L;
         assertEquals("4,2 MB of 100 MB", SaveControl.progressText((long) (4.2 * mib), 100 * mib));
@@ -127,6 +127,10 @@ public class SaveTextL10nTest {
                 MediaSave.message(context, Downloader.Status.OK, null, false));
     }
 
+    /** English and every language the catalog carries, as the phone names them. */
+    private static final String[] LANGUAGES = { "en", "ar", "de", "es", "fr", "in", "it", "ja", "ko", "pt-rBR", "ru",
+            "tr", "vi", "zh-rCN", "zh-rTW" };
+
     /**
      * Android 12 and later cut a text toast after two lines, so each toast a save shows there fits
      * two lines of a narrow phone in every language the catalog carries. The Storage permission
@@ -135,7 +139,7 @@ public class SaveTextL10nTest {
     @Test
     public void everyToastFitsTwoLinesInEveryLanguage() {
         List<String> tooLong = new ArrayList<>();
-        for (String language : new String[] { "en", "ar", "de", "es", "in", "it", "ko", "pt-rBR", "ru", "tr", "zh-rTW" }) {
+        for (String language : LANGUAGES) {
             RuntimeEnvironment.setQualifiers(language);
             List<String> toasts = new ArrayList<>();
             for (Downloader.Status status : Downloader.Status.values()) {
@@ -172,7 +176,7 @@ public class SaveTextL10nTest {
     @Test
     public void everyFontRemovalToastFitsTwoLinesInEveryLanguage() {
         List<String> tooLong = new ArrayList<>();
-        for (String language : new String[] { "en", "ar", "de", "es", "in", "it", "ko", "pt-rBR", "ru", "tr", "zh-rTW" }) {
+        for (String language : LANGUAGES) {
             RuntimeEnvironment.setQualifiers(language);
             for (String toast : new String[] {
                     L10n.t(context, "Font file removed. Restart Threads to see the change."),
@@ -188,7 +192,7 @@ public class SaveTextL10nTest {
     @Test
     public void everyProfileCopyToastFitsTwoLinesInEveryLanguage() {
         List<String> tooLong = new ArrayList<>();
-        for (String language : new String[] { "en", "ar", "de", "es", "in", "it", "ko", "pt-rBR", "ru", "tr", "zh-rTW" }) {
+        for (String language : LANGUAGES) {
             RuntimeEnvironment.setQualifiers(language);
             for (String toast : new String[] { L10n.t(context, "Username copied"), L10n.t(context, "Bio copied") }) {
                 if (toastLines(toast) > 2) tooLong.add(language + ": " + toast);
@@ -200,9 +204,9 @@ public class SaveTextL10nTest {
     /**
      * The lines a toast takes, wrapped by word at 34 characters. An S22 (384 dp wide, font scale 1)
      * cut a toast's second line at "This network's proxy asks for a p…", 34 characters and the
-     * ellipsis. The marks that isolate a folder's name take no room. A Han or Hangul character is
-     * drawn about twice as wide as a Latin letter and a line can break before any one of them, so
-     * each is a word of its own two characters wide.
+     * ellipsis. The marks that isolate a folder's name take no room. A Han, Hangul or kana character
+     * is drawn about twice as wide as a Latin letter and a line can break before any one of them,
+     * so each is a word of its own two characters wide.
      */
     private static int toastLines(String toast) {
         String text = toast.replace("⁨", "").replace("⁩", "");
@@ -243,7 +247,7 @@ public class SaveTextL10nTest {
     private static boolean wide(int point) {
         Character.UnicodeScript script = Character.UnicodeScript.of(point);
         return script == Character.UnicodeScript.HAN || script == Character.UnicodeScript.HANGUL
-                || (point >= 0x3000 && point <= 0x303F) || (point >= 0xFF00 && point <= 0xFF60);
+                || (point >= 0x3000 && point <= 0x30FF) || (point >= 0xFF00 && point <= 0xFF60);
     }
 
     /** A channel named in one language is renamed in the next, keeping what the person set. */
