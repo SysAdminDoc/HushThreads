@@ -6,11 +6,10 @@ package app.morphe.extension.hushthreads.comments;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import app.morphe.extension.hushthreads.download.InstagramMedia;
 import app.morphe.extension.hushthreads.settings.FamilyNames;
@@ -209,7 +208,7 @@ public final class LoadedReplies {
             boolean likes = Settings.SAVE_POST_LIKES.get();
             List<Reply> found = new ArrayList<>();
             for (Object thread : threads) {
-                if (found.size() >= MAX_REPLIES) break;
+                if (!room(found, true)) break;
                 if (thread != null) read(read, thread, found, likes);
             }
             if (found.isEmpty()) return;
@@ -231,13 +230,13 @@ public final class LoadedReplies {
         List<?> items = read.items(thread);
         if (items == null) return;
         int chain = 0;
-        int worded = found.size();
         for (Object item : items) {
-            if (found.size() >= MAX_REPLIES) break;
             Object media = item == null ? null : read.media(item);
             if (media == null) continue;
-            // A reply with no words, such as a photo, holds the place of the answers under it.
+            // A reply with no words, such as a photo, holds the place of the answers under it, and
+            // those can come later, when somebody opens it.
             String words = words(read, media);
+            if (!room(found, words != null)) break;
             String id = key(read.mediaId(media));
             if (id == null && chain == 0) id = key(read.threadId(thread));
             String author = trimmed(read.author(media));
@@ -248,22 +247,33 @@ public final class LoadedReplies {
                     takenAt == null || takenAt <= 0 ? -1 : takenAt, likes ? read.forwardCount(media) : -1,
                     likes ? read.repostCount(media) : -1));
             chain++;
-            if (words != null) worded = found.size();
         }
-        while (found.size() > worded) found.remove(found.size() - 1);
+    }
+
+    /** Whether [rows] can take one more. Replies with no words are counted apart, so they never cost one with words its place. */
+    private static boolean room(List<Reply> rows, boolean words) {
+        int same = 0;
+        for (Reply row : rows) if (row.text.isEmpty() != words) same++;
+        return same < MAX_REPLIES;
     }
 
     private static void merge(List<Reply> kept, List<Reply> found) {
         Map<String, Integer> at = new LinkedHashMap<>();
         for (int i = 0; i < kept.size(); i++) at.put(kept.get(i).identity(), i);
         int previous = -1;
+        int refused = Integer.MAX_VALUE;
         for (Reply reply : found) {
+            // What answers a reply there was no room for has nobody to go under.
+            if (reply.chain > refused) continue;
+            refused = Integer.MAX_VALUE;
             String id = reply.identity();
             Integer place = at.get(id);
             if (place != null) {
                 kept.set(place, reply);
                 previous = place;
-            } else if (kept.size() < MAX_REPLIES) {
+            } else if (!room(kept, !reply.text.isEmpty())) {
+                refused = reply.chain;
+            } else {
                 // A later page may expand a thread that already precedes other kept threads.
                 int insert = reply.chain == 0 ? kept.size() : previous + 1;
                 kept.add(insert, reply);
@@ -313,6 +323,58 @@ public final class LoadedReplies {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    /** A reply in a text file's tree, with what answers it in Threads' order. The post itself is at -1. */
+    private static final class Node {
+        final int depth;
+        Reply reply;
+        List<Node> answers = new ArrayList<>();
+
+        Node(Reply reply, int depth) {
+            this.reply = reply;
+            this.depth = depth;
+        }
+
+        /** Takes out the replies with no words that nothing worded answers, and says whether this one stays. */
+        boolean prune() {
+            answers.removeIf(answer -> !answer.prune());
+            return !answers.isEmpty() || !reply.text.isEmpty();
+        }
+    }
+
+    /**
+     * Puts the replies kept for [post] under [above], and what was kept for each of those under it.
+     * A reply Threads showed answering another in its thread is on that reply's own page too, once
+     * it's opened. It's one reply, in the page's place, and what answers it stays with it.
+     */
+    private static void place(String post, Node above, int deepest, Map<String, Node> nodes) {
+        List<Reply> kept = post == null || above.depth >= deepest ? null : BY_POST.get(post);
+        if (kept == null) return;
+        List<Node> inThread = above.answers;
+        above.answers = new ArrayList<>();
+        List<Node> added = new ArrayList<>();
+        List<Node> thread = new ArrayList<>();
+        for (Reply reply : kept) {
+            while (thread.size() > reply.chain) thread.remove(thread.size() - 1);
+            Node answered = thread.isEmpty() ? above : thread.get(thread.size() - 1);
+            Node node = reply.key == null ? null : nodes.get(reply.key);
+            if (node == null) {
+                // Null from here down the thread once it's deeper than the file goes.
+                if (answered != null && answered.depth < deepest) {
+                    node = new Node(reply, answered.depth + 1);
+                    if (reply.key != null) nodes.put(reply.key, node);
+                    answered.answers.add(node);
+                    added.add(node);
+                }
+            } else if (inThread.remove(node)) {
+                node.reply = reply;
+                above.answers.add(node);
+            }
+            thread.add(node);
+        }
+        above.answers.addAll(inThread);
+        for (Node node : added) place(node.reply.key, node, deepest, nodes);
+    }
+
     /** A snapshot in export order. Only dates inside the chosen depth and count affect the format. */
     public static final class Archive {
         private final Reply[] rows;
@@ -327,23 +389,24 @@ public final class LoadedReplies {
             depths = new byte[limit];
         }
 
-        private void collect(List<Reply> replies, int level, int deepest, Set<String> seen) {
-            for (Reply reply : replies) {
+        private void write(Node above) {
+            for (Node answer : above.answers) {
                 if (size == rows.length) return;
-                int at = level + reply.chain;
-                // One with no words is only there for its answers, which this file leaves out.
-                if (at == deepest && reply.text.isEmpty()) continue;
-                if (at > deepest || (reply.key != null && !seen.add(reply.key))) continue;
-                rows[size] = reply;
-                depths[size++] = (byte) at;
-                if (reply.postedSeconds > 0) dated = true;
-                if (reply.forwards >= 0) hasForwards = true;
-                if (reply.reposts >= 0) hasReposts = true;
-                if (reply.key != null && at < deepest && size < rows.length) {
-                    List<Reply> children = BY_POST.get(reply.key);
-                    if (children != null) collect(children, at + 1, deepest, seen);
-                }
+                rows[size] = answer.reply;
+                depths[size++] = (byte) answer.depth;
+                write(answer);
             }
+        }
+
+        /** Whether anything is left once the limit has cut the answers off a reply with no words. */
+        private boolean finish() {
+            while (size > 0 && rows[size - 1].text.isEmpty()) size--;
+            for (int i = 0; i < size; i++) {
+                if (rows[i].postedSeconds > 0) dated = true;
+                if (rows[i].forwards >= 0) hasForwards = true;
+                if (rows[i].reposts >= 0) hasReposts = true;
+            }
+            return size > 0;
         }
 
         public boolean hasDates() {
@@ -367,8 +430,11 @@ public final class LoadedReplies {
                 if (likes) field(out, "[likes: ", reply.likes);
                 if (forwards) field(out, "[forwards: ", reply.forwards);
                 if (reposts) field(out, "[reposts: ", reply.reposts);
-                if (reply.author != null) out.append('@').append(reply.author).append(": ");
                 String text = reply.text;
+                if (reply.author != null) out.append('@').append(reply.author).append(": ");
+                // A plain file tells an answer from a list by its name, and words that start with a
+                // name would be taken for one.
+                else if ((!likes && depth > 0) || text.startsWith("@")) out.append(NO_AUTHOR).append(": ");
                 int start = 0;
                 for (int pos = 0; pos < text.length(); pos++) {
                     char c = text.charAt(pos);
@@ -413,6 +479,9 @@ public final class LoadedReplies {
         return colon > name && colon + 1 < end && text.startsWith(": ", colon);
     }
 
+    /** Stands where a reply's "@name" goes when Threads gave none and the file needs one. No username has it. */
+    public static final String NO_AUTHOR = "@?";
+
     /**
      * Whether a reply's later line gets a "| " in a file without dates and counts: one that reads as
      * a reply, so a quoted reply isn't taken for a real one, or one that has that mark already.
@@ -431,15 +500,14 @@ public final class LoadedReplies {
             String post = key(postId);
             if (post == null || !wanted()) return null;
             synchronized (BY_POST) {
-                List<Reply> roots = BY_POST.get(post);
-                if (roots == null) return null;
+                Node top = new Node(null, -1);
+                Map<String, Node> nodes = new HashMap<>();
+                nodes.put(post, top);
+                place(post, top, Math.max(0, Math.min(MAX_LEVELS, levels)), nodes);
+                top.answers.removeIf(answer -> !answer.prune());
                 Archive archive = new Archive(Math.max(1, Math.min(MAX_REPLIES, limit)));
-                Set<String> seen = new HashSet<>();
-                seen.add(post);
-                archive.collect(roots, 0, Math.max(0, Math.min(MAX_LEVELS, levels)), seen);
-                // The limit can cut off the answers a reply with no words was there for.
-                while (archive.size > 0 && archive.rows[archive.size - 1].text.isEmpty()) archive.size--;
-                return archive.size == 0 ? null : archive;
+                archive.write(top);
+                return archive.finish() ? archive : null;
             }
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.FILTER_COMMENTS, "replies for a text file", failure);

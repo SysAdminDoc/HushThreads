@@ -787,6 +787,7 @@ final class SavedPostView {
     }
 
     static final class Post {
+        private static final String QUOTED_HEADER = "Quoted text\n\n";
         private static final String DATE_HEADER = "Saved reply dates\n\n";
         private static final String REPOST_HEADER = "Saved reposts\nPost: ";
         private static final String FORWARD_HEADER = "Saved forwards\nPost: ";
@@ -804,6 +805,8 @@ final class SavedPostView {
             int end = text.length();
             while (end > 0 && text.charAt(end - 1) == '\n') end--;
             Fields headers = new Fields();
+            boolean quoted = text.startsWith(QUOTED_HEADER);
+            if (quoted) headers.at = QUOTED_HEADER.length();
             boolean reposted = text.startsWith(REPOST_HEADER);
             if (reposted) post.reposts = headers.header(text, end, REPOST_HEADER);
             boolean sent = text.startsWith(FORWARD_HEADER, headers.at);
@@ -827,7 +830,8 @@ final class SavedPostView {
                 int captionEnd = end;
                 // A literal heading in a caption isn't a section unless a reply follows it.
                 if (boundary >= at && bullet(text, boundary + "\n\nReplies\n".length(), end) >= 0) captionEnd = boundary;
-                if (captionEnd > at) post.caption = counts || dates || sent || reposted ? unquoteCaption(text, at, captionEnd) : text.substring(at, captionEnd);
+                if (captionEnd > at) post.caption = quoted || counts || dates || sent || reposted
+                        ? unquoteCaption(text, at, captionEnd) : text.substring(at, captionEnd);
                 at = captionEnd == end ? end : captionEnd + 2;
             }
             if (text.startsWith("Replies\n", at)) post.readReplies(text, at + 8, end, counts, dates, sent, reposted, headers);
@@ -835,7 +839,7 @@ final class SavedPostView {
             return post;
         }
 
-        /** Dated and counted archives quote a literal Replies heading or an existing "| " at line start. */
+        /** Dated, counted and quoted archives quote a literal Replies heading or an existing "| " at line start. */
         private static String unquoteCaption(String text, int start, int end) {
             StringBuilder result = null;
             int copyFrom = start;
@@ -929,6 +933,7 @@ final class SavedPostView {
                     while (colon < lineEnd && !Character.isWhitespace(text.charAt(colon)) && text.charAt(colon) != ':') colon++;
                     if (colon > start + 1 && colon + 1 < lineEnd && text.startsWith(": ", colon)) {
                         name = text.substring(start, colon);
+                        if (name.equals(LoadedReplies.NO_AUTHOR)) name = null;
                         start = colon + 2;
                     }
                 }

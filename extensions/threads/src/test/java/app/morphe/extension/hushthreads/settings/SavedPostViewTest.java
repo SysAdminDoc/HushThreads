@@ -85,6 +85,26 @@ public class SavedPostViewTest {
         assertReply(post, 2, 0, "next");
     }
 
+    /** A plain file says "@?" where Threads gave no name, so an answer isn't read as a list. */
+    @Test public void anAnswerByNobodyIsStillAnAnswer() {
+        SavedPostView.Post post = SavedPostView.Post.parse("Replies\n- @alice: one\n  - @?: two\n    more\n- @?: @bob: said this\n");
+        assertEquals(3, post.replies.size());
+        assertReply(post, 0, 0, "one");
+        assertReply(post, 1, 1, "two\nmore");
+        assertNull(post.replies.get(1).author);
+        assertReply(post, 2, 0, "@bob: said this");
+        assertNull(post.replies.get(2).author);
+    }
+
+    /** With no replies saved, the post's own Replies line is marked, and the file says so at its top. */
+    @Test public void aQuotedFileWithNoRepliesShowsThePostAsItWasTyped() {
+        SavedPostView.Post post = SavedPostView.Post.parse(
+                "Quoted text\n\nAuthor\n@ann\n\nPost\nMy day\n\n| Replies\n- @bob: hi\n| | Replies\n| | milk\n");
+        assertEquals("@ann", post.author);
+        assertEquals("My day\n\nReplies\n- @bob: hi\n| Replies\n| milk", post.caption);
+        assertTrue(post.replies.isEmpty());
+    }
+
     @Test public void aHeadingInTheCaptionIsNotAnInventedCommentSection() {
         SavedPostView.Post post = SavedPostView.Post.parse("Post\nIntro\n\nReplies\nare welcome.\n");
         assertNull(post.author);

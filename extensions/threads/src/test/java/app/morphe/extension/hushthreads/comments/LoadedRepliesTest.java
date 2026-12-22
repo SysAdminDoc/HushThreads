@@ -184,6 +184,64 @@ public class LoadedRepliesTest {
         assertEquals("no room for the answer", "- @alice: one", lines("100", 2, 2, false));
     }
 
+    /** A photo's answers can load later, when somebody opens it. They still go under it. */
+    @Test public void aPhotoReplyOpenedLaterKeepsItsAnswers() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Arrays.asList(reply("205", "mary", null), reply("206", "ann", null)));
+        assertNull("nothing worded yet", lines("100", 100, 1, false));
+        LoadedReplies.keep("205_9", Collections.singletonList(reply("301", "dan", "nice")));
+        assertEquals("- @mary: \n  - @dan: nice", lines("100", 100, 1, false));
+        assertNull("its answers are too deep", lines("100", 100, 0, false));
+    }
+
+    /** A photo nothing worded answers in the file isn't in it, and doesn't count toward Maximum replies. */
+    @Test public void aPhotoReplyWithNothingUnderItTakesNoReplysPlace() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Arrays.asList(
+                new Thread("201", new Post("201_9", "mary", null), new Post("202_9", "ann", null), new Post("203_9", "dan", "deep")),
+                reply("204", "bob", "next")));
+        assertEquals("- @bob: next", lines("100", 100, 1, false));
+        assertEquals("- @bob: next", lines("100", 1, 1, false));
+        assertEquals("- @mary: \n  - @ann: \n    - @dan: deep\n- @bob: next", lines("100", 100, 2, false));
+
+        List<Thread> many = new ArrayList<>();
+        for (int i = 0; i < LoadedReplies.MAX_REPLIES + 100; i++) many.add(reply(String.valueOf(5000 + i), "a", null));
+        many.add(new Thread("6000", new Post("6000_9", "b", null), new Post("6001_9", "c", "answers a photo there was no room for")));
+        many.add(reply("6002", "d", "words"));
+        LoadedReplies.keep("900", many);
+        assertEquals("- @d: words", lines("900", 100, 1, false));
+    }
+
+    /** A reply Threads showed in a thread is on the page of the one it answers too, and its own answers stay with it. */
+    @Test public void anAnswerStaysUnderItsReplyWhenThePageOfTheOneAboveLoads() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Collections.singletonList(new Thread("201", new Post("201_9", "bob", "one"),
+                new Post("202_9", "carol", "two"), new Post("203_9", "erin", "three"))));
+        LoadedReplies.keep("201_9", Arrays.asList(reply("202", "carol", "two"), reply("204", "dave", "four")));
+        assertEquals("- @bob: one\n  - @carol: two\n    - @erin: three\n  - @dave: four", lines("100", 100, 2, false));
+
+        LoadedReplies.keep("201_9", Collections.singletonList(
+                new Thread("202", new Post("202_9", "carol", "two edited"), new Post("205_9", "finn", "five"))));
+        assertEquals("- @bob: one\n  - @carol: two edited\n    - @erin: three\n    - @finn: five\n  - @dave: four",
+                lines("100", 100, 2, false));
+
+        LoadedReplies.keep("300", Collections.singletonList(
+                new Thread("301", new Post("301_9", "bob", "one"), new Post("302_9", "carol", "two"))));
+        LoadedReplies.keep("301", Arrays.asList(reply("304", "dave", "four"), reply("302", "carol", "two")));
+        assertEquals("the page's order", "- @bob: one\n  - @dave: four\n  - @carol: two", lines("300", 100, 1, false));
+    }
+
+    /** With no name to go by, an answer in a plain file still says it's one. */
+    @Test public void anAnswerByNobodyIsMarkedWhereAPlainFileNeedsIt() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Arrays.asList(
+                new Thread("201", new Post("201_9", "alice", "one"), new Post("202_9", null, "two")),
+                reply("203", null, "@bob: said this"), reply("204", null, "plain")));
+        assertEquals("- @alice: one\n  - @?: two\n- @?: @bob: said this\n- plain", lines("100", 100, 1, false));
+        assertEquals("- [likes: ?] @alice: one\n  - [likes: ?] two\n- [likes: ?] @?: @bob: said this\n- [likes: ?] plain",
+                lines("100", 100, 1, true));
+    }
+
     /**
      * A reply's date is kept only with Save dates and counts on, so a text file without it reads
      * as it did before dates were kept. With it on, only dates within the export limit change the

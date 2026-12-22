@@ -67,14 +67,19 @@ final class PostTextFile {
         }
         boolean counted = likes && (count >= 0 || replies != null);
         if (counted) metric(file, "Saved likes", count);
-        String name = trimmed(author);
-        if (name != null) part(file, "Author", (name.startsWith("@") ? "" : "@") + name);
         String words = trimmed(text);
         String said = trimmed(caption);
         if (said != null && said.equals(words)) said = null;
-        if (words != null || said != null) {
-            String body = words == null ? said : said == null ? words : words + "\n\n" + said;
-            part(file, "Post", counted || dated || sent || reposted ? escapeCaption(body) : body);
+        String body = words == null ? said : said == null ? words : words + "\n\n" + said;
+        // With no replies under it, the post's own Replies line could pass for the heading they'd go
+        // under. A file with replies ends with the real one, and any other plain file is as it was typed.
+        boolean quoted = file.length() == 0 && replies == null && body != null
+                && body.replace("\r\n", "\n").replace('\r', '\n').contains("\n\nReplies\n");
+        if (quoted) file.append("Quoted text\n");
+        String name = trimmed(author);
+        if (name != null) part(file, "Author", (name.startsWith("@") ? "" : "@") + name);
+        if (body != null) {
+            part(file, "Post", quoted || counted || dated || sent || reposted ? escapeCaption(body) : body);
         }
         if (replies != null) {
             if (file.length() > 0) file.append('\n');

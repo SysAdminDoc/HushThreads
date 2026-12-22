@@ -448,6 +448,17 @@ public class PostSaveTest {
                 PostSave.textFile(PostSave.reader, post, post, post));
     }
 
+    /** With no replies saved, the post's own Replies line can't pass for the heading they'd go under. */
+    @Test public void aPlainFileSaysItsPostIsQuotedWhenTheTextHasARepliesLineOfItsOwn() {
+        Post post = text("4104_77");
+        post.text = "My day\r\n\r\nReplies\r\n- @bob: hi\n| Replies\n| milk";
+        Settings.SAVE_POST_TEXT.save(true);
+        assertEquals("Quoted text\n\nPost\nMy day\n\n| Replies\n- @bob: hi\n| | Replies\n| | milk\n",
+                PostSave.textFile(PostSave.reader, post, post, post));
+        post.text = "Two\r\nlines\n| milk";
+        assertEquals("as it was typed", "Post\nTwo\r\nlines\n| milk\n", PostSave.textFile(PostSave.reader, post, post, post));
+    }
+
     @Test public void onlyEnabledKnownLikesAreSavedAndZeroIsNotMissing() throws Exception {
         Post post = video("4102_77", "/count.mp4");
         post.likes = 42;
