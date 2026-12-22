@@ -30,7 +30,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -66,7 +66,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -112,7 +112,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -157,7 +157,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -192,7 +192,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -228,7 +228,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -263,7 +263,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -298,7 +298,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -333,7 +333,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -368,7 +368,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -403,7 +403,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -438,7 +438,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -473,7 +473,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -508,7 +508,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -543,7 +543,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -578,7 +578,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -613,7 +613,77 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
+              "experimental": false,
+              "versionCodes": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide AI-labeled posts",
+      "description": "Takes posts marked as made with AI out of For you and Following, and reposts of them. It goes by the AI label Threads puts on a post, so one nobody labeled still shows. Starts off. Turn it on in HushThreads settings > Feed.",
+      "category": "Feed",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "HushThreads settings"
+      ],
+      "compatiblePackages": {
+        "com.instagram.barcelona": [
+          "460.0.0.49.74"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Threads",
+          "packageName": "com.instagram.barcelona",
+          "description": null,
+          "appIconColor": 0,
+          "signatures": [
+            "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
+            "8f38da6b4dc34b1900353bde4630043198cbe3ef7214151f86679cd000c90500"
+          ],
+          "targets": [
+            {
+              "version": "460.0.0.49.74",
+              "experimental": false,
+              "versionCodes": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Activity suggestions",
+      "description": "Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Starts off. Turn it on in HushThreads settings > Feed.",
+      "category": "Feed",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "HushThreads settings"
+      ],
+      "compatiblePackages": {
+        "com.instagram.barcelona": [
+          "460.0.0.49.74"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Threads",
+          "packageName": "com.instagram.barcelona",
+          "description": null,
+          "appIconColor": 0,
+          "signatures": [
+            "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
+            "8f38da6b4dc34b1900353bde4630043198cbe3ef7214151f86679cd000c90500"
+          ],
+          "targets": [
+            {
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -648,7 +718,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -683,7 +753,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -718,7 +788,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -753,7 +823,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -788,7 +858,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -823,7 +893,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -858,7 +928,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -893,7 +963,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -928,7 +998,42 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
+              "experimental": false,
+              "versionCodes": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide that you're typing",
+      "description": "Stops the people you're chatting with from seeing when you're typing. You still see when they type. Starts off. Turn it on in HushThreads settings > Privacy.",
+      "category": "Privacy",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "HushThreads settings"
+      ],
+      "compatiblePackages": {
+        "com.instagram.barcelona": [
+          "460.0.0.49.74"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Threads",
+          "packageName": "com.instagram.barcelona",
+          "description": null,
+          "appIconColor": 0,
+          "signatures": [
+            "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
+            "8f38da6b4dc34b1900353bde4630043198cbe3ef7214151f86679cd000c90500"
+          ],
+          "targets": [
+            {
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -963,7 +1068,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -998,7 +1103,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1033,7 +1138,42 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
+              "experimental": false,
+              "versionCodes": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide trends and promo cards",
+      "description": "Takes the trends ticker and the welcome card off the top of For you, and the trending topic cards out of your feed. Starts off. Turn it on in HushThreads settings > Feed.",
+      "category": "Feed",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "HushThreads settings"
+      ],
+      "compatiblePackages": {
+        "com.instagram.barcelona": [
+          "460.0.0.49.74"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Threads",
+          "packageName": "com.instagram.barcelona",
+          "description": null,
+          "appIconColor": 0,
+          "signatures": [
+            "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
+            "8f38da6b4dc34b1900353bde4630043198cbe3ef7214151f86679cd000c90500"
+          ],
+          "targets": [
+            {
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1068,7 +1208,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1103,7 +1243,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1138,7 +1278,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1173,7 +1313,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1208,7 +1348,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1243,7 +1383,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1279,7 +1419,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1315,7 +1455,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1350,7 +1490,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1385,7 +1525,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1420,7 +1560,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1455,7 +1595,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1491,7 +1631,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1526,7 +1666,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1561,7 +1701,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }
@@ -1597,7 +1737,7 @@
           ],
           "targets": [
             {
-              "version": "459.0.0.50.69",
+              "version": "460.0.0.49.74",
               "experimental": false,
               "versionCodes": null
             }

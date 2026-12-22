@@ -478,6 +478,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	Ocultar tendencias y tarjetas promocionales
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	Quita la cinta de tendencias y la tarjeta de bienvenida de la parte de arriba de Para ti, y las tarjetas de temas en tendencia de tu feed. Reinicia Threads para ver el cambio.
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	Ocultar sugerencias en Actividad
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	Quita las cuentas para seguir y los hilos sugeridos de tu lista de Actividad. Los me gusta, las respuestas, los seguidores y las solicitudes se quedan. Desliza hacia abajo en Actividad para ver el cambio.
 Hide the Activity badge	Ocultar el indicador de Actividad
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Quita el punto rojo o el número de la pestaña Actividad, para que las nuevas respuestas y los me gusta no muestren un indicador. Los mensajes conservan el suyo. Reinicia Threads para ver el cambio.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -524,6 +527,7 @@ the notification setup fix	el arreglo de la configuración de notificaciones
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	Preguntas de interés en tu feed
 Trends and promo cards in your feed	Tendencias y tarjetas promocionales en tu feed
+Suggestions in your Activity list	Sugerencias en tu lista de Actividad
 Full size photos in your feed	Fotos a tamaño completo en tu feed
 Swiping from your feed into Search	Deslizar de tu feed a Buscar
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

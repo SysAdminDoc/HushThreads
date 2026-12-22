@@ -27,6 +27,7 @@ public final class FamilyNames {
     public static final String HIDE_AI_LABELED_POSTS = "Hide AI-labeled posts";
     public static final String HIDE_META_AI = "Hide Meta AI";
     public static final String HIDE_TRENDS = "Hide trends and promo cards";
+    public static final String HIDE_ACTIVITY_SUGGESTIONS = "Hide Activity suggestions";
     public static final String RETURN_REFRESH = "Block background-return feed refresh";
     public static final String VIDEO_AUTOPLAY = "Disable video autoplay";
     public static final String VIDEO_LOOPING = "Disable video looping";

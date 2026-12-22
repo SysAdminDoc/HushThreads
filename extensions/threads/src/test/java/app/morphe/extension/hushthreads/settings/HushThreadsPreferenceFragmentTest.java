@@ -112,6 +112,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_AI_LABELED_POSTS, "Hide AI-labeled posts");
         ROW_TITLES.put(PatchFamily.HIDE_META_AI, "Hide Meta AI");
         ROW_TITLES.put(PatchFamily.HIDE_TRENDS, "Hide trends and promo cards");
+        ROW_TITLES.put(PatchFamily.HIDE_ACTIVITY_SUGGESTIONS, "Hide Activity suggestions");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
         ROW_TITLES.put(PatchFamily.HIDE_POST_BUTTONS, "Hide the like button");
         ROW_TITLES.put(PatchFamily.HOLD_TO_REPOST, "Hold to repost");
@@ -239,6 +240,7 @@ public class HushThreadsPreferenceFragmentTest {
                         || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
                         || build.contains(PatchFamily.HIDE_AI_LABELED_POSTS)
                         || build.contains(PatchFamily.HIDE_META_AI) || build.contains(PatchFamily.HIDE_TRENDS)
+                        || build.contains(PatchFamily.HIDE_ACTIVITY_SUGGESTIONS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                         || build.contains(PatchFamily.VIDEO_LOOPING)
                         || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -339,6 +341,12 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Takes the trends ticker and the welcome card off the top of For you, and trending topic cards "
                     + "out of your feed. Restart Threads to see the change.",
                     String.valueOf(page.findPreference(Settings.HIDE_TRENDS.key).getSummary()));
+            // Read each time Activity loads, so its summary says how to load it again.
+            assertEquals("Hide Activity suggestions",
+                    String.valueOf(page.findPreference(Settings.HIDE_ACTIVITY_SUGGESTIONS.key).getTitle()));
+            assertEquals("Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, "
+                    + "follows and requests stay. Pull down in Activity to see the change.",
+                    String.valueOf(page.findPreference(Settings.HIDE_ACTIVITY_SUGGESTIONS.key).getSummary()));
             assertEquals("Keep feed position on return", String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getTitle()));
             assertEquals("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
                     String.valueOf(page.findPreference(Settings.BLOCK_RETURN_REFRESH.key).getSummary()));
@@ -505,9 +513,10 @@ public class HushThreadsPreferenceFragmentTest {
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost, Hide notification prompts, Hide live chats, Hide
             // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts, Hide trends and
-            // promo cards and Hide that you're typing.
+            // promo cards, Hide that you're typing and Hide Activity suggestions.
             for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_AI_LABELED_POSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
-                    Settings.HIDE_TRENDS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
+                    Settings.HIDE_TRENDS, Settings.HIDE_ACTIVITY_SUGGESTIONS, Settings.BLOCK_RETURN_REFRESH,
+                    Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES, Settings.HIDE_TYPING,

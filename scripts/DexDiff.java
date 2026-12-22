@@ -211,7 +211,7 @@ public class DexDiff {
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
             "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "hideTyping", "stripPhotoMetadata", "holdToRepost",
-            "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends");
+            "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends", "hideActivitySuggestions");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
 
@@ -8354,6 +8354,7 @@ public class DexDiff {
             case "hideTyping": featureOmittedTyping(clean, patched); break;
             case "hideNotificationPrompts": featureOmittedNotificationPrompts(clean, patched); break;
             case "hideTrends": featureOmittedTrends(clean, patched); break;
+            case "hideActivitySuggestions": featureOmittedActivitySuggestions(clean, patched); break;
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
@@ -8944,6 +8945,7 @@ public class DexDiff {
                     case "hideTyping": featureTyping(clean, patched); break;
                     case "hideNotificationPrompts": featureNotificationPrompts(clean, patched); break;
                     case "hideTrends": featureTrends(clean, patched); break;
+                    case "hideActivitySuggestions": featureActivitySuggestions(clean, patched); break;
                     case "returnRefresh": featureReturnRefresh(clean, patched); break;
                     case "disableVideoAutoplay": featureVideoAutoplay(clean, patched); break;
                     case "pureBlack": featurePureBlack(clean, patched); break;
@@ -8969,7 +8971,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "hideTyping", "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends");
+            "hideTyping", "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends", "hideActivitySuggestions");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -9906,6 +9908,92 @@ public class DexDiff {
         TrendSites sites = featureTrendSites(clean);
         featureShipped(patched, sites.fetch());
         featureShipped(patched, sites.useCase());
+    }
+
+    /** Hide Activity suggestions: the extension's list filter and name read, and what its sites are found by. */
+    private static final String ACTIVITY_SUGGESTIONS = "Lapp/morphe/extension/hushthreads/notifications/ActivitySuggestions;->";
+    private static final String ACTIVITY_ENTRIES = ACTIVITY_SUGGESTIONS + "entries(Ljava/util/List;)Ljava/util/List;";
+    private static final String ACTIVITY_ENTRY_NAME = ACTIVITY_SUGGESTIONS + "entryName(Ljava/lang/Object;)Ljava/lang/String;";
+    private static final String ACTIVITY_USE_CASE = "Lcom/instagram/barcelona/activityfeed/usecase/ActivityFeedUseCase;";
+    private static final String ACTIVITY_PENDING_REPLY = "text_post_app_pending_reply_approval";
+
+    /** Activity's use case method, the instruction after each read of a list with the list's register, and an entry's name field. */
+    private record ActivitySites(Method builder, Map<Integer, Integer> lists, FieldReference name) {}
+
+    /** The instruction after each read of a list off [m]'s second parameter, the server's answer, with the list's register. */
+    private static Map<Integer, Integer> featureActivityLists(Method m) {
+        Map<Integer, Integer> lists = new TreeMap<>();
+        List<String> parameters = featureParams(m);
+        if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) || parameters.size() < 2 || !parameters.get(0).equals(ACTIVITY_USE_CASE)) return lists;
+        List<Instruction> body = instructions(m);
+        for (int k = 0; k < body.size(); k++) {
+            if (body.get(k).getOpcode() != Opcode.IGET_OBJECT) continue;
+            FieldReference read = (FieldReference) ((ReferenceInstruction) body.get(k)).getReference();
+            if (read.getDefiningClass().equals(parameters.get(1)) && read.getType().equals("Ljava/util/List;")) lists.put(k + 1, registerA(body.get(k)));
+        }
+        return lists;
+    }
+
+    /**
+     * Both of Activity's sites, found as the patch finds them: the use case's one method reading
+     * three lists off the server's answer, and the name field the coroutine it makes compares with
+     * the pending replies' kind.
+     */
+    private static ActivitySites featureActivitySites(Map<String, List<Method>> clean) {
+        List<Method> builders = new ArrayList<>();
+        for (List<Method> definitions : clean.values()) for (Method m : definitions) {
+            if (m.getDefiningClass().equals(ACTIVITY_USE_CASE) && !featureActivityLists(m).isEmpty()) builders.add(m);
+        }
+        Method builder = featureOne(builders, "the method of " + ACTIVITY_USE_CASE + " that reads the answer's lists");
+        Map<Integer, Integer> lists = featureActivityLists(builder);
+        List<Instruction> body = instructions(builder);
+        Set<String> fields = new TreeSet<>(), made = new TreeSet<>();
+        for (int after : lists.keySet()) fields.add(reference(body.get(after - 1)));
+        requireFeature(fields.size() == 3, featureSig(builder) + " reads " + fields.size() + " lists off the answer, not 3");
+        for (Instruction i : body) if (i.getOpcode() == Opcode.NEW_INSTANCE) made.add(reference(i));
+
+        Map<String, FieldReference> names = new TreeMap<>();
+        for (Method m : featureHolders(clean, ACTIVITY_PENDING_REPLY)) {
+            if (!made.contains(m.getDefiningClass())) continue;
+            List<Instruction> drawer = instructions(m);
+            for (int k = 1; k + 1 < drawer.size(); k++) {
+                if (!(drawer.get(k) instanceof ReferenceInstruction)
+                        || !(((ReferenceInstruction) drawer.get(k)).getReference() instanceof StringReference)
+                        || !((StringReference) ((ReferenceInstruction) drawer.get(k)).getReference()).getString().equals(ACTIVITY_PENDING_REPLY)) continue;
+                Instruction read = drawer.get(k - 1), compare = drawer.get(k + 1);
+                requireFeature(read.getOpcode() == Opcode.IGET_OBJECT && reference(compare).equals("Ljava/lang/String;->equals(Ljava/lang/Object;)Z"),
+                        featureSig(m) + " doesn't compare an entry's name with " + ACTIVITY_PENDING_REPLY);
+                FieldReference name = (FieldReference) ((ReferenceInstruction) read).getReference();
+                requireFeature(name.getType().equals(FEATURE_STRING), "an Activity entry's name isn't a String: " + name);
+                names.put(name.toString(), name);
+            }
+        }
+        return new ActivitySites(builder, lists, featureOne(new ArrayList<>(names.values()), "the name field of an Activity entry"));
+    }
+
+    /**
+     * Hide Activity suggestions: each list goes to the extension right after it's read off the
+     * server's answer and comes back into its own register, and the extension's read of an entry's
+     * name is written against Threads' entry class. Nothing else in Threads asks.
+     */
+    private static void featureActivitySuggestions(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        ActivitySites sites = featureActivitySites(clean);
+        String builder = featureSig(sites.builder());
+        System.out.println("[diff] threads-feature hideActivitySuggestions: " + builder + " hands over " + sites.lists().size()
+                + " lists, and an entry's name is " + sites.name());
+        featureBody(sites.builder(), featureMethod(patched, builder), 0, sites.lists(), ACTIVITY_ENTRIES);
+        featureHostCalls(patched, ACTIVITY_ENTRIES, Map.of(builder, sites.lists().size()));
+        featureStubReads(patched, ACTIVITY_ENTRY_NAME, sites.name().getDefiningClass(), List.of());
+        List<String> read = new ArrayList<>();
+        for (Instruction i : instructions(featureMethod(patched, ACTIVITY_ENTRY_NAME))) if (i.getOpcode() == Opcode.IGET_OBJECT) read.add(reference(i));
+        requireFeature(read.equals(List.of(sites.name().toString())), ACTIVITY_ENTRY_NAME + " reads " + read + ", not " + sites.name());
+    }
+
+    /** Left out, Activity's lists are as Threads shipped them and the extension's name read is empty. */
+    private static void featureOmittedActivitySuggestions(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, ACTIVITY_ENTRIES, Map.of());
+        featureStubShipped(patched, ACTIVITY_ENTRY_NAME);
+        featureShipped(patched, featureActivitySites(clean).builder());
     }
 
     public static void main(String[] args) throws Exception {

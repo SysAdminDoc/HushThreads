@@ -478,6 +478,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	Sembunyikan tren dan kartu promo
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	Menghapus baris tren dan kartu sambutan di bagian atas Untuk Anda, serta kartu topik yang sedang tren dari feed Anda. Mulai ulang Threads untuk melihat perubahannya.
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	Sembunyikan saran di Aktivitas
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	Menghapus akun untuk diikuti dan utas yang disarankan dari daftar Aktivitas Anda. Suka, balasan, pengikut baru, dan permintaan tetap ada. Tarik ke bawah di Aktivitas untuk melihat perubahannya.
 Hide the Activity badge	Sembunyikan lencana Aktivitas
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Menghapus titik merah atau angka dari tab Aktivitas, jadi balasan dan suka baru tidak menampilkan lencana. Pesan tetap memiliki lencananya. Mulai ulang Threads untuk melihat perubahannya.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -524,6 +527,7 @@ the notification setup fix	perbaikan penyiapan notifikasi
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	Pertanyaan minat di feed Anda
 Trends and promo cards in your feed	Tren dan kartu promo di feed Anda
+Suggestions in your Activity list	Saran di daftar Aktivitas Anda
 Full size photos in your feed	Foto ukuran penuh di feed Anda
 Swiping from your feed into Search	Geser dari feed Anda ke Pencarian
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

@@ -111,6 +111,15 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_TRENDS =
             new BooleanSetting("hushthreads_hide_trends", FALSE, true);
 
+    /**
+     * Accounts to follow and suggested threads come out of Activity's lists before Threads builds
+     * its sections ({@link app.morphe.extension.hushthreads.notifications.ActivitySuggestions}).
+     * Read each time Activity loads. It takes things out of a list people check for replies, so it
+     * starts off.
+     */
+    public static final BooleanSetting HIDE_ACTIVITY_SUGGESTIONS =
+            new BooleanSetting("hushthreads_hide_activity_suggestions", FALSE);
+
     /** Keep the current feed when returning to Threads within ten minutes. */
     public static final BooleanSetting BLOCK_RETURN_REFRESH =
             new BooleanSetting("hushthreads_block_return_refresh", FALSE);

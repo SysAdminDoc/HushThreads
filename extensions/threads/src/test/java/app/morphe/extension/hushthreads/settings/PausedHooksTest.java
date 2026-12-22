@@ -57,7 +57,9 @@ import app.morphe.extension.hushthreads.misc.PhotoMetadataForTests;
 import app.morphe.extension.hushthreads.misc.ScreenshotDetection;
 import app.morphe.extension.hushthreads.misc.SimRegion;
 import app.morphe.extension.hushthreads.misc.TypingStatus;
+import app.morphe.extension.hushthreads.notifications.ActivitySuggestions;
 import app.morphe.extension.hushthreads.notifications.NotificationPrompts;
+import app.morphe.extension.hushthreads.notifications.ShadowActivitySuggestions;
 import app.morphe.extension.hushthreads.profile.GhostPostBubbles;
 import app.morphe.extension.hushthreads.profile.InstagramButton;
 import app.morphe.extension.hushthreads.profile.ProfilePictureForTests;
@@ -85,8 +87,9 @@ import app.morphe.extension.shared.settings.PauseForTests;
  * without a probe here fails the first test.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30, shadows = {ShadowFeedAds.class, ShadowFeedAds.Status.class},
-        instrumentedPackages = "app.morphe.extension.hushthreads.ads")
+@Config(sdk = 30, shadows = {ShadowFeedAds.class, ShadowFeedAds.Status.class, ShadowActivitySuggestions.class},
+        instrumentedPackages = {"app.morphe.extension.hushthreads.ads",
+                "app.morphe.extension.hushthreads.notifications"})
 public class PausedHooksTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -174,6 +177,10 @@ public class PausedHooksTest {
                 },
                 () -> !FeedTrends.ticker(1),
                 () -> !FeedTrends.welcomeCard()));
+        // An account to follow comes out of the list Threads read for Activity.
+        probes.put(PatchFamily.HIDE_ACTIVITY_SUGGESTIONS, Collections.singletonList(() -> ActivitySuggestions.entries(
+                Collections.singletonList(new ShadowActivitySuggestions.Entry("text_post_app_people_you_may_follow")))
+                .isEmpty()));
         // Each of Threads' return checks, straight after its screens were hidden, keeps the feed.
         probes.put(PatchFamily.RETURN_REFRESH, Arrays.asList(
                 () -> {

@@ -399,6 +399,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/notifications/ActivitySuggestions.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/notifications/HideActivitySuggestionsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide Activity suggestions: the use case that builds Activity hands each list of entries to the extension right after reading it off the server's answer, before it drops the sections that came out empty, and the extension takes out the kinds whose names suggest accounts or threads. The entry's name field is read off Threads' own comparison with its pending reply kind. Found by reading 460."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/ads/FeedTrends.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideTrendsPatch.kt"
       ],

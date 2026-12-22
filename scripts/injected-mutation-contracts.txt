@@ -170,6 +170,11 @@ threads-feature skipBatchAlarm
 # and the rest of Threads to none. Trending topic cards ride the feed page filter and the unit type
 # read, as live chat cards do.
 threads-feature hideTrends
+# Hide Activity suggestions hands every list Activity's use case reads off the server's answer to
+# the extension right after the read, and the list it gets back takes the same register. One of the
+# three lists is read twice, so no once-call rule fits; the feature's own check holds each read to
+# its one call, the entry's name read to Threads' field, and the rest of Threads to none.
+threads-feature hideActivitySuggestions
 # Filter comments hands the opened post's replies answer and its loader's function to the extension
 # first thing in the replies parser, for a saved video's text file, and the reply list the parser
 # reads to its own filter, once. The parser is the one static method taking the answer that logs as

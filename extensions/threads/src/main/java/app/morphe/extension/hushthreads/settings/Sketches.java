@@ -53,6 +53,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_AI_LABELED_POSTS, (p, on) -> insertInFeed(p, on, Sketches::aiLabeled));
         put(sketches, Settings.HIDE_META_AI, Sketches::metaAi);
         put(sketches, Settings.HIDE_TRENDS, Sketches::trends);
+        put(sketches, Settings.HIDE_ACTIVITY_SUGGESTIONS, Sketches::activitySuggestions);
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
         put(sketches, Settings.DISABLE_VIDEO_LOOPING, Sketches::looping);
         put(sketches, Settings.MAX_IMAGE_QUALITY, Sketches::photoQuality);
@@ -209,6 +210,25 @@ final class Sketches {
         p.post(y, 4, quiet);
         p.post(y + 0.18f, 4, quiet);
         p.post(y + 0.36f, 4, quiet);
+        tabs(p, -1, 0);
+    }
+
+    /** Activity's list with an account to follow and a suggested thread in it while off, closed up while on. */
+    private static void activitySuggestions(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        int accent = p.palette.changed;
+        p.text(0.08f, 0.04f, 0.3f, p.palette.mid);
+        float y = 0.1f;
+        for (int i = 0; i < 7; i++) {
+            boolean account = i == 1, thread = i == 4;
+            if (on && (account || thread)) continue;
+            int color = account || thread ? accent : quiet;
+            p.dot(0.12f, y + 0.035f, 0.055f, color);
+            p.text(0.24f, y + 0.015f, 0.34f, color);
+            p.text(0.24f, y + 0.05f, account ? 0.3f : 0.5f, color);
+            if (account) p.box(0.72f, y + 0.01f, 0.2f, 0.05f, 0.08f, color);
+            y += 0.11f;
+        }
         tabs(p, -1, 0);
     }
 

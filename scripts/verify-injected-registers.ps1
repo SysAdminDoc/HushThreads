@@ -31,6 +31,7 @@
     Fix notification setup crash holds the push sign-up's stand-in for getBroadcast.
     Don't save recent searches holds its question at the top of all three places a search is saved.
     Hide that you're typing holds its question at the top of the method that tells a chat you're typing.
+    Hide Activity suggestions holds its filter right after each list Activity reads off the server's answer.
     Strip photo location and camera data holds its hooks in both uploaders and both photo readers.
     Hold to repost holds its question at the top of the repost button's hold, and the stubs it fills.
     Hide notification prompts holds its questions at Activity's branch on the prompt pacer's answer
@@ -172,6 +173,7 @@ function Invoke-DexDiff {
             'Hide AI-labeled posts' = 'hideAiLabeledPosts'
             'Hide Meta AI' = 'hideMetaAi'
             'Hide trends and promo cards' = 'hideTrends'
+            'Hide Activity suggestions' = 'hideActivitySuggestions'
         }
         foreach ($name in $SelectedPatches) {
             if ($name -cnotin @($catalog.patches | ForEach-Object { $_.name })) { throw "Unknown selected patch: $name" }

@@ -53,6 +53,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideActivitySuggestions() {
+        return false;
+    }
+
     public static boolean returnRefresh() {
         return false;
     }

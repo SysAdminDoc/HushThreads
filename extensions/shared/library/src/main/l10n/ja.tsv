@@ -459,6 +459,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	トレンドと宣伝カードを隠す
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	おすすめの上部からトレンドの帯とウェルカムカードを、フィードからトレンドトピックのカードを取り除きます。変更を見るにはThreadsを再起動してください。
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	アクティビティのおすすめを隠す
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	アクティビティの一覧から、おすすめのアカウントとスレッドを取り除きます。「いいね！」、返信、フォロー、リクエストは残ります。変更を見るにはアクティビティで下に引いて更新してください。
 Hide the Activity badge	アクティビティのバッジを隠す
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	アクティビティのタブから赤い点や数字を取り除き、新しい返信や「いいね！」でバッジが出ないようにします。メッセージのバッジは残ります。変更を見るにはThreadsを再起動してください。
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -503,6 +506,7 @@ the notification setup fix	通知登録の修正
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	フィードで興味を尋ねる表示
 Trends and promo cards in your feed	フィードのトレンドと宣伝カード
+Suggestions in your Activity list	アクティビティの一覧にあるおすすめ
 Full size photos in your feed	フィードの写真を原寸で表示
 Swiping from your feed into Search	フィードから検索へのスワイプ
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

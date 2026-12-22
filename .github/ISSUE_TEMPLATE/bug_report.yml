@@ -89,6 +89,7 @@ body:
         - Fix notification setup crash
         - Floating tab bar
         - Full size profile pictures
+        - Hide Activity suggestions
         - Hide ads
         - Hide AI-labeled posts
         - Hide ghost post bubbles

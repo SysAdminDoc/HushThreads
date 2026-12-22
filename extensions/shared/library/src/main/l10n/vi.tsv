@@ -461,6 +461,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	Ẩn xu hướng và thẻ quảng bá
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	Bỏ dải xu hướng và thẻ chào mừng ở đầu Dành cho bạn, cùng các thẻ chủ đề thịnh hành trong bảng feed. Khởi động lại Threads để thấy thay đổi.
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	Ẩn gợi ý trong Hoạt động
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	Bỏ các tài khoản nên theo dõi và thread được gợi ý khỏi danh sách Hoạt động. Lượt thích, câu trả lời, lượt theo dõi và yêu cầu vẫn còn. Kéo xuống trong Hoạt động để thấy thay đổi.
 Hide the Activity badge	Ẩn huy hiệu ở tab Hoạt động
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Bỏ chấm đỏ hoặc con số trên tab Hoạt động nên câu trả lời và lượt thích mới không hiện huy hiệu. Tin nhắn vẫn giữ huy hiệu. Khởi động lại Threads để thấy thay đổi.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -505,6 +508,7 @@ the notification setup fix	bản sửa thiết lập thông báo
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	Câu hỏi về sở thích trong bảng feed
 Trends and promo cards in your feed	Xu hướng và thẻ quảng bá trong bảng feed
+Suggestions in your Activity list	Gợi ý trong danh sách Hoạt động
 Full size photos in your feed	Ảnh kích thước đầy đủ trong bảng feed
 Swiping from your feed into Search	Vuốt từ bảng feed sang Tìm kiếm
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

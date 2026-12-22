@@ -323,6 +323,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.HIDE_AI_LABELED_POSTS)
                 || build.contains(PatchFamily.HIDE_META_AI)
                 || build.contains(PatchFamily.HIDE_TRENDS)
+                || build.contains(PatchFamily.HIDE_ACTIVITY_SUGGESTIONS)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                 || build.contains(PatchFamily.VIDEO_LOOPING)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
@@ -380,6 +381,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 feed.addPreference(toggle(context, Settings.HIDE_TRENDS, L10n.t("Hide trends and promo cards"),
                         L10n.t("Takes the trends ticker and the welcome card off the top of For you, and trending topic "
                                 + "cards out of your feed. Restart Threads to see the change.")));
+            }
+            if (build.contains(PatchFamily.HIDE_ACTIVITY_SUGGESTIONS)) {
+                // Read each time Activity loads, so no restart line.
+                feed.addPreference(toggle(context, Settings.HIDE_ACTIVITY_SUGGESTIONS, L10n.t("Hide Activity suggestions"),
+                        L10n.t("Takes accounts to follow and suggested threads out of your Activity list. Likes, "
+                                + "replies, follows and requests stay. Pull down in Activity to see the change.")));
             }
             if (build.contains(PatchFamily.RETURN_REFRESH)) {
                 feed.addPreference(toggle(context, Settings.BLOCK_RETURN_REFRESH,
@@ -1344,6 +1351,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_AI_LABELED_POSTS) icon = SettingsIcons.PHOTO;
         else if (setting == Settings.HIDE_META_AI) icon = SettingsIcons.CHAT;
         else if (setting == Settings.HIDE_TRENDS) icon = SettingsIcons.ANALYTICS;
+        else if (setting == Settings.HIDE_ACTIVITY_SUGGESTIONS) icon = SettingsIcons.HEART;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.RETURN_REFRESH_NO_LIMIT) icon = SettingsIcons.CLOCK;
         else if (setting == Settings.DISABLE_VIDEO_AUTOPLAY || setting == Settings.DISABLE_VIDEO_LOOPING

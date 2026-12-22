@@ -463,6 +463,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	隐藏热门话题和推广卡片
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	移除“为你推荐”顶部的热门话题滚动条和欢迎卡片，以及动态消息中的热门话题卡片。重新启动 Threads 后生效。
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	隐藏“动态”中的推荐
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	从你的“动态”列表中移除推荐关注的账号和串文。点赞、回复、关注和请求会保留。在“动态”中下拉即可看到变化。
 Hide the Activity badge	隐藏“动态”标签的角标
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	移除“动态”标签上的红点或数字，新的回复和点赞不再显示角标。私信的角标会保留。重新启动 Threads 后生效。
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -507,6 +510,7 @@ the notification setup fix	通知注册的修复
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	动态消息中的兴趣询问
 Trends and promo cards in your feed	动态消息中的热门话题和推广卡片
+Suggestions in your Activity list	“动态”列表中的推荐
 Full size photos in your feed	动态消息中的全尺寸照片
 Swiping from your feed into Search	从动态消息滑动进入搜索
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.

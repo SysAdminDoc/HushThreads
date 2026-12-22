@@ -478,6 +478,9 @@ Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a p
 # context: "trends" are the topics Threads says people are talking about now (its string 0x7f14150f, "What's trending"). The ticker is the scrolling row of them at the top of For you, and the welcome card is the card Threads shows there to people new to it.
 Hide trends and promo cards	Trendleri ve tanıtım kartlarını gizle
 Takes the trends ticker and the welcome card off the top of For you, and trending topic cards out of your feed. Restart Threads to see the change.	Senin İçin akışının üstündeki trend şeridini ve hoş geldin kartını, akışındaki gündem konusu kartlarını kaldırır. Değişikliği görmek için Threads'i yeniden başlat.
+# context: "Activity" is the name of the tab with your likes, replies and follows, written the way the app shows it. The suggestions are accounts to follow and threads by people you don't follow, which Threads mixes into that list.
+Hide Activity suggestions	Etkinlik önerilerini gizle
+Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, follows and requests stay. Pull down in Activity to see the change.	Takip edilecek hesapları ve önerilen thread'leri Etkinlik listenden kaldırır. Beğeniler, yanıtlar, takipler ve istekler kalır. Değişikliği görmek için Etkinlik'te aşağı çek.
 Hide the Activity badge	Etkinlik rozetini gizle
 Takes the red dot or number off the Activity tab, so new replies and likes don't show a badge. Messages keep theirs. Restart Threads to see the change.	Etkinlik sekmesindeki kırmızı noktayı veya sayıyı kaldırır, böylece yeni yanıtlar ve beğeniler rozet göstermez. Mesajlar kendi rozetini korur. Değişikliği görmek için Threads'i yeniden başlat.
 # context: Hide notification prompts: the Appearance switch and its summary. Threads' prompts that ask you to turn on notifications ("Your notifications are off", "Turn on") stop showing in the Activity tab and in chats; the phone's notification settings and Threads' own are not changed. Activity is the tab's name as the app shows it in this language.
@@ -524,6 +527,7 @@ the notification setup fix	bildirim kurulumu düzeltmesi
 # context: the Feed heading's line on the main page when the build has none of Hide ads, Hide suggested users, Keep feed position or the video switches: it names the first feed switch the build has.
 Interest prompts in your feed	Akışınızdaki ilgi soruları
 Trends and promo cards in your feed	Akışınızdaki trendler ve tanıtım kartları
+Suggestions in your Activity list	Etkinlik listendeki öneriler
 Full size photos in your feed	Akışınızdaki tam boyutlu fotoğraflar
 Swiping from your feed into Search	Akışınızdan Aramaya kaydırma
 # context: the Posts heading's line on the main page. Copy text is always there; post times and the buttons under a post (Hide post buttons, Hold to repost) only when patched in.
