@@ -47,7 +47,9 @@ public final class RepostSettings {
     static Set<String> parse(String saved) {
         Set<String> accounts = new LinkedHashSet<>();
         for (String entry : CommentFilter.patterns(saved)) {
-            String name = entry.startsWith("@") ? entry.substring(1).trim() : entry;
+            // FF20 is the wider @ a Chinese or Japanese keyboard types.
+            boolean at = entry.charAt(0) == '@' || entry.charAt(0) == 0xFF20;
+            String name = at ? CommentFilter.trimmed(entry.substring(1)) : entry;
             if (!name.isEmpty()) accounts.add(name);
         }
         return Collections.unmodifiableSet(accounts);

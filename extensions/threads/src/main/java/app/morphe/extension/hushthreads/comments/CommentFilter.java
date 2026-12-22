@@ -162,11 +162,32 @@ public final class CommentFilter {
     public static List<String> patterns(String saved) {
         if (saved == null || saved.isEmpty()) return Collections.emptyList();
         List<String> patterns = new ArrayList<>();
-        for (String line : saved.split("[,\\r\\n]+")) {
-            String pattern = line.trim().toLowerCase(Locale.ROOT);
+        int start = 0;
+        for (int at = 0; at <= saved.length(); at++) {
+            if (at < saved.length() && !separates(saved.charAt(at))) continue;
+            String pattern = trimmed(saved.substring(start, at)).toLowerCase(Locale.ROOT);
             if (!pattern.isEmpty()) patterns.add(pattern);
+            start = at + 1;
         }
         return patterns;
+    }
+
+    /** A line end, a comma, or the comma a Chinese (FF0C), Japanese (3001, FF64) or Arabic (060C) keyboard types. */
+    private static boolean separates(char c) {
+        return c == ',' || c == '\n' || c == '\r' || c == 0xFF0C || c == 0x3001 || c == 0xFF64 || c == 0x060C;
+    }
+
+    /** [text] without the spaces of any width and the invisible marks at its ends, such as the ones pasted names carry. */
+    public static String trimmed(String text) {
+        int start = 0;
+        int end = text.length();
+        while (start < end && blank(text.charAt(start))) start++;
+        while (end > start && blank(text.charAt(end - 1))) end--;
+        return text.substring(start, end);
+    }
+
+    private static boolean blank(char c) {
+        return c <= ' ' || Character.isSpaceChar(c) || Character.getType(c) == Character.FORMAT;
     }
 
     /** The saved value {@link #parsed} was read from. */

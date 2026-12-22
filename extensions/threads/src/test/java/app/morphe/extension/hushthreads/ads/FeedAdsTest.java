@@ -239,6 +239,15 @@ public class FeedAdsTest {
         assertTrue(RepostSettings.parse(" , @ ,\n").isEmpty());
     }
 
+    /** An @ from a Chinese or Japanese keyboard is wider, and a pasted name can bring marks nobody sees. */
+    @Test
+    public void theAccountListReadsTheAtAndCommasOtherKeyboardsType() {
+        String typed = (char) 0xFF20 + "Alice" + (char) 0x3001 + (char) 0x200E + "@" + (char) 0x200E + "bob"
+                + (char) 0xFF0C + "carol" + (char) 0x200F;
+        assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("alice", "bob", "carol")), RepostSettings.parse(typed));
+        assertTrue(RepostSettings.parse(String.valueOf((char) 0xFF20)).isEmpty());
+    }
+
     /** For You's other writes, whole and one item, take reposts out the same way. */
     @Test
     public void forYouWritesTakeRepostsOutToo() {
