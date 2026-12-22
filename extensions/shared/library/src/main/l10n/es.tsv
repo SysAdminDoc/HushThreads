@@ -286,14 +286,14 @@ Save video	Guardar video
 Save videos other apps can open	Guardar videos que otras apps puedan abrir
 Saved %1$d. Failed %2$d. Skipped %3$d.	Guardados %1$d. Fallidos %2$d. Omitidos %3$d.
 Saved to %1$s	Se guardó en %1$s
-Saved to %1$s in lower quality than on Threads	Se guardó en %1$s con menos calidad que en Threads
+Saved to %1$s in lower quality than on Threads	Se guardó en %1$s con peor calidad que en Threads
 Saved to the gallery	Se guardó en la galería
-Saved to the gallery in lower quality than on Threads	Se guardó en la galería con menos calidad que en Threads
+Saved to the gallery in lower quality than on Threads	Se guardó en la galería con peor calidad que en Threads
 Saving a carousel	Guardando un carrusel
 Saving a photo	Guardando una foto
 Saving a video	Guardando un video
 Saving...	Guardando...
-Saving... To cancel, open Downloads in HushThreads settings.	Guardando... Para cancelar, ve a Descargas en HushThreads.
+Saving... You can cancel in HushThreads settings.	Guardando... Se cancela en los ajustes de HushThreads.
 Smallest	La más pequeña
 Video file name	Nombre de archivo de los videos
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	Los videos se llaman %1$s. Las fotos siempre se llaman %2$s seguido de la fecha y la hora.
@@ -386,7 +386,7 @@ Your Instagram is signed by Meta, and it only opens Threads posts and profiles i
 Not saved: Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.	No se guardó: en Android 9, Threads necesita el permiso de Almacenamiento para guardar. Actívalo en la información de la app de Threads, en Permisos, y vuelve a guardar.
 Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.	En Android 9, Threads necesita el permiso de Almacenamiento para guardar. Actívalo en la información de la app de Threads, en Permisos, y vuelve a guardar.
 # A save whose download took longer than its time limit (ten minutes for one file): the toast. The connection is the phone's internet connection. Android 12 and later cut a toast after two lines, so it stays short.
-Not saved: the download was too slow. Try a faster connection.	No se guardó: descarga muy lenta. Prueba una conexión más rápida.
+Not saved: the download was too slow. Try a faster connection.	No se guardó: descarga muy lenta. Prueba una red mejor.
 Hide follow suggestions in Search	Ocultar sugerencias para seguir en Buscar
 Takes the Follow suggestions row off the Search screen. Your searches and topics stay.	Quita la fila de sugerencias de cuentas para seguir de la pantalla de búsqueda. Tus búsquedas y temas se quedan.
 Hide suggested threads	Ocultar hilos sugeridos

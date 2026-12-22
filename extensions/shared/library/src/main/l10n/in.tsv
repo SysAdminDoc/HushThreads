@@ -237,12 +237,12 @@ Bio copied	Bio disalin
 Turn features on or off	Aktifkan atau nonaktifkan fitur
 # Menyimpan foto dan video
 %1$d saved in lower quality than on Threads.	%1$d disimpan dengan kualitas lebih rendah daripada di Threads.
-%1$d saves stopped. Reopen the post and save again.	%1$d penyimpanan terhenti. Buka kembali postingan dan simpan lagi.
+%1$d saves stopped. Reopen the post and save again.	%1$d penyimpanan terhenti. Buka ulang postingan, lalu simpan.
 %1$d saves were interrupted	%1$d penyimpanan terputus
 %1$s becomes the date and time of the save, %2$s the video's number on Threads, %3$s who posted it and %4$s the day it was posted. What a save doesn't know is left out, and a name with none of these gets the date added. When the name is already in the folder, the time of the save goes on the end. Invalid characters become underscores. Leave it blank to use the default, %5$s.	%1$s diganti dengan tanggal dan waktu penyimpanan, %2$s dengan nomor video di Threads, %3$s dengan nama pengunggahnya, dan %4$s dengan tanggal unggahnya. Yang tidak diketahui saat menyimpan akan dihilangkan, dan nama tanpa satu pun di antaranya akan ditambahi tanggal. Jika nama itu sudah ada di folder, waktu penyimpanan ditambahkan di akhir. Karakter yang tidak valid menjadi garis bawah. Kosongkan untuk memakai nama bawaan, %5$s.
 %1$s of %2$s	%1$s dari %2$s
 %1$s so far	%1$s terunduh
-A save stopped. Reopen the post and save again.	Penyimpanan terhenti. Buka kembali postingan dan simpan lagi.
+A save stopped. Reopen the post and save again.	Penyimpanan terhenti. Buka ulang postingan, lalu simpan.
 A save was interrupted	Penyimpanan terputus
 Adds Save to a post's menu. A post with several photos or videos saves them all. Off or paused, you get Threads' normal menu.	Menambahkan Simpan ke menu postingan. Postingan dengan beberapa foto atau video menyimpan semuanya. Saat mati atau dijeda, menunya kembali seperti biasa di Threads.
 Best	Terbaik
@@ -288,12 +288,12 @@ Saved %1$d. Failed %2$d. Skipped %3$d.	Disimpan %1$d. Gagal %2$d. Dilewati %3$d.
 Saved to %1$s	Disimpan ke %1$s
 Saved to %1$s in lower quality than on Threads	Disimpan ke %1$s, kualitas lebih rendah dari Threads
 Saved to the gallery	Disimpan ke galeri
-Saved to the gallery in lower quality than on Threads	Disimpan ke galeri dengan kualitas lebih rendah daripada di Threads
+Saved to the gallery in lower quality than on Threads	Disimpan ke galeri, kualitas lebih rendah dari Threads
 Saving a carousel	Menyimpan carousel
 Saving a photo	Menyimpan foto
 Saving a video	Menyimpan video
 Saving...	Menyimpan...
-Saving... To cancel, open Downloads in HushThreads settings.	Menyimpan... Untuk membatalkan, buka Unduhan di HushThreads.
+Saving... You can cancel in HushThreads settings.	Menyimpan... Bisa dibatalkan di pengaturan HushThreads.
 Smallest	Terkecil
 Video file name	Nama file video
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	Video diberi nama %1$s. Foto selalu diberi nama %2$s diikuti tanggal dan waktu.

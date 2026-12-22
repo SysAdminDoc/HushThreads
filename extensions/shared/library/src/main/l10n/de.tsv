@@ -237,7 +237,7 @@ Bio copied	Bio kopiert
 Turn features on or off	Funktionen ein- oder ausschalten
 # Fotos und Videos speichern
 %1$d saved in lower quality than on Threads.	%1$d in niedrigerer Qualität als auf Threads gespeichert.
-%1$d saves stopped. Reopen the post and save again.	%1$d Speichervorgänge unterbrochen. Beitrag neu öffnen und speichern.
+%1$d saves stopped. Reopen the post and save again.	%1$d Speicherungen gestoppt. Beitrag neu öffnen und speichern.
 %1$d saves were interrupted	%1$d Speichervorgänge wurden unterbrochen
 %1$s becomes the date and time of the save, %2$s the video's number on Threads, %3$s who posted it and %4$s the day it was posted. What a save doesn't know is left out, and a name with none of these gets the date added. When the name is already in the folder, the time of the save goes on the end. Invalid characters become underscores. Leave it blank to use the default, %5$s.	%1$s wird zu Datum und Uhrzeit des Speicherns, %2$s zur Nummer des Videos auf Threads, %3$s zum Namen dessen, der es gepostet hat, und %4$s zum Tag der Veröffentlichung. Was beim Speichern nicht bekannt ist, wird weggelassen, und ein Name ohne eines davon bekommt das Datum angehängt. Gibt es den Namen im Ordner schon, wird die Uhrzeit des Speicherns angehängt. Ungültige Zeichen werden zu Unterstrichen. Lass das Feld leer, um den Standardnamen %5$s zu verwenden.
 %1$s of %2$s	%1$s von %2$s
@@ -269,7 +269,7 @@ How far a photo or video you're saving has got, with a button to cancel it	Forts
 HushThreads saves	Speichern mit HushThreads
 Joining the picture and sound	Bild und Ton werden zusammengefügt
 Last carousel save	Letzter gespeicherter Karussellbeitrag
-Link expired. Reopen the post and try again	Link abgelaufen. Öffne den Beitrag neu und versuche es noch einmal
+Link expired. Reopen the post and try again	Link abgelaufen. Beitrag neu öffnen und erneut versuchen
 Not saved: a carousel can have at most %1$d pages	Nicht gespeichert: Ein Karussell darf höchstens %1$d Seiten haben
 Not saved: that isn't a Threads photo or video	Nicht gespeichert: Das ist kein Foto oder Video von Threads
 Not saved: the file is over 512 MB	Nicht gespeichert: Die Datei ist über 512 MB groß
@@ -293,7 +293,7 @@ Saving a carousel	Karussell wird gespeichert
 Saving a photo	Foto wird gespeichert
 Saving a video	Video wird gespeichert
 Saving...	Wird gespeichert …
-Saving... To cancel, open Downloads in HushThreads settings.	Speichern ... Zum Abbrechen: Downloads in HushThreads.
+Saving... You can cancel in HushThreads settings.	Speichern ... Zum Abbrechen: HushThreads-Einstellungen.
 Smallest	Kleinste
 Video file name	Dateiname für Videos
 Videos are named %1$s. Photos are always named %2$s followed by the date and time.	Videos heißen %1$s. Fotos heißen immer %2$s, gefolgt von Datum und Uhrzeit.

@@ -792,8 +792,8 @@ public final class L10nTranslations {
                 "\u062c\u0627\u0631\u064d \u062d\u0641\u0638 \u0645\u0644\u0641 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a");
         table.put("Saving...",
                 "\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638... \u0644\u0644\u0625\u0644\u063a\u0627\u0621\u060c \u0627\u0641\u062a\u062d \u0627\u0644\u062a\u0646\u0632\u064a\u0644\u0627\u062a \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u062c\u0627\u0631\u064d \u0627\u0644\u062d\u0641\u0638... \u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u0644\u063a\u0627\u0621 \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a HushThreads.");
         table.put("Search settings",
                 "\u0627\u0644\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a");
         table.put("Selecting links by hand",
@@ -1153,7 +1153,7 @@ public final class L10nTranslations {
         table.put("%1$d saved in lower quality than on Threads.",
                 "%1$d in niedrigerer Qualit\u00e4t als auf Threads gespeichert.");
         table.put("%1$d saves stopped. Reopen the post and save again.",
-                "%1$d Speichervorg\u00e4nge unterbrochen. Beitrag neu \u00f6ffnen und speichern.");
+                "%1$d Speicherungen gestoppt. Beitrag neu \u00f6ffnen und speichern.");
         table.put("%1$d saves were interrupted",
                 "%1$d Speichervorg\u00e4nge wurden unterbrochen");
         table.put("%1$d setting found",
@@ -1550,7 +1550,7 @@ public final class L10nTranslations {
         table.put("Licenses",
                 "Lizenzen");
         table.put("Link expired. Reopen the post and try again",
-                "Link abgelaufen. \u00d6ffne den Beitrag neu und versuche es noch einmal");
+                "Link abgelaufen. Beitrag neu \u00f6ffnen und erneut versuchen");
         table.put("Links",
                 "Links");
         table.put("Links you tap open in your browser or the site's app, skipping Threads' link tracking. Threads and Instagram pages still open in Threads.",
@@ -1823,8 +1823,8 @@ public final class L10nTranslations {
                 "Einstellungsdatei wird gespeichert");
         table.put("Saving...",
                 "Wird gespeichert \u2026");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Speichern ... Zum Abbrechen: Downloads in HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Speichern ... Zum Abbrechen: HushThreads-Einstellungen.");
         table.put("Search settings",
                 "Einstellungen suchen");
         table.put("Selecting links by hand",
@@ -2619,7 +2619,7 @@ public final class L10nTranslations {
         table.put("Not saved: that isn't a Threads photo or video",
                 "No se guard\u00f3: no es una foto ni un video de Threads");
         table.put("Not saved: the download was too slow. Try a faster connection.",
-                "No se guard\u00f3: descarga muy lenta. Prueba una conexi\u00f3n m\u00e1s r\u00e1pida.");
+                "No se guard\u00f3: descarga muy lenta. Prueba una red mejor.");
         table.put("Not saved: the file is over 512 MB",
                 "No se guard\u00f3: el archivo supera los 512 MB");
         table.put("Not saved: the proxy wants a password. Try another network.",
@@ -2813,11 +2813,11 @@ public final class L10nTranslations {
         table.put("Saved to %1$s",
                 "Se guard\u00f3 en %1$s");
         table.put("Saved to %1$s in lower quality than on Threads",
-                "Se guard\u00f3 en %1$s con menos calidad que en Threads");
+                "Se guard\u00f3 en %1$s con peor calidad que en Threads");
         table.put("Saved to the gallery",
                 "Se guard\u00f3 en la galer\u00eda");
         table.put("Saved to the gallery in lower quality than on Threads",
-                "Se guard\u00f3 en la galer\u00eda con menos calidad que en Threads");
+                "Se guard\u00f3 en la galer\u00eda con peor calidad que en Threads");
         table.put("Saved. Restart Threads to apply this change.",
                 "Guardado. Reinicia Threads para aplicar este cambio.");
         table.put("Saves",
@@ -2840,8 +2840,8 @@ public final class L10nTranslations {
                 "Guardando el archivo de configuraci\u00f3n");
         table.put("Saving...",
                 "Guardando...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Guardando... Para cancelar, ve a Descargas en HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Guardando... Se cancela en los ajustes de HushThreads.");
         table.put("Search settings",
                 "Buscar ajustes");
         table.put("Selecting links by hand",
@@ -3857,8 +3857,8 @@ public final class L10nTranslations {
                 "Enregistrement du fichier de param\u00e8tres");
         table.put("Saving...",
                 "Enregistrement...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Pour annuler : T\u00e9l\u00e9chargements, dans les param\u00e8tres HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Enregistrement... Annuler : param\u00e8tres HushThreads.");
         table.put("Search settings",
                 "Rechercher dans les param\u00e8tres");
         table.put("Selecting links by hand",
@@ -4204,7 +4204,7 @@ public final class L10nTranslations {
         table.put("%1$d saved in lower quality than on Threads.",
                 "%1$d disimpan dengan kualitas lebih rendah daripada di Threads.");
         table.put("%1$d saves stopped. Reopen the post and save again.",
-                "%1$d penyimpanan terhenti. Buka kembali postingan dan simpan lagi.");
+                "%1$d penyimpanan terhenti. Buka ulang postingan, lalu simpan.");
         table.put("%1$d saves were interrupted",
                 "%1$d penyimpanan terputus");
         table.put("%1$d setting found",
@@ -4240,7 +4240,7 @@ public final class L10nTranslations {
         table.put("A profile picture you open on a profile shows full size, where you can zoom in and save it, instead of the small circle.",
                 "Foto profil yang kamu buka di profil tampil dalam ukuran penuh, bukan di lingkaran kecil, dan bisa kamu perbesar dan simpan.");
         table.put("A save stopped. Reopen the post and save again.",
-                "Penyimpanan terhenti. Buka kembali postingan dan simpan lagi.");
+                "Penyimpanan terhenti. Buka ulang postingan, lalu simpan.");
         table.put("A save was interrupted",
                 "Penyimpanan terputus");
         table.put("A sideways swipe on your feed no longer slides into Search. The Search button still opens it. Restart Threads to see the change.",
@@ -4851,7 +4851,7 @@ public final class L10nTranslations {
         table.put("Saved to the gallery",
                 "Disimpan ke galeri");
         table.put("Saved to the gallery in lower quality than on Threads",
-                "Disimpan ke galeri dengan kualitas lebih rendah daripada di Threads");
+                "Disimpan ke galeri, kualitas lebih rendah dari Threads");
         table.put("Saved. Restart Threads to apply this change.",
                 "Tersimpan. Mulai ulang Threads untuk menerapkan perubahan ini.");
         table.put("Saves",
@@ -4874,8 +4874,8 @@ public final class L10nTranslations {
                 "Menyimpan file pengaturan");
         table.put("Saving...",
                 "Menyimpan...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Menyimpan... Untuk membatalkan, buka Unduhan di HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Menyimpan... Bisa dibatalkan di pengaturan HushThreads.");
         table.put("Search settings",
                 "Cari pengaturan");
         table.put("Selecting links by hand",
@@ -5891,8 +5891,8 @@ public final class L10nTranslations {
                 "Salvataggio del file di impostazioni");
         table.put("Saving...",
                 "Salvataggio...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Salvataggio... Per annullare, apri Download in HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Salvataggio... Annulla nelle impostazioni di HushThreads.");
         table.put("Search settings",
                 "Cerca nelle impostazioni");
         table.put("Selecting links by hand",
@@ -6238,7 +6238,7 @@ public final class L10nTranslations {
         table.put("%1$d saved in lower quality than on Threads.",
                 "%1$d\u4ef6\u3092Threads\u3088\u308a\u4f4e\u3044\u753b\u8cea\u3067\u4fdd\u5b58\u3057\u307e\u3057\u305f\u3002");
         table.put("%1$d saves stopped. Reopen the post and save again.",
-                "%1$d\u4ef6\u306e\u4fdd\u5b58\u304c\u6b62\u307e\u308a\u307e\u3057\u305f\u3002\u6295\u7a3f\u3092\u958b\u304d\u76f4\u3057\u3066\u4fdd\u5b58\u3057\u76f4\u3057\u3066\u304f\u3060\u3055\u3044\u3002");
+                "%1$d\u4ef6\u306e\u4fdd\u5b58\u304c\u505c\u6b62\u3002\u6295\u7a3f\u3092\u958b\u304d\u76f4\u3057\u3066\u4fdd\u5b58\u3057\u76f4\u3057\u3066\u304f\u3060\u3055\u3044\u3002");
         table.put("%1$d saves were interrupted",
                 "%1$d\u4ef6\u306e\u4fdd\u5b58\u304c\u4e2d\u65ad\u3055\u308c\u307e\u3057\u305f");
         table.put("%1$d setting found",
@@ -6342,7 +6342,7 @@ public final class L10nTranslations {
         table.put("Cancel saving this video",
                 "\u3053\u306e\u52d5\u753b\u306e\u4fdd\u5b58\u3092\u30ad\u30e3\u30f3\u30bb\u30eb");
         table.put("Carousel cancelled. Saved %1$d. Failed %2$d. Skipped %3$d.",
-                "\u30ab\u30eb\u30fc\u30bb\u30eb\u3092\u30ad\u30e3\u30f3\u30bb\u30eb\u3057\u307e\u3057\u305f\u3002\u4fdd\u5b58%1$d\u4ef6\u3001\u5931\u6557%2$d\u4ef6\u3001\u30b9\u30ad\u30c3\u30d7%3$d\u4ef6\u3002");
+                "\u30ab\u30eb\u30fc\u30bb\u30eb\u3092\u4e2d\u6b62\u3002\u4fdd\u5b58%1$d\u4ef6\u3001\u5931\u6557%2$d\u4ef6\u3001\u30b9\u30ad\u30c3\u30d7%3$d\u4ef6\u3002");
         table.put("Changing these",
                 "\u5909\u66f4\u3059\u308b\u306b\u306f");
         table.put("Check for new HushThreads releases",
@@ -6494,7 +6494,7 @@ public final class L10nTranslations {
         table.put("Font file removed.",
                 "\u30d5\u30a9\u30f3\u30c8\u3092\u524a\u9664\u3057\u307e\u3057\u305f\u3002");
         table.put("Font file removed. Restart Threads to see the change.",
-                "\u30d5\u30a9\u30f3\u30c8\u3092\u524a\u9664\u3057\u307e\u3057\u305f\u3002\u5909\u66f4\u3092\u898b\u308b\u306b\u306fThreads\u3092\u518d\u8d77\u52d5\u3057\u3066\u304f\u3060\u3055\u3044\u3002");
+                "\u30d5\u30a9\u30f3\u30c8\u3092\u524a\u9664\u3057\u307e\u3057\u305f\u3002Threads\u3092\u518d\u8d77\u52d5\u3057\u3066\u304f\u3060\u3055\u3044\u3002");
         table.put("Font file saved. Restart Threads to see it.",
                 "\u30d5\u30a9\u30f3\u30c8\u3092\u4fdd\u5b58\u3057\u307e\u3057\u305f\u3002Threads\u3092\u518d\u8d77\u52d5\u3059\u308b\u3068\u8868\u793a\u3055\u308c\u307e\u3059\u3002");
         table.put("Font file saved. Turn on Custom font to use it.",
@@ -6687,11 +6687,11 @@ public final class L10nTranslations {
         table.put("Not saved: that isn't a Threads photo or video",
                 "\u4fdd\u5b58\u3057\u3066\u3044\u307e\u305b\u3093: Threads\u306e\u5199\u771f\u3084\u52d5\u753b\u3067\u306f\u3042\u308a\u307e\u305b\u3093");
         table.put("Not saved: the download was too slow. Try a faster connection.",
-                "\u4fdd\u5b58\u3057\u3066\u3044\u307e\u305b\u3093: \u901a\u4fe1\u304c\u9045\u3059\u304e\u307e\u3059\u3002\u5225\u306e\u63a5\u7d9a\u3092\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002");
+                "\u672a\u4fdd\u5b58: \u901a\u4fe1\u304c\u9045\u3059\u304e\u307e\u3059\u3002\u5225\u306e\u63a5\u7d9a\u3092\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002");
         table.put("Not saved: the file is over 512 MB",
                 "\u4fdd\u5b58\u3057\u3066\u3044\u307e\u305b\u3093: \u30d5\u30a1\u30a4\u30eb\u304c512 MB\u3092\u8d85\u3048\u3066\u3044\u307e\u3059");
         table.put("Not saved: the proxy wants a password. Try another network.",
-                "\u4fdd\u5b58\u3057\u3066\u3044\u307e\u305b\u3093: \u30d7\u30ed\u30ad\u30b7\u306b\u8a8d\u8a3c\u304c\u5fc5\u8981\u3067\u3059\u3002\u5225\u306e\u56de\u7dda\u3067\u304a\u8a66\u3057\u3092\u3002");
+                "\u672a\u4fdd\u5b58: \u30d7\u30ed\u30ad\u30b7\u306b\u8a8d\u8a3c\u304c\u5fc5\u8981\u3067\u3059\u3002\u5225\u306e\u56de\u7dda\u3067\u304a\u8a66\u3057\u3092\u3002");
         table.put("Notification setup fix",
                 "\u901a\u77e5\u8a2d\u5b9a\u306e\u4fee\u6b63");
         table.put("OK",
@@ -6908,8 +6908,8 @@ public final class L10nTranslations {
                 "\u8a2d\u5b9a\u30d5\u30a1\u30a4\u30eb\u3092\u4fdd\u5b58\u3057\u3066\u3044\u307e\u3059");
         table.put("Saving...",
                 "\u4fdd\u5b58\u4e2d...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u4fdd\u5b58\u4e2d... \u4e2d\u6b62\u306fHushThreads\u8a2d\u5b9a\u306e\u300c\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u300d\u304b\u3089\u884c\u3048\u307e\u3059\u3002");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u4fdd\u5b58\u4e2d... \u4e2d\u6b62\u306fHushThreads\u306e\u8a2d\u5b9a\u304b\u3089\u884c\u3048\u307e\u3059\u3002");
         table.put("Search settings",
                 "\u8a2d\u5b9a\u3092\u691c\u7d22");
         table.put("Selecting links by hand",
@@ -7925,8 +7925,8 @@ public final class L10nTranslations {
                 "\uc124\uc815 \ud30c\uc77c\uc744 \uc800\uc7a5\ud558\ub294 \uc911");
         table.put("Saving...",
                 "\uc800\uc7a5\ud558\ub294 \uc911...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\uc800\uc7a5 \uc911... \ucde8\uc18c\ud558\ub824\uba74 HushThreads \uc124\uc815\uc5d0\uc11c \ub2e4\uc6b4\ub85c\ub4dc\ub97c \uc5ec\uc138\uc694.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\uc800\uc7a5 \uc911... HushThreads \uc124\uc815\uc5d0\uc11c \ucde8\uc18c\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.");
         table.put("Search settings",
                 "\uc124\uc815 \uac80\uc0c9");
         table.put("Selecting links by hand",
@@ -8942,8 +8942,8 @@ public final class L10nTranslations {
                 "Salvando o arquivo de configura\u00e7\u00f5es");
         table.put("Saving...",
                 "Salvando...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Salvando... Para cancelar, abra Downloads no HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Salvando... Cancele em Downloads no HushThreads.");
         table.put("Search settings",
                 "Buscar configura\u00e7\u00f5es");
         table.put("Selecting links by hand",
@@ -9297,7 +9297,7 @@ public final class L10nTranslations {
         table.put("%1$d saved in lower quality than on Threads.",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e \u0432 \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u0435 \u043d\u0438\u0436\u0435, \u0447\u0435\u043c \u0432 Threads: %1$d.");
         table.put("%1$d saves stopped. Reopen the post and save again.",
-                "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0439: %1$d. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435.");
+                "\u041f\u0440\u0435\u0440\u0432\u0430\u043d\u043e \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0439: %1$d. \u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u0438\u0437 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438.");
         table.put("%1$d saves were interrupted",
                 "\u041f\u0440\u0435\u0440\u0432\u0430\u043d\u043e \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0439: %1$d");
         table.put("%1$d setting found",
@@ -9341,7 +9341,7 @@ public final class L10nTranslations {
         table.put("A profile picture you open on a profile shows full size, where you can zoom in and save it, instead of the small circle.",
                 "\u041e\u0442\u043a\u0440\u044b\u0442\u043e\u0435 \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u0435 \u0444\u043e\u0442\u043e \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0432 \u043f\u043e\u043b\u043d\u043e\u043c \u0440\u0430\u0437\u043c\u0435\u0440\u0435 \u0432\u043c\u0435\u0441\u0442\u043e \u043c\u0430\u043b\u0435\u043d\u044c\u043a\u043e\u0433\u043e \u043a\u0440\u0443\u0436\u043a\u0430, \u0438 \u0435\u0433\u043e \u043c\u043e\u0436\u043d\u043e \u0443\u0432\u0435\u043b\u0438\u0447\u0438\u0442\u044c \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c.");
         table.put("A save stopped. Reopen the post and save again.",
-                "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435.");
+                "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043f\u0440\u0435\u0440\u0432\u0430\u043d\u043e. \u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u0438\u0437 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438.");
         table.put("A save was interrupted",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043f\u0440\u0435\u0440\u0432\u0430\u043d\u043e");
         table.put("A sideways swipe on your feed no longer slides into Search. The Search button still opens it. Restart Threads to see the change.",
@@ -9561,7 +9561,7 @@ public final class L10nTranslations {
         table.put("Font file removed.",
                 "\u0424\u0430\u0439\u043b \u0448\u0440\u0438\u0444\u0442\u0430 \u0443\u0434\u0430\u043b\u0435\u043d.");
         table.put("Font file removed. Restart Threads to see the change.",
-                "\u0424\u0430\u0439\u043b \u0448\u0440\u0438\u0444\u0442\u0430 \u0443\u0434\u0430\u043b\u0435\u043d. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f.");
+                "\u0424\u0430\u0439\u043b \u0448\u0440\u0438\u0444\u0442\u0430 \u0443\u0434\u0430\u043b\u0435\u043d. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads.");
         table.put("Font file saved. Restart Threads to see it.",
                 "\u0424\u0430\u0439\u043b \u0448\u0440\u0438\u0444\u0442\u0430 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d. \u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Threads, \u0447\u0442\u043e\u0431\u044b \u0435\u0433\u043e \u0443\u0432\u0438\u0434\u0435\u0442\u044c.");
         table.put("Font file saved. Turn on Custom font to use it.",
@@ -9702,7 +9702,7 @@ public final class L10nTranslations {
         table.put("Licenses",
                 "\u041b\u0438\u0446\u0435\u043d\u0437\u0438\u0438");
         table.put("Link expired. Reopen the post and try again",
-                "\u0421\u0441\u044b\u043b\u043a\u0430 \u0443\u0441\u0442\u0430\u0440\u0435\u043b\u0430. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435");
+                "\u0421\u0441\u044b\u043b\u043a\u0430 \u0443\u0441\u0442\u0430\u0440\u0435\u043b\u0430. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044e \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435");
         table.put("Links",
                 "\u0421\u0441\u044b\u043b\u043a\u0438");
         table.put("Links you tap open in your browser or the site's app, skipping Threads' link tracking. Threads and Instagram pages still open in Threads.",
@@ -9750,15 +9750,15 @@ public final class L10nTranslations {
         table.put("Not saved: Threads needs the Storage permission to save on Android 9. Turn it on in Threads' app info under Permissions, then save again.",
                 "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u0434\u043b\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f \u043d\u0430 Android 9 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044e Threads \u043d\u0443\u0436\u043d\u043e \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435 \u00ab\u0425\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435\u00bb. \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e \u0432 \u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f\u0445 \u043e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438 Threads \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u044f\u00bb, \u0437\u0430\u0442\u0435\u043c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.");
         table.put("Not saved: a carousel can have at most %1$d pages",
-                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u0432 \u043a\u0430\u0440\u0443\u0441\u0435\u043b\u0438 \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u0441\u0442\u0440\u0430\u043d\u0438\u0446 (\u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c %1$d)");
+                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u0432 \u043a\u0430\u0440\u0443\u0441\u0435\u043b\u0438 \u0431\u043e\u043b\u044c\u0448\u0435 %1$d \u0441\u0442\u0440\u0430\u043d\u0438\u0446");
         table.put("Not saved: that isn't a Threads photo or video",
                 "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u044d\u0442\u043e \u043d\u0435 \u0444\u043e\u0442\u043e \u0438 \u043d\u0435 \u0432\u0438\u0434\u0435\u043e \u0438\u0437 Threads");
         table.put("Not saved: the download was too slow. Try a faster connection.",
-                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u0430\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0430. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u0443\u044e \u0441\u0435\u0442\u044c.");
+                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u0430\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0430. \u0421\u043c\u0435\u043d\u0438\u0442\u0435 \u0441\u0435\u0442\u044c.");
         table.put("Not saved: the file is over 512 MB",
                 "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u0440\u0430\u0437\u043c\u0435\u0440 \u0444\u0430\u0439\u043b\u0430 \u043f\u0440\u0435\u0432\u044b\u0448\u0430\u0435\u0442 512 \u041c\u0411");
         table.put("Not saved: the proxy wants a password. Try another network.",
-                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u043f\u0440\u043e\u043a\u0441\u0438 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u043f\u0430\u0440\u043e\u043b\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u0443\u044e \u0441\u0435\u0442\u044c.");
+                "\u041d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e: \u043f\u0440\u043e\u043a\u0441\u0438 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u043f\u0430\u0440\u043e\u043b\u044c. \u0421\u043c\u0435\u043d\u0438\u0442\u0435 \u0441\u0435\u0442\u044c.");
         table.put("Notification setup fix",
                 "\u0418\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0439");
         table.put("OK",
@@ -9975,8 +9975,8 @@ public final class L10nTranslations {
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0444\u0430\u0439\u043b\u0430 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a");
         table.put("Saving...",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435... \u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u00ab\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\u0445\u00bb \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435... \u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445 HushThreads.");
         table.put("Search settings",
                 "\u041f\u043e\u0438\u0441\u043a \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a");
         table.put("Selecting links by hand",
@@ -10727,7 +10727,7 @@ public final class L10nTranslations {
         table.put("Licenses",
                 "Lisanslar");
         table.put("Link expired. Reopen the post and try again",
-                "Ba\u011flant\u0131n\u0131n s\u00fcresi doldu. G\u00f6nderiyi yeniden a\u00e7\u0131p tekrar dene");
+                "Ba\u011flant\u0131 s\u00fcresi doldu. G\u00f6nderiyi yeniden a\u00e7\u0131p tekrar dene");
         table.put("Links",
                 "Ba\u011flant\u0131lar");
         table.put("Links you tap open in your browser or the site's app, skipping Threads' link tracking. Threads and Instagram pages still open in Threads.",
@@ -10779,7 +10779,7 @@ public final class L10nTranslations {
         table.put("Not saved: that isn't a Threads photo or video",
                 "Kaydedilmedi: Bu bir Threads foto\u011fraf\u0131 veya videosu de\u011fil");
         table.put("Not saved: the download was too slow. Try a faster connection.",
-                "Kaydedilmedi: \u0130ndirme \u00e7ok yava\u015ft\u0131. Daha h\u0131zl\u0131 bir ba\u011flant\u0131 dene.");
+                "Kaydedilmedi: \u0130ndirme \u00e7ok yava\u015ft\u0131. Daha h\u0131zl\u0131 bir a\u011f dene.");
         table.put("Not saved: the file is over 512 MB",
                 "Kaydedilmedi: Dosya 512 MB'tan b\u00fcy\u00fck");
         table.put("Not saved: the proxy wants a password. Try another network.",
@@ -11000,8 +11000,8 @@ public final class L10nTranslations {
                 "Ayar dosyas\u0131 kaydediliyor");
         table.put("Saving...",
                 "Kaydediliyor...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "Kaydediliyor... \u0130ptal i\u00e7in HushThreads'te \u0130ndirmeler'i a\u00e7.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "Kaydediliyor... \u0130ptal i\u00e7in HushThreads ayarlar\u0131n\u0131 a\u00e7.");
         table.put("Search settings",
                 "Ayarlarda ara");
         table.put("Selecting links by hand",
@@ -12017,8 +12017,8 @@ public final class L10nTranslations {
                 "\u0110ang l\u01b0u t\u1ec7p c\u00e0i \u0111\u1eb7t");
         table.put("Saving...",
                 "\u0110ang l\u01b0u...");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u0110ang l\u01b0u... \u0110\u1ec3 h\u1ee7y, m\u1edf T\u1ea3i xu\u1ed1ng trong c\u00e0i \u0111\u1eb7t HushThreads.");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u0110ang l\u01b0u... C\u00f3 th\u1ec3 h\u1ee7y trong c\u00e0i \u0111\u1eb7t HushThreads.");
         table.put("Search settings",
                 "T\u00ecm trong c\u00e0i \u0111\u1eb7t");
         table.put("Selecting links by hand",
@@ -13034,8 +13034,8 @@ public final class L10nTranslations {
                 "\u6b63\u5728\u4fdd\u5b58\u8bbe\u7f6e\u6587\u4ef6");
         table.put("Saving...",
                 "\u6b63\u5728\u4fdd\u5b58\u2026");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u6b63\u5728\u4fdd\u5b58\u2026\u8981\u53d6\u6d88\uff0c\u8bf7\u6253\u5f00 HushThreads \u8bbe\u7f6e\u4e2d\u7684\u201c\u4e0b\u8f7d\u201d\u3002");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u6b63\u5728\u4fdd\u5b58\u2026\u53ef\u5728 HushThreads \u8bbe\u7f6e\u4e2d\u53d6\u6d88\u3002");
         table.put("Search settings",
                 "\u641c\u7d22\u8bbe\u7f6e");
         table.put("Selecting links by hand",
@@ -14051,8 +14051,8 @@ public final class L10nTranslations {
                 "\u6b63\u5728\u5132\u5b58\u8a2d\u5b9a\u6a94");
         table.put("Saving...",
                 "\u6b63\u5728\u5132\u5b58\u2026");
-        table.put("Saving... To cancel, open Downloads in HushThreads settings.",
-                "\u6b63\u5728\u5132\u5b58\u2026\u8981\u53d6\u6d88\uff0c\u8acb\u5230 HushThreads \u8a2d\u5b9a\u7684\u300c\u4e0b\u8f09\u9805\u76ee\u300d\u3002");
+        table.put("Saving... You can cancel in HushThreads settings.",
+                "\u6b63\u5728\u5132\u5b58\u2026\u53ef\u5728 HushThreads \u8a2d\u5b9a\u4e2d\u53d6\u6d88\u3002");
         table.put("Search settings",
                 "\u641c\u5c0b\u8a2d\u5b9a");
         table.put("Selecting links by hand",
