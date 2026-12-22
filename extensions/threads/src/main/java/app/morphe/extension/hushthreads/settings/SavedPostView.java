@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import app.morphe.extension.hushthreads.comments.LoadedReplies;
 import app.morphe.extension.hushthreads.download.SavedVideos;
 import app.morphe.extension.shared.L10n;
 
@@ -893,7 +894,21 @@ final class SavedPostView {
             }
         }
 
+        /**
+         * Whether a new reply starts here. In a file with dates or counts every other line of a reply
+         * is quoted, so a bullet is one. A plain file isn't: there a bullet under a reply is a list
+         * its author typed unless it names someone.
+         */
+        private static boolean startsReply(String text, int at, int end, boolean quoted) {
+            int marker = bullet(text, at, end);
+            if (marker < 0) return false;
+            if (quoted || marker == at) return true;
+            int newline = text.indexOf('\n', at);
+            return LoadedReplies.readsAsReply(text, at, newline < 0 ? end : Math.min(end, newline));
+        }
+
         private void readReplies(String text, int at, int end, boolean counts, boolean dates, boolean sent, boolean reposted, Fields fields) {
+            boolean quoted = counts || dates || sent || reposted;
             Reply previous = null;
             while (at < end && !Thread.currentThread().isInterrupted()) {
                 int marker = bullet(text, at, end);
@@ -918,13 +933,14 @@ final class SavedPostView {
                     }
                 }
                 StringBuilder multiline = null;
-                while (at < end && bullet(text, at, end) < 0) {
+                while (at < end && !startsReply(text, at, end, quoted)) {
                     if (multiline == null) multiline = new StringBuilder().append(text, start, lineEnd);
                     int body = at;
                     while (body < end && body - at < indent + 2 && text.charAt(body) == ' ') body++;
-                    if ((counts || dates || sent || reposted) && body - at == indent + 2 && text.startsWith("| ", body)) body += 2;
                     newline = text.indexOf('\n', body);
                     lineEnd = newline < 0 ? end : Math.min(end, newline);
+                    if (body - at == indent + 2 && text.startsWith("| ", body)
+                            && (quoted || LoadedReplies.quotedInPlainFile(text, body + 2, lineEnd))) body += 2;
                     multiline.append('\n').append(text, body, lineEnd);
                     at = lineEnd + 1;
                 }

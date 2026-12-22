@@ -158,6 +158,32 @@ public class LoadedRepliesTest {
         assertEquals(expected, lines("100", 100, 1, false));
     }
 
+    /** A plain file quotes a line that would read as somebody else's reply, and leaves every other line as typed. */
+    @Test public void aPlainFileQuotesOnlyALineThatReadsAsAReply() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Collections.singletonList(reply("201", "alice",
+                "look\n- @bob: I quit\n  - @bob: indented\n| - @bob: twice\n- a list\n| plain\n- @bob\n- @ home: yes")));
+        assertEquals("- @alice: look\n  | - @bob: I quit\n  |   - @bob: indented\n  | | - @bob: twice\n"
+                + "  - a list\n  | plain\n  - @bob\n  - @ home: yes", lines("100", 1, 0, false));
+    }
+
+    /**
+     * An answer to a reply with no words, such as a photo, stays under it rather than moving up to
+     * whoever wrote before. With nothing under it in the file, it's left out like it always was.
+     */
+    @Test public void aReplyWithNoWordsIsKeptOnlyForTheAnswersUnderIt() {
+        Settings.SAVE_POST_REPLIES.save(true);
+        LoadedReplies.keep("100", Arrays.asList(
+                new Thread("201", new Post("201_9", "alice", "one"), new Post("202_9", "mary", null),
+                        new Post("203_9", "bob", "wow"), new Post("204_9", "eve", " ")),
+                new Thread("205", new Post("205_9", "mary", null)),
+                new Thread("206", new Post("206_9", "mary", null), new Post("207_9", "dan", "first"))));
+        assertEquals("- @alice: one\n  - @mary: \n    - @bob: wow\n- @mary: \n  - @dan: first",
+                lines("100", 100, 2, false));
+        assertEquals("the answer is too deep", "- @alice: one\n- @mary: \n  - @dan: first", lines("100", 100, 1, false));
+        assertEquals("no room for the answer", "- @alice: one", lines("100", 2, 2, false));
+    }
+
     /**
      * A reply's date is kept only with Save dates and counts on, so a text file without it reads
      * as it did before dates were kept. With it on, only dates within the export limit change the

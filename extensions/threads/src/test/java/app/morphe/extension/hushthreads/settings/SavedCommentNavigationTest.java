@@ -101,9 +101,9 @@ public class SavedCommentNavigationTest {
     }
 
     @Test public void eachBackRestoresThatPagesFoldedBranchesAndExactScrollAnchor() {
-        StringBuilder archive = new StringBuilder("Replies\n- @other: other branch\n  - outside\n- @root: root\n"
-                + "  - @child: first branch\n    - grandchild\n  - @deep: another branch\n    - deep leaf\n");
-        for (int i = 0; i < 12; i++) archive.append("  - tail ").append(i).append('\n');
+        StringBuilder archive = new StringBuilder("Replies\n- @other: other branch\n  - @out: outside\n- @root: root\n"
+                + "  - @child: first branch\n    - @grand: grandchild\n  - @deep: another branch\n    - @leaf: deep leaf\n");
+        for (int i = 0; i < 12; i++) archive.append("  - @tail: tail ").append(i).append('\n');
         try (Screen s = new Screen(archive.toString(), 155)) {
             rowContaining(s.text("other branch")).toggle.performClick();
             s.layout();

@@ -437,6 +437,12 @@ public class PostSaveTest {
                         + "- [posted: 99] caption\n| | text\n\nReplies\n- [posted: 1702000123] [likes: ?] @alice: one\n  | - two\n",
                 PostSave.textFile(PostSave.reader, post, post, post));
 
+        // The replies kept while it was on still have their dates. Off, the file is the plain one.
+        Settings.SAVE_POST_LIKES.save(false);
+        assertEquals("Post\nReply below\n\nReplies\n- [posted: 99] caption\n| text\n\nReplies\n- @alice: one\n  - two\n",
+                PostSave.textFile(PostSave.reader, post, post, post));
+        Settings.SAVE_POST_LIKES.save(true);
+
         Settings.SAVE_POST_REPLIES.save(false);
         assertEquals("Saved likes\nPost: 31\n\nPost\nReply below\n\n| Replies\n- [posted: 99] caption\n| | text\n",
                 PostSave.textFile(PostSave.reader, post, post, post));

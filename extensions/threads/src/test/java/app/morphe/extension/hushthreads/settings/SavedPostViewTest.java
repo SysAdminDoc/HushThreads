@@ -32,7 +32,7 @@ public class SavedPostViewTest {
     @Test public void keepsParagraphsAndMultilineNestedRepliesUnderTheirAuthors() {
         SavedPostView.Post post = SavedPostView.Post.parse("Author\r\n@poster\r\n\r\nPost\r\nFirst line\r\n"
                 + "Second line\r\n\r\nCaption.\r\n\r\nReplies\r\n- @one: First\r\n  second line\r\n"
-                + "  - @two: Nested\r\n    continuation\r\n    - Third level\r\n- Last\r\n");
+                + "  - @two: Nested\r\n    continuation\r\n    - @three: Third level\r\n- Last\r\n");
         assertEquals("@poster", post.author);
         assertEquals("First line\nSecond line\n\nCaption.", post.caption);
         assertEquals(4, post.replies.size());
@@ -42,6 +42,36 @@ public class SavedPostViewTest {
         assertEquals("@two", post.replies.get(1).author);
         assertReply(post, 2, 2, "Third level");
         assertReply(post, 3, 0, "Last");
+    }
+
+    /** A list someone typed in a reply is their words, not replies by nobody. Only a name starts an answer. */
+    @Test public void aListInAReplyStaysInTheReply() {
+        SavedPostView.Post post = SavedPostView.Post.parse("Replies\n- @alice: My picks:\n  - one\n    - two\n  - @ home\n"
+                + "  - @bob: nice\n    - his own\n- @carol: last\n");
+        assertEquals(3, post.replies.size());
+        assertReply(post, 0, 0, "My picks:\n- one\n  - two\n- @ home");
+        assertEquals("@alice", post.replies.get(0).author);
+        assertReply(post, 1, 1, "nice\n- his own");
+        assertEquals("@bob", post.replies.get(1).author);
+        assertReply(post, 2, 0, "last");
+    }
+
+    /** A plain file quotes only the lines that read as somebody's reply, or as one quoted. */
+    @Test public void aQuotedReplyInAPlainFileStaysInTheReplyThatQuotesIt() {
+        SavedPostView.Post post = SavedPostView.Post.parse("Replies\n- @alice: look\n  | - @bob: I quit\n"
+                + "  | | - @bob: twice\n  | plain\n  |   - @bob: indented\n  - @bob: a real answer\n");
+        assertEquals(2, post.replies.size());
+        assertReply(post, 0, 0, "look\n- @bob: I quit\n| - @bob: twice\n| plain\n  - @bob: indented");
+        assertReply(post, 1, 1, "a real answer");
+    }
+
+    /** A photo with no words keeps its author's place, with the answers under it. */
+    @Test public void aReplyWithNoWordsKeepsItsAnswersUnderIt() {
+        SavedPostView.Post post = SavedPostView.Post.parse("Replies\n- @alice: one\n  - @mary: \n    - @bob: wow\n");
+        assertEquals(3, post.replies.size());
+        assertReply(post, 1, 1, "");
+        assertEquals("@mary", post.replies.get(1).author);
+        assertReply(post, 2, 2, "wow");
     }
 
     /** The page never goes online, so a reply's GIF reads as the link its text file holds. */

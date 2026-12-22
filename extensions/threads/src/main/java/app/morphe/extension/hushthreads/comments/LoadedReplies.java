@@ -231,23 +231,26 @@ public final class LoadedReplies {
         List<?> items = read.items(thread);
         if (items == null) return;
         int chain = 0;
+        int worded = found.size();
         for (Object item : items) {
-            if (found.size() >= MAX_REPLIES) return;
+            if (found.size() >= MAX_REPLIES) break;
             Object media = item == null ? null : read.media(item);
             if (media == null) continue;
+            // A reply with no words, such as a photo, holds the place of the answers under it.
             String words = words(read, media);
-            if (words == null) continue;
             String id = key(read.mediaId(media));
             if (id == null && chain == 0) id = key(read.threadId(thread));
             String author = trimmed(read.author(media));
             // A reply's date, like its counts, goes in the file only with Save dates and counts on,
             // so a text file without it stays as it was before dates were kept.
             Long takenAt = likes ? read.takenAt(media) : null;
-            found.add(new Reply(id, author, words, chain, likes ? read.likeCount(media) : -1,
+            found.add(new Reply(id, author, words == null ? "" : words, chain, likes ? read.likeCount(media) : -1,
                     takenAt == null || takenAt <= 0 ? -1 : takenAt, likes ? read.forwardCount(media) : -1,
                     likes ? read.repostCount(media) : -1));
             chain++;
+            if (words != null) worded = found.size();
         }
+        while (found.size() > worded) found.remove(found.size() - 1);
     }
 
     private static void merge(List<Reply> kept, List<Reply> found) {
@@ -328,6 +331,8 @@ public final class LoadedReplies {
             for (Reply reply : replies) {
                 if (size == rows.length) return;
                 int at = level + reply.chain;
+                // One with no words is only there for its answers, which this file leaves out.
+                if (at == deepest && reply.text.isEmpty()) continue;
                 if (at > deepest || (reply.key != null && !seen.add(reply.key))) continue;
                 rows[size] = reply;
                 depths[size++] = (byte) at;
@@ -349,14 +354,16 @@ public final class LoadedReplies {
 
         public boolean hasReposts() { return hasReposts; }
 
+        /** [likes] is Save dates and counts. Off, the replies are as plain as before it existed. */
         public void appendTo(StringBuilder out, boolean likes, boolean forwards, boolean reposts) {
+            boolean dates = likes && dated;
             for (int i = 0; i < size; i++) {
                 Reply reply = rows[i];
                 int depth = depths[i];
                 if (i != 0) out.append('\n');
                 indent(out, depth);
                 out.append("- ");
-                if (dated) field(out, "[posted: ", reply.postedSeconds);
+                if (dates) field(out, "[posted: ", reply.postedSeconds);
                 if (likes) field(out, "[likes: ", reply.likes);
                 if (forwards) field(out, "[forwards: ", reply.forwards);
                 if (reposts) field(out, "[reposts: ", reply.reposts);
@@ -368,12 +375,18 @@ public final class LoadedReplies {
                     if (c != '\n' && c != '\r') continue;
                     out.append(text, start, pos).append('\n');
                     indent(out, depth + 1);
-                    if (dated || likes) out.append("| ");
                     if (c == '\r' && pos + 1 < text.length() && text.charAt(pos + 1) == '\n') pos++;
                     start = pos + 1;
+                    if (likes || quotedInPlainFile(text, start, lineEnd(text, start))) out.append("| ");
                 }
                 out.append(text, start, text.length());
             }
+        }
+
+        private static int lineEnd(String text, int start) {
+            int end = start;
+            while (end < text.length() && text.charAt(end) != '\n' && text.charAt(end) != '\r') end++;
+            return end;
         }
 
         private static void indent(StringBuilder out, int level) {
@@ -385,6 +398,28 @@ public final class LoadedReplies {
             if (value < 0) out.append('?'); else out.append(value);
             out.append("] ");
         }
+    }
+
+    /**
+     * Whether a line reads as somebody's reply in a text file: a bullet, then "@name: ". A bullet
+     * alone doesn't, since people type lists.
+     */
+    public static boolean readsAsReply(String text, int start, int end) {
+        while (start < end && text.charAt(start) == ' ') start++;
+        if (!text.startsWith("- @", start)) return false;
+        int name = start + 3;
+        int colon = name;
+        while (colon < end && text.charAt(colon) != ':' && !Character.isWhitespace(text.charAt(colon))) colon++;
+        return colon > name && colon + 1 < end && text.startsWith(": ", colon);
+    }
+
+    /**
+     * Whether a reply's later line gets a "| " in a file without dates and counts: one that reads as
+     * a reply, so a quoted reply isn't taken for a real one, or one that has that mark already.
+     */
+    public static boolean quotedInPlainFile(String text, int start, int end) {
+        while (start < end && text.startsWith("| ", start)) start += 2;
+        return readsAsReply(text, start, end);
     }
 
     /**
@@ -402,6 +437,8 @@ public final class LoadedReplies {
                 Set<String> seen = new HashSet<>();
                 seen.add(post);
                 archive.collect(roots, 0, Math.max(0, Math.min(MAX_LEVELS, levels)), seen);
+                // The limit can cut off the answers a reply with no words was there for.
+                while (archive.size > 0 && archive.rows[archive.size - 1].text.isEmpty()) archive.size--;
                 return archive.size == 0 ? null : archive;
             }
         } catch (Throwable failure) {

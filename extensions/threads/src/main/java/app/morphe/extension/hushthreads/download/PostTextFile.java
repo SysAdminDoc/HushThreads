@@ -59,7 +59,8 @@ final class PostTextFile {
         if (reposted) metric(file, "Saved reposts", reposts);
         boolean sent = likes && (forwards >= 0 || (replies != null && replies.hasForwards()));
         if (sent) metric(file, "Saved forwards", forwards);
-        boolean dated = replies != null && replies.hasDates();
+        // Replies kept while Save dates and counts was on have their dates after it's turned off.
+        boolean dated = likes && replies != null && replies.hasDates();
         if (dated) {
             if (file.length() > 0) file.append('\n');
             file.append("Saved reply dates\n");
