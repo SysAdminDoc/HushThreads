@@ -359,6 +359,24 @@ public class FeedAdsTest {
         assertEquals(Collections.singletonList("post"), FeedAds.forYouWrite(Arrays.asList(detected, "post")));
     }
 
+    /** A repost of an AI-labeled post goes under Hide reposts alone when both are on, and one it leaves goes under this one. */
+    @Test
+    public void anAiLabeledPostHideRepostsTakesOutIsCountedOnce() {
+        aiLabeledOnly();
+        ShadowFeedAds.Status.reposts = true;
+        Settings.HIDE_REPOSTS.save(true);
+        RepostSettings.ACCOUNTS.save("alice");
+        ShadowFeedAds.AiPost labeled = new ShadowFeedAds.AiPost("AI info", null);
+        List<Object> page = Arrays.asList(new ShadowFeedAds.Repost("alice", labeled), "post", new ShadowFeedAds.Repost("bob", labeled));
+        assertEquals(Collections.singletonList("post"), FeedAds.filter(page));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 2, report.size());
+        assertTrue(report.toString(), report.contains("Hide reposts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 3, reposts taken out 1"));
+        assertTrue(report.toString(), report.contains("Hide AI-labeled posts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 3, AI-labeled posts taken out 1"));
+    }
+
     /** Off (as it starts), unselected, paused or without settings, every AI-labeled post stays and nothing is counted. */
     @Test
     public void aiLabeledPostsStayWhenTheSwitchIsOffUnselectedPausedOrWithoutSettings() throws Exception {

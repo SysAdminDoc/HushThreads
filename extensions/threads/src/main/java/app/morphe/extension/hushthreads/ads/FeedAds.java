@@ -106,17 +106,16 @@ public final class FeedAds {
             @Override boolean enabled() { return Settings.HIDE_AI_LABELED_POSTS.get(); }
             @Override boolean matches(Object item) { return isAiLabeledItem(item); }
         },
-        // Last, so it reads only the posts every rule above keeps.
-        WORDS(FamilyNames.FILTER_FEED_POSTS, "matching posts taken out") {
-            @Override boolean selected() { return SettingsStatus.filterFeedPosts(); }
-            @Override boolean enabled() { return Settings.FILTER_FEED_POSTS.get() && CommentFilter.hasSavedPatterns(); }
-            @Override boolean matches(Object item) { return isMatchingPost(item); }
-            @Override boolean onlyWhatOthersKeep() { return true; }
-        },
         TRENDS(FamilyNames.HIDE_TRENDS, "trending topic cards taken out") {
             @Override boolean selected() { return SettingsStatus.hideTrends(); }
             @Override boolean enabled() { return Settings.HIDE_TRENDS.get(); }
             @Override boolean matches(Object item) { return isTrendItem(item); }
+        },
+        // Last, so a post's text is read only when every rule above keeps the post.
+        WORDS(FamilyNames.FILTER_FEED_POSTS, "matching posts taken out") {
+            @Override boolean selected() { return SettingsStatus.filterFeedPosts(); }
+            @Override boolean enabled() { return Settings.FILTER_FEED_POSTS.get() && CommentFilter.hasSavedPatterns(); }
+            @Override boolean matches(Object item) { return isMatchingPost(item); }
         };
 
         final String family;
@@ -130,12 +129,6 @@ public final class FeedAds {
         abstract boolean selected();
         abstract boolean enabled();
         abstract boolean matches(Object item);
-
-        /**
-         * Whether an item a rule before this one took out is left to that rule, so it's neither read
-         * again nor counted twice.
-         */
-        boolean onlyWhatOthersKeep() { return false; }
     }
 
     /**
@@ -201,14 +194,12 @@ public final class FeedAds {
             List<Object> kept = null;
             int index = 0;
             for (Object item : items) {
+                // The first rule that matches takes the item, so it's counted once.
                 boolean remove = false;
-                for (int r = 0; r < active.size(); r++) {
+                for (int r = 0; r < active.size() && !remove; r++) {
                     checking = active.get(r);
-                    if (remove && checking.onlyWhatOthersKeep()) continue;
-                    if (checking.matches(item)) {
-                        removed[r]++;
-                        remove = true;
-                    }
+                    remove = checking.matches(item);
+                    if (remove) removed[r]++;
                 }
                 checking = null;
                 if (remove) {
