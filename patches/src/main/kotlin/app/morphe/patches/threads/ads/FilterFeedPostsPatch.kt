@@ -7,7 +7,7 @@
  */
 package app.morphe.patches.threads.ads
 
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.comments.postTextReads
 import app.morphe.patches.threads.download.postModel
@@ -30,7 +30,7 @@ private const val PATCH = "Filter feed posts"
  * feed rule takes out, such as an ad or a repost, is left to that rule and isn't counted twice.
  */
 @Suppress("unused")
-val filterFeedPostsPatch = bytecodePatch(
+val filterFeedPostsPatch = patch(
     name = PATCH,
     description = "Leaves out the posts in For you and Following that match the words or domains you list for " +
         "Filter comments, before Threads shows them. It reads a post's text, its caption and the address of any link " +

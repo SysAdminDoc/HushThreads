@@ -50,7 +50,7 @@ class ChangePackageNameFixtureTest {
             }
             assertTrue("${build.name} spells none of them out", literals > 0)
             val context = context(build)
-            assertEquals(build.name, literals, context.routeOwnAuthorities("test", THREADS_PACKAGE, AUTHORITIES))
+            assertEquals(build.name, literals, routeOwnAuthorities("test", THREADS_PACKAGE, AUTHORITIES))
             // Each literal is followed by one call now.
             val calls = ownSites(build).sumOf { type ->
                 context.mutableClassDefBy(type).methods.sumOf { method ->
@@ -78,7 +78,7 @@ class ChangePackageNameFixtureTest {
             assertTrue(build.name, THREADS_PACKAGE in strings)
             assertEquals(build.name, false, "$THREADS_PACKAGE.debug" in strings)
             val context = PatchContexts.of(ExtensionDex.classes() + checkClasses)
-            assertEquals(build.name, signature, context.countCopyAsThreads())
+            assertEquals(build.name, signature, countCopyAsThreads())
 
             val body = context.mutableClassDefBy(stock.definingClass).methods.single { it.name == stock.name && it.parameterTypes == stock.parameterTypes }
                 .implementation!!.instructions.toList()
@@ -94,14 +94,14 @@ class ChangePackageNameFixtureTest {
             val check = elsewhere.mutableClassDefBy(stock.definingClass).methods.single { "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})" == asks }
             val index = check.implementation!!.instructions.indexOfFirst { it.opcode == Opcode.CONST_16 && (it as NarrowLiteralInstruction).narrowLiteral == outlined }
             check.replaceInstruction(index, "const/16 v${(check.implementation!!.instructions.elementAt(index) as OneRegisterInstruction).registerA}, ${outlined + 1}")
-            val refused = assertThrows(build.name, PatchException::class.java) { elsewhere.countCopyAsThreads() }
+            val refused = assertThrows(build.name, PatchException::class.java) { elsewhere.run { countCopyAsThreads() } }
             assertTrue(refused.message, refused.message!!.contains("found 0"))
         }
     }
 
     @Test
     fun `a build without the check is refused`() {
-        val refused = assertThrows(PatchException::class.java) { PatchContexts.of(ExtensionDex.classes()).countCopyAsThreads() }
+        val refused = assertThrows(PatchException::class.java) { PatchContexts.of(ExtensionDex.classes()).run { countCopyAsThreads() } }
         assertTrue(refused.message, refused.message!!.contains("found 0"))
     }
 

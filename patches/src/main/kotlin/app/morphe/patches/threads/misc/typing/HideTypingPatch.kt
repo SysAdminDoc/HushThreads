@@ -10,11 +10,12 @@
 package app.morphe.patches.threads.misc.typing
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -54,7 +55,7 @@ private const val TYPING_FLAG = 2
  * other person type arrives another way and isn't touched.
  */
 @Suppress("unused")
-val hideTypingPatch = bytecodePatch(
+val hideTypingPatch = patch(
     name = PATCH,
     description = "Stops the people you're chatting with from seeing when you're typing. You still see when they " +
         "type. Starts off. Turn it on in HushThreads settings > Privacy.",
@@ -81,7 +82,7 @@ internal fun Method.sendsTyping(): Boolean =
         holdsString(TYPING_MUTATION) && holdsString(TYPING_FIELD)
 
 /** The one method that sends [TYPING_MUTATION], starts and stops alike. */
-internal fun BytecodePatchContext.typingSender(): MutableMethod {
+internal fun typingSender(): MutableMethod {
     val senders = classDefByStrings(TYPING_MUTATION, StringComparisonType.EQUALS)
         .distinctBy { it.type }
         .flatMap { classDef -> mutableClassDefBy(classDef.type).methods.filter { it.sendsTyping() } }
@@ -95,7 +96,7 @@ internal fun BytecodePatchContext.typingSender(): MutableMethod {
  */
 private fun MutableMethod.askFirst() {
     val flag = parameterRegister(TYPING_FLAG)
-    addInstructionsWithLabels(
+    addInstructions(
         0,
         """
             invoke-static/range { $flag .. $flag }, $HOLD_TYPING

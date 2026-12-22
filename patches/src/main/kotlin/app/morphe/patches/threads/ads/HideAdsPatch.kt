@@ -9,11 +9,13 @@
  */
 package app.morphe.patches.threads.ads
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.postModel
@@ -85,7 +87,7 @@ internal const val NO_PAGE_ANSWER = "FEED_CACHE_EMPTY"
  * put it back on the cache's handler).
  */
 @Suppress("unused")
-val hideAdsPatch = bytecodePatch(
+val hideAdsPatch = patch(
     name = PATCH,
     description = "Removes sponsored posts from your feed and from under the posts you open before Threads shows" +
         " them, so they leave no gap. On by default. Turn it off in HushThreads settings > Feed.",
@@ -156,7 +158,7 @@ val hideAdsPatch = bytecodePatch(
  * moves on (it retries only one other answer), so the ad reads as one Threads itself declined, never
  * as one to try again.
  */
-private fun BytecodePatchContext.hookAdInserts(item: String) {
+private fun hookAdInserts(item: String) {
     val source = classDefBy(FOR_YOU_LOCAL_SOURCE)
     val declared = (listOf(source) + source.interfaces.mapNotNull { classDefByOrNull(it) }).flatMap { it.methods }.filter {
         it.parameterTypes.size == 2 && it.parameterTypes[1].toString() == "I" &&
@@ -198,7 +200,7 @@ private fun BytecodePatchContext.hookAdInserts(item: String) {
     val free = (0 until minOf(16, insert.implementation!!.registerCount)).firstOrNull {
         it != held && it !in liveness.liveInto(check) && it !in liveness.liveInto(noPage)
     } ?: throw PatchException("$PATCH: the insert has no register free at its page check")
-    insert.addInstructionsWithLabels(
+    insert.addInstructions(
         check,
         """
             invoke-static/range { v$held .. v$held }, $FEED_ADS->insertedAd(Ljava/lang/Object;)Z
@@ -210,7 +212,7 @@ private fun BytecodePatchContext.hookAdInserts(item: String) {
 }
 
 /** The constant [type] calls [NO_PAGE_ANSWER], or null when it isn't an enum with one. */
-private fun BytecodePatchContext.noPageAnswer(type: String): FieldReference? =
+private fun noPageAnswer(type: String): FieldReference? =
     classDefByOrNull(type)?.takeIf { it.superclass == "Ljava/lang/Enum;" }
         ?.methods?.singleOrNull { it.name == "<clinit>" }?.let { enumConstant(it, NO_PAGE_ANSWER) }
 
@@ -241,7 +243,7 @@ private fun Method.strings(): Set<String> =
     implementation?.instructions?.mapNotNull { it.getReference<StringReference>()?.string }?.toSet().orEmpty()
 
 /** Whether [type] is Threads' feed unit type: an enum whose constants include every one of [UNIT_TYPE_NAMES]. */
-internal fun BytecodePatchContext.isFeedUnitType(type: String): Boolean {
+internal fun isFeedUnitType(type: String): Boolean {
     val enum = classDefByOrNull(type) ?: return false
     if (enum.superclass != "Ljava/lang/Enum;") return false
     val names = feedUnitTypeNames(type)
@@ -249,7 +251,7 @@ internal fun BytecodePatchContext.isFeedUnitType(type: String): Boolean {
 }
 
 /** Every string the enum [type] makes its constants from: the constants' names and their names on the wire. */
-internal fun BytecodePatchContext.feedUnitTypeNames(type: String): Set<String> =
+internal fun feedUnitTypeNames(type: String): Set<String> =
     classDefByOrNull(type)?.methods?.singleOrNull { it.name == "<clinit>" }?.strings().orEmpty()
 
 /**
@@ -273,7 +275,7 @@ internal fun ClassDef.feedItemTypeGetter(patch: String): Method {
  * The feed item's field holding its unit type, as smali names it: the item's one instance field of
  * the feed unit type enum, and the one its [feedItemTypeGetter] reads. Throws unless both agree.
  */
-internal fun BytecodePatchContext.feedUnitTypeField(item: String): String {
+internal fun feedUnitTypeField(item: String): String {
     val itemClass = classDefByOrNull(item) ?: throw PatchException("$PATCH: Threads carries no feed item class $item")
     val fields = itemClass.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && isFeedUnitType(it.type) }
     val field = fields.singleOrNull()

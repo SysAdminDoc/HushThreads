@@ -89,7 +89,7 @@ class HideMetaAiFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
             val inbox = META_AI_SURFACES.single { it.label == "empty inbox" }
-            val found = context.metaAiComposable(inbox)
+            val found = metaAiComposable(inbox)
             context.mutableClassDefBy(found.definingClass).methods.add(
                 ImmutableMethod(
                     found.definingClass, "hushThreadsOther", found.parameters, found.returnType,

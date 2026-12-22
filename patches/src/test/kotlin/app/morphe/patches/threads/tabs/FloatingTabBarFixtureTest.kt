@@ -9,10 +9,10 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.PerBuild
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.threads.feed.swipesearch.TABS_NOTE
 import app.morphe.patches.threads.misc.extension.SETTINGS_STATUS
@@ -63,7 +63,7 @@ class FloatingTabBarFixtureTest {
             val where = build.name
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val sites = context.floatingTabBarSites()
+            val sites = floatingTabBarSites()
             BY_HAND[where.substringAfterLast('-').substringBefore('.')]?.let { hand ->
                 assertEquals(where, hand.screen, sites.screen.definingClass)
                 assertEquals(where, hand.gate, sites.gate)
@@ -100,7 +100,7 @@ class FloatingTabBarFixtureTest {
             val button = loop[sites.buttonCall].getReference<MethodReference>()!!
             assertTrue(where, context.classDefBy(button.definingClass).methods.single { it.same(button) }.holdsNote(BDS_TAB_BAR_BUTTON))
             // The compose button's hook goes in above the background; its own test reads it.
-            val composeCall = context.composeButtonSites(sites).call
+            val composeCall = composeButtonSites(sites).call
 
             floatingTabBarPatch.execute(context)
 
@@ -175,7 +175,7 @@ class FloatingTabBarFixtureTest {
     @Test
     fun `a second tabs screen is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
-            val screen = context(build).floatingTabBarSites().screen.definingClass
+            val screen = context(build).run { floatingTabBarSites() }.screen.definingClass
             val copy = copy(fixture(build).classes.single { it.type == screen }, "LHushThreadsOtherTabsScreen;")
             val context = PatchContexts.of(classes(build) + copy)
             val error = assertThrows(build.name, PatchException::class.java) { floatingTabBarPatch.execute(context) }
@@ -189,10 +189,10 @@ class FloatingTabBarFixtureTest {
     fun `a branch onto the bar's call is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val sites = context.floatingTabBarSites()
+            val sites = floatingTabBarSites()
             // A goto onto the bar's call from right above it: the same code, reached by a branch.
             context.mutableClassDefBy(sites.content.definingClass).findMutableMethodOf(sites.content).apply {
-                addInstructionsWithLabels(sites.barCall, "goto :x", ExternalLabel("x", getInstruction(sites.barCall)))
+                addInstructions(sites.barCall, "goto :x", ExternalLabel("x", getInstruction(sites.barCall)))
             }
             val error = assertThrows(build.name, PatchException::class.java) { floatingTabBarPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("the call of the bottom bar") &&
@@ -215,8 +215,8 @@ class FloatingTabBarFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val where = build.name
             val context = context(build)
-            val sites = context.floatingTabBarSites()
-            val compose = context.composeButtonSites(sites)
+            val sites = floatingTabBarSites()
+            val compose = composeButtonSites(sites)
             val content = sites.content.body()
             composeByHand[where.substringAfterLast('-').substringBefore('.')]?.let { hand ->
                 assertEquals(where, hand.call, compose.call)
@@ -306,11 +306,11 @@ class FloatingTabBarFixtureTest {
     fun `a branch onto the compose button's call is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val sites = context.floatingTabBarSites()
-            val call = context.composeButtonSites(sites).call
+            val sites = floatingTabBarSites()
+            val call = composeButtonSites(sites).call
             // A goto onto the button's call from right above it: the same code, reached by a branch.
             context.mutableClassDefBy(sites.content.definingClass).findMutableMethodOf(sites.content).apply {
-                addInstructionsWithLabels(call, "goto :x", ExternalLabel("x", getInstruction(call)))
+                addInstructions(call, "goto :x", ExternalLabel("x", getInstruction(call)))
             }
             val error = assertThrows(build.name, PatchException::class.java) { floatingTabBarPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("the call of the compose button") &&

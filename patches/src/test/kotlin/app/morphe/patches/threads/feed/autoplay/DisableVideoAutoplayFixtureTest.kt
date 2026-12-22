@@ -76,7 +76,7 @@ class DisableVideoAutoplayFixtureTest {
             assertEquals(build.name, effectTypes.indexOf("Z"), fixture.effect.requirePlaybackEffect())
             val types = fixture.postVideo.parameterTypes.map { it.toString() }
             // 450 dropped a boolean ahead of the play flag, making it the fourth, and 454 adds one back, so it's the fifth.
-            assertEquals(build.name, types.indices.filter { types[it] == "Z" }[4], context(fixture).playParameter(fixture.postVideo, fixture.effect))
+            assertEquals(build.name, types.indices.filter { types[it] == "Z" }[4], context(fixture).run { playParameter(fixture.postVideo, fixture.effect) })
             // Since 455 the test is in one of PostVideo's lambdas, which Compose notes as PostVideo's anonymous.
             val tester = fixture.shape.method
             if (tester.reference() != fixture.postVideo.reference()) {
@@ -97,7 +97,7 @@ class DisableVideoAutoplayFixtureTest {
             val fixture = fixture(build)
             val types = fixture.postVideo.parameterTypes.map { it.toString() }
             // The default mask is PostVideo's last int, and the flag's default, a 1, sits behind its PLAY_BIT.
-            assertEquals(build.name, PlayDefault(types.lastIndexOf("I"), PLAY_BIT, 1), fixture.postVideo.playDefault(context(fixture).playTest(fixture.postVideo, fixture.effect)))
+            assertEquals(build.name, PlayDefault(types.lastIndexOf("I"), PLAY_BIT, 1), fixture.postVideo.playDefault(context(fixture).run { playTest(fixture.postVideo, fixture.effect) }))
             for (note in EMBEDS) assertEquals("${build.name} $note", 1, fixture.embeds.count { it.caller.holdsNote(note) })
             // Feed posts and the Instagram post hand PostVideo their own flag. The trend preview and the
             // ad card leave it to the default, so a hook on what they pass would never be read.
@@ -250,7 +250,7 @@ class DisableVideoAutoplayFixtureTest {
                 assertTrue(build.name, copy >= 0)
                 other.replaceInstruction(copy, "move/from16 v${(other.body()[copy] as TwoRegisterInstruction).registerA}, v$register")
             }
-            assertEquals(build.name, play - 1, repointed(parameter - 1).let { it.playParameter(it.mutableMethod(postVideo), fixture.effect) })
+            assertEquals(build.name, play - 1, repointed(parameter - 1).let { playParameter(it.mutableMethod(postVideo), fixture.effect) })
 
             // An int ahead of the booleans isn't a play flag.
             val noTest = assertThrows(build.name, PatchException::class.java) {
@@ -605,7 +605,7 @@ class DisableVideoAutoplayFixtureTest {
         val classes = (noted + FixtureDex.classes(build, built + merges).values).distinctBy { it.type }
         val methods = classes.flatMap { it.methods }
         val effect = methods.single { it.holdsNote(PLAYBACK_EFFECT) }
-        val shape = PatchContexts.of(classes).playTest(postVideo, effect)
+        val shape = PatchContexts.of(classes).run { playTest(postVideo, effect) }
         val parameter = shape.parameter
         // The default mask is PostVideo's last int on 450.
         val maskParameter = postVideo.parameterTypes.map { it.toString() }.lastIndexOf("I")

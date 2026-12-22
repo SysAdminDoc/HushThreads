@@ -8,11 +8,12 @@ package app.morphe.patches.threads.misc.analytics
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -94,7 +95,7 @@ internal object MqttSettingsFingerprint : Fingerprint(
  * Threads ships with while the switch is on. Found by reading 460 (2026-12-22); 459 has them too.
  */
 @Suppress("unused")
-val disableAnalyticsPatch = bytecodePatch(
+val disableAnalyticsPatch = patch(
     name = PATCH,
     description = "Stops Threads from sending most of its usage reports to Meta. A few may still get through. Good " +
         "if you'd rather share less about how you use the app. On by default. Turn it off in HushThreads " +
@@ -163,7 +164,7 @@ private class Site(val owner: ClassDef, val method: Method, val indexes: List<In
  * that makes both creates an uploader for each only when another flag says so, and that flag goes
  * through the extension first.
  */
-private fun BytecodePatchContext.keepUploadsInApp(): String? {
+private fun keepUploadsInApp(): String? {
     val uploader = classDefByOrNull(UPLOAD_BRIDGE)?.fields?.singleOrNull { it.name == "sUploader" }?.type
         ?: return "no $UPLOAD_BRIDGE keeps an uploader"
     val switches = mutableListOf<Site>()
@@ -196,7 +197,7 @@ private fun BytecodePatchContext.keepUploadsInApp(): String? {
         val method = mutableClassDefBy(site.owner).findMutableMethodOf(site.method)
         site.indexes.asReversed().forEach { index ->
             val answer = method.freeLocalsAt(PATCH, index, 1, targets = listOf(index + 1), highest = 255).single()
-            method.addInstructionsWithLabels(
+            method.addInstructions(
                 index,
                 """
                     invoke-static {}, $ANALYTICS->nativeUploads()Z
@@ -236,7 +237,7 @@ private fun List<Instruction>.readsFlagAt(index: Int): Boolean {
  * case of the method Redex made of the app's shared strings, which answers the string for a number
  * and is called for this one from wherever the app wants it. Only that case changes.
  */
-private fun BytecodePatchContext.wrapDefaultAddressAnswers(): Int {
+private fun wrapDefaultAddressAnswers(): Int {
     val sites = mutableListOf<Pair<Pair<ClassDef, Method>, List<Int>>>()
     classDefForEach { classDef ->
         for (method in classDef.methods) {

@@ -7,11 +7,12 @@
  */
 package app.morphe.patches.threads.ads
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.postModel
@@ -73,7 +74,7 @@ private val TREND_UNIT_TYPES = listOf("TRENDING_TOPICS", "TRENDING_TOPICS_INSPIR
  * Found by reading 459 (2026-12-18).
  */
 @Suppress("unused")
-val hideTrendsPatch = bytecodePatch(
+val hideTrendsPatch = patch(
     name = "Hide trends and promo cards",
     description = "Takes the trends ticker and the welcome card off the top of For you, and the trending topic cards out" +
         " of your feed. Starts off. Turn it on in HushThreads settings > Feed.",
@@ -105,7 +106,7 @@ val hideTrendsPatch = bytecodePatch(
             """,
         )
         val useCase = mutableClassDefBy(welcome.method.definingClass).findMutableMethodOf(welcome.method)
-        useCase.addInstructionsWithLabels(
+        useCase.addInstructions(
             welcome.call,
             """
                 invoke-static {}, $FEED_TRENDS->welcomeCard()Z
@@ -128,7 +129,7 @@ private class WelcomeCardCall(val method: Method, val call: Int, val done: Int, 
  * The ticker's fetch: the one method of the repository that makes the fetch coroutine. It asks one
  * boolean server switch, keeps the answer and branches on it straight away.
  */
-private fun BytecodePatchContext.tickerSwitch(): TickerSwitch {
+private fun tickerSwitch(): TickerSwitch {
     val repository = classDefByOrNull(TRENDS_TICKER_REPOSITORY)
         ?: throw PatchException("$PATCH: Threads carries no $TRENDS_TICKER_REPOSITORY")
     val fetch = repository.methods.filter { method ->
@@ -156,7 +157,7 @@ private fun BytecodePatchContext.tickerSwitch(): TickerSwitch {
  * done, and a local that call and that answer leave free. Nothing may branch onto the call, or the
  * question in front of it could be skipped.
  */
-private fun BytecodePatchContext.welcomeCardCall(): WelcomeCardCall {
+private fun welcomeCardCall(): WelcomeCardCall {
     val useCase = classDefByOrNull(WELCOME_CARD_USE_CASE) ?: throw PatchException("$PATCH: Threads carries no $WELCOME_CARD_USE_CASE")
     val (method, call) = useCase.methods.flatMap { method ->
         method.body().withIndex().filter { it.value.callsTheWelcomeCardRepository() }.map { method to it.index }

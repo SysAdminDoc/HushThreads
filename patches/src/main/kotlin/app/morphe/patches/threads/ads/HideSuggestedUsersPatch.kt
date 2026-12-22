@@ -5,9 +5,11 @@
 package app.morphe.patches.threads.ads
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableField
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -251,7 +253,7 @@ internal data class SuggestedTargets(
  * [CHAINING_PREFIX] and hand the SUGGESTED_USERS kind to one item constructor, which stores its
  * String in this field. Neither carries a server slot, so only this id tells the row apart.
  */
-private fun BytecodePatchContext.chainingId(item: String, kinds: String, suggestedKind: FieldReference): FieldReference {
+private fun chainingId(item: String, kinds: String, suggestedKind: FieldReference): FieldReference {
     val constructors = mutableSetOf<String>()
     val builders = mutableListOf<String>()
     classDefForEach { classDef ->
@@ -305,7 +307,7 @@ private fun BytecodePatchContext.chainingId(item: String, kinds: String, suggest
     return field
 }
 
-internal fun BytecodePatchContext.suggestedTargets(): SuggestedTargets {
+internal fun suggestedTargets(): SuggestedTargets {
     val post = postModel(PATCH).type
     val media = mutableClassDefBy(FEED_ADS).methods.filter { it.name == "itemMedia" }.singleOrPatchException("$PATCH: FeedAds.itemMedia").body()
         .mapNotNull { it.getReference<MethodReference>() }.filter {
@@ -616,7 +618,7 @@ internal fun BytecodePatchContext.suggestedTargets(): SuggestedTargets {
  * own, see [relatedThreadsFetch].
  */
 @Suppress("unused")
-val hideSuggestedUsersPatch = bytecodePatch(
+val hideSuggestedUsersPatch = patch(
     name = PATCH,
     description = "Removes the cards that suggest accounts to follow, in your feed and on profiles, the Follow " +
         "suggestions row in Search and the suggested threads under a post you open. Normal posts and reposts stay, " +

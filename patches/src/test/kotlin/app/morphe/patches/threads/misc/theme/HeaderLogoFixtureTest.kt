@@ -60,10 +60,10 @@ class HeaderLogoFixtureTest {
             val where = build.name
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val logo = context.logoDrawing(LOGO_INDICATOR, "the logo")
-            val wordmark = context.logoDrawing(WORDMARK_INDICATOR, "the wordmark")
+            val logo = logoDrawing(LOGO_INDICATOR, "the logo")
+            val wordmark = logoDrawing(WORDMARK_INDICATOR, "the wordmark")
             assertFalse(where, logo.lambda == wordmark.lambda)
-            val path = context.canvasPath(logo.invoke)
+            val path = canvasPath(logo.invoke)
 
             // Read apart from the patch: Compose's helper says which canvas it unwraps.
             val helper = fixture(build).classes.single { it.type == path.nativeCanvas.definingClass }.methods
@@ -149,7 +149,7 @@ class HeaderLogoFixtureTest {
     fun `a logo lambda that switches is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val logo = context.logoDrawing(LOGO_INDICATOR, "the logo")
+            val logo = logoDrawing(LOGO_INDICATOR, "the logo")
             val lambda = context.mutableClassDefBy(logo.lambda)
             val invoke = lambda.methods.single { it.same(logo.invoke) }
             // A real switch needs its payload: dexlib2 refuses a switch aimed anywhere else before the patch looks.

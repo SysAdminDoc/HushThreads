@@ -5,12 +5,14 @@
 package app.morphe.patches.threads.coexist
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -49,7 +51,7 @@ private var stockPermissions: Set<String> = emptySet()
 /** The package the manifest half renames to, set from the option when the patch executes. */
 private var renameTo: String = DEFAULT_PACKAGE
 
-private val changePackageNameManifestPatch = resourcePatch {
+private val changePackageNameManifestPatch = patch {
     execute {
         document("AndroidManifest.xml").use {
             stockAuthorities = it.ownAuthorities(THREADS_PACKAGE)
@@ -92,7 +94,7 @@ private val changePackageNameManifestPatch = resourcePatch {
  * check for its own package, so it doesn't take itself for Instagram.
  */
 @Suppress("unused")
-val changePackageNamePatch = bytecodePatch(
+val changePackageNamePatch = patch(
     name = "Change package name",
     description = "Gives the patched Threads its own package name, so it installs beside the Threads " +
         "you already have instead of over it. It's a separate app with its own sign-in. It isn't " +
@@ -141,7 +143,7 @@ internal const val THREADS_DEBUG_PACKAGE = "$THREADS_PACKAGE.debug"
  * one 460 build leaves that comparison to a helper beside the check, so it's found by either name.
  * Answers its signature, for the log.
  */
-internal fun BytecodePatchContext.countCopyAsThreads(): String {
+internal fun countCopyAsThreads(): String {
     val checks = listOf(THREADS_PACKAGE, THREADS_DEBUG_PACKAGE)
         .flatMap { classDefByStrings(it, StringComparisonType.EQUALS) }
         .distinctBy { it.type }
@@ -151,7 +153,7 @@ internal fun BytecodePatchContext.countCopyAsThreads(): String {
         ?: throw PatchException("$CHANGE_PACKAGE_NAME: expected one check of Threads' own package, found ${checks.size}")
     val method = mutableClassDefBy(check.definingClass).findMutableMethodOf(check)
     method.requireLocals(CHANGE_PACKAGE_NAME, 1)
-    method.addInstructionsWithLabels(
+    method.addInstructions(
         0,
         """
             invoke-static { ${method.parameterRegister(0)} }, $OWN_PACKAGE_CALL
@@ -170,7 +172,7 @@ internal fun BytecodePatchContext.countCopyAsThreads(): String {
  * literals or from Redex's table. The debug name may be loaded by a static boolean helper of the
  * same class that the check hands its one argument to.
  */
-internal fun BytecodePatchContext.isOwnPackageCheck(method: Method): Boolean {
+internal fun isOwnPackageCheck(method: Method): Boolean {
     if (!AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != "Z") return false
     if (method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/String;")) return false
     val body = method.implementation?.instructions?.toList() ?: return false
@@ -187,5 +189,5 @@ internal fun BytecodePatchContext.isOwnPackageCheck(method: Method): Boolean {
 }
 
 /** The strings [body] loads, as literals or from Redex's table of outlined strings. */
-private fun BytecodePatchContext.packageNames(body: List<Instruction>): Set<String> =
+private fun packageNames(body: List<Instruction>): Set<String> =
     body.indices.mapNotNull { body[it].loadedString() ?: outlinedString(body, it) }.toSet()

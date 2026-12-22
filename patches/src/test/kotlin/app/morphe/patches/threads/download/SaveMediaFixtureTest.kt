@@ -10,7 +10,6 @@ import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.PerBuild
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -395,20 +394,20 @@ class SaveMediaFixtureTest {
             val rowAt = copyLinkRow(fixture.copyLink, stock)
             val composer = (stock[rowAt] as? RegisterRangeInstruction)?.startRegister
                 ?: (stock[rowAt] as FiveRegisterInstruction).registerC
-            val site = context(fixture).saveRowSite()
+            val site = context(fixture).run { saveRowSite() }
             val cases = listOf<Pair<String, (BytecodePatchContext) -> Unit>>(
                 "checks for Copy link 2 times" to { context ->
                     context.menu(fixture).addInstructions(0, "instance-of v0, v0, ${fixture.copyLink}")
                 },
                 "branches into its Copy link case" to { context ->
                     val menu = context.menu(fixture)
-                    menu.addInstructionsWithLabels(0, "if-eqz v0, :inside", ExternalLabel("inside", menu.getInstruction(rowAt - 1)))
+                    menu.addInstructions(0, "if-eqz v0, :inside", ExternalLabel("inside", menu.getInstruction(rowAt - 1)))
                 },
                 // A label stays on the original call, so this branch would skip the Save row put in front of it.
                 "straight to its row call" to { context ->
                     val menu = context.menu(fixture)
                     val check = stock.indexOfFirst { it.isCopyLinkCheck(fixture.copyLink) }
-                    menu.addInstructionsWithLabels(check + 2, "if-eqz v0, :row", ExternalLabel("row", menu.getInstruction(rowAt)))
+                    menu.addInstructions(check + 2, "if-eqz v0, :row", ExternalLabel("row", menu.getInstruction(rowAt)))
                 },
                 // A case of a switch aimed at the call leaves the same way: the label stays on the original.
                 "straight to its row call" to { context ->
@@ -475,7 +474,7 @@ class SaveMediaFixtureTest {
             for ((expected, mutate) in cases) {
                 val context = context(fixture)
                 mutate(context)
-                val error = assertThrows("${build.name}: $expected", PatchException::class.java) { context.saveRowSite() }
+                val error = assertThrows("${build.name}: $expected", PatchException::class.java) { saveRowSite() }
                     .message.orEmpty()
                 assertTrue("${build.name}: $error", error.contains(expected))
             }

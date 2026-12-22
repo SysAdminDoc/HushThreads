@@ -8,10 +8,11 @@ package app.morphe.patches.threads.misc.sharelinks
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.TreeModel
@@ -114,7 +115,7 @@ private class PostReads(
     val username: FieldReference,
 )
 
-private fun BytecodePatchContext.postReads(): PostReads {
+private fun postReads(): PostReads {
     val post = postModel(PATCH)
     val user = userModel(PATCH)
     return PostReads(
@@ -155,7 +156,7 @@ internal object PermalinkResponseParserFingerprint : Fingerprint(
  * String field right after it creates the object.
  */
 @Suppress("unused")
-val sanitizeSharingLinksPatch = bytecodePatch(
+val sanitizeSharingLinksPatch = patch(
     name = "Sanitize sharing links",
     description = "Removes tracking tags from links you copy or share from Threads, and turns short share links " +
         "into the post's own link. The link still opens the same post. You can also have those links open on a " +
@@ -264,7 +265,7 @@ val sanitizeSharingLinksPatch = bytecodePatch(
  * Found by reading 449 (2026-10-02): the fetch reads the link twice, once for the link it shares
  * and once for the link it keeps, and stores the post with both.
  */
-private fun BytecodePatchContext.replaceShortLinks(link: FieldReference) {
+private fun replaceShortLinks(link: FieldReference) {
     val reads = postReads()
     val postType = reads.post.type
     val method = PostLinkFetchFingerprint.matchAllOrNull().orEmpty()
@@ -313,7 +314,7 @@ private fun BytecodePatchContext.replaceShortLinks(link: FieldReference) {
         // The hook's getters name 4-bit registers too, so a post above v15 goes through a copy.
         val held = if (media > 15) extra.next() else media
         val copy = if (held == media) "" else "move-object/from16 v$held, v$media\n"
-        method.addInstructionsWithLabels(after, throughLowLink(value, link, copy + postLinkHook(reads, link, held, scratch[0], scratch[1], POST_LINK)))
+        method.addInstructions(after, throughLowLink(value, link, copy + postLinkHook(reads, link, held, scratch[0], scratch[1], POST_LINK)))
     }
 
     val hooked = replaceShortLinksInHolders(reads, types, getters)
@@ -332,7 +333,7 @@ private fun BytecodePatchContext.replaceShortLinks(link: FieldReference) {
  * hold no post by the time they read the link, so [replaceShortLinksAfterResume] takes those.
  * Answers the methods it hooked.
  */
-private fun BytecodePatchContext.replaceShortLinksInHolders(reads: PostReads, types: Set<String>, getters: Set<String>): Set<String> {
+private fun replaceShortLinksInHolders(reads: PostReads, types: Set<String>, getters: Set<String>): Set<String> {
     val postType = reads.post.type
     val holders = mutableListOf<String>()
     classDefForEach { classDef ->
@@ -362,7 +363,7 @@ private fun BytecodePatchContext.replaceShortLinksInHolders(reads: PostReads, ty
                     move-object/from16 v$media, v$self
                     iget-object v$media, v$media, $type->${post.name}:$postType
                 """ + postLinkHook(reads, link, media, postCode, name, method.linkHook())
-                method.addInstructionsWithLabels(after, throughLowLink(value, link, hook))
+                method.addInstructions(after, throughLowLink(value, link, hook))
             }
             hooked += method.key()
         }
@@ -388,7 +389,7 @@ private fun BytecodePatchContext.replaceShortLinksInHolders(reads: PostReads, ty
  * Found by reading 449 (2026-10-02). 448 makes Send's new continuation in a static factory and has
  * no quick sends link to read, so a build without quick sends is fine. Answers how many reads it hooked.
  */
-private fun BytecodePatchContext.replaceShortLinksAfterResume(
+private fun replaceShortLinksAfterResume(
     reads: PostReads,
     types: Set<String>,
     getters: Set<String>,
@@ -425,7 +426,7 @@ private typealias Edits = MutableList<Pair<Int, () -> Unit>>
 private fun Edits.applyLastFirst() = sortedByDescending { it.first }.forEach { it.second() }
 
 /** [replaceShortLinksAfterResume] for a method that hands the plain fetch its post. */
-private fun BytecodePatchContext.rememberAtFetch(
+private fun rememberAtFetch(
     postReads: PostReads,
     method: MutableMethod,
     types: Set<String>,
@@ -458,7 +459,7 @@ private fun BytecodePatchContext.rememberAtFetch(
 }
 
 /** [replaceShortLinksAfterResume] for a coroutine body that reads the link without fetching it. */
-private fun BytecodePatchContext.rememberAtCast(
+private fun rememberAtCast(
     postReads: PostReads,
     method: MutableMethod,
     types: Set<String>,
@@ -519,7 +520,7 @@ private fun BytecodePatchContext.rememberAtCast(
         val hook = (copy + postLinkHook(postReads, link, media, postCode, name, linkHook())).joinToString("\n")
         // At the cast's own index, not its label: a branch to the instruction after it came some
         // other way, with no link from this read.
-        edits += cast + 1 to { addInstructionsWithLabels(cast + 1, throughLowLink(value, link, hook)) }
+        edits += cast + 1 to { addInstructions(cast + 1, throughLowLink(value, link, hook)) }
     }
     edits.applyLastFirst()
     reads.size
@@ -549,7 +550,7 @@ private fun castAfterRead(flow: ControlFlow, body: List<Instruction>, casts: Lis
  * extension into a free local and [hook] runs with it. [key] is read before any of the hook's own
  * registers is written, and stays out of them so a later read still finds it.
  */
-private fun BytecodePatchContext.recallAfter(
+private fun recallAfter(
     postReads: PostReads,
     method: MutableMethod,
     edits: Edits,
@@ -570,7 +571,7 @@ private fun BytecodePatchContext.recallAfter(
             move-result-object v$post
             check-cast v$post, ${postReads.post.type}
         """ + postLinkHook(postReads, link, post, postCode, name, hook)
-        edits += after to { method.addInstructionsWithLabels(after, throughLowLink(value, link, recall)) }
+        edits += after to { method.addInstructions(after, throughLowLink(value, link, recall)) }
     }
 }
 

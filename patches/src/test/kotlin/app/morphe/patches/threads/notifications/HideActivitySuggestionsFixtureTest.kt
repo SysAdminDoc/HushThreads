@@ -54,13 +54,13 @@ class HideActivitySuggestionsFixtureTest {
             val name = parsedName(build)
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val lists = context.activityLists()
+            val lists = activityLists()
             val stock = lists.method
             // The class whose entries the use case sorts by day is the one the parser fills.
             assertTrue("$where: ${stock.name} casts to ${name.definingClass}", stock.body().any {
                 it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == name.definingClass
             })
-            assertEquals(where, name.toString(), context.activityEntryName(stock).toString())
+            assertEquals(where, name.toString(), activityEntryName(stock).toString())
             // Read by hand on 460: priority, earlier, then the new ones once on each side of the split by day.
             assertEquals(where, 4, lists.reads.size)
             val before = stock.body()
@@ -106,7 +106,7 @@ class HideActivitySuggestionsFixtureTest {
     fun `an answer read for another number of lists is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val lists = context.activityLists()
+            val lists = activityLists()
             val method = context.mutableClassDefBy(ACTIVITY_USE_CASE).findMutableMethodOf(lists.method)
             // The first read is the priority list's only one.
             val at = lists.reads.first()

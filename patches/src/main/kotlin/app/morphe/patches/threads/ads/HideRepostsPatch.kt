@@ -8,9 +8,10 @@
 package app.morphe.patches.threads.ads
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.comments.TEXT_POST_INFO_FIELD
 import app.morphe.patches.threads.download.TreeModel
@@ -74,7 +75,7 @@ internal fun Method.isViewStateJson(post: String): Boolean {
  * through getters whose names change with every build. No other method of that shape loads the
  * reposted post's key and the share info's together, and exactly one has to.
  */
-internal fun BytecodePatchContext.viewStateJson(patch: String, post: TreeModel): Method =
+internal fun viewStateJson(patch: String, post: TreeModel): Method =
     classDefByStrings(REPOSTED_POST, StringComparisonType.EQUALS).flatMap { it.methods }
         .filter { it.isViewStateJson(post.type) }
         .distinctBy { "${it.definingClass}->${it.name}" }
@@ -87,7 +88,7 @@ internal fun BytecodePatchContext.viewStateJson(patch: String, post: TreeModel):
  * has to be the one the post's model hands out for "text_post_app_info". Anything else stops the
  * patch naming [patch].
  */
-internal fun BytecodePatchContext.repostReads(patch: String, post: TreeModel): RepostReads {
+internal fun repostReads(patch: String, post: TreeModel): RepostReads {
     val json = viewStateJson(patch, post)
     val body = json.implementation!!.instructions.toList()
     val where = "${json.definingClass}->${json.name}"
@@ -128,12 +129,12 @@ private fun Instruction.noArgumentInterfaceCall(returns: String): MethodReferenc
  * reposts, Hide AI-labeled posts, Filter feed posts), so any one on its own still wires the read. It answers null for
  * anything that isn't a post, and for a post that reposts nothing.
  */
-internal val repostedPostPatch = bytecodePatch {
+internal val repostedPostPatch = patch {
     dependsOn(threadsExtensionPatch)
     execute { writeRepostedPostRead(REPOSTED_POST_READ) }
 }
 
-private fun BytecodePatchContext.writeRepostedPostRead(patch: String) {
+private fun writeRepostedPostRead(patch: String) {
     val post = postModel(patch)
     val reads = repostReads(patch, post)
     writeStub(
@@ -161,7 +162,7 @@ private fun BytecodePatchContext.writeRepostedPostRead(patch: String) {
  * Writes the extension's read of a post's author's username into [FEED_ADS]. It answers null for
  * anything that isn't a post, and for a post without an author.
  */
-private fun BytecodePatchContext.writePostAuthorRead(patch: String) {
+private fun writePostAuthorRead(patch: String) {
     val post = postModel(patch)
     val user = userModel(patch)
     val author = modelField(patch, post, "user", user.type)
@@ -198,7 +199,7 @@ private fun BytecodePatchContext.writePostAuthorRead(patch: String) {
  * sharing links reads it.
  */
 @Suppress("unused")
-val hideRepostsPatch = bytecodePatch(
+val hideRepostsPatch = patch(
     name = PATCH,
     description = "Takes reposts out of For you and Following, every one of them or only the ones by accounts you " +
         "list. Original posts, quotes and replies stay, in the order Threads had them. Starts off. Turn it on, and " +

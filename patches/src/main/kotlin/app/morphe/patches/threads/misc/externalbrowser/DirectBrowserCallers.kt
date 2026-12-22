@@ -5,10 +5,12 @@
 package app.morphe.patches.threads.misc.externalbrowser
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -103,7 +105,7 @@ internal class DirectBrowserSite(
                 move-object/from16 v$link, v$url
             """
         }
-        method.addInstructionsWithLabels(
+        method.addInstructions(
             at,
             loadLink + """
                 move-object/from16 v$answer, v$context
@@ -130,7 +132,7 @@ internal class DirectBrowserSite(
  * own help pages, signed in as you, which another browser can't do, so those are left alone. Any
  * other caller, or one of the five gone, stops the patch.
  */
-internal fun BytecodePatchContext.directBrowserSites(launcher: Method): List<DirectBrowserSite> {
+internal fun directBrowserSites(launcher: Method): List<DirectBrowserSite> {
     val factory = browserFactory()
     val reference = factory.toString()
     val everyCaller = mutableListOf<Method>()
@@ -194,7 +196,7 @@ private fun Method.soleFactoryCall(factory: Method, what: String): Int {
  * that takes the Activity and calls the builder. The hook goes at the start of the opener, before
  * the Intent is made, and answers true when the link went out.
  */
-private fun BytecodePatchContext.adBrowserSite(builder: Method, factory: Method): DirectBrowserSite {
+private fun adBrowserSite(builder: Method, factory: Method): DirectBrowserSite {
     val body = builder.body()
     val calls = body.indices.filter { body[it].method()?.sameAs(factory) == true }
     if (calls.size != 1) refuse("the ad browser makes Threads' browser Intent ${calls.size} time(s), not 1")
@@ -218,7 +220,7 @@ private fun BytecodePatchContext.adBrowserSite(builder: Method, factory: Method)
  * the tap came from and the link, parameter 5. It parses the link with one static String-to-Uri
  * helper, and the Intent gets that Uri, or Uri.EMPTY when it parsed nothing.
  */
-private fun BytecodePatchContext.browserFactory(): Method {
+private fun browserFactory(): Method {
     val matched = Fingerprint(
         returnType = INTENT,
         parameters = listOf(CONTEXT, "L", "L", SESSION, "L", TEXT, TEXT, TEXT, TEXT, TEXT),
@@ -263,7 +265,7 @@ private fun BytecodePatchContext.browserFactory(): Method {
  * computed earlier. The hook goes in front of its factory call, and a link that went out goes on to
  * the true ending.
  */
-private fun BytecodePatchContext.mediaSite(media: MutableMethod, factory: Method, webUrl: FieldReference): DirectBrowserSite {
+private fun mediaSite(media: MutableMethod, factory: Method, webUrl: FieldReference): DirectBrowserSite {
     val code = media.body()
     val at = media.soleEntry(factory, "the media viewer's swipe up")
     val args = code[at].namedRegisters()
@@ -310,7 +312,7 @@ private fun BytecodePatchContext.mediaSite(media: MutableMethod, factory: Method
  * compares that call to action's destination with the AD_DESTINATION_WEB constant. Answers the
  * check's index; its branch is taken when the destination isn't the web.
  */
-private fun BytecodePatchContext.callToAction(
+private fun callToAction(
     caller: Method, at: Int, args: List<Int>, factory: Method, webUrl: FieldReference, what: String,
 ): Int {
     val code = caller.body()
@@ -351,7 +353,7 @@ private fun BytecodePatchContext.callToAction(
 }
 
 /** Whether [field] is the enum constant its class's initializer makes with the name AD_DESTINATION_WEB. */
-private fun BytecodePatchContext.isWebDestination(field: FieldReference): Boolean {
+private fun isWebDestination(field: FieldReference): Boolean {
     val initializer = classDefByOrNull(field.definingClass)?.methods?.singleOrNull { it.name == "<clinit>" } ?: return false
     val code = initializer.body()
     val store = code.indices.singleOrNull {
@@ -461,7 +463,7 @@ private fun Method.entry(index: Int): Int {
     return implementation!!.registerCount - parameterTypes.sumOf(::width) + parameterTypes.take(index).sumOf(::width)
 }
 
-private fun BytecodePatchContext.mutable(method: Method): MutableMethod =
+private fun mutable(method: Method): MutableMethod =
     mutableClassDefBy(method.definingClass).methods.single { it.sameAs(method) }
 
 private fun MethodReference.sameAs(other: MethodReference) =

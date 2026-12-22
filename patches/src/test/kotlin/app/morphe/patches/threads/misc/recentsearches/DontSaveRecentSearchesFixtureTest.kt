@@ -83,7 +83,7 @@ class DontSaveRecentSearchesFixtureTest {
             assertEquals(
                 where,
                 writes.map { it.signature() },
-                listOf(context.registerRecentSearch(), context.recentSearchAdd(), context.messagesRecentSearchAdd()).map { it.signature() },
+                listOf(registerRecentSearch(), recentSearchAdd(), messagesRecentSearchAdd()).map { it.signature() },
             )
             dontSaveRecentSearchesPatch.execute(context)
 
@@ -147,7 +147,7 @@ class DontSaveRecentSearchesFixtureTest {
     fun `a lambda with no way out of its own is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val upload = context.savedSearchUpload()
+            val upload = savedSearchUpload()
             // Another boolean goes to the call, so it's no longer the one the request's path carries.
             val handed = (upload.method.body()[upload.exit] as FiveRegisterInstruction).registerC
             upload.method.addInstructionsAtControlFlowLabel(upload.exit, "const/4 v$handed, 0x0")
@@ -161,7 +161,7 @@ class DontSaveRecentSearchesFixtureTest {
     fun `a lambda that no longer names the endpoint is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val upload = context.savedSearchUpload()
+            val upload = savedSearchUpload()
             val named = (upload.method.body()[upload.request + 2] as OneRegisterInstruction).registerA
             upload.method.replaceInstruction(upload.request + 2, "const-string v$named, \"fbsearch/other/\"")
             val error = assertThrows(build.name, PatchException::class.java) { dontSaveRecentSearchesPatch.execute(context) }
@@ -174,7 +174,7 @@ class DontSaveRecentSearchesFixtureTest {
     fun `a sender that no longer names the endpoint is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val register = context.mutable(context.registerRecentSearch())
+            val register = context.mutable(registerRecentSearch())
             val at = register.body().indexOfFirst { it.getReference<StringReference>()?.string == REGISTER_RECENT }
             assertTrue(build.name, at >= 0)
             val kept = (register.body()[at] as OneRegisterInstruction).registerA
@@ -189,7 +189,7 @@ class DontSaveRecentSearchesFixtureTest {
     fun `a cache with no add of its own is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val add = context.mutable(context.recentSearchAdd())
+            val add = context.mutable(recentSearchAdd())
             val at = add.implementation!!.instructions.indexOfFirst { it.getReference<MethodReference>()?.toString() == LIST_ADD_AT }
             assertTrue(build.name, at >= 0)
             add.removeInstruction(at)

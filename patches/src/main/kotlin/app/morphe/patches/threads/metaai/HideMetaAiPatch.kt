@@ -7,11 +7,12 @@
 package app.morphe.patches.threads.metaai
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -94,7 +95,7 @@ internal val META_AI_SURFACES = listOf(
  * in front of is somewhere else jumps to.
  */
 @Suppress("unused")
-val hideMetaAiPatch = bytecodePatch(
+val hideMetaAiPatch = patch(
     name = PATCH,
     description = "Takes away the Ask Meta AI buttons Threads puts outside a chat. They're on a trend's search " +
         "results, in search suggestions, in an empty inbox, on a post's page (an offer and a tip) and in a post's " +
@@ -120,7 +121,7 @@ val hideMetaAiPatch = bytecodePatch(
 }
 
 /** The one static void composable holding [surface]'s note, checked so an early return can go in first thing. */
-internal fun BytecodePatchContext.metaAiComposable(surface: MetaAiSurface): MutableMethod {
+internal fun metaAiComposable(surface: MetaAiSurface): MutableMethod {
     val method = classesNoted(surface.note)
         .flatMap { it.methods }
         .filter { it.holdsNote(surface.note) }
@@ -143,7 +144,7 @@ internal fun BytecodePatchContext.metaAiComposable(surface: MetaAiSurface): Muta
  * holds nothing before the method's own first instruction runs.
  */
 private fun MutableMethod.returnFirstWhenHidden(label: String) {
-    addInstructionsWithLabels(
+    addInstructions(
         0,
         """
             const-string v0, "$label"
@@ -169,7 +170,7 @@ internal class SuggestionLoop(val method: MutableMethod, val add: Int, val key: 
  * for its key, a no-argument call answering a String, then add(Object) on that key, its answer
  * branched on straight back to the iterator's hasNext().
  */
-internal fun BytecodePatchContext.suggestionLoop(): SuggestionLoop {
+internal fun suggestionLoop(): SuggestionLoop {
     val holder = classDefByOrNull(TYPEAHEAD_SEARCH)
         ?: throw PatchException("$PATCH: $TYPEAHEAD_SEARCH isn't in the app")
     val loops = holder.methods.flatMap { method ->
@@ -226,7 +227,7 @@ private fun List<Instruction>.dedupeLoopAt(at: Int): Triple<Int, Int, Int>? {
  */
 private fun SuggestionLoop.skipMetaAiSuggestions() {
     val answer = method.freeLocalsAt(PATCH, add, 1, targets = listOf(head), highest = 255, excluding = listOf(key)).single()
-    method.addInstructionsWithLabels(
+    method.addInstructions(
         add,
         """
             ${method.invokeStaticAt(PATCH, add, HIDES_SUGGESTION, listOf(key))}
@@ -252,7 +253,7 @@ internal class AskMetaAiMenu(val method: MutableMethod, val gates: List<MenuGate
  * [META_AI_BOT_INFO] for the row it builds next. Each menu (a post's and a reply's) has one such
  * gate, all on one switch; the builder is the one method outside the extension holding them.
  */
-internal fun BytecodePatchContext.askMetaAiMenu(): AskMetaAiMenu {
+internal fun askMetaAiMenu(): AskMetaAiMenu {
     val found = mutableListOf<Pair<Method, List<MenuGate>>>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach

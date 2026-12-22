@@ -8,9 +8,11 @@ package app.morphe.patches.threads.comments
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.TreeModel
@@ -125,7 +127,7 @@ internal fun Method.isRepliesParse(): Boolean =
  * than filtering the wrong thing.
  */
 @Suppress("unused")
-val filterCommentsPatch = bytecodePatch(
+val filterCommentsPatch = patch(
     name = PATCH,
     description = "Leaves out the replies to a post that match words or domains you list, such as the shop link a " +
         "spam reply ends with, before Threads shows them. A second switch under it also hides any reply with a " +
@@ -258,7 +260,7 @@ val filterCommentsPatch = bytecodePatch(
  * write the same stubs, so either can be selected without the other. Everything is found before
  * the answer runs, so a refusal naming [patch] leaves the extension as it was.
  */
-internal fun BytecodePatchContext.postTextReads(patch: String, post: TreeModel): () -> Unit {
+internal fun postTextReads(patch: String, post: TreeModel): () -> Unit {
     val mediaText = mediaTextField(post, patch)
     val textBody = textBodyGetter(mediaText.type, patch)
     val caption = captionRead(post, patch)
@@ -380,7 +382,7 @@ private fun Method.captureAtEntry(): String {
  * Where Kotlin keeps the object a function reference was made on: the public `receiver` of the one
  * class holding [NO_RECEIVER], which every function reference extends.
  */
-internal fun BytecodePatchContext.functionReceiver(): FieldReference {
+internal fun functionReceiver(): FieldReference {
     val bases = mutableListOf<ClassDef>()
     classDefForEach { classDef ->
         if (classDef.fields.any { it.name == NO_RECEIVER && AccessFlags.STATIC.isSet(it.accessFlags) }) bases += classDef
@@ -397,12 +399,12 @@ internal fun BytecodePatchContext.functionReceiver(): FieldReference {
 }
 
 /** The answer's one no-argument getter answering a [THREAD]: the thread of the post it's for. */
-internal fun BytecodePatchContext.responseThreadGetter(): Method =
+internal fun responseThreadGetter(): Method =
     classDefBy(REPLIES_RESPONSE).methods.filter { it.parameterTypes.isEmpty() && it.returnType == THREAD }
         .singleOrPatchException("$PATCH: the answer's one no-argument thread getter in $REPLIES_RESPONSE")
 
 /** A thread's getId(), which keeps its name on the kept schema interface. */
-internal fun BytecodePatchContext.threadIdGetter(): Method =
+internal fun threadIdGetter(): Method =
     classDefBy(THREAD).methods.filter { it.name == "getId" && it.parameterTypes.isEmpty() && it.returnType == STRING }
         .singleOrPatchException("$PATCH: getId on $THREAD")
 
@@ -443,12 +445,12 @@ internal fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
 }
 
 /** The one no-argument method on [THREAD] answering a list: the posts a reply carries, in order. */
-internal fun BytecodePatchContext.threadListGetter(): Method =
+internal fun threadListGetter(): Method =
     classDefBy(THREAD).methods.filter { it.parameterTypes.isEmpty() && it.returnType == LIST }
         .singleOrPatchException("$PATCH: the reply's one no-argument List getter in $THREAD")
 
 /** The one no-argument method on [THREAD_ITEM] answering a post, [post]'s model. */
-internal fun BytecodePatchContext.itemMediaGetter(post: TreeModel): Method =
+internal fun itemMediaGetter(post: TreeModel): Method =
     classDefBy(THREAD_ITEM).methods.filter { it.parameterTypes.isEmpty() && it.returnType == post.type }
         .singleOrPatchException("$PATCH: the post's only no-argument post getter in $THREAD_ITEM")
 
@@ -456,7 +458,7 @@ internal fun BytecodePatchContext.itemMediaGetter(post: TreeModel): Method =
  * The one public field of [post]'s data holding the post's text with its entities. Save reads it
  * too, for a saved video's text file, and names itself as [patch] in a refusal.
  */
-internal fun BytecodePatchContext.mediaTextField(post: TreeModel, patch: String = PATCH): FieldReference =
+internal fun mediaTextField(post: TreeModel, patch: String = PATCH): FieldReference =
     classDefBy(post.holder).fields.filter {
         it.type == TEXT_WITH_ENTITIES && !AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PUBLIC.isSet(it.accessFlags)
     }.singleOrPatchException("$patch: the post's one text field in ${post.holder}")
@@ -474,7 +476,7 @@ internal class LinkRead(val info: FieldReference, val preview: Method, val invok
  * post answers [TEXT_POST_INFO_FIELD] with, and the info has one no-argument getter answering a
  * [LINK_PREVIEW]. Filter feed posts reads it too, naming itself as [patch] in a refusal.
  */
-internal fun BytecodePatchContext.linkRead(post: TreeModel, patch: String = PATCH): LinkRead {
+internal fun linkRead(post: TreeModel, patch: String = PATCH): LinkRead {
     val info = modelField(patch, post, TEXT_POST_INFO_FIELD)
     val infoType = classDefByOrNull(info.type) ?: throw PatchException("$patch: Threads carries no ${info.type}, the post's info")
     val previews = infoType.methods.filter {
@@ -489,7 +491,7 @@ internal fun BytecodePatchContext.linkRead(post: TreeModel, patch: String = PATC
  * don't, and it's the only one of that name here. The stub calls it with `invoke-interface`, so
  * the kept schema type has to still be an interface.
  */
-internal fun BytecodePatchContext.previewUrlGetter(patch: String = PATCH): Method {
+internal fun previewUrlGetter(patch: String = PATCH): Method {
     val preview = classDefBy(LINK_PREVIEW)
     if (!AccessFlags.INTERFACE.isSet(preview.accessFlags)) throw PatchException("$patch: $LINK_PREVIEW isn't an interface")
     return preview.methods.filter {
@@ -498,7 +500,7 @@ internal fun BytecodePatchContext.previewUrlGetter(patch: String = PATCH): Metho
 }
 
 /** The one no-argument method on [TEXT_WITH_ENTITIES]'s class answering a String: the text itself. */
-internal fun BytecodePatchContext.textBodyGetter(type: String, patch: String = PATCH): Method =
+internal fun textBodyGetter(type: String, patch: String = PATCH): Method =
     classDefBy(type).methods.filter { it.parameterTypes.isEmpty() && it.returnType == STRING }
         .singleOrPatchException("$patch: the text's one no-argument String getter in $type")
 
@@ -514,7 +516,7 @@ internal class CaptionRead(val field: FieldReference, val text: String)
  * post's getters, so the caption is read off the post's data. Save reads it too, naming itself as
  * [patch] in a refusal.
  */
-internal fun BytecodePatchContext.captionRead(post: TreeModel, patch: String = PATCH): CaptionRead {
+internal fun captionRead(post: TreeModel, patch: String = PATCH): CaptionRead {
     val field = modelField(patch, post, CAPTION_FIELD)
     val caption = classDefByOrNull(field.type)
     if (caption == null || !AccessFlags.INTERFACE.isSet(caption.accessFlags)) {

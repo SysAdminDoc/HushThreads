@@ -85,7 +85,7 @@ class HideNotificationPromptsFixtureTest {
     fun `a second pacing filter is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val found = context.promptChecks().filter
+            val found = promptChecks().filter
             context.mutableClassDefBy(found.definingClass).methods.add(copyOf(found))
             val error = assertThrows(build.name, PatchException::class.java) { hideNotificationPromptsPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("the reachability pacing filter") &&
@@ -98,7 +98,7 @@ class HideNotificationPromptsFixtureTest {
     fun `a second Activity check is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val found = context.promptChecks().activity
+            val found = promptChecks().activity
             context.mutableClassDefBy(found.definingClass).methods.add(copyOf(found))
             val error = assertThrows(build.name, PatchException::class.java) { hideNotificationPromptsPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("Activity's notification prompt check") &&

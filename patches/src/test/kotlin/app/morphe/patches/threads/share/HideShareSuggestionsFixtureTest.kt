@@ -54,8 +54,8 @@ class HideShareSuggestionsFixtureTest {
             val context = context(build)
             assertEquals(where, 0, status(context))
             val person = cachedAs(build, "threads_user")
-            assertEquals(where, person, context.sharePersonEntry())
-            val merged = context.mergedShareList()
+            assertEquals(where, person, sharePersonEntry())
+            val merged = mergedShareList()
             val stock = merged.method
             val before = stock.body()
             // The list is what the merging left on its last step, read right before the copy.
@@ -100,7 +100,7 @@ class HideShareSuggestionsFixtureTest {
     fun `a merged list that is returned another way is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val merged = context.mergedShareList()
+            val merged = mergedShareList()
             context.mutableClassDefBy(SHARE_REPOSITORY).findMutableMethodOf(merged.method)
                 .replaceInstruction(merged.copy + 1, "const/4 v${merged.list}, 0x0")
             assertRefused(build, context, "the copy of the merged list")

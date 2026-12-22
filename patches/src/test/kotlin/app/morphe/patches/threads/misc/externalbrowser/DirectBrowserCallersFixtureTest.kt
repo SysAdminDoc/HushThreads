@@ -9,7 +9,6 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -300,7 +299,7 @@ class DirectBrowserCallersFixtureTest {
                         val test = body[guard] as TwoRegisterInstruction
                         val past = method.getInstruction(body.destination(guard) + 1)
                         method.removeInstruction(guard)
-                        method.addInstructionsWithLabels(guard, "if-ne v${test.registerA}, v${test.registerB}, :past", ExternalLabel("past", past))
+                        method.addInstructions(guard, "if-ne v${test.registerA}, v${test.registerB}, :past", ExternalLabel("past", past))
                     }
                     "media context" -> {
                         val contextRegister = body[call].args()[0]

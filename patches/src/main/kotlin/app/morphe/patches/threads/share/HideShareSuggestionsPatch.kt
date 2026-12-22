@@ -5,9 +5,11 @@
 package app.morphe.patches.threads.share
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.threads.misc.extension.enableStatus
@@ -64,7 +66,7 @@ private const val ITERABLE = "Ljava/lang/Iterable;"
  * Found by reading 460 (2026-12-22).
  */
 @Suppress("unused")
-val hideShareSuggestionsPatch = bytecodePatch(
+val hideShareSuggestionsPatch = patch(
     name = "Hide suggested people when sharing",
     description = "Takes the people Threads suggests off the share sheet, so it lists only chats you already have. " +
         "Searching still finds anyone. Starts off. Turn it on in HushThreads settings > Appearance.",
@@ -106,7 +108,7 @@ internal class MergedShareList(val method: Method, val copy: Int, val list: Int)
  * list into an immutable one and returning that. Nothing but the instruction before the copy may
  * lead into it, or a list could reach it without passing the extension.
  */
-internal fun BytecodePatchContext.mergedShareList(): MergedShareList {
+internal fun mergedShareList(): MergedShareList {
     val method = shareRepository().filter { method -> SHARE_SESSIONS.all { it in method.parameterTypes.map { type -> type.toString() } } }
         .singleOrPatchException("$SHARE_PEOPLE_PATCH: the method of $SHARE_REPOSITORY that merges the share sheet's list")
     val where = "${method.definingClass}->${method.name}"
@@ -135,7 +137,7 @@ private fun List<Instruction>.copiesAndReturns(at: Int): Boolean {
  * GraphQL types. It has a chat built by another static method of the repository and builds a person
  * itself, and the two extend the same class.
  */
-internal fun BytecodePatchContext.sharePersonEntry(): String {
+internal fun sharePersonEntry(): String {
     val loader = shareRepository().filter { it.holdsString(SHARE_PERSON_KIND) && it.holdsString(SHARE_CHAT_KIND) }
         .singleOrPatchException("$SHARE_PEOPLE_PATCH: the method of $SHARE_REPOSITORY that reads the server's suggestions")
     val where = "${loader.definingClass}->${loader.name}"
@@ -156,11 +158,11 @@ internal fun BytecodePatchContext.sharePersonEntry(): String {
 }
 
 /** The class of the app that [type] extends, or null when it extends none. */
-private fun BytecodePatchContext.entryType(type: String): String? =
+private fun entryType(type: String): String? =
     classDefByOrNull(type)?.superclass?.takeIf { it != OBJECT && classDefByOrNull(it) != null }
 
 /** The repository's static methods. */
-private fun BytecodePatchContext.shareRepository(): List<Method> =
+private fun shareRepository(): List<Method> =
     (classDefByOrNull(SHARE_REPOSITORY) ?: throw PatchException("$SHARE_PEOPLE_PATCH: Threads carries no $SHARE_REPOSITORY"))
         .methods.filter { AccessFlags.STATIC.isSet(it.accessFlags) }
 

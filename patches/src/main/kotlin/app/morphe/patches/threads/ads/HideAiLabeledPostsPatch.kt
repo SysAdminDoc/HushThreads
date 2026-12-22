@@ -7,9 +7,10 @@
 package app.morphe.patches.threads.ads
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.TreeModel
 import app.morphe.patches.threads.download.modelField
@@ -74,7 +75,7 @@ private fun Instruction.labelGetter(label: String): MethodReference? =
         ?.takeIf { it.definingClass == label && it.parameterTypes.isEmpty() }
 
 /** The interface [type], which [what] calls through. Anything else stops the patch naming [patch]. */
-private fun BytecodePatchContext.requireInterface(patch: String, type: String, what: String): ClassDef =
+private fun requireInterface(patch: String, type: String, what: String): ClassDef =
     classDefByOrNull(type)?.takeIf { AccessFlags.INTERFACE.isSet(it.accessFlags) }
         ?: throw PatchException("$patch: $type, which $what calls through, isn't an interface in the app")
 
@@ -86,7 +87,7 @@ private fun BytecodePatchContext.requireInterface(patch: String, type: String, w
  * The text's key itself comes out of Redex's pool of shared strings in the ARMv7 build, so it's told
  * by its place. The post's detection is an object of its own holding one String.
  */
-internal fun BytecodePatchContext.aiLabelReads(patch: String, post: TreeModel): AiLabelReads {
+internal fun aiLabelReads(patch: String, post: TreeModel): AiLabelReads {
     val label = modelField(patch, post, AI_LABEL_FIELD)
     requireInterface(patch, label.type, "a post's AI label")
     val writer = classDefByStrings(AI_LABEL_SHOWS, StringComparisonType.EQUALS).flatMap { it.methods }
@@ -114,7 +115,7 @@ internal fun BytecodePatchContext.aiLabelReads(patch: String, post: TreeModel): 
  * text is answered only when the server says to show it. Both answer null for anything that isn't a
  * post, and for a post without one.
  */
-internal fun BytecodePatchContext.writeAiLabelReads(patch: String) {
+internal fun writeAiLabelReads(patch: String) {
     val post = postModel(patch)
     val reads = aiLabelReads(patch, post)
     writeStub(
@@ -169,7 +170,7 @@ internal fun BytecodePatchContext.writeAiLabelReads(patch: String) {
  * reposts uses. Posts marked as only edited with AI stay unless Threads shows a label on them.
  */
 @Suppress("unused")
-val hideAiLabeledPostsPatch = bytecodePatch(
+val hideAiLabeledPostsPatch = patch(
     name = PATCH,
     description = "Takes posts marked as made with AI out of For you and Following, and reposts of them. It goes by " +
         "the AI label Threads puts on a post, so one nobody labeled still shows. Starts off. Turn it on in " +

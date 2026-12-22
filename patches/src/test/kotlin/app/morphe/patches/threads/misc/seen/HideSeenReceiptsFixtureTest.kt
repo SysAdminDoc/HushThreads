@@ -57,7 +57,7 @@ class HideSeenReceiptsFixtureTest {
             val where = build.name
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val sender = context.seenSender()
+            val sender = seenSender()
             assertEquals(where, THREAD_ACTIONS, sender.definingClass)
             val stock = classes(build).flatMap { it.methods }.single { it.signature() == sender.signature() }
             // Read apart from the patch: the task that marks a chat read calls the sender, and Threads
@@ -117,7 +117,7 @@ class HideSeenReceiptsFixtureTest {
     fun `a sender that no longer names the mutation is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val sender = context.seenSender()
+            val sender = seenSender()
             val at = sender.body().indexOfFirst { it.getReference<StringReference>()?.string == SEEN_MUTATION }
             val kept = (sender.body()[at] as OneRegisterInstruction).registerA
             sender.replaceInstruction(at, "const-string v$kept, \"BcnOtherMutation\"")

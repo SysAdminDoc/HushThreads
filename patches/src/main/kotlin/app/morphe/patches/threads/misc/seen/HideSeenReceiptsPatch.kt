@@ -7,11 +7,12 @@
 package app.morphe.patches.threads.misc.seen
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -48,7 +49,7 @@ internal const val SEEN_REQUEST = "slide_mark_thread_read"
  * with nothing newer can turn unread again after that, since the server never heard.
  */
 @Suppress("unused")
-val hideSeenReceiptsPatch = bytecodePatch(
+val hideSeenReceiptsPatch = patch(
     name = PATCH,
     description = "Stops the people you're chatting with from seeing that you've seen their messages. You still see " +
         "when they've seen yours. Starts off. Turn it on in HushThreads settings > Privacy.",
@@ -74,7 +75,7 @@ internal fun Method.sendsSeen(): Boolean =
         holdsString(SEEN_MUTATION) && holdsString(SEEN_REQUEST)
 
 /** The one method that sends [SEEN_MUTATION]. */
-internal fun BytecodePatchContext.seenSender(): MutableMethod {
+internal fun seenSender(): MutableMethod {
     val senders = classDefByStrings(SEEN_MUTATION, StringComparisonType.EQUALS)
         .distinctBy { it.type }
         .flatMap { classDef -> mutableClassDefBy(classDef.type).methods.filter { it.sendsSeen() } }
@@ -87,7 +88,7 @@ internal fun BytecodePatchContext.seenSender(): MutableMethod {
  * which holds nothing before the method's own first instruction runs. The method starts over when
  * its request comes back, and a yes then answers null for a receipt that already went out.
  */
-private fun MutableMethod.askFirst() = addInstructionsWithLabels(
+private fun MutableMethod.askFirst() = addInstructions(
     0,
     """
         invoke-static {}, $HOLD_SEEN

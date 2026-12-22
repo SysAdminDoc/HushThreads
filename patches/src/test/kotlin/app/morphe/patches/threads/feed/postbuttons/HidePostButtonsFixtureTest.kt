@@ -56,7 +56,7 @@ class HidePostButtonsFixtureTest {
             val context = context(build)
             assertEquals(where, 0, status(context))
             val stock = PostButton.entries.associateWith { button ->
-                context.postButtonFunction(button).let { found -> fixture(build).classes.flatMap { it.methods }.single { it.same(found) } }
+                postButtonFunction(button).let { found -> fixture(build).classes.flatMap { it.methods }.single { it.same(found) } }
             }
             // Read apart from the notes: each function carries its own button's mark.
             for ((button, method) in stock) {
@@ -96,7 +96,7 @@ class HidePostButtonsFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             for (button in PostButton.entries) {
                 val context = context(build)
-                val found = context.postButtonFunction(button)
+                val found = postButtonFunction(button)
                 val holder = context.mutableClassDefBy(found.definingClass)
                 holder.methods.add(
                     ImmutableMethod(
@@ -121,7 +121,7 @@ class HidePostButtonsFixtureTest {
     fun `a button function that answers a value is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val found = context.postButtonFunction(PostButton.SAVE)
+            val found = postButtonFunction(PostButton.SAVE)
             val holder = context.mutableClassDefBy(found.definingClass)
             holder.methods.remove(found)
             holder.methods.add(

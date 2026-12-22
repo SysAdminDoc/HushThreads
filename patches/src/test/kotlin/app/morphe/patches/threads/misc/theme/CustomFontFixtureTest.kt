@@ -65,7 +65,7 @@ class CustomFontFixtureTest {
             val context = context(build)
             assertEquals(where, 0, status(context))
             val repository = repository(build)
-            val loads = context.fontLoads(repository)
+            val loads = fontLoads(repository)
             assertEquals(where, listOf("assetFont", "systemFont", "resourceFont"), loads.map { it.hook.substringBefore('(') })
             assertEquals(where, listOf(false, true, false), loads.map { it.inPlace })
             // Each method that loads one, as Threads has it.
@@ -88,7 +88,7 @@ class CustomFontFixtureTest {
                     loads.map { "${it.method.name} ${it.call}: v${it.result} from v${it.name}" })
             }
 
-            val onCreate = context.declaredInHierarchy(THREADS_APPLICATION, "onCreate")
+            val onCreate = declaredInHierarchy(THREADS_APPLICATION, "onCreate")
             val startBefore = onCreate.body()
             customFontPatch.execute(context)
             // Threads' text mostly asks Android for its fonts, so the start goes in right after the context.
@@ -165,7 +165,7 @@ class CustomFontFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
             val repository = repository(build)
-            val loader = context.fontLoads(repository).single { it.hook.startsWith("resourceFont") }
+            val loader = fontLoads(repository).single { it.hook.startsWith("resourceFont") }
             val owner = loader.method.body()[loader.call].getReference<MethodReference>()!!.definingClass
             // Without its message, nothing says the class loads font resources.
             context.mutableClassDefBy(owner).methods.forEach { method ->

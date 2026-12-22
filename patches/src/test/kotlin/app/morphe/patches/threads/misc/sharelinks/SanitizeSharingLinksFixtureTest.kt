@@ -9,7 +9,6 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
@@ -425,7 +424,7 @@ class SanitizeSharingLinksFixtureTest {
                 val context = PatchContexts.of(ExtensionDex.classes() + classes)
                 context.mutableClassDefBy(stock.definingClass).methods
                     .single { it.name == stock.name && it.parameterTypes == stock.parameterTypes }
-                    .addInstructionsWithLabels(at, code)
+                    .addInstructions(at, code)
                 val error = assertThrows("${build.name} $label", PatchException::class.java) { sanitizeSharingLinksPatch.execute(context) }
                 assertTrue("$label: ${error.message}", error.message.orEmpty().contains("without one cast of its own post field on every path there"))
             }
@@ -466,7 +465,7 @@ class SanitizeSharingLinksFixtureTest {
                 clearMatches()
                 val context = PatchContexts.of(ExtensionDex.classes() + classes)
                 context.mutableClassDefBy(story.definingClass).methods.single { it.name == story.name && it.parameterTypes == story.parameterTypes }
-                    .addInstructionsWithLabels(copy, code)
+                    .addInstructions(copy, code)
                 val error = assertThrows(label, PatchException::class.java) { sanitizeSharingLinksPatch.execute(context) }.message.orEmpty()
                 assertTrue("$label: $error", error.contains("copies something other than its continuation"))
             }
@@ -489,7 +488,7 @@ class SanitizeSharingLinksFixtureTest {
                 clearMatches()
                 val context = PatchContexts.of(ExtensionDex.classes() + classes)
                 val mutable = context.mutableClassDefBy(quick.definingClass).methods.single { it.name == quick.name }
-                if (label == "foreign field receiver") mutable.replaceInstruction(at, code) else mutable.addInstructionsWithLabels(at, code)
+                if (label == "foreign field receiver") mutable.replaceInstruction(at, code) else mutable.addInstructions(at, code)
                 val error = assertThrows(label, PatchException::class.java) { sanitizeSharingLinksPatch.execute(context) }.message.orEmpty()
                 assertTrue("$label: $error", error.contains("without one cast of its own post field") ||
                     error.contains("writes over this"))

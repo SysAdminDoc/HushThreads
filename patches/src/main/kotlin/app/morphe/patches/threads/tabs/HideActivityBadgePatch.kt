@@ -7,9 +7,12 @@
 package app.morphe.patches.threads.tabs
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.threads.misc.extension.classesNoted
@@ -94,7 +97,7 @@ internal class TabBadges(
  * `this` intact where it returns, or the patch refuses before anything changes.
  */
 @Suppress("unused")
-val hideActivityBadgePatch = bytecodePatch(
+val hideActivityBadgePatch = patch(
     name = PATCH,
     description = "Takes the red dot or number off the Activity (heart) tab, so new replies and likes don't show a " +
         "badge every time you open Threads. Messages keep theirs. Starts off. Turn it on in HushThreads settings > " +
@@ -147,7 +150,7 @@ val hideActivityBadgePatch = bytecodePatch(
 }
 
 /** Finds and checks everything the hook needs, changing nothing. */
-internal fun BytecodePatchContext.tabBadges(): TabBadges {
+internal fun tabBadges(): TabBadges {
     val tables = mutableListOf<ClassDef>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
@@ -241,7 +244,7 @@ private fun ClassDef.activityIdCall(): Pair<Int, Int>? {
  * puts [ACTIVITY_TAB] in a register and passes it to the next constructor it calls, and that
  * constructor stores the argument in one String field.
  */
-private fun BytecodePatchContext.activityIdName(table: ClassDef): Pair<String, String> {
+private fun activityIdName(table: ClassDef): Pair<String, String> {
     val init = table.methods.single { it.name == "<clinit>" }
     val body = init.implementation!!.instructions.toList()
     val (named, made) = table.activityIdCall()

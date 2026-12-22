@@ -69,7 +69,7 @@ class HideTypingFixtureTest {
             val context = context(build)
             assertEquals(where, 0, status(context))
             val stock = classes(build).flatMap { it.methods }.single { it.signature() == called.single() }
-            val sender = context.typingSender()
+            val sender = typingSender()
             assertEquals(where, stock.signature(), sender.signature())
             val flag = stock.parameterRegisterNumber(2)
             assertSendsFlag(where, stock, flag)
@@ -109,7 +109,7 @@ class HideTypingFixtureTest {
     fun `a sender that no longer names the mutation is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val sender = context.typingSender()
+            val sender = typingSender()
             val at = sender.body().indexOfFirst { it.getReference<StringReference>()?.string == TYPING_MUTATION }
             val kept = (sender.body()[at] as OneRegisterInstruction).registerA
             sender.replaceInstruction(at, "const-string v$kept, \"BcnOtherMutation\"")

@@ -53,7 +53,7 @@ class HideActivityBadgeFixtureTest {
             val where = build.name
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val tabs = context.tabBadges()
+            val tabs = tabBadges()
             BY_HAND[where.substringAfterLast('-').substringBefore('.')]?.let { hand ->
                 assertEquals(where, hand.tab, tabs.tab)
                 assertEquals(where, hand.nameField, tabs.nameField)
@@ -134,7 +134,7 @@ class HideActivityBadgeFixtureTest {
             assertEquals(build.name, 1, maps.size)
             assertFalse(build.name, maps.single().isTabTable())
             val context = PatchContexts.of((classes(build) + maps).distinctBy { it.type })
-            assertTrue(build.name, context.tabBadges().getters.isNotEmpty())
+            assertTrue(build.name, tabBadges().getters.isNotEmpty())
         }
     }
 
@@ -142,7 +142,7 @@ class HideActivityBadgeFixtureTest {
     fun `a badge getter that branches is refused before any getter changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val getter = context.tabBadges().getters.last().first
+            val getter = tabBadges().getters.last().first
             // A goto onto a nop in front of Threads' own body: same answer, but a branch.
             context.mutableClassDefBy(getter.definingClass).findMutableMethodOf(getter)
                 .addInstructions(0, "goto :x\n:x\nnop")

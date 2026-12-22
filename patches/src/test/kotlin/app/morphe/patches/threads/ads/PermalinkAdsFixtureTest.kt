@@ -9,7 +9,6 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
@@ -120,7 +119,7 @@ class PermalinkAdsFixtureTest {
             PermalinkAdFetchFingerprint.clearMatch()
             var context = PatchContexts.of(ExtensionDex.classes() + fetcher)
             var method = fetch(context)
-            method.addInstructionsWithLabels(0, "goto/32 :result", ExternalLabel("result", method.getInstruction(at.index)))
+            method.addInstructions(0, "goto/32 :result", ExternalLabel("result", method.getInstruction(at.index)))
             var error = assertThrows(PatchException::class.java) { permalinkAdsPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("not only from the instruction before it"))
 

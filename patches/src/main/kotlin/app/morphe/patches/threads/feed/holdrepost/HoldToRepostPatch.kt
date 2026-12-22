@@ -7,11 +7,14 @@
 package app.morphe.patches.threads.feed.holdrepost
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.feed.reaching
@@ -96,7 +99,7 @@ internal const val REPOST_OFF_ROW = "REPOST_DISABLED"
  * one of its kind, or the patch refuses before anything changes.
  */
 @Suppress("unused")
-val holdToRepostPatch = bytecodePatch(
+val holdToRepostPatch = patch(
     name = PATCH,
     description = "Holding the repost button under a post reposts it right away, the way Repost in the repost " +
         "menu does, instead of starting a quote. A tap still opens the menu, and so does a hold on a post you've " +
@@ -114,7 +117,7 @@ val holdToRepostPatch = bytecodePatch(
         hold.requireLocals(PATCH, 5)
         writeHoldToRepostStubs(targets)
         // this, the kind, the post's id, whether Threads quotes, and the permalink flag.
-        hold.addInstructionsWithLabels(
+        hold.addInstructions(
             0,
             """
                 move-object/from16 v0, p0
@@ -166,7 +169,7 @@ internal class HoldToRepostTargets(
  */
 internal class RowChoice(val lines: List<String>, val locals: Int)
 
-internal fun BytecodePatchContext.holdToRepostTargets(): HoldToRepostTargets {
+internal fun holdToRepostTargets(): HoldToRepostTargets {
     val tap = methodsLoading(REPOST_BUTTON_TAP)
         .singleOrPatchException("$PATCH: the repost button's handler, the method logging \"$REPOST_BUTTON_TAP\"")
     val tapTypes = tap.parameterTypes.map { it.toString() }
@@ -268,7 +271,7 @@ internal fun BytecodePatchContext.holdToRepostTargets(): HoldToRepostTargets {
  * The handler's analytics module: the field of its own the tap reads the module's name from, and the
  * module's type, which declares getModuleName.
  */
-private fun BytecodePatchContext.moduleRead(tap: Method): Pair<FieldReference, String> {
+private fun moduleRead(tap: Method): Pair<FieldReference, String> {
     val code = tap.code()
     return code.indices.mapNotNull { at ->
         val call = code[at].getReference<MethodReference>()
@@ -288,7 +291,7 @@ private fun BytecodePatchContext.moduleRead(tap: Method): Pair<FieldReference, S
  * one no-argument method makes a [model]. The constructor is the first one called on the new object
  * or a copy of it, and 459's sheet copies it into a range first.
  */
-private fun BytecodePatchContext.factoryOf(model: String): Triple<String, MethodReference, Method> =
+private fun factoryOf(model: String): Triple<String, MethodReference, Method> =
     methodsLoading(REPOST_MENU_ROW).flatMap { sheet ->
         val code = sheet.code()
         code.indices.filter { code[it].opcode == Opcode.NEW_INSTANCE }.mapNotNull { at ->
@@ -329,7 +332,7 @@ private fun List<Instruction>.constructorOf(at: Int, built: Int): MethodReferenc
  * straight from the parameter's own register, or null for one it doesn't keep. Empty for a
  * constructor that isn't the factory's own, as Redex leaves `Object`'s for a trivial one.
  */
-private fun BytecodePatchContext.constructorStores(factory: String, init: MethodReference): List<FieldReference?> {
+private fun constructorStores(factory: String, init: MethodReference): List<FieldReference?> {
     if (init.definingClass != factory) return emptyList()
     val constructor = classDefBy(factory).methods.singleOrNull { it.same(init) }
         ?: throw PatchException("$PATCH: ${init.descriptor()} isn't in $factory")
@@ -392,7 +395,7 @@ private fun List<Instruction>.storesResultIn(at: Int, owner: String, store: Opco
  * another one off the same post (#39), which picks whether the menu offers Markup, is true on posts
  * nobody reposted, and made every hold open the menu.
  */
-private fun BytecodePatchContext.repostRowChoice(create: Method, code: List<Instruction>, postAt: Int): RowChoice {
+private fun repostRowChoice(create: Method, code: List<Instruction>, postAt: Int): RowChoice {
     // An enum's rows are its own static fields of its own type.
     val (remove, off, repost) = code.mapNotNull { instruction ->
         instruction.takeIf { it.opcode == Opcode.SGET_OBJECT }?.getReference<FieldReference>()?.takeIf { it.definingClass == it.type }?.type
@@ -579,7 +582,7 @@ private fun repostMenuModelSmali(targets: HoldToRepostTargets): String {
 }
 
 /** Writes the extension's stubs: the model built and read, its repost, and the handler's tap. */
-internal fun BytecodePatchContext.writeHoldToRepostStubs(targets: HoldToRepostTargets) {
+internal fun writeHoldToRepostStubs(targets: HoldToRepostTargets) {
     val handler = targets.tap.definingClass
     writeStub(HOLD_TO_REPOST, "repostMenuModel", 3 + targets.factoryInit.parameterTypes.sumOf { it.slots() } + 2,
         repostMenuModelSmali(targets))
@@ -681,7 +684,7 @@ private fun Instruction.objectsReadByFormat(): Set<Int> = when (this) {
 }
 
 /** Methods outside the extension that load [value], each once. */
-private fun BytecodePatchContext.methodsLoading(value: String): List<Method> =
+private fun methodsLoading(value: String): List<Method> =
     classDefByStrings(value, StringComparisonType.EQUALS)
         .filterNot { it.type.startsWith(EXTENSION_ROOT) }
         .flatMap { it.methods }

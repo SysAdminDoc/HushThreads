@@ -10,7 +10,6 @@ import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.PerBuild
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -268,7 +267,7 @@ class FilterCommentsFixtureTest {
             val context = context(build)
             val parse = context.mutable(stockParse(build))
             val returns = parse.body().indexOfFirst { it.opcode == Opcode.RETURN_OBJECT }
-            parse.addInstructionsWithLabels(returns, "goto/32 :start", ExternalLabel("start", parse.getInstruction(0)))
+            parse.addInstructions(returns, "goto/32 :start", ExternalLabel("start", parse.getInstruction(0)))
             val error = assertThrows(build.name, PatchException::class.java) { filterCommentsPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("lands on its first instruction"))
             assertUntouched(build.name, context, parse)
@@ -340,7 +339,7 @@ class FilterCommentsFixtureTest {
                     it.definingClass == REPLIES_RESPONSE && it.parameterTypes.isEmpty() && it.returnType == LIST
                 } == true && body.castsEntriesTo(i + 1) == THREAD
             }
-            parse.addInstructionsWithLabels(0, "goto/32 :after", ExternalLabel("after", parse.getInstruction(site + 2)))
+            parse.addInstructions(0, "goto/32 :after", ExternalLabel("after", parse.getInstruction(site + 2)))
             val error = assertThrows(build.name, PatchException::class.java) { filterCommentsPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("lands right after the reply list"))
             assertUntouched(build.name, context, parse)

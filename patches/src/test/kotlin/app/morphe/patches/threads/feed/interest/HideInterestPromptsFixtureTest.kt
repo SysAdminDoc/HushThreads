@@ -50,7 +50,7 @@ class HideInterestPromptsFixtureTest {
             val where = build.name
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val found = context.interestPromptFunction()
+            val found = interestPromptFunction()
             val stock = fixture(build).classes.flatMap { it.methods }.single { it.same(found) }
             // Read apart from the note: the card's buttons default to Interested and Not interested.
             val labels = LABELS.getValue(where.substringAfterLast('-').substringBefore('.'))
@@ -86,7 +86,7 @@ class HideInterestPromptsFixtureTest {
     fun `a second function holding the note is refused before anything changes`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val found = context.interestPromptFunction()
+            val found = interestPromptFunction()
             context.mutableClassDefBy(found.definingClass).methods.add(
                 ImmutableMethod(
                     found.definingClass, "hushThreadsOther", found.parameters, found.returnType,
@@ -107,7 +107,7 @@ class HideInterestPromptsFixtureTest {
     fun `a card function that answers a value is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val found = context.interestPromptFunction()
+            val found = interestPromptFunction()
             val holder = context.mutableClassDefBy(found.definingClass)
             holder.methods.remove(found)
             holder.methods.add(

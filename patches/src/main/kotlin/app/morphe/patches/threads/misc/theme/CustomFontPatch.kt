@@ -10,9 +10,11 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -86,7 +88,7 @@ internal class FontLoad(
  * before the first change.
  */
 @Suppress("unused")
-val customFontPatch = bytecodePatch(
+val customFontPatch = patch(
     name = CUSTOM_FONT_PATCH,
     description = "Shows Threads' text in a font file you pick, a .ttf or .otf. Icons keep their own font. " +
         "Starts off. Turn it on and pick the file in HushThreads settings > Appearance, then restart Threads.",
@@ -146,7 +148,7 @@ internal class FontStart(val method: MutableMethod, val at: Int)
  * extension patch hands the extension its context and before Threads' own startup. Android fills
  * the table before onCreate, so what goes in there stays for the whole run.
  */
-internal fun BytecodePatchContext.fontStart(): FontStart {
+internal fun fontStart(): FontStart {
     val onCreate = declaredInHierarchy(THREADS_APPLICATION, "onCreate")
     val body = onCreate.implementation?.instructions?.toList().orEmpty()
     val signature = "${onCreate.definingClass}->onCreate"
@@ -180,7 +182,7 @@ internal class DefaultReads(val method: Method, val at: List<DefaultRead>)
  * refuses a write to those static final fields, so the reads themselves have to move. The
  * extension's own reads stay. Threads with none at all is refused.
  */
-internal fun BytecodePatchContext.defaultReads(): List<DefaultReads> {
+internal fun defaultReads(): List<DefaultReads> {
     val own = classDefByOrNull(CUSTOM_FONT)?.fields?.toList().orEmpty()
     for (name in ANDROID_DEFAULTS.values) {
         if (own.none { it.name == name && it.type == TYPEFACE && AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags) }) {
@@ -220,7 +222,7 @@ private fun Method.sameCallTo(index: Int, method: String): String {
  * [repository] and the helpers of its own class it gets a typeface from. Up to 459 the one method
  * loaded every kind of font itself. In 460 it asks a helper for each.
  */
-private fun BytecodePatchContext.fontLoaders(repository: Method): List<MutableMethod> {
+private fun fontLoaders(repository: Method): List<MutableMethod> {
     fun MethodReference.signature() = "$name(${parameterTypes.joinToString("")})$returnType"
     val own = mutableClassDefBy(repository.definingClass).methods
     val called = repository.implementation?.instructions?.mapNotNull { it.getReference<MethodReference>() }.orEmpty()
@@ -229,7 +231,7 @@ private fun BytecodePatchContext.fontLoaders(repository: Method): List<MutableMe
 }
 
 /** The repository's asset, Android family and resource loads, in that order. */
-internal fun BytecodePatchContext.fontLoads(repository: Method): List<FontLoad> {
+internal fun fontLoads(repository: Method): List<FontLoad> {
     val loaders = fontLoaders(repository)
     val signature = "${repository.definingClass}->${repository.name}"
     fun refuse(what: String): Nothing = throw PatchException("$CUSTOM_FONT_PATCH: $signature $what")
@@ -272,7 +274,7 @@ internal fun BytecodePatchContext.fontLoads(repository: Method): List<FontLoad> 
 }
 
 /** Whether [type] is AndroidX's ResourcesCompat by its message for a font resource it can't load. */
-private fun BytecodePatchContext.loadsFontResources(type: String): Boolean =
+private fun loadsFontResources(type: String): Boolean =
     classDefByOrNull(type)?.methods?.any { method ->
         method.implementation?.instructions?.any { it.getReference<StringReference>()?.string?.startsWith(FONT_RESOURCE) == true } == true
     } == true

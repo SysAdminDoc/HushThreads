@@ -6,9 +6,11 @@ package app.morphe.patches.threads.notifications
 
 import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.threads.misc.extension.enableStatus
@@ -63,7 +65,7 @@ private const val SECTIONS = 3
  * Found by reading 460 (2026-12-21).
  */
 @Suppress("unused")
-val hideActivitySuggestionsPatch = bytecodePatch(
+val hideActivitySuggestionsPatch = patch(
     name = PATCH,
     description = "Takes accounts to follow and suggested threads out of your Activity list. Likes, replies, " +
         "follows and requests stay. Starts off. Turn it on in HushThreads settings > Feed.",
@@ -116,7 +118,7 @@ internal class ActivityLists(val method: Method, val reads: List<Int>)
  * reads lists off the answer. The answer has [SECTIONS] of them. Nothing may jump in right behind a
  * read, or the list there would skip the extension.
  */
-internal fun BytecodePatchContext.activityLists(): ActivityLists {
+internal fun activityLists(): ActivityLists {
     val useCase = classDefByOrNull(ACTIVITY_USE_CASE) ?: throw PatchException("$PATCH: Threads carries no $ACTIVITY_USE_CASE")
     val lists = useCase.methods.map { ActivityLists(it, it.answerListReads()) }.filter { it.reads.isNotEmpty() }
         .singleOrPatchException("$PATCH: the method of $ACTIVITY_USE_CASE that reads the answer's lists")
@@ -150,7 +152,7 @@ private fun Method.answerListReads(): List<Int> {
  * The String field naming an entry's kind. The coroutine [builder] makes holds
  * [PENDING_REPLY_ENTRY], reads the field right before it and compares the two right after.
  */
-internal fun BytecodePatchContext.activityEntryName(builder: Method): FieldReference {
+internal fun activityEntryName(builder: Method): FieldReference {
     val made = builder.body().filter { it.opcode == Opcode.NEW_INSTANCE }
         .mapNotNull { it.getReference<TypeReference>()?.type }.toSet()
     val drawer = classDefByStrings(PENDING_REPLY_ENTRY, StringComparisonType.EQUALS)

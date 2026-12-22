@@ -10,7 +10,6 @@ import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.PerBuild
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
@@ -95,7 +94,7 @@ class ProfileSuggestionsFixtureTest {
             val where = build.name
             val classes = ProfileSuggestionsFixture.classes(build)
             val context = context(build)
-            val targets = context.profileSuggestionTargets()
+            val targets = profileSuggestionTargets()
 
             // One call under each profile file's note, each to the row or one of its overloads, and no
             // others among the classes holding profile code. On 455 a merged lambda there called the
@@ -103,7 +102,7 @@ class ProfileSuggestionsFixtureTest {
             // went through the same overload; 458's info rows call the row itself.
             assertTrue(where, targets.screen.note.orEmpty().contains("($PROFILE_SCREEN_FILE:"))
             assertTrue(where, targets.infoRows.note.orEmpty().contains("($PROFILE_INFO_ROWS_FILE:"))
-            val entries = context.suggestedRow().entries
+            val entries = suggestedRow().entries
             assertTrue(where, targets.screen.callee.toString() in entries)
             assertTrue(where, targets.infoRows.callee.toString() in entries)
             assertEquals(
@@ -207,11 +206,11 @@ class ProfileSuggestionsFixtureTest {
     @Test
     fun `a second suggested accounts row under a profile note is refused`() {
         for (build in Fixtures.declaredBuilds()) {
-            val targets = context(build).profileSuggestionTargets()
+            val targets = context(build).run { profileSuggestionTargets() }
             for (call in listOf(targets.screen, targets.infoRows)) {
                 val stock = ProfileSuggestionsFixture.classes(build).single { it.type == call.method.definingClass }
                 val context = context(build, copy(stock, "Lapp/morphe/patches/threads/ads/DecoyProfileRow;"))
-                val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+                val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
                 assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("expected exactly one match, found 2"))
             }
         }
@@ -221,11 +220,11 @@ class ProfileSuggestionsFixtureTest {
     fun `a second way onto the carousel past its check is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val carousel = context.profileSuggestionTargets().carousel
+            val carousel = profileSuggestionTargets().carousel
             val method = carousel.method
             val landing = method.body().jumpTarget(carousel.guard)
-            method.addInstructionsWithLabels(carousel.guard, "goto/32 :carousel", ExternalLabel("carousel", method.getInstruction(landing)))
-            val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+            method.addInstructions(carousel.guard, "goto/32 :carousel", ExternalLabel("carousel", method.getInstruction(landing)))
+            val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("not through one check"))
             assertFalse(build.name, method.body().any { it.calls(CAROUSEL) })
         }
@@ -235,9 +234,9 @@ class ProfileSuggestionsFixtureTest {
     fun `a carousel list that isn't the one read from the profile is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val carousel = context.profileSuggestionTargets().carousel
+            val carousel = profileSuggestionTargets().carousel
             carousel.method.addInstructions(carousel.guard, "const/16 v${carousel.register}, 0x0")
-            val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+            val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("doesn't hand the carousel a list it reads from a field"))
         }
     }
@@ -246,9 +245,9 @@ class ProfileSuggestionsFixtureTest {
     fun `a carousel check that doesn't follow the read is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val carousel = context.profileSuggestionTargets().carousel
+            val carousel = profileSuggestionTargets().carousel
             carousel.method.addInstructions(carousel.guard, "nop")
-            val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+            val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("only past a null check of the list it reads"))
         }
     }
@@ -257,9 +256,9 @@ class ProfileSuggestionsFixtureTest {
     fun `a jump onto the profile row past its check is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val row = context.profileSuggestionTargets().headerRow
-            row.method.addInstructionsWithLabels(0, "goto/32 :row", ExternalLabel("row", row.method.getInstruction(row.start)))
-            val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+            val row = profileSuggestionTargets().headerRow
+            row.method.addInstructions(0, "goto/32 :row", ExternalLabel("row", row.method.getInstruction(row.start)))
+            val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("not through one check"))
             assertFalse(build.name, row.method.body().any { it.calls(SHOW_ROW) })
         }
@@ -269,14 +268,14 @@ class ProfileSuggestionsFixtureTest {
     fun `a check whose registers are read where it leads is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val row = context.profileSuggestionTargets().headerRow
+            val row = profileSuggestionTargets().headerRow
             // Reading back everything the check compared would tell which way the check went. Some
             // builds read the constant again there anyway and some read neither, so what's missing is added.
             val live = RegisterLiveness.of(row.method).liveInto(row.away)
             val unread = row.method.body()[row.guard].namedRegisters().filter { it !in live }
             assertTrue(build.name, unread.isNotEmpty())
             row.method.addInstructionsAtControlFlowLabel(row.away, unread.joinToString("\n") { "move-object/16 v$it, v$it" })
-            val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
+            val error = assertThrows(build.name, PatchException::class.java) { profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("again past its check"))
         }
     }

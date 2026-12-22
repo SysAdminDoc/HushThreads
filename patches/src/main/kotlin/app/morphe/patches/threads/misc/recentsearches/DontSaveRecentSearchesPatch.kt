@@ -10,11 +10,13 @@
 package app.morphe.patches.threads.misc.recentsearches
 
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefByStrings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -87,7 +89,7 @@ internal const val ABSTRACT_LIST_ADD_AT = "Ljava/util/AbstractList;->add(ILjava/
  * guessing when one of them isn't there exactly once.
  */
 @Suppress("unused")
-val dontSaveRecentSearchesPatch = bytecodePatch(
+val dontSaveRecentSearchesPatch = patch(
     name = PATCH,
     description = "Accounts and words you search for stay out of your Recent list, in Search and in messages. " +
         "Searches already there stay until you clear them. Starts off. Turn it on in HushThreads settings > Privacy.",
@@ -119,7 +121,7 @@ private fun Method.calls(reference: String): Boolean = implementation?.instructi
 } == true
 
 /** Every method that sends [REGISTER_RECENT]. */
-private fun BytecodePatchContext.recentSenders(): List<MutableMethod> =
+private fun recentSenders(): List<MutableMethod> =
     classDefByStrings(REGISTER_RECENT, StringComparisonType.EQUALS)
         .distinctBy { it.type }
         .flatMap { classDef -> mutableClassDefBy(classDef.type).methods.filter { it.holdsString(REGISTER_RECENT) } }
@@ -129,7 +131,7 @@ internal fun Method.sendsOneResult(): Boolean =
     returnType == "V" && parameterTypes.take(REGISTER_PARAMETERS.size).map { it.toString() } == REGISTER_PARAMETERS
 
 /** The one method that sends [REGISTER_RECENT] for a result you open, taking [REGISTER_PARAMETERS] first and returning nothing. */
-internal fun BytecodePatchContext.registerRecentSearch(): MutableMethod {
+internal fun registerRecentSearch(): MutableMethod {
     val senders = recentSenders()
     val single = senders.filter { it.sendsOneResult() }
     return single.singleOrNull()
@@ -148,7 +150,7 @@ internal class SavedSearchUpload(val method: MutableMethod, val request: Int, va
  * with other lambdas, so its way out is told apart by what it's handed: the same boolean and the
  * same function, written in the same place, that the request's path carries.
  */
-internal fun BytecodePatchContext.savedSearchUpload(): SavedSearchUpload {
+internal fun savedSearchUpload(): SavedSearchUpload {
     val senders = recentSenders().filterNot { it.sendsOneResult() }
     val method = senders.singleOrNull()
         ?: refuse("expected one method sending \"$REGISTER_RECENT\" for the searches saved on the phone, found ${senders.size}")
@@ -186,7 +188,7 @@ internal fun Method.isCacheAdd(): Boolean =
         parameterTypes.map { it.toString() } == listOf("Ljava/lang/Object;") && calls(LIST_ADD_AT)
 
 /** The recent searches cache's add, in the one class holding [RECENT_CACHE] and [RECENT_CACHE_FAILED]. */
-internal fun BytecodePatchContext.recentSearchAdd(): MutableMethod {
+internal fun recentSearchAdd(): MutableMethod {
     val caches = classDefByStrings(RECENT_CACHE_FAILED, StringComparisonType.EQUALS)
         .distinctBy { it.type }
         .map { mutableClassDefBy(it.type) }
@@ -201,7 +203,7 @@ internal fun Method.isMessagesAdd(): Boolean =
     !AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" && calls(ABSTRACT_LIST_ADD_AT)
 
 /** The messages search's add: the one method of [MESSAGES_SEARCH] that [isMessagesAdd]. */
-internal fun BytecodePatchContext.messagesRecentSearchAdd(): MutableMethod {
+internal fun messagesRecentSearchAdd(): MutableMethod {
     if (classDefByOrNull(MESSAGES_SEARCH) == null) refuse("$MESSAGES_SEARCH isn't in this build")
     // Read through the mutable copy, so what's checked is what the patch changes.
     val adds = mutableClassDefBy(MESSAGES_SEARCH).methods.filter { it.isMessagesAdd() }
@@ -220,7 +222,7 @@ private fun MutableMethod.requireAskable() {
  * sent. It borrows v0, which holds nothing before the method's own first instruction runs.
  */
 private fun MutableMethod.askFirst() {
-    addInstructionsWithLabels(
+    addInstructions(
         0,
         """
             invoke-static { }, $KEEP

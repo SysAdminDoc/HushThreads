@@ -10,8 +10,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -45,9 +45,8 @@
       "category": "Interface",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -91,9 +90,8 @@
       "category": "Fixes",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -137,8 +135,8 @@
       "category": "Updates",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -172,8 +170,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -207,9 +205,8 @@
       "category": "Interface",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -243,8 +240,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -278,8 +275,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -313,8 +310,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -348,8 +345,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -383,8 +380,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -418,8 +415,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -453,8 +450,8 @@
       "category": "Posts",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -488,8 +485,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -523,8 +520,8 @@
       "category": "Fixes",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -558,8 +555,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -593,8 +590,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -628,8 +625,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -663,8 +660,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -698,8 +695,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -733,8 +730,8 @@
       "category": "Ads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -768,8 +765,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -803,8 +800,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -838,8 +835,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -873,8 +870,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -908,8 +905,8 @@
       "category": "Posts",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -943,8 +940,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -978,8 +975,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1013,8 +1010,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1048,8 +1045,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1083,8 +1080,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1118,8 +1115,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1153,8 +1150,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1188,8 +1185,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1223,8 +1220,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1258,8 +1255,8 @@
       "category": "Posts",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1293,8 +1290,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1328,8 +1325,7 @@
       "category": "Settings",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1363,8 +1359,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1398,8 +1394,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1433,8 +1429,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1468,9 +1464,8 @@
       "category": "Interface",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1504,9 +1499,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1540,8 +1534,8 @@
       "category": "Fixes",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1575,8 +1569,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1610,8 +1604,8 @@
       "category": "Downloads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1645,8 +1639,8 @@
       "category": "Posts",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1680,9 +1674,9 @@
       "category": "Privacy",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "Disable analytics",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1716,8 +1710,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1751,8 +1745,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushThreads settings"
+        "HushThreads settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [
@@ -1786,9 +1780,8 @@
       "category": "Fixes",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushThreads settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.instagram.barcelona": [

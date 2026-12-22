@@ -7,9 +7,11 @@
 package app.morphe.patches.threads.profile
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.feed.reaching
@@ -80,7 +82,7 @@ internal class ProfileBubble(val method: Method, val parameter: Int, val call: I
  * instruction before it leads to the feed's AnimatedVisibility call.
  */
 @Suppress("unused")
-val hideGhostPostBubblesPatch = bytecodePatch(
+val hideGhostPostBubblesPatch = patch(
     name = PATCH,
     description = "Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top of your " +
         "feed. The pictures and the ghost posts themselves stay. Good for a calmer look. Starts off. Turn it on in " +
@@ -116,7 +118,7 @@ val hideGhostPostBubblesPatch = bytecodePatch(
 }
 
 /** The profile header's ghost post bubble, and the parameter it's shown by. */
-internal fun BytecodePatchContext.profileBubble(): ProfileBubble {
+internal fun profileBubble(): ProfileBubble {
     val method = composable(PROFILE_BUBBLE_NOTE, "the profile header's ghost post bubble")
     val call = visibilityCall(method, "the profile header's ghost post bubble")
     val parameter = method.parameterTypes.indices.firstOrNull { method.parameterRegisterNumber(it) == call.flag }
@@ -137,7 +139,7 @@ internal fun BytecodePatchContext.profileBubble(): ProfileBubble {
  * 459 another one hands its own case to AnimatedVisibility, so a builder counts only when the key
  * it builds the class with picks the case that draws the row.
  */
-internal fun BytecodePatchContext.feedTray(): VisibilityCall {
+internal fun feedTray(): VisibilityCall {
     val tray = composable(FEED_TRAY_NOTES, "the feed's row of ghost post bubbles")
     val drawers = HashMap<String, Drawer>()
     classDefForEach { classDef ->
@@ -333,11 +335,11 @@ private fun Method.buildsTrayDrawer(drawers: Map<String, Drawer>): Boolean {
 }
 
 /** The one method outside the extension that holds [note], and holds it once, as a Compose function does. */
-private fun BytecodePatchContext.composable(note: String, label: String): Method =
+private fun composable(note: String, label: String): Method =
     composable(listOf(note), label)
 
 /** The tray moved packages in 451. Its two exact notes still have to identify one function once. */
-private fun BytecodePatchContext.composable(notes: List<String>, label: String): Method =
+private fun composable(notes: List<String>, label: String): Method =
     notes.flatMap { classesNoted(it) }
         .flatMap { it.methods }
         .distinctBy { it.signature() }
@@ -348,7 +350,7 @@ private fun BytecodePatchContext.composable(notes: List<String>, label: String):
         .singleOrPatchException("$PATCH: $label, the method holding one of $notes")
 
 /** The one call in [method] to an AnimatedVisibility function, and the register its visible flag goes in. */
-private fun BytecodePatchContext.visibilityCall(method: Method, label: String): VisibilityCall {
+private fun visibilityCall(method: Method, label: String): VisibilityCall {
     val body = method.body()
     val (call, flag) = body.indices.mapNotNull { at ->
         visibleSlot(body[at])?.let { slot -> body[at].argumentRegister(slot)?.let { at to it } }
@@ -362,7 +364,7 @@ private fun BytecodePatchContext.visibilityCall(method: Method, label: String): 
  * put in it, or, for the shorter overloads R8 keeps as forwarders, by a call to one that has it.
  * The flag is the only boolean each of them takes.
  */
-private fun BytecodePatchContext.visibleSlot(instruction: Instruction): Int? {
+private fun visibleSlot(instruction: Instruction): Int? {
     if (instruction.opcode != Opcode.INVOKE_STATIC && instruction.opcode != Opcode.INVOKE_STATIC_RANGE) return null
     val target = instruction.getReference<MethodReference>() ?: return null
     val types = target.parameterTypes.map { it.toString() }
@@ -370,7 +372,7 @@ private fun BytecodePatchContext.visibleSlot(instruction: Instruction): Int? {
     return types.takeWhile { it != "Z" }.sumOf { if (it == "J" || it == "D") 2 else 1 }
 }
 
-private fun BytecodePatchContext.animatesVisibility(target: MethodReference, forwarder: Boolean): Boolean {
+private fun animatesVisibility(target: MethodReference, forwarder: Boolean): Boolean {
     val method = classDefByOrNull(target.definingClass)?.methods?.firstOrNull { it.matches(target) } ?: return false
     if (method.holdsNote(ANIMATED_VISIBILITY_NOTE)) return true
     return forwarder && method.body().any { inner ->
@@ -389,5 +391,5 @@ private fun MethodReference.signature() = "$definingClass->$name(${parameterType
 
 private fun Instruction.calls(method: Method) = getReference<MethodReference>()?.signature() == method.signature()
 
-private fun BytecodePatchContext.mutable(method: Method): MutableMethod =
+private fun mutable(method: Method): MutableMethod =
     mutableClassDefBy(method.definingClass).findMutableMethodOf(method)

@@ -10,7 +10,6 @@ import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.PerBuild
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -102,11 +101,11 @@ class HideGhostPostBubblesFixtureTest {
 
             val context = context(build)
             assertEquals(where, 0, status(context))
-            val profile = context.profileBubble()
+            val profile = profileBubble()
             assertEquals(where, bubble.signature(), profile.method.signature())
             assertEquals(where, parameter, profile.parameter)
             assertEquals(where, bubbleCall, profile.call)
-            val row = context.feedTray()
+            val row = feedTray()
             assertEquals(where, wrapper.signature(), row.method.signature())
             assertEquals(where, trayCall, row.call)
             assertEquals(where, flag, row.flag)
@@ -150,7 +149,7 @@ class HideGhostPostBubblesFixtureTest {
     fun `a header flag written over before its AnimatedVisibility call is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val profile = context.profileBubble()
+            val profile = profileBubble()
             val register = profile.method.parameterRegisterNumber(profile.parameter)
             context.mutable(profile.method).addInstructions(profile.call, "const/16 v$register, 0x1")
             val error = assertThrows(build.name, PatchException::class.java) { hideGhostPostBubblesPatch.execute(context) }
@@ -164,10 +163,10 @@ class HideGhostPostBubblesFixtureTest {
     fun `a jump to the feed's AnimatedVisibility call is refused, and the header is left alone`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val profile = context.profileBubble()
-            val row = context.feedTray()
+            val profile = profileBubble()
+            val row = feedTray()
             val wrapper = context.mutable(row.method)
-            wrapper.addInstructionsWithLabels(0, "goto :call", ExternalLabel("call", wrapper.getInstruction(row.call)))
+            wrapper.addInstructions(0, "goto :call", ExternalLabel("call", wrapper.getInstruction(row.call)))
             val error = assertThrows(build.name, PatchException::class.java) { hideGhostPostBubblesPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("not only from the instruction before it"))
             assertEquals(build.name, 0, status(context))
@@ -186,8 +185,8 @@ class HideGhostPostBubblesFixtureTest {
             val drawer = methods.single { it.drawsRow(tray) }
             val trayKey = drawer.caseHolding(drawer.body().indexOfFirst { it.calls(tray) })!!
             val context = context(build)
-            val profile = context.profileBubble()
-            val row = context.feedTray()
+            val profile = profileBubble()
+            val row = feedTray()
             // The other screen that hands the drawer to AnimatedVisibility, built with the row's key instead.
             val other = methods.single { method ->
                 method.body().any { it.callsInto(animated) } && method.builds(setOf(drawer.definingClass)) &&
@@ -211,7 +210,7 @@ class HideGhostPostBubblesFixtureTest {
     fun `a second header bubble note is refused`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            val bubble = context.mutable(context.profileBubble().method)
+            val bubble = context.mutable(profileBubble().method)
             val note = bubble.body().indexOfNote(PROFILE_BUBBLE_NOTE)
             val register = (bubble.body()[note] as OneRegisterInstruction).registerA
             bubble.addInstructions(note, noteSmali(PROFILE_BUBBLE_NOTE, register))
@@ -226,7 +225,7 @@ class HideGhostPostBubblesFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             for (duplicate in listOf(false, true)) {
                 val context = context(build)
-                val profile = context.profileBubble()
+                val profile = profileBubble()
                 val tray = classes(build).flatMap { it.methods }.single { method -> FEED_TRAY_NOTES.any { method.holdsNote(it) } }
                 val method = context.mutable(tray)
                 val note = FEED_TRAY_NOTES.map { method.body().indexOfNote(it) }.single { it >= 0 }
