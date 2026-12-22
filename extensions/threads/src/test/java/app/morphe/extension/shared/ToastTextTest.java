@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.os.Looper;
+import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.util.TypedValue;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /** A toast says all of its message on Android 12 and later, which cut a text toast after two lines. */
 @RunWith(RobolectricTestRunner.class)
@@ -137,6 +139,23 @@ public class ToastTextTest {
         assertEquals(expected, texts);
     }
 
+    /** Twenty saves in a row kept old messages coming for a minute. A message that began still ends, then only the newest shows. */
+    @Test
+    public void onlyTheNewestMessageWaits() {
+        String message = String.join(" ", Collections.nCopies(6, "This one sentence is long enough for a toast of its own."));
+        List<String> expected = new ArrayList<>(ToastText.parts(context, message));
+        assertTrue("Android would keep all " + expected.size(), expected.size() > 5);
+        expected.add("Saved 20");
+        ShadowToast.reset();
+        ToastText.show(context, message, Toast.LENGTH_LONG);
+        for (int i = 1; i <= 20; i++) ToastText.show(context, "Saved " + i, Toast.LENGTH_SHORT);
+        List<Toast> shown = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getShownToasts();
+        for (int gone = 0; gone < expected.size(); gone++) hide(shown.get(gone));
+        List<String> texts = new ArrayList<>();
+        for (Toast toast : shown) texts.add(text(toast));
+        assertEquals(expected, texts);
+    }
+
     /** Android can drop a toast, and then it's never hidden. What waited behind it still shows. */
     @Test
     public void aDroppedToastDoesNotHoldUpTheRest() {
@@ -198,6 +217,9 @@ public class ToastTextTest {
                 if (text.trim().isEmpty()) continue;
                 List<String> parts = ToastText.parts(context, text);
                 if (parts.size() > 1) split++;
+                // A toast that starts in another script carries its message's direction in front.
+                parts = parts.stream().map(part -> part.charAt(0) == 0x200E || part.charAt(0) == 0x200F ? part.substring(1) : part)
+                        .collect(Collectors.toList());
                 if (!letters(text).equals(letters(String.join("", parts)))) wrong.add(table + " lost some of: " + text);
                 // Each toast is a piece of the text as it's written, the spaces inside it included.
                 int at = 0;
@@ -211,6 +233,35 @@ public class ToastTextTest {
         }
         assertTrue(wrong.size() + ": " + wrong.subList(0, Math.min(10, wrong.size())), wrong.isEmpty());
         assertTrue("nothing was long enough to split", split > 100);
+    }
+
+    /** An Arabic message's second toast that began with "HushThreads" was laid out left to right, its words out of order. */
+    @Test
+    public void eachToastReadsInItsMessagesDirection() {
+        List<String> wrong = new ArrayList<>();
+        int turned = 0;
+        for (float scale : new float[] { 1f, 1.15f, 1.3f, 1.5f, 1.8f }) {
+            RuntimeEnvironment.setFontScale(scale);
+            for (String text : L10nTablesForTests.of("ar").values()) {
+                if (text.trim().isEmpty() || !rightToLeft(text)) continue;
+                for (String part : ToastText.parts(context, text)) {
+                    if (!rightToLeft(part)) wrong.add(scale + ": " + part);
+                    if (part.charAt(0) == 0x200F) turned++;
+                }
+            }
+        }
+        assertTrue(wrong.size() + ": " + wrong.subList(0, Math.min(10, wrong.size())), wrong.isEmpty());
+        assertTrue("no toast started in another script", turned > 0);
+        RuntimeEnvironment.setFontScale(1f);
+        List<String> named = ToastText.parts(context, "The post you saved to this phone is back in the list, with its text. مريم wrote it.");
+        assertEquals(2, named.size());
+        assertTrue(named.get(1), named.get(1).endsWith("مريم wrote it.") && !rightToLeft(named.get(1)));
+    }
+
+    /** Whether Android lays [text] out from the right, the way a toast's own text view asks. */
+    private static boolean rightToLeft(String text) {
+        TextPaint paint = new TextPaint();
+        return StaticLayout.Builder.obtain(text, 0, text.length(), paint, 10_000).build().getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT;
     }
 
     /** What the settings say goes through the same split, in order. */

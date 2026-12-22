@@ -9,6 +9,7 @@ import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -54,15 +55,23 @@ public final class ToastText {
     /** How long a long toast stays up, unless the phone's accessibility settings give more time to read. */
     private static final int LONG_TOAST_MS = 3_500;
 
-    /** The toasts Android hasn't been given yet, and how many it has. Main thread only. */
+    /**
+     * The rest of a message Android already has the start of, the newest message it has nothing of,
+     * and how many toasts it has. Only the newest waits, so tapping Save on twenty posts doesn't keep
+     * old messages coming for a minute. Main thread only.
+     */
     private static final ArrayDeque<Toast> waiting = new ArrayDeque<>();
+    private static final ArrayDeque<Toast> newest = new ArrayDeque<>();
     private static int queued;
 
     /** Any size does, since the width above is counted in it. Large, so rounding doesn't matter. */
     private static final float TEXT_SIZE = 100f;
 
+    /** Unicode's left-to-right and right-to-left marks. Neither shows, and each counts as a letter of its direction. */
+    private static final char LEFT_TO_RIGHT = (char) 0x200E, RIGHT_TO_LEFT = (char) 0x200F;
+
     /**
-     * Shows [message], in as many toasts as it takes, after any that are still to come. Main thread only.
+     * Shows [message], in as many toasts as it takes, after what Android already has. Main thread only.
      *
      * @param duration Either {@link Toast#LENGTH_SHORT} or {@link Toast#LENGTH_LONG}.
      */
@@ -71,14 +80,20 @@ public final class ToastText {
             Toast.makeText(context, message, duration).show();
             return;
         }
-        for (String part : parts(context, message)) waiting.add(Toast.makeText(context, part, duration));
+        newest.clear();
+        for (String part : parts(context, message)) newest.add(Toast.makeText(context, part, duration));
         handOver(context);
     }
 
     /** Gives Android the next toasts, up to what it keeps, and again each time one of them is gone. */
     @RequiresApi(Build.VERSION_CODES.S)
     private static void handOver(Context context) {
-        while (queued < MOST_QUEUED && !waiting.isEmpty()) {
+        while (queued < MOST_QUEUED) {
+            if (waiting.isEmpty()) {
+                waiting.addAll(newest);
+                newest.clear();
+            }
+            if (waiting.isEmpty()) return;
             Toast toast = waiting.remove();
             queued++;
             Runnable gone = new Runnable() {
@@ -108,6 +123,7 @@ public final class ToastText {
     /** What one test left waiting would hold up the next one's. */
     static void forgetForTests() {
         waiting.clear();
+        newest.clear();
         queued = 0;
     }
 
@@ -153,7 +169,25 @@ public final class ToastText {
             }
         }
         add(parts, held);
+        keepDirection(parts, message);
         return parts;
+    }
+
+    /**
+     * Android lays a toast out in the direction of its first letter. An Arabic message's second toast
+     * can start with "HushThreads", which would put its words in the wrong order, so a part that
+     * would turn around starts with a mark of the message's own direction.
+     */
+    private static void keepDirection(List<String> parts, String message) {
+        boolean rightToLeft = isRightToLeft(message);
+        for (int i = 0; i < parts.size(); i++) {
+            String part = parts.get(i);
+            if (isRightToLeft(part) != rightToLeft) parts.set(i, (rightToLeft ? RIGHT_TO_LEFT : LEFT_TO_RIGHT) + part);
+        }
+    }
+
+    private static boolean isRightToLeft(String text) {
+        return TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length());
     }
 
     private static void add(List<String> parts, String part) {
