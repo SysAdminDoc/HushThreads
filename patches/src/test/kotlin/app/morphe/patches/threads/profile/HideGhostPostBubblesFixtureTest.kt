@@ -196,7 +196,7 @@ class HideGhostPostBubblesFixtureTest {
             val init = mutable.body().indexOfFirst {
                 it.getReference<MethodReference>()?.let { called -> called.definingClass == drawer.definingClass && called.name == "<init>" } == true
             }
-            val register = mutable.body()[init].argumentRegister(1)!!
+            val register = mutable.body()[init].keyRegister()
             mutable.addInstructions(init, "const/16 v$register, $trayKey")
             val error = assertThrows(build.name, PatchException::class.java) { hideGhostPostBubblesPatch.execute(context) }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("expected exactly one match, found 2"))
@@ -292,8 +292,8 @@ class HideGhostPostBubblesFixtureTest {
     }
 
     /**
-     * Whether this method builds [type] with [key] as its constructor's first argument, set by a
-     * constant right above the call, or builds it at all when [key] is null.
+     * Whether this method builds [type] with [key] as its constructor's one int, set by constants
+     * alone, or builds it at all when [key] is null.
      */
     private fun Method.buildsWithKey(type: String, key: Int?): Boolean {
         if (key == null) return builds(setOf(type))
@@ -303,16 +303,23 @@ class HideGhostPostBubblesFixtureTest {
             val init = (made + 1 until body.size).first {
                 body[it].getReference<MethodReference>()?.let { called -> called.definingClass == type && called.name == "<init>" } == true
             }
-            // `this` is argument 0; the key is the int after it. Every write that can reach the
-            // constructor has to load the key: Redex reuses a register holding a constant, so the
-            // last load above it in the listing can sit on a path that never gets there.
-            val register = body[init].argumentRegister(1)!!
+            // Every write that can reach the constructor has to load the key: Redex reuses a
+            // register holding a constant, so the last load above it in the listing can sit on a
+            // path that never gets there.
+            val register = body[init].keyRegister()
             val reaching = reaching(init, setOf(register))
             !reaching.fromEntry && reaching.writes.isNotEmpty() && reaching.writes.all { set ->
                 body[set].opcode in setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST) &&
                     (body[set] as NarrowLiteralInstruction).narrowLiteral == key
             }
         }
+    }
+
+    /** The register this constructor call takes the lambda's key in: its one int, wherever the build puts it. */
+    private fun Instruction.keyRegister(): Int {
+        val types = getReference<MethodReference>()!!.parameterTypes.map { it.toString() }
+        assertEquals("ints in $types", 1, types.count { it == "I" })
+        return argumentRegister(1 + types.takeWhile { it != "I" }.sumOf { if (it == "J" || it == "D") 2L else 1L }.toInt())!!
     }
 
     /** A static call into [type] that takes one boolean: an AnimatedVisibility function, when [type] holds them. */
