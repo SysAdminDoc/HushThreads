@@ -51,8 +51,10 @@ public final class SavedVideos {
     private static final Pattern OLD_NAME = Pattern.compile(FileNameTemplate.VIDEO_PREFIX
             + "[0-9]{8}_[0-9]{6}(?:_[0-9]+_[0-9]{2})?(?: \\([0-9]+\\))?\\.(?:mp4|m4v|mov|webm|3gp)");
     private static final String[] VIDEO_COLUMNS = {MediaColumns._ID, MediaColumns.DISPLAY_NAME,
-            MediaColumns.DATE_ADDED, MediaColumns.DATE_MODIFIED, MediaColumns.RELATIVE_PATH};
-    private static final String[] TEXT_COLUMNS = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED};
+            MediaColumns.DATE_ADDED, MediaColumns.DATE_MODIFIED, MediaColumns.RELATIVE_PATH, MediaColumns.SIZE};
+    private static final String[] TEXT_COLUMNS = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED,
+            MediaColumns.SIZE};
+    private static final String[] STAMP_COLUMNS = {MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED, MediaColumns.SIZE};
     private static final int ID_BATCH = 250;
     private static final DateTimeFormatter SAVE_TIME = DateTimeFormatter.ofPattern("uuuuMMdd_HHmmss", java.util.Locale.US);
     private static final int PUBLICATION_SLOP_SECONDS = 5;
@@ -221,27 +223,29 @@ public final class SavedVideos {
     }
 
     private static String rowStamp(Context context, String version, Uri uri) {
-        try (Cursor rows = context.getContentResolver().query(uri,
-                new String[] {MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED}, null, null, null)) {
-            return rows != null && rows.moveToFirst() ? rowStamp(version, rows.getString(0), rows.getLong(1)) : version;
+        try (Cursor rows = context.getContentResolver().query(uri, STAMP_COLUMNS, null, null, null)) {
+            return rows != null && rows.moveToFirst()
+                    ? rowStamp(version, rows.getString(0), rows.getLong(1), rows.getLong(2)) : version;
         }
     }
 
     /**
      * MediaStore's version and what the row was then. IDs can change after a database rebuild, which
      * changes the version. So does an Android or media update that keeps them all, and then the
-     * row's name and the time it was added tell it from another that has its ID.
+     * time the row was added, with its name or its size, tells it from another that has its ID. A
+     * file renamed in the gallery keeps its size, and one edited there keeps its name.
      */
-    private static String rowStamp(String version, String name, long added) {
-        return version + "\n" + added + ":" + name;
+    private static String rowStamp(String version, String name, long added, long size) {
+        return version + "\n" + added + "\n" + size + "\n" + name;
     }
 
     /** Whether the row under a stamped ID is the one it names: always while the version is the same. */
-    private static boolean sameRow(String stamp, String version, String name, long added) {
+    private static boolean sameRow(String stamp, String version, String name, long added, long size) {
         if (stamp == null) return false;
-        int cut = stamp.indexOf('\n');
-        return version.equals(cut < 0 ? stamp : stamp.substring(0, cut))
-                || (cut >= 0 && stamp.substring(cut + 1).equals(added + ":" + name));
+        String[] was = stamp.split("\n", 4);
+        if (was[0].equals(version)) return true;
+        return was.length == 4 && was[1].equals(Long.toString(added))
+                && (was[3].equals(name) || (size > 0 && was[2].equals(Long.toString(size))));
     }
 
     private static String visible() {
@@ -263,14 +267,14 @@ public final class SavedVideos {
             try (Cursor rows = query(resolver, videos(), VIDEO_COLUMNS, ids)) {
                 if (rows == null) throw new IOException("Saved videos unavailable");
                 while (rows.moveToNext()) {
-                    long id = rows.getLong(0), added = rows.getLong(2);
+                    long id = rows.getLong(0), added = rows.getLong(2), size = rows.getLong(5);
                     String name = rows.getString(1);
                     Receipt receipt = indexed.get(id);
-                    if (!sameRow(receipt.stamp, version, name, added)) continue;
+                    if (!sameRow(receipt.stamp, version, name, added, size)) continue;
                     listed.add(id);
                     found.add(new Entry(ContentUris.withAppendedId(videos(), id), name, added, rows.getLong(3), receipt, null));
                     if (receipt.text != null && !isFile(receipt.text)) texts.put(ContentUris.parseId(receipt.text), receipt);
-                    renewed.add(new String[] {"stamp", receipt.video, receipt.stamp, rowStamp(version, name, added)});
+                    renewed.add(new String[] {"stamp", receipt.video, receipt.stamp, rowStamp(version, name, added, size)});
                 }
             }
         }
@@ -306,9 +310,9 @@ public final class SavedVideos {
     }
 
     /**
-     * Brings the listed videos' receipts, and their text files', up to the version and names of now.
-     * A file renamed in the gallery keeps its ID, and its new name is what finds it after the next
-     * new version. A receipt that can't be brought up to date is still good for as long as it was.
+     * Brings the listed videos' receipts, and their text files', up to the version, names and sizes
+     * of now, so a file renamed and edited, one after the other, is still known after a new version.
+     * A receipt that can't be brought up to date is still good for as long as it was.
      */
     private static void renew(Context context, Receipts receipts, Map<Long, Receipt> texts, String version,
                               List<String[]> renewed) {
@@ -319,9 +323,9 @@ public final class SavedVideos {
                     while (rows != null && rows.moveToNext()) {
                         Receipt receipt = texts.get(rows.getLong(0));
                         String name = rows.getString(1);
-                        long added = rows.getLong(2);
-                        if (!sameRow(receipt.textStamp, version, name, added)) continue;
-                        renewed.add(new String[] {"textstamp", receipt.video, receipt.textStamp, rowStamp(version, name, added)});
+                        long added = rows.getLong(2), size = rows.getLong(3);
+                        if (!sameRow(receipt.textStamp, version, name, added, size)) continue;
+                        renewed.add(new String[] {"textstamp", receipt.video, receipt.textStamp, rowStamp(version, name, added, size)});
                     }
                 }
             }
@@ -401,9 +405,9 @@ public final class SavedVideos {
 
     /** Whether [uri] is published and still the file it was stamped as. */
     private static boolean published(Context context, Uri uri, String version, String stamp, String where, String[] args) {
-        try (Cursor rows = context.getContentResolver().query(uri,
-                new String[] {MediaColumns.DISPLAY_NAME, MediaColumns.DATE_ADDED}, where, args, null)) {
-            return rows != null && rows.moveToFirst() && sameRow(stamp, version, rows.getString(0), rows.getLong(1));
+        try (Cursor rows = context.getContentResolver().query(uri, STAMP_COLUMNS, where, args, null)) {
+            return rows != null && rows.moveToFirst()
+                    && sameRow(stamp, version, rows.getString(0), rows.getLong(1), rows.getLong(2));
         }
     }
 

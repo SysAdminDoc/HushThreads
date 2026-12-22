@@ -116,7 +116,7 @@ public class SavedVideosTest {
         assertEquals("My day.mp4", entry.name);
         assertEquals(WORDS, SavedVideos.text(context, entry));
         library.version = "volume-version-3";
-        library.db.execSQL("UPDATE files SET _display_name='Another.txt' WHERE _id=" + ContentUris.parseId(words));
+        library.db.execSQL("UPDATE files SET _display_name='Another.txt', _size=9 WHERE _id=" + ContentUris.parseId(words));
         assertNull("another file has the text's ID", SavedVideos.text(context, entry));
         library.db.execSQL("UPDATE files SET date_added=date_added+9 WHERE _id=" + ContentUris.parseId(video));
         assertTrue("another video has its ID", SavedVideos.list(context).isEmpty());
@@ -141,6 +141,30 @@ public class SavedVideosTest {
         assertEquals(WORDS, SavedVideos.text(context, entry));
     }
 
+    /** The same with nobody opening the list in between: the time added and the size still tell the two apart. */
+    @Test public void aVideoRenamedSinceItWasListedStaysAfterANewMediaStoreVersion() throws Exception {
+        gallery();
+        Uri video = add("video/mp4", "Movies/Previous/", "My day.mp4", owner, time);
+        Uri words = text("Documents/Previous/", "My day.txt", owner, time, WORDS);
+        SavedVideos.record(context, video, words);
+        library.db.execSQL("UPDATE files SET _display_name='Beach.mp4' WHERE _id=" + ContentUris.parseId(video));
+        library.db.execSQL("UPDATE files SET _display_name='Beach.txt' WHERE _id=" + ContentUris.parseId(words));
+        library.version = "volume-version-2";
+        SavedVideos.Entry entry = only();
+        assertEquals("Beach.mp4", entry.name);
+        assertEquals(WORDS, SavedVideos.text(context, entry));
+        // Edited in the gallery, it keeps the name the last listing wrote down.
+        library.db.execSQL("UPDATE files SET _size=77 WHERE _id=" + ContentUris.parseId(video));
+        library.version = "volume-version-3";
+        assertEquals("Beach.mp4", only().name);
+        // A row MediaStore has no size for is known by its name alone.
+        library.db.execSQL("UPDATE files SET _size=0, _display_name='Other.mp4' WHERE _id=" + ContentUris.parseId(video));
+        only();
+        library.version = "volume-version-4";
+        library.db.execSQL("UPDATE files SET _display_name='Third.mp4' WHERE _id=" + ContentUris.parseId(video));
+        assertTrue(SavedVideos.list(context).isEmpty());
+    }
+
     /** A new version that comes with another file under the text's ID never makes that file the video's text. */
     @Test public void aListedVideoDoesntVouchForAnotherFilesText() throws Exception {
         gallery();
@@ -148,7 +172,7 @@ public class SavedVideosTest {
         Uri words = text("Documents/Previous/", "My day.txt", owner, time, WORDS);
         SavedVideos.record(context, video, words);
         library.version = "volume-version-2";
-        library.db.execSQL("UPDATE files SET _display_name='Another.txt' WHERE _id=" + ContentUris.parseId(words));
+        library.db.execSQL("UPDATE files SET _display_name='Another.txt', _size=9 WHERE _id=" + ContentUris.parseId(words));
         assertEquals("My day.mp4", only().name);
         assertNull(SavedVideos.text(context, only()));
     }
@@ -158,7 +182,7 @@ public class SavedVideosTest {
         gallery();
         Uri video = add("video/mp4", "Movies/Archive/", "My day.mp4", owner, time);
         SavedVideos.record(context, video, null);
-        library.db.execSQL("UPDATE files SET _display_name='" + STEM + ".mp4', date_added=" + time + ", date_modified=" + time);
+        library.db.execSQL("UPDATE files SET _size=9, _display_name='" + STEM + ".mp4', date_added=" + time + ", date_modified=" + time);
         text("Documents/Archive/", STEM + ".txt", owner, time, WORDS);
         library.version = "volume-version-2";
         SavedVideos.Entry entry = only();
@@ -249,6 +273,7 @@ public class SavedVideosTest {
         values.put(MediaColumns.OWNER_PACKAGE_NAME, owner);
         values.put(MediaColumns.DATE_ADDED, date);
         values.put(MediaColumns.DATE_MODIFIED, date);
+        values.put(MediaColumns.SIZE, 1000 + name.length());
         Uri table = mime.startsWith("video/") ? MediaStore.Video.Media.getContentUri("external_primary")
                 : MediaStore.Files.getContentUri("external_primary");
         return library.insert(table, values);
@@ -262,7 +287,7 @@ public class SavedVideosTest {
             db = SQLiteDatabase.create(null);
             db.execSQL("CREATE TABLE files (_id INTEGER PRIMARY KEY AUTOINCREMENT, _display_name TEXT, "
                     + "mime_type TEXT, relative_path TEXT, owner_package_name TEXT, date_added INTEGER, "
-                    + "date_modified INTEGER, is_pending INTEGER DEFAULT 0, is_trashed INTEGER DEFAULT 0)");
+                    + "date_modified INTEGER, _size INTEGER, is_pending INTEGER DEFAULT 0, is_trashed INTEGER DEFAULT 0)");
             return true;
         }
         @Override public Bundle call(String method, String arg, Bundle extras) {
