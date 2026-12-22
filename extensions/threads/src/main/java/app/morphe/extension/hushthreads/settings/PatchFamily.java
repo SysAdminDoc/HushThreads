@@ -97,6 +97,8 @@ public enum PatchFamily {
             Settings.HIDE_INSTAGRAM_BUTTON),
     HIDE_CREATE_GROUP_BUTTON(FamilyNames.HIDE_CREATE_GROUP_BUTTON, "hideCreateGroupButton", null,
             Settings.HIDE_CREATE_GROUP_BUTTON),
+    HIDE_SHARE_SUGGESTIONS(FamilyNames.HIDE_SHARE_SUGGESTIONS, "hideShareSuggestions", null,
+            Settings.HIDE_SHARE_SUGGESTIONS),
     HIDE_ACTIVITY_BADGE(FamilyNames.HIDE_ACTIVITY_BADGE, "hideActivityBadge", null,
             Settings.HIDE_ACTIVITY_BADGE),
     HIDE_NOTIFICATION_PROMPTS(FamilyNames.HIDE_NOTIFICATION_PROMPTS, "hideNotificationPrompts", null,

@@ -114,6 +114,7 @@ public final class SettingsBackup {
             Settings.CUSTOM_FONT,
             Settings.HIDE_INSTAGRAM_BUTTON,
             Settings.HIDE_CREATE_GROUP_BUTTON,
+            Settings.HIDE_SHARE_SUGGESTIONS,
             Settings.HIDE_ACTIVITY_BADGE,
             Settings.HIDE_NOTIFICATION_PROMPTS,
             Settings.FLOATING_TAB_BAR,

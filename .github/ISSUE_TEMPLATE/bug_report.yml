@@ -100,6 +100,7 @@ body:
         - Hide notification prompts
         - Hide post buttons
         - Hide reposts
+        - Hide suggested people when sharing
         - Hide suggested users
         - Hide that you're typing
         - Hide that you've seen messages

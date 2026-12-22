@@ -179,6 +179,12 @@ threads-feature hideTrends
 # three lists is read twice, so no once-call rule fits; the feature's own check holds each read to
 # its one call, the entry's name read to Threads' field, and the rest of Threads to none.
 threads-feature hideActivitySuggestions
+# Hide suggested people when sharing hands the share sheet's merged list to the extension right
+# before Threads copies and returns it. The patch finds the method by the three sessions it's
+# handed, whose names Threads keeps, not by strings, so no once-call rule picks it; the feature's
+# own check holds it to that one call, the person check to the class Threads' own cache writes out
+# as threads_user, and the rest of Threads to none.
+threads-feature hideShareSuggestions
 # Filter comments hands the opened post's replies answer and its loader's function to the extension
 # first thing in the replies parser, for a saved video's text file, and the reply list the parser
 # reads to its own filter, once. The parser is the one static method taking the answer that logs as

@@ -65,6 +65,7 @@ final class Sketches {
         put(sketches, Settings.CUSTOM_FONT, Sketches::font);
         put(sketches, Settings.HIDE_INSTAGRAM_BUTTON, Sketches::instagramButton);
         put(sketches, Settings.HIDE_CREATE_GROUP_BUTTON, Sketches::createGroup);
+        put(sketches, Settings.HIDE_SHARE_SUGGESTIONS, Sketches::shareSuggestions);
         put(sketches, Settings.HIDE_ACTIVITY_BADGE, Sketches::activityBadge);
         put(sketches, Settings.HIDE_NOTIFICATION_PROMPTS, Sketches::notificationPrompt);
         put(sketches, Settings.FLOATING_TAB_BAR, Sketches::floatingTabBar);
@@ -426,6 +427,25 @@ final class Sketches {
             p.text(0.24f, row + 0.05f, 0.5f, quiet);
         }
         tabs(p, -1, 0);
+    }
+
+    /** The share sheet over a dimmed feed: chats with suggested people in between while off, chats alone on. */
+    private static void shareSuggestions(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        p.post(0.03f, 3, p.palette.quieter);
+        p.box(0.4f, 0.235f, 0.2f, 0.012f, 0.5f, p.palette.mid);
+        p.box(0.06f, 0.27f, 0.88f, 0.055f, 0.3f, p.palette.quieter);
+        float y = 0.36f;
+        for (int i = 0; i < 5; i++) {
+            boolean person = i == 1 || i == 3;
+            if (on && person) continue;
+            int color = person ? p.palette.changed : quiet;
+            p.dot(0.12f, y + 0.035f, 0.055f, color);
+            p.text(0.24f, y + 0.015f, 0.34f, color);
+            p.text(0.24f, y + 0.05f, 0.24f, color);
+            p.ring(0.88f, y + 0.035f, 0.03f, color);
+            y += 0.11f;
+        }
     }
 
     private static void activityBadge(PicturePair.Pen p, boolean on) {

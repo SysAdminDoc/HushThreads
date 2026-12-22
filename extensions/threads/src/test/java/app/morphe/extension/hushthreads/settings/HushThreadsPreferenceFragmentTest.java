@@ -104,6 +104,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.CUSTOM_FONT, "Custom font");
         ROW_TITLES.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, "Hide the Instagram button");
         ROW_TITLES.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, "Hide the Create group button");
+        ROW_TITLES.put(PatchFamily.HIDE_SHARE_SUGGESTIONS, "Hide suggested people when sharing");
         ROW_TITLES.put(PatchFamily.HIDE_ACTIVITY_BADGE, "Hide the Activity badge");
         ROW_TITLES.put(PatchFamily.HIDE_NOTIFICATION_PROMPTS, "Hide notification prompts");
         ROW_TITLES.put(PatchFamily.FLOATING_TAB_BAR, "Floating tab bar");
@@ -262,6 +263,7 @@ public class HushThreadsPreferenceFragmentTest {
                 if (build.contains(PatchFamily.PURE_BLACK) || build.contains(PatchFamily.HEADER_LOGO)
                         || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                         || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
+                        || build.contains(PatchFamily.HIDE_SHARE_SUGGESTIONS)
                         || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
                         || build.contains(PatchFamily.HIDE_NOTIFICATION_PROMPTS)
                         || build.contains(PatchFamily.FLOATING_TAB_BAR)
@@ -436,6 +438,12 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Picking two people or more on the share sheet only offers Send separately, "
                 + "without Create group. You can still start a group from your messages.",
                     String.valueOf(page.findPreference(Settings.HIDE_CREATE_GROUP_BUTTON.key).getSummary()));
+            // Read for each list the share sheet gets.
+            assertEquals("Hide suggested people when sharing",
+                    String.valueOf(page.findPreference(Settings.HIDE_SHARE_SUGGESTIONS.key).getTitle()));
+            assertEquals("The share sheet lists only chats you already have, without people Threads suggests. "
+                + "Search still finds anyone.",
+                    String.valueOf(page.findPreference(Settings.HIDE_SHARE_SUGGESTIONS.key).getSummary()));
             assertEquals("Hide the Activity badge",
                     String.valueOf(page.findPreference(Settings.HIDE_ACTIVITY_BADGE.key).getTitle()));
             assertEquals("Takes the red dot or number off the Activity tab, so new replies and likes don't show a "
@@ -520,8 +528,8 @@ public class HushThreadsPreferenceFragmentTest {
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost, Hide notification prompts, Hide live chats, Hide
             // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts, Hide trends and
-            // promo cards, Hide that you're typing, Hide that you've seen messages and Hide Activity
-            // suggestions.
+            // promo cards, Hide that you're typing, Hide that you've seen messages, Hide Activity
+            // suggestions and Hide suggested people when sharing.
             for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_AI_LABELED_POSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
                     Settings.HIDE_TRENDS, Settings.HIDE_ACTIVITY_SUGGESTIONS, Settings.BLOCK_RETURN_REFRESH,
                     Settings.DISABLE_VIDEO_AUTOPLAY,
@@ -530,7 +538,8 @@ public class HushThreadsPreferenceFragmentTest {
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES, Settings.HIDE_TYPING,
                     Settings.HIDE_SEEN,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
-                    Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
+                    Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON,
+                    Settings.HIDE_SHARE_SUGGESTIONS, Settings.HIDE_ACTIVITY_BADGE,
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,
                     Settings.EXACT_POST_TIMES, Settings.FULL_SIZE_PROFILE_PICTURES, Settings.HIDE_LIKE_BUTTON,
                     Settings.HIDE_REPLY_BUTTON, Settings.HIDE_REPOST_BUTTON, Settings.HIDE_SHARE_BUTTON,

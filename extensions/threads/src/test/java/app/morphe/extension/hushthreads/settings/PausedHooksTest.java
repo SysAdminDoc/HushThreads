@@ -68,6 +68,8 @@ import app.morphe.extension.hushthreads.profile.ProfileSuggestions;
 import app.morphe.extension.hushthreads.search.RecentSearches;
 import app.morphe.extension.hushthreads.search.SearchSuggestions;
 import app.morphe.extension.hushthreads.share.CreateGroupButton;
+import app.morphe.extension.hushthreads.share.ShadowShareSuggestions;
+import app.morphe.extension.hushthreads.share.ShareSuggestions;
 import app.morphe.extension.hushthreads.tabs.ActivityBadgeForTests;
 import app.morphe.extension.hushthreads.tabs.FloatingTabBar;
 import app.morphe.extension.hushthreads.theme.CustomFontForTests;
@@ -88,9 +90,10 @@ import app.morphe.extension.shared.settings.PauseForTests;
  * without a probe here fails the first test.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30, shadows = {ShadowFeedAds.class, ShadowFeedAds.Status.class, ShadowActivitySuggestions.class},
+@Config(sdk = 30, shadows = {ShadowFeedAds.class, ShadowFeedAds.Status.class, ShadowActivitySuggestions.class,
+        ShadowShareSuggestions.class},
         instrumentedPackages = {"app.morphe.extension.hushthreads.ads",
-                "app.morphe.extension.hushthreads.notifications"})
+                "app.morphe.extension.hushthreads.notifications", "app.morphe.extension.hushthreads.share"})
 public class PausedHooksTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -260,6 +263,9 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_INSTAGRAM_BUTTON, Collections.singletonList(() -> !InstagramButton.show(true)));
         // A share sheet bar Threads would draw with Create group is drawn without it.
         probes.put(PatchFamily.HIDE_CREATE_GROUP_BUTTON, Collections.singletonList(() -> !CreateGroupButton.show(true)));
+        // A person Threads suggests is left out of the share sheet's list.
+        probes.put(PatchFamily.HIDE_SHARE_SUGGESTIONS, Collections.singletonList(() -> !ShareSuggestions.people(
+                Collections.singletonList(new ShadowShareSuggestions.Person())).iterator().hasNext()));
         // A dot Threads would draw on the Activity tab isn't drawn.
         probes.put(PatchFamily.HIDE_ACTIVITY_BADGE, Collections.singletonList(ActivityBadgeForTests::hidesTheActivityDot));
         // A "Turn on notifications" prompt Threads would show, in Activity or as a promotion, is held back.

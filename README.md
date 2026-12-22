@@ -72,7 +72,7 @@ On a new phone, import the key before you patch anything. Reinstalling Manager o
 
 ## Patches
 
-HushThreads has 50 patches. Morphe Manager's default selection has all but seven: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets`, `Skip analytics batch alarm` and `Trust user-added certificates`. The first six change Threads when you patch and have no switch to undo them; `Skip analytics batch alarm` is experimental and follows `Disable analytics`. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
+HushThreads has 51 patches. Morphe Manager's default selection has all but seven: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets`, `Skip analytics batch alarm` and `Trust user-added certificates`. The first six change Threads when you patch and have no switch to undo them; `Skip analytics batch alarm` is experimental and follows `Disable analytics`. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
 
 | Patch | What it does |
 |---|---|
@@ -104,6 +104,7 @@ HushThreads has 50 patches. Morphe Manager's default selection has all but seven
 | `Hide notification prompts` | Keeps Threads from asking you to turn on notifications, like the "Your notifications are off" card in Activity and the prompts in your messages after you share a post. Your notification settings don't change. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide post buttons` | Takes the like, reply, repost, share and save buttons off posts and replies, each on its own switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button starts out showing. Pick the ones to hide in HushThreads settings > Posts. |
 | `Hide reposts` | Takes reposts out of For you and Following, every one of them or only the ones by accounts you list. Original posts, quotes and replies stay, in the order Threads had them. Starts off. Turn it on, and add any accounts, in HushThreads settings > Feed. |
+| `Hide suggested people when sharing` | Takes the people Threads suggests off the share sheet, so it lists only chats you already have. Searching still finds anyone. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide suggested users` | Removes the cards that suggest accounts to follow, in your feed and on profiles, the Follow suggestions row in Search and the suggested threads under a post you open. Normal posts and reposts stay, and so do a post's replies and the rest of a profile or Search. Good if you only want posts in your feed. On by default. Its three switches are in HushThreads settings > Feed. |
 | `Hide that you're typing` | Stops the people you're chatting with from seeing when you're typing. You still see when they type. Starts off. Turn it on in HushThreads settings > Privacy. |
 | `Hide that you've seen messages` | Stops the people you're chatting with from seeing that you've seen their messages. You still see when they've seen yours. Starts off. Turn it on in HushThreads settings > Privacy. |
@@ -127,7 +128,7 @@ HushThreads has 50 patches. Morphe Manager's default selection has all but seven
 | `Strip photo location and camera data` | Photos you post go up without the GPS location and camera details saved in them, such as the phone's model and when the photo was taken. Threads uploads a copy of each JPEG without them, still turned the right way up, and the picture itself doesn't change. Videos and other files go up as they are. Starts off. Turn it on in HushThreads settings > Privacy. |
 | `Trust user-added certificates` | Lets Threads accept security certificates you installed yourself, such as for a work network or a debugging proxy. Meta's own checks stay, so a proxy can't read most traffic. It isn't selected by default. Works as soon as you patch it in, with no switch. |
 
-The switches in the Appearance section and the post button switches under Posts take effect after you restart Threads, except `Full size profile pictures` and `Hide the Create group button`, which apply the next time you open a picture or the share sheet. A green Tap to apply changes bar shows at the bottom of HushThreads settings when you flip one. Tap it and Threads restarts and opens HushThreads settings again on the page you were on.
+The switches in the Appearance section and the post button switches under Posts take effect after you restart Threads, except `Full size profile pictures`, `Hide the Create group button` and `Hide suggested people when sharing`, which apply the next time you open a picture or the share sheet. A green Tap to apply changes bar shows at the bottom of HushThreads settings when you flip one. Tap it and Threads restarts and opens HushThreads settings again on the page you were on.
 
 ## Settings
 

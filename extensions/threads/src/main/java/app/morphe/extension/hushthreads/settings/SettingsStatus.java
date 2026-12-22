@@ -146,6 +146,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideShareSuggestions() {
+        return false;
+    }
+
     public static boolean hideActivityBadge() {
         return false;
     }

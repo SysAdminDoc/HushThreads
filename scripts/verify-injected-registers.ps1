@@ -33,6 +33,7 @@
     Hide that you're typing holds its question at the top of the method that tells a chat you're typing.
     Hide that you've seen messages holds its question at the top of the method that sends a chat's seen receipt.
     Hide Activity suggestions holds its filter right after each list Activity reads off the server's answer.
+    Hide suggested people when sharing holds its filter right before the share sheet's merged list is copied and returned.
     Strip photo location and camera data holds its hooks in both uploaders and both photo readers.
     Hold to repost holds its question at the top of the repost button's hold, and the stubs it fills.
     Hide notification prompts holds its questions at Activity's branch on the prompt pacer's answer
@@ -176,6 +177,7 @@ function Invoke-DexDiff {
             'Hide Meta AI' = 'hideMetaAi'
             'Hide trends and promo cards' = 'hideTrends'
             'Hide Activity suggestions' = 'hideActivitySuggestions'
+            'Hide suggested people when sharing' = 'hideShareSuggestions'
         }
         foreach ($name in $SelectedPatches) {
             if ($name -cnotin @($catalog.patches | ForEach-Object { $_.name })) { throw "Unknown selected patch: $name" }

@@ -270,6 +270,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_create_group_button", FALSE);
 
     /**
+     * The share sheet's list before anything is typed holds only chats, without the people Threads
+     * suggests ({@link app.morphe.extension.hushthreads.share.ShareSuggestions}). Each list reads it,
+     * so no restart is needed.
+     */
+    public static final BooleanSetting HIDE_SHARE_SUGGESTIONS =
+            new BooleanSetting("hushthreads_hide_share_suggestions", FALSE);
+
+    /**
      * The red dot or count on the bottom bar's Activity tab isn't drawn, while Messages and the
      * other tabs keep theirs ({@link app.morphe.extension.hushthreads.tabs.ActivityBadge}). The
      * bar keeps what it drew until something on it changes, so a change waits for a restart.

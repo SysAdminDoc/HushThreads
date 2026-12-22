@@ -585,6 +585,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.PURE_BLACK) || build.contains(PatchFamily.HEADER_LOGO)
                 || build.contains(PatchFamily.CUSTOM_FONT) || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                 || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
+                || build.contains(PatchFamily.HIDE_SHARE_SUGGESTIONS)
                 || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
                 || build.contains(PatchFamily.HIDE_NOTIFICATION_PROMPTS)
                 || build.contains(PatchFamily.FLOATING_TAB_BAR)
@@ -620,6 +621,13 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                         L10n.t("Hide the Create group button"),
                         L10n.t("Picking two people or more on the share sheet only offers Send separately, "
                             + "without Create group. You can still start a group from your messages.")));
+            }
+            if (build.contains(PatchFamily.HIDE_SHARE_SUGGESTIONS)) {
+                // Read for each list the share sheet gets, so no restart line.
+                appearance.addPreference(toggle(context, Settings.HIDE_SHARE_SUGGESTIONS,
+                        L10n.t("Hide suggested people when sharing"),
+                        L10n.t("The share sheet lists only chats you already have, without people Threads suggests. "
+                            + "Search still finds anyone.")));
             }
             if (build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)) {
                 appearance.addPreference(toggle(context, Settings.HIDE_ACTIVITY_BADGE, L10n.t("Hide the Activity badge"),
@@ -1384,6 +1392,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.CUSTOM_FONT) icon = SettingsIcons.APPEARANCE;
         else if (setting == Settings.HIDE_INSTAGRAM_BUTTON) icon = SettingsIcons.CAMERA;
         else if (setting == Settings.HIDE_CREATE_GROUP_BUTTON) icon = SettingsIcons.SHARE;
+        else if (setting == Settings.HIDE_SHARE_SUGGESTIONS) icon = SettingsIcons.SHARE;
         else if (setting == Settings.HIDE_ACTIVITY_BADGE) icon = SettingsIcons.HEART;
         else if (setting == Settings.HIDE_NOTIFICATION_PROMPTS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.FLOATING_TAB_BAR) icon = SettingsIcons.APPEARANCE;
