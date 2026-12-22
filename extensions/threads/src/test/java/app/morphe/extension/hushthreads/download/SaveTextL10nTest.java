@@ -20,6 +20,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.os.Looper;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 
@@ -32,7 +33,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowToast;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -174,6 +177,20 @@ public class SaveTextL10nTest {
             }
         }
         assertTrue("past two lines: " + tooLong, tooLong.isEmpty());
+    }
+
+    /** With four toasts still up, the counts of a carousel's result were replaced by the line under them. */
+    @Test
+    @Config(sdk = 34)
+    public void aResultOfTwoLinesShowsBothAfterQuickSaves() {
+        Context context = RuntimeEnvironment.getApplication();
+        ShadowToast.reset();
+        for (int i = 0; i < 4; i++) Feedback.show(context, "Saved", false);
+        Feedback.show(context, "Saved 7. Failed 0. Skipped 3.\n2 saved in lower quality than on Threads.", true);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(10));
+        assertEquals(6, ShadowToast.shownToastCount());
+        assertTrue(ShadowToast.showedToast("Saved 7. Failed 0. Skipped 3."));
+        assertEquals("2 saved in lower quality than on Threads.", ShadowToast.getTextOfLatestToast());
     }
 
     /** Removing a kept font file says so in a toast that fits the same two lines, in every language. */

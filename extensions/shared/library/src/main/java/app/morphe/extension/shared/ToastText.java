@@ -76,12 +76,28 @@ public final class ToastText {
      * @param duration Either {@link Toast#LENGTH_SHORT} or {@link Toast#LENGTH_LONG}.
      */
     public static void show(Context context, String message, int duration) {
+        show(context, Collections.singletonList(message), duration);
+    }
+
+    /**
+     * Shows each line of [text] in a toast of its own, or more where it needs them. The lines are
+     * one message, so a newer one replaces all of them or none. Main thread only.
+     */
+    public static void showLines(Context context, String text, int duration) {
+        List<String> lines = new ArrayList<>();
+        for (String line : text.split("\n")) if (!line.trim().isEmpty()) lines.add(line);
+        if (!lines.isEmpty()) show(context, lines, duration);
+    }
+
+    private static void show(Context context, List<String> lines, int duration) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            Toast.makeText(context, message, duration).show();
+            for (String line : lines) Toast.makeText(context, line, duration).show();
             return;
         }
         newest.clear();
-        for (String part : parts(context, message)) newest.add(Toast.makeText(context, part, duration));
+        for (String line : lines) {
+            for (String part : parts(context, line)) newest.add(Toast.makeText(context, part, duration));
+        }
         handOver(context);
     }
 
@@ -174,20 +190,20 @@ public final class ToastText {
     }
 
     /**
-     * Android lays a toast out in the direction of its first letter. An Arabic message's second toast
-     * can start with "HushThreads", which would put its words in the wrong order, so a part that
-     * would turn around starts with a mark of the message's own direction.
+     * Android lays a toast out in the direction of its first letter, or the phone's where it has no
+     * letters. An Arabic message's second toast can start with "HushThreads", which would put its
+     * words in the wrong order, so a part that would turn around starts with a mark of the message's
+     * own direction.
      */
     private static void keepDirection(List<String> parts, String message) {
-        boolean rightToLeft = isRightToLeft(message);
+        boolean rightToLeft = TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(message, 0, message.length());
         for (int i = 0; i < parts.size(); i++) {
             String part = parts.get(i);
-            if (isRightToLeft(part) != rightToLeft) parts.set(i, (rightToLeft ? RIGHT_TO_LEFT : LEFT_TO_RIGHT) + part);
+            if (TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(part, 0, part.length()) != rightToLeft
+                    || TextDirectionHeuristics.FIRSTSTRONG_RTL.isRtl(part, 0, part.length()) != rightToLeft) {
+                parts.set(i, (rightToLeft ? RIGHT_TO_LEFT : LEFT_TO_RIGHT) + part);
+            }
         }
-    }
-
-    private static boolean isRightToLeft(String text) {
-        return TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length());
     }
 
     private static void add(List<String> parts, String part) {

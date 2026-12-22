@@ -5,12 +5,15 @@
 package app.morphe.extension.shared;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.os.Looper;
 import android.text.Layout;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristic;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.util.TypedValue;
 import android.widget.Toast;
@@ -258,10 +261,27 @@ public class ToastTextTest {
         assertTrue(named.get(1), named.get(1).endsWith("مريم wrote it.") && !rightToLeft(named.get(1)));
     }
 
+    /** A toast with no letters takes the phone's direction, so on a Hebrew phone the end of a folder's name turned around. */
+    @Test
+    public void aToastWithNoLettersKeepsItsMessagesDirection() {
+        List<String> parts = ToastText.parts(context, "The post you saved is back in the list. 20261222 131502 20261222 131640 20261222.");
+        assertEquals(2, parts.size());
+        assertTrue(parts.get(1), parts.get(1).codePoints().noneMatch(Character::isLetter));
+        for (String part : parts) {
+            assertFalse(part, rightToLeft(part, TextDirectionHeuristics.FIRSTSTRONG_LTR));
+            assertFalse(part, rightToLeft(part, TextDirectionHeuristics.FIRSTSTRONG_RTL));
+        }
+    }
+
     /** Whether Android lays [text] out from the right, the way a toast's own text view asks. */
     private static boolean rightToLeft(String text) {
-        TextPaint paint = new TextPaint();
-        return StaticLayout.Builder.obtain(text, 0, text.length(), paint, 10_000).build().getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT;
+        return rightToLeft(text, TextDirectionHeuristics.FIRSTSTRONG_LTR);
+    }
+
+    /** The same on a phone whose own direction is [phone]'s, which is what counts where the text has no letters. */
+    private static boolean rightToLeft(String text, TextDirectionHeuristic phone) {
+        return StaticLayout.Builder.obtain(text, 0, text.length(), new TextPaint(), 10_000).setTextDirection(phone).build()
+                .getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT;
     }
 
     /** What the settings say goes through the same split, in order. */
