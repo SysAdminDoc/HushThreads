@@ -439,6 +439,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	Só reposts de
 One username a line, or separated by commas. Leave it empty to hide every repost.	Um nome de usuário por linha, ou separados por vírgulas. Deixe vazio para ocultar todos os reposts.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Deixe vazio para ocultar todos os reposts, ou liste os nomes de usuário cujos reposts você não quer ver.
+# context: Hide AI-labeled posts: the Feed switch and its summary. The label is the small "AI info" line Threads puts on a post made with AI, set by its author, by a tag in the file or by Meta. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide AI-labeled posts	Ocultar publicações com rótulo de IA
+Posts with an AI label, and reposts of them, come out of For you and Following. One nobody labeled still shows.	As publicações com rótulo de IA e os reposts delas saem de Para você e Seguindo. Uma que ninguém rotulou continua aparecendo.
 # context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
 Hide Meta AI	Ocultar a Meta AI
 Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	Tira o Pergunte à Meta AI da busca, da caixa de entrada vazia, da página de um post e do menu de um post. A busca, suas mensagens e o post ficam como estão.
@@ -501,6 +504,7 @@ Live Chats cards come out of your feed before Threads shows them, leaving ordina
 Live Chats cards in your feed	Cartões de chats ao vivo no seu feed
 # context: the Feed heading's line on the main page when the build's only feed switches are Hide reposts or Hide Meta AI (Ask Meta AI is Threads' own button name).
 Reposts in your feed	Reposts no seu feed
+AI-labeled posts in your feed	Publicações com rótulo de IA no seu feed
 Ask Meta AI in search and on posts	Pergunte à Meta AI na busca e nos posts
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	Publicações do feed por palavras ou domínios

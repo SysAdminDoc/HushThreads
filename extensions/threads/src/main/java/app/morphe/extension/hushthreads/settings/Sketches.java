@@ -50,6 +50,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_INTEREST_PROMPTS, (p, on) -> insertInFeed(p, on, Sketches::interests));
         put(sketches, Settings.HIDE_LIVE_CHATS, (p, on) -> insertInFeed(p, on, Sketches::liveChats));
         put(sketches, Settings.HIDE_REPOSTS, (p, on) -> insertInFeed(p, on, Sketches::repost));
+        put(sketches, Settings.HIDE_AI_LABELED_POSTS, (p, on) -> insertInFeed(p, on, Sketches::aiLabeled));
         put(sketches, Settings.HIDE_META_AI, Sketches::metaAi);
         put(sketches, Settings.HIDE_TRENDS, Sketches::trends);
         put(sketches, Settings.DISABLE_VIDEO_AUTOPLAY, Sketches::autoplay);
@@ -164,6 +165,17 @@ final class Sketches {
         p.text(0.15f, y + 0.01f, 0.3f, accent);
         p.post(y + 0.04f, 4, accent);
         return 0.22f;
+    }
+
+    /** A post with a picture, and the small label over it that says AI made it. */
+    private static float aiLabeled(PicturePair.Pen p, float y) {
+        int accent = p.palette.changed;
+        p.dot(0.12f, y + 0.035f, 0.06f, accent);
+        p.text(0.24f, y + 0.015f, 0.3f, accent);
+        p.ring(0.255f, y + 0.055f, 0.012f, accent);
+        p.text(0.29f, y + 0.048f, 0.16f, accent);
+        p.box(0.24f, y + 0.08f, 0.68f, 0.13f, 0.05f, accent);
+        return 0.25f;
     }
 
     /** A feed post whose words match the list, with a link card under its text. */

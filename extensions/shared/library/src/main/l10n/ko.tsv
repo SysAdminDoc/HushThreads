@@ -443,6 +443,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	다음 계정의 리포스트만
 One username a line, or separated by commas. Leave it empty to hide every repost.	한 줄에 사용자 이름 하나씩 쓰거나 쉼표로 구분하세요. 비워 두면 모든 리포스트를 숨깁니다.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	비워 두면 모든 리포스트를 숨깁니다. 보고 싶지 않은 리포스트의 사용자 이름을 적어도 됩니다.
+# context: Hide AI-labeled posts: the Feed switch and its summary. The label is the small "AI info" line Threads puts on a post made with AI, set by its author, by a tag in the file or by Meta. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide AI-labeled posts	AI 라벨이 붙은 게시물 숨기기
+Posts with an AI label, and reposts of them, come out of For you and Following. One nobody labeled still shows.	추천 및 팔로잉 피드에서 AI 라벨이 붙은 게시물과 그 리포스트를 제거합니다. 라벨이 없는 게시물은 계속 표시됩니다.
 # context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
 Hide Meta AI	Meta AI 숨기기
 Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	검색, 빈 메시지함, 게시물 페이지와 게시물 메뉴에서 Meta AI에 질문하기를 제거합니다. 검색, 메시지, 게시물은 그대로 유지됩니다.
@@ -505,6 +508,7 @@ Live Chats cards come out of your feed before Threads shows them, leaving ordina
 Live Chats cards in your feed	피드의 라이브 채팅 카드
 # context: the Feed heading's line on the main page when the build's only feed switches are Hide reposts or Hide Meta AI (Ask Meta AI is Threads' own button name).
 Reposts in your feed	피드의 리포스트
+AI-labeled posts in your feed	피드의 AI 라벨 게시물
 Ask Meta AI in search and on posts	검색과 게시물의 Meta AI에 질문하기
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	단어나 도메인으로 거르는 피드 게시물

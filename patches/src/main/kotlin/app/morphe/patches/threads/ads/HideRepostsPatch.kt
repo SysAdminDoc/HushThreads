@@ -36,6 +36,9 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val PATCH = "Hide reposts"
 
+// The shared read fails for whichever of its patches was selected, so its messages name both.
+private const val REPOSTED_POST_READ = "Reposted posts (Hide reposts, Hide AI-labeled posts)"
+
 /** The key a post's reposted post goes under, in the server's data and in the view state JSON. */
 internal const val REPOSTED_POST = "reposted_post"
 
@@ -121,15 +124,18 @@ private fun Instruction.noArgumentInterfaceCall(returns: String): MethodReferenc
 }
 
 /**
- * Writes the extension's reads of a post's reposted post and of its author's username into
- * [FEED_ADS]. Both answer null for anything that isn't a post, and for a post without one.
+ * Writes {@code FeedAds.repostedPost(Object)} once for each patch that asks what a post reposts (Hide
+ * reposts, Hide AI-labeled posts), so either on its own still wires the read. It answers null for
+ * anything that isn't a post, and for a post that reposts nothing.
  */
-internal fun BytecodePatchContext.writeRepostReads(patch: String) {
+internal val repostedPostPatch = bytecodePatch {
+    dependsOn(threadsExtensionPatch)
+    execute { writeRepostedPostRead(REPOSTED_POST_READ) }
+}
+
+private fun BytecodePatchContext.writeRepostedPostRead(patch: String) {
     val post = postModel(patch)
-    val user = userModel(patch)
     val reads = repostReads(patch, post)
-    val author = modelField(patch, post, "user", user.type)
-    val username = modelField(patch, user, "username", "Ljava/lang/String;")
     writeStub(
         FEED_ADS, "repostedPost", 2,
         """
@@ -149,6 +155,17 @@ internal fun BytecodePatchContext.writeRepostReads(patch: String) {
             return-object v0
         """,
     )
+}
+
+/**
+ * Writes the extension's read of a post's author's username into [FEED_ADS]. It answers null for
+ * anything that isn't a post, and for a post without an author.
+ */
+private fun BytecodePatchContext.writePostAuthorRead(patch: String) {
+    val post = postModel(patch)
+    val user = userModel(patch)
+    val author = modelField(patch, post, "user", user.type)
+    val username = modelField(patch, user, "username", "Ljava/lang/String;")
     writeStub(
         FEED_ADS, "postAuthor", 2,
         """
@@ -191,11 +208,12 @@ val hideRepostsPatch = bytecodePatch(
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
     dependsOn(feedPageFilterPatch)
+    dependsOn(repostedPostPatch)
     compatibleWith(*AppCompatibilities.threads())
 
     execute {
         requireStatusMethod("hideReposts")
-        writeRepostReads(PATCH)
+        writePostAuthorRead(PATCH)
         enableStatus("hideReposts")
     }
 }

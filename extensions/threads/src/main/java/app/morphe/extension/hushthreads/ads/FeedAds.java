@@ -53,6 +53,10 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
  * "reposted" line naming that person. With accounts listed in {@link RepostSettings#ACCOUNTS}, only
  * a repost by one of them counts. A quote holds a quoted post instead, and stays.
  *
+ * <p>An item is AI-labeled when its post, or the post it reposts, carries an AI label the server says
+ * to show, or was found to be made with AI in one of the ways in {@link #MADE_WITH_AI}. Threads sends
+ * both with the post, so nothing is guessed from what a post says or looks like.
+ *
  * <p>A post matches Filter feed posts when its text, its caption or the address of a link preview
  * it carries holds one of the patterns Filter comments saves ({@link CommentFilter#matchesSaved}).
  * That rule reads only the items the others keep, so an ad or a repost is counted under its own
@@ -96,6 +100,11 @@ public final class FeedAds {
             @Override boolean selected() { return SettingsStatus.hideReposts(); }
             @Override boolean enabled() { return Settings.HIDE_REPOSTS.get(); }
             @Override boolean matches(Object item) { return isHiddenRepost(item, RepostSettings.accounts()); }
+        },
+        AI_LABELED(FamilyNames.HIDE_AI_LABELED_POSTS, "AI-labeled posts taken out") {
+            @Override boolean selected() { return SettingsStatus.hideAiLabeledPosts(); }
+            @Override boolean enabled() { return Settings.HIDE_AI_LABELED_POSTS.get(); }
+            @Override boolean matches(Object item) { return isAiLabeledItem(item); }
         },
         // Last, so it reads only the posts every rule above keeps.
         WORDS(FamilyNames.FILTER_FEED_POSTS, "matching posts taken out") {
@@ -384,6 +393,47 @@ public final class FeedAds {
 
     /** The username of the post's author, or null when it has none. The patch writes the reads in. */
     static String postAuthor(Object media) {
+        return null;
+    }
+
+    /**
+     * The ways a post is found to be made with AI, by Threads' own names: its author said so, someone
+     * at Meta set the label, Meta's tools made it, or its file carries a C2PA or IPTC tag or Meta's
+     * invisible watermark. The names for a post only edited with AI, for a classifier's guess and for
+     * a label taken off aren't here, so those posts stay unless Threads shows a label on them.
+     */
+    static final Set<String> MADE_WITH_AI = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "SELF_DISCLOSURE_FLOW", "MANUAL_OVERRIDE_LABEL_ON", "AI_CREATED", "C2PA_METADATA", "IPTC_METADATA",
+            "META_INVISIBLE_WATERMARK")));
+
+    /** Whether the post this feed item carries is AI-labeled, or the post it reposts, which is the one the feed draws. */
+    static boolean isAiLabeledItem(Object item) {
+        if (item == null) return false;
+        Object media = itemMedia(item);
+        if (media == null) return false;
+        if (isAiLabeled(media)) return true;
+        Object reposted = repostedPost(media);
+        return reposted != null && isAiLabeled(reposted);
+    }
+
+    /** Whether a post carries an AI label that shows, or was found to be made with AI. */
+    private static boolean isAiLabeled(Object media) {
+        String label = aiLabelText(media);
+        if (label != null && !label.trim().isEmpty()) return true;
+        String method = aiDetectionMethod(media);
+        return method != null && MADE_WITH_AI.contains(method);
+    }
+
+    /**
+     * The text of a post's AI label, or null when it has none or the server says not to show it. The
+     * patch writes the reads in.
+     */
+    static String aiLabelText(Object media) {
+        return null;
+    }
+
+    /** Threads' name for how a post was found to be made with AI, or null when it wasn't. The patch writes the reads in. */
+    static String aiDetectionMethod(Object media) {
         return null;
     }
 

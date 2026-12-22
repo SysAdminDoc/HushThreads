@@ -72,7 +72,7 @@ On a new phone, import the key before you patch anything. Reinstalling Manager o
 
 ## Patches
 
-HushThreads has 46 patches. Morphe Manager's default selection has all but seven: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets`, `Skip analytics batch alarm` and `Trust user-added certificates`. The first six change Threads when you patch and have no switch to undo them; `Skip analytics batch alarm` is experimental and follows `Disable analytics`. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
+HushThreads has 47 patches. Morphe Manager's default selection has all but seven: `Change app name`, `Change package name`, `Change version code`, `Custom launcher icon`, `Remove share targets`, `Skip analytics batch alarm` and `Trust user-added certificates`. The first six change Threads when you patch and have no switch to undo them; `Skip analytics batch alarm` is experimental and follows `Disable analytics`. The first two make a second app you install beside Threads, with its own sign-in. Most of the others have a switch in HushThreads settings, and each row below says where it is and how it starts.
 
 | Patch | What it does |
 |---|---|
@@ -94,6 +94,7 @@ HushThreads has 46 patches. Morphe Manager's default selection has all but seven
 | `Floating tab bar` | Turns the tab bar at the bottom into a rounded, see-through bar that floats over your feed, with a soft shadow and a highlight behind the tab you're on. It slides away as you scroll down and comes back when you scroll up. Its colors follow light mode, dark mode and `Pure black dark mode`. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Full size profile pictures` | Opens a profile picture full size when you tap it on a profile, so you can zoom in and save it, instead of Threads' small circle. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide ads` | Removes sponsored posts from your feed and from under the posts you open before Threads shows them, so they leave no gap. On by default. Turn it off in HushThreads settings > Feed. |
+| `Hide AI-labeled posts` | Takes posts marked as made with AI out of For you and Following, and reposts of them. It goes by the AI label Threads puts on a post, so one nobody labeled still shows. Starts off. Turn it on in HushThreads settings > Feed. |
 | `Hide ghost post bubbles` | Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top of your feed. The pictures and the ghost posts themselves stay. Good for a calmer look. Starts off. Turn it on in HushThreads settings > Appearance. |
 | `Hide interest prompts` | Takes away the "Interested in this post?" card under posts, and "Is this relevant to your search?" in search. Nothing is answered for you, the buttons just aren't there. On by default. Turn it off in HushThreads settings > Feed. |
 | `Hide live chats` | Removes Live Chats cards from your feed before Threads shows them, leaving ordinary posts untouched. Starts off. Turn it on in HushThreads settings > Feed. |

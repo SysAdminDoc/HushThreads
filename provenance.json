@@ -487,6 +487,16 @@
     },
     {
       "paths": [
+        "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideAiLabeledPostsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide AI-labeled posts: the feed filter asks each feed item's post, and the post it reposts, for the text of its AI label when the server says to show it and for the name of the way it was found to be made with AI, and drops the posts either one marks while the switch is on. Found by reading 460's post header, its AI label writer and the list of detection names it sorts into made, edited and off, with no outside code."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/ads/RepostSettings.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/ads/HideRepostsPatch.kt"
       ],

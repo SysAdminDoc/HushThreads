@@ -442,6 +442,9 @@ Reposts come out of For you and Following, every one or only those by the accoun
 Only reposts by	Nur Reposts von
 One username a line, or separated by commas. Leave it empty to hide every repost.	Ein Benutzername pro Zeile oder durch Kommas getrennt. Lass es leer, um alle Reposts auszublenden.
 Leave it empty to hide every repost, or list the usernames whose reposts you don't want.	Lass es leer, um alle Reposts auszublenden, oder trag die Benutzernamen ein, deren Reposts du nicht sehen willst.
+# context: Hide AI-labeled posts: the Feed switch and its summary. The label is the small "AI info" line Threads puts on a post made with AI, set by its author, by a tag in the file or by Meta. For you and Following are the names of Threads' two feeds, written as the app shows them in this language.
+Hide AI-labeled posts	Beiträge mit KI-Label ausblenden
+Posts with an AI label, and reposts of them, come out of For you and Following. One nobody labeled still shows.	Beiträge mit KI-Label und Reposts davon verschwinden aus „Für dich“ und „Gefolgt“. Ein Beitrag, den niemand gekennzeichnet hat, bleibt sichtbar.
 # context: Hide Meta AI: the Feed switch and its summary. Ask Meta AI is Threads' own label for the button and the menu row that open a chat with Meta AI, Meta's assistant: use the label Threads shows in this language (the post menu's Ask Meta AI row). Meta AI is a name and stays as it is. An empty inbox is the Messages screen before you have any conversations.
 Hide Meta AI	Meta AI ausblenden
 Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's menu. Search, your messages and the post stay as they are.	Entfernt „Meta AI fragen“ aus der Suche, einem leeren Posteingang, der Seite eines Beitrags und dem Menü eines Beitrags. Die Suche, deine Nachrichten und der Beitrag bleiben, wie sie sind.
@@ -504,6 +507,7 @@ Live Chats cards come out of your feed before Threads shows them, leaving ordina
 Live Chats cards in your feed	Live-Chat-Karten in deinem Feed
 # context: the Feed heading's line on the main page when the build's only feed switches are Hide reposts or Hide Meta AI (Ask Meta AI is Threads' own button name).
 Reposts in your feed	Reposts in deinem Feed
+AI-labeled posts in your feed	Beiträge mit KI-Label in deinem Feed
 Ask Meta AI in search and on posts	„Meta AI fragen“ in der Suche und bei Beiträgen
 # context: the Comments heading's line on the main page when the build has Filter feed posts and not Filter comments: the list of blocked words and domains also filters feed posts.
 Feed posts by words or domains	Feed-Beiträge nach Wörtern oder Domains

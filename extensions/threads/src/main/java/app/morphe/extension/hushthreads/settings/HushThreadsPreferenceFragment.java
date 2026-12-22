@@ -320,6 +320,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                 || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
+                || build.contains(PatchFamily.HIDE_AI_LABELED_POSTS)
                 || build.contains(PatchFamily.HIDE_META_AI)
                 || build.contains(PatchFamily.HIDE_TRENDS)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
@@ -361,6 +362,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 EditTextPreference accounts = CommentSettingsRows.repostAccountsRow(context);
                 feed.addPreference(accounts);
                 accounts.setDependency(Settings.HIDE_REPOSTS.key);
+            }
+            if (build.contains(PatchFamily.HIDE_AI_LABELED_POSTS)) {
+                // Read for each page Threads loads, so no restart line.
+                feed.addPreference(toggle(context, Settings.HIDE_AI_LABELED_POSTS, L10n.t("Hide AI-labeled posts"),
+                        L10n.t("Posts with an AI label, and reposts of them, come out of For you and "
+                                + "Following. One nobody labeled still shows.")));
             }
             if (build.contains(PatchFamily.HIDE_META_AI)) {
                 // Read each time Threads draws or builds one, so no restart line.
@@ -1307,6 +1314,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_INTEREST_PROMPTS) icon = SettingsIcons.HELP;
         else if (setting == Settings.HIDE_LIVE_CHATS) icon = SettingsIcons.BLOCK;
         else if (setting == Settings.HIDE_REPOSTS) icon = SettingsIcons.UPDATES;
+        else if (setting == Settings.HIDE_AI_LABELED_POSTS) icon = SettingsIcons.PHOTO;
         else if (setting == Settings.HIDE_META_AI) icon = SettingsIcons.CHAT;
         else if (setting == Settings.HIDE_TRENDS) icon = SettingsIcons.ANALYTICS;
         else if (setting == Settings.BLOCK_RETURN_REFRESH) icon = SettingsIcons.BOOKMARK;

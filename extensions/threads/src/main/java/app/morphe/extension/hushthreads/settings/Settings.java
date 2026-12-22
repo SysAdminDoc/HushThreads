@@ -82,6 +82,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_reposts", FALSE);
 
     /**
+     * Posts marked as made with AI, and reposts of them, are taken out of each page of the feed by the
+     * label and the detection Threads sends with a post
+     * ({@link app.morphe.extension.hushthreads.ads.FeedAds}). Off by default: a build patched with the
+     * defaults shows them until the switch is turned on.
+     */
+    public static final BooleanSetting HIDE_AI_LABELED_POSTS =
+            new BooleanSetting("hushthreads_hide_ai_labeled_posts", FALSE);
+
+    /**
      * The ways into Meta AI that Threads' own controls leave aren't shown: Ask Meta AI on search
      * results, in search suggestions and in an empty inbox, the offer and tip on a post's page, and
      * the post menu's Ask Meta AI row ({@link app.morphe.extension.hushthreads.metaai.MetaAi}). Read

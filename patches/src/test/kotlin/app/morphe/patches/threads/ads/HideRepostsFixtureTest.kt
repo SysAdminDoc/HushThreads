@@ -136,6 +136,7 @@ class HideRepostsFixtureTest {
                 listOf(witness.shareInfo.definingClass, witness.repostedPost.definingClass))
 
             val context = PatchContexts.of(ExtensionDex.classes() + classes(build))
+            repostedPostPatch.execute(context)
             hideRepostsPatch.execute(context)
 
             val feedAds = context.mutableClassDefBy(FEED_ADS)
@@ -195,7 +196,7 @@ class HideRepostsFixtureTest {
                     else -> for (read in infoReads) mutable.replaceInstruction(read, "nop")
                 }
                 val error = assertThrows("${build.name} $label", PatchException::class.java) {
-                    hideRepostsPatch.execute(context)
+                    repostedPostPatch.execute(context)
                 }.message.orEmpty()
                 assertTrue("${build.name} $label: $error", error.contains("Hide reposts") && error.contains(expected))
             }

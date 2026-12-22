@@ -41,6 +41,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideAiLabeledPosts() {
+        return false;
+    }
+
     public static boolean hideMetaAi() {
         return false;
     }

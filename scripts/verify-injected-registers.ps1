@@ -167,6 +167,7 @@ function Invoke-DexDiff {
             'Hold to repost' = 'holdToRepost'
             'Hide notification prompts' = 'hideNotificationPrompts'
             'Hide reposts' = 'hideReposts'
+            'Hide AI-labeled posts' = 'hideAiLabeledPosts'
             'Hide Meta AI' = 'hideMetaAi'
             'Hide trends and promo cards' = 'hideTrends'
         }

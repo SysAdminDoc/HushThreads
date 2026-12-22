@@ -38,7 +38,7 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val FEED_ADS = "$EXTENSION_PACKAGE/ads/FeedAds;"
 // The shared hook fails for whichever feed patch was selected, so its messages name all of them.
-private const val PATCH = "Feed filter (Hide ads, Hide suggested users, Hide live chats, Hide reposts)"
+private const val PATCH = "Feed filter (Hide ads, Hide suggested users, Hide live chats, Hide reposts, Hide AI-labeled posts)"
 
 /** The pre-cache page boundaries (the feed cache's merge and For You's other writes, whole and one item), shared by independently selected feed patches. */
 internal val feedPageFilterPatch = bytecodePatch {

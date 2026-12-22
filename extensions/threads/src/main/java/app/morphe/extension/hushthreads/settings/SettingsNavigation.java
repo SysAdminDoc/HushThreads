@@ -387,6 +387,7 @@ final class SettingsNavigation extends BaseAdapter {
         if (PatchFamily.HIDE_INTEREST_PROMPTS.inBuild()) return L10n.t("Interest prompts in your feed");
         if (PatchFamily.HIDE_LIVE_CHATS.inBuild()) return L10n.t("Live Chats cards in your feed");
         if (PatchFamily.HIDE_REPOSTS.inBuild()) return L10n.t("Reposts in your feed");
+        if (PatchFamily.HIDE_AI_LABELED_POSTS.inBuild()) return L10n.t("AI-labeled posts in your feed");
         if (PatchFamily.HIDE_META_AI.inBuild()) return L10n.t("Ask Meta AI in search and on posts");
         if (PatchFamily.HIDE_TRENDS.inBuild()) return L10n.t("Trends and promo cards in your feed");
         if (PatchFamily.MAX_IMAGE_QUALITY.inBuild()) return L10n.t("Full size photos in your feed");

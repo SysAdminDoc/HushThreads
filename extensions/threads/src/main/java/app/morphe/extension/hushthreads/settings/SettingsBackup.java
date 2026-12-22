@@ -90,6 +90,7 @@ public final class SettingsBackup {
             Settings.HIDE_INTEREST_PROMPTS,
             Settings.HIDE_LIVE_CHATS,
             Settings.HIDE_REPOSTS,
+            Settings.HIDE_AI_LABELED_POSTS,
             Settings.HIDE_META_AI,
             Settings.HIDE_TRENDS,
             Settings.BLOCK_RETURN_REFRESH,

@@ -124,6 +124,7 @@ public class PausedHooksTest {
         ShadowFeedAds.Status.suggestions = true;
         ShadowFeedAds.Status.liveChats = true;
         ShadowFeedAds.Status.reposts = true;
+        ShadowFeedAds.Status.aiLabeled = true;
         ShadowFeedAds.Status.words = true;
         ShadowFeedAds.Status.trends = true;
         Map<PatchFamily, List<Probe>> probes = new EnumMap<>(PatchFamily.class);
@@ -140,6 +141,11 @@ public class PausedHooksTest {
         // A feed page with a repost in it comes back without the repost.
         probes.put(PatchFamily.HIDE_REPOSTS, Collections.singletonList(() -> {
             List<Object> page = Arrays.asList("a post", new ShadowFeedAds.Repost("an account"), "another post");
+            return FeedAds.filter(page).size() != page.size();
+        }));
+        // A feed page with an AI-labeled post in it comes back without the post.
+        probes.put(PatchFamily.HIDE_AI_LABELED_POSTS, Collections.singletonList(() -> {
+            List<Object> page = Arrays.asList("a post", new ShadowFeedAds.AiPost("AI info", null), "another post");
             return FeedAds.filter(page).size() != page.size();
         }));
         // A feed page with a sponsored post in it comes back without the post.

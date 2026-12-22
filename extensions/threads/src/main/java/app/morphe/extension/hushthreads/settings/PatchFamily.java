@@ -47,6 +47,8 @@ public enum PatchFamily {
             Settings.HIDE_LIVE_CHATS),
     HIDE_REPOSTS(FamilyNames.HIDE_REPOSTS, "hideReposts", null,
             Settings.HIDE_REPOSTS),
+    HIDE_AI_LABELED_POSTS(FamilyNames.HIDE_AI_LABELED_POSTS, "hideAiLabeledPosts", null,
+            Settings.HIDE_AI_LABELED_POSTS),
     HIDE_META_AI(FamilyNames.HIDE_META_AI, "hideMetaAi", null,
             Settings.HIDE_META_AI),
     HIDE_TRENDS(FamilyNames.HIDE_TRENDS, "hideTrends", null,

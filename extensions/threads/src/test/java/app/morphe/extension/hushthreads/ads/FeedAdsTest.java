@@ -45,6 +45,7 @@ public class FeedAdsTest {
         ShadowFeedAds.Status.suggestions = false;
         ShadowFeedAds.Status.liveChats = false;
         ShadowFeedAds.Status.reposts = false;
+        ShadowFeedAds.Status.aiLabeled = false;
         ShadowFeedAds.Status.words = false;
         ShadowFeedAds.Status.trends = false;
         HookStatus.clear();
@@ -57,12 +58,14 @@ public class FeedAdsTest {
         Settings.HIDE_LIVE_CHATS.resetToDefault();
         Settings.HIDE_REPOSTS.resetToDefault();
         RepostSettings.ACCOUNTS.resetToDefault();
+        Settings.HIDE_AI_LABELED_POSTS.resetToDefault();
         Settings.FILTER_FEED_POSTS.resetToDefault();
         Settings.FILTER_COMMENTS.resetToDefault();
         Settings.HIDE_COMMENT_LINKS.resetToDefault();
         CommentSettings.FILTER_COMMENT_PATTERNS.resetToDefault();
         Settings.HIDE_TRENDS.resetToDefault();
         ShadowFeedAds.Status.reposts = false;
+        ShadowFeedAds.Status.aiLabeled = false;
         ShadowFeedAds.Status.words = false;
         ShadowFeedAds.Status.trends = false;
         HookStatus.clear();
@@ -284,6 +287,97 @@ public class FeedAdsTest {
         List<String> report = HookStatus.report();
         assertEquals(report.toString(), 1, report.size());
         assertTrue(report.get(0), report.get(0).startsWith("Hide reposts: invoked 2, 0 found, 2 missing"));
+        assertTrue(report.get(0), report.get(0).contains("'feed page' hook (it threw java.lang.IllegalStateException)"));
+        assertTrue(report.get(0), !report.get(0).contains("Counted:"));
+    }
+
+    /** Hide AI-labeled posts alone selected, with its switch on. */
+    private static void aiLabeledOnly() {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.aiLabeled = true;
+        Settings.HIDE_AI_LABELED_POSTS.save(true);
+    }
+
+    /**
+     * A post with a label that shows comes out whatever way it was found, and one without a label
+     * comes out only for the ways that mean AI made it. An edited one, a classifier's guess, a label
+     * taken off, a name this build doesn't know and an empty label all stay, in their order.
+     */
+    @Test
+    public void postsMarkedAsMadeWithAiComeOut() {
+        aiLabeledOnly();
+        List<Object> marked = Arrays.asList(new ShadowFeedAds.AiPost("AI info", null),
+                new ShadowFeedAds.AiPost("AI info", "AI_EDITED"),
+                new ShadowFeedAds.AiPost(null, "SELF_DISCLOSURE_FLOW"),
+                new ShadowFeedAds.AiPost(null, "MANUAL_OVERRIDE_LABEL_ON"),
+                new ShadowFeedAds.AiPost("", "AI_CREATED"),
+                new ShadowFeedAds.AiPost(null, "C2PA_METADATA"),
+                new ShadowFeedAds.AiPost(null, "IPTC_METADATA"),
+                new ShadowFeedAds.AiPost(null, "META_INVISIBLE_WATERMARK"));
+        List<Object> kept = Arrays.asList("post", new ShadowFeedAds.AiPost(null, "AI_EDITED"),
+                new ShadowFeedAds.AiPost(null, "CLASSIFIER_SCORE_HIGH"),
+                new ShadowFeedAds.AiPost(null, "MANUAL_OVERRIDE_LABEL_OFF"),
+                new ShadowFeedAds.AiPost(" ", "NONE"), new ShadowFeedAds.AiPost(null, null),
+                new ShadowFeedAds.AiPost(null, "SOMETHING_NEW"), ShadowFeedAds.QUOTE);
+        List<Object> page = new java.util.ArrayList<>();
+        for (int i = 0; i < kept.size(); i++) {
+            page.add(marked.get(i));
+            page.add(kept.get(i));
+        }
+        assertEquals(kept, FeedAds.filter(page));
+        assertEquals(Collections.singletonList("Hide AI-labeled posts: invoked 1, 0 found, 0 missing. "
+                + "Counted: feed pages checked 1, feed items checked 16, AI-labeled posts taken out 8"), HookStatus.report());
+    }
+
+    /** A repost shows the post it reposts, so an AI-labeled one goes with its repost, and a repost of anything else stays. */
+    @Test
+    public void aRepostOfAnAiLabeledPostComesOutToo() {
+        aiLabeledOnly();
+        Object ordinary = new ShadowFeedAds.Repost("alice");
+        Object labeled = new ShadowFeedAds.Repost("bob", new ShadowFeedAds.AiPost("AI info", null));
+        Object detected = new ShadowFeedAds.Repost(null, new ShadowFeedAds.AiPost(null, "AI_CREATED"));
+        assertEquals(Arrays.asList(ordinary, "post"), FeedAds.filter(Arrays.asList(ordinary, labeled, "post", detected)));
+        assertTrue(FeedAds.forYouItem(labeled));
+        assertFalse(FeedAds.forYouItem(ordinary));
+        assertEquals(Collections.singletonList("post"), FeedAds.forYouWrite(Arrays.asList(detected, "post")));
+    }
+
+    /** Off (as it starts), unselected, paused or without settings, every AI-labeled post stays and nothing is counted. */
+    @Test
+    public void aiLabeledPostsStayWhenTheSwitchIsOffUnselectedPausedOrWithoutSettings() throws Exception {
+        ShadowFeedAds.Status.ads = false;
+        ShadowFeedAds.Status.aiLabeled = true;
+        assertFalse(Settings.HIDE_AI_LABELED_POSTS.get());
+        List<Object> page = Arrays.asList(new ShadowFeedAds.AiPost("AI info", "AI_CREATED"), "post");
+        assertSame(page, FeedAds.filter(page));
+        assertFalse(FeedAds.forYouItem(page.get(0)));
+        Settings.HIDE_AI_LABELED_POSTS.save(true);
+        SettingsContextRule.withoutContext(() -> assertSame(page, FeedAds.filter(page)));
+        java.lang.reflect.Method pause = Setting.class.getDeclaredMethod("setPausedForProcess", boolean.class);
+        pause.setAccessible(true);
+        try {
+            pause.invoke(null, true);
+            assertSame(page, FeedAds.filter(page));
+        } finally {
+            pause.invoke(null, false);
+        }
+        String report = HookStatus.report().toString();
+        assertTrue(report, !report.contains("Counted:"));
+        HookStatus.clear();
+        ShadowFeedAds.Status.aiLabeled = false;
+        assertSame(page, FeedAds.filter(page));
+        assertEquals(Collections.emptyList(), HookStatus.report());
+    }
+
+    /** A post the label read throws on keeps the page whole and files the failure under Hide AI-labeled posts. */
+    @Test
+    public void aLabelReadThatThrowsKeepsTheWholePage() {
+        aiLabeledOnly();
+        List<Object> page = Arrays.asList(new ShadowFeedAds.AiPost("AI info", null), ShadowFeedAds.BROKEN_LABEL, "post");
+        assertSame(page, FeedAds.filter(page));
+        List<String> report = HookStatus.report();
+        assertEquals(report.toString(), 1, report.size());
+        assertTrue(report.get(0), report.get(0).startsWith("Hide AI-labeled posts: invoked 1, 0 found, 1 missing"));
         assertTrue(report.get(0), report.get(0).contains("'feed page' hook (it threw java.lang.IllegalStateException)"));
         assertTrue(report.get(0), !report.get(0).contains("Counted:"));
     }

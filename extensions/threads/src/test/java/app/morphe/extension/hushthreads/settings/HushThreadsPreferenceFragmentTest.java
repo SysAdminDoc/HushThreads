@@ -108,6 +108,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HIDE_INTEREST_PROMPTS, "Hide interest prompts");
         ROW_TITLES.put(PatchFamily.HIDE_LIVE_CHATS, "Hide live chats");
         ROW_TITLES.put(PatchFamily.HIDE_REPOSTS, "Hide reposts");
+        ROW_TITLES.put(PatchFamily.HIDE_AI_LABELED_POSTS, "Hide AI-labeled posts");
         ROW_TITLES.put(PatchFamily.HIDE_META_AI, "Hide Meta AI");
         ROW_TITLES.put(PatchFamily.HIDE_TRENDS, "Hide trends and promo cards");
         ROW_TITLES.put(PatchFamily.HIDE_GHOST_POST_BUBBLES, "Hide ghost post bubbles");
@@ -235,6 +236,7 @@ public class HushThreadsPreferenceFragmentTest {
                 List<String> expected = new ArrayList<>();
                 if (build.contains(PatchFamily.HIDE_ADS) || build.contains(PatchFamily.HIDE_SUGGESTED_USERS)
                         || build.contains(PatchFamily.HIDE_INTEREST_PROMPTS) || build.contains(PatchFamily.HIDE_LIVE_CHATS) || build.contains(PatchFamily.HIDE_REPOSTS)
+                        || build.contains(PatchFamily.HIDE_AI_LABELED_POSTS)
                         || build.contains(PatchFamily.HIDE_META_AI) || build.contains(PatchFamily.HIDE_TRENDS)
                         || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                         || build.contains(PatchFamily.VIDEO_LOOPING)
@@ -319,6 +321,12 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Save", String.valueOf(repostAccounts.getPositiveButtonText()));
             assertEquals(Settings.HIDE_REPOSTS.key, repostAccounts.getDependency());
             assertFalse(repostAccounts.isEnabled());
+            // Read for each page Threads loads, so its summary carries no restart line.
+            assertEquals("Hide AI-labeled posts",
+                    String.valueOf(page.findPreference(Settings.HIDE_AI_LABELED_POSTS.key).getTitle()));
+            assertEquals("Posts with an AI label, and reposts of them, come out of For you and Following. "
+                    + "One nobody labeled still shows.",
+                    String.valueOf(page.findPreference(Settings.HIDE_AI_LABELED_POSTS.key).getSummary()));
             // Read each time Threads draws or builds one, so its summary carries no restart line.
             assertEquals("Hide Meta AI", String.valueOf(page.findPreference(Settings.HIDE_META_AI.key).getTitle()));
             assertEquals("Takes away Ask Meta AI in search, in an empty inbox, on a post's page and in a post's "
@@ -490,8 +498,9 @@ public class HushThreadsPreferenceFragmentTest {
             // Disable swipe to Search, Show exact post times, Full size profile pictures, the post
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost, Hide notification prompts, Hide live chats, Hide
-            // reposts, Hide Meta AI, Filter feed posts and Hide trends and promo cards.
-            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
+            // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts and Hide trends and
+            // promo cards.
+            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_AI_LABELED_POSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
                     Settings.HIDE_TRENDS, Settings.BLOCK_RETURN_REFRESH, Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
