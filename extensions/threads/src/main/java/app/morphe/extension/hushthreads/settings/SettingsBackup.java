@@ -108,6 +108,7 @@ public final class SettingsBackup {
             Settings.SPOOF_SIM_REGION,
             Settings.DONT_SAVE_RECENT_SEARCHES,
             Settings.HIDE_TYPING,
+            Settings.HIDE_SEEN,
             Settings.PURE_BLACK,
             Settings.HEADER_LOGO,
             Settings.CUSTOM_FONT,

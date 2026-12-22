@@ -333,6 +333,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	Ocultar que você está digitando
 The people you're chatting with don't see when you're typing. You still see when they type.	As pessoas com quem você conversa não veem quando você está digitando. Você continua vendo quando elas digitam.
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	Ocultar que você viu as mensagens
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	As pessoas não veem que você viu as mensagens delas. Você continua vendo quando elas viram as suas. Uma conversa que você já leu pode aparecer como não lida de novo mais tarde.
 SIM region	Região do chip
 Full size photos	Fotos em tamanho original
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	As fotos carregam no maior tamanho que o Threads tem, não em um escolhido para a sua tela. Ficam mais nítidas e usam mais dados.

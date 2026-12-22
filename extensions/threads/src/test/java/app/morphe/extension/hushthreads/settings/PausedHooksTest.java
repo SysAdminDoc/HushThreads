@@ -55,6 +55,7 @@ import app.morphe.extension.hushthreads.misc.LinkCleaner;
 import app.morphe.extension.hushthreads.misc.PhotoMetadata;
 import app.morphe.extension.hushthreads.misc.PhotoMetadataForTests;
 import app.morphe.extension.hushthreads.misc.ScreenshotDetection;
+import app.morphe.extension.hushthreads.misc.SeenReceipts;
 import app.morphe.extension.hushthreads.misc.SimRegion;
 import app.morphe.extension.hushthreads.misc.TypingStatus;
 import app.morphe.extension.hushthreads.notifications.ActivitySuggestions;
@@ -305,6 +306,8 @@ public class PausedHooksTest {
         probes.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, Collections.singletonList(() -> !RecentSearches.keep()));
         // A chat isn't told you started typing.
         probes.put(PatchFamily.HIDE_TYPING, Collections.singletonList(() -> TypingStatus.hold(1)));
+        // A chat's seen receipt stays home.
+        probes.put(PatchFamily.HIDE_SEEN, Collections.singletonList(() -> SeenReceipts.hold()));
         // A reply carrying a listed domain is taken out of the list Threads would parse.
         probes.put(PatchFamily.FILTER_COMMENTS, Collections.singletonList(() -> {
             CommentSettings.FILTER_COMMENT_PATTERNS.save("shopee.vn");

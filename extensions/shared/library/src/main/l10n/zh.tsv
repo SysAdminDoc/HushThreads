@@ -336,6 +336,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	隐藏正在输入的状态
 The people you're chatting with don't see when you're typing. You still see when they type.	与你聊天的人看不到你正在输入。你仍能看到他们正在输入。
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	隐藏你已看过消息
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	对方看不到你已看过他们的消息。你仍能看到对方何时看过你的消息。你读过的聊天之后可能会再次显示为未读。
 SIM region	SIM 卡地区
 Full size photos	全尺寸照片
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	照片按 Threads 拥有的最大尺寸加载，而不是按你的屏幕挑选的尺寸。看起来更清晰，也会使用更多流量。

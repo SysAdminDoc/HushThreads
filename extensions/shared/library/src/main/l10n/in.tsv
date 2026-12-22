@@ -336,6 +336,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	Sembunyikan bahwa Anda sedang mengetik
 The people you're chatting with don't see when you're typing. You still see when they type.	Orang yang Anda ajak chat tidak melihat saat Anda mengetik. Anda tetap melihat saat mereka mengetik.
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	Sembunyikan bahwa Anda sudah melihat pesan
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	Orang lain tidak melihat bahwa Anda sudah melihat pesan mereka. Anda tetap melihat saat mereka sudah melihat pesan Anda. Chat yang sudah Anda baca bisa tampil belum dibaca lagi nanti.
 SIM region	Wilayah SIM
 Full size photos	Foto ukuran penuh
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	Foto dimuat dalam ukuran terbesar yang dimiliki Threads, bukan ukuran yang dipilih untuk layarmu. Foto terlihat lebih tajam dan memakai lebih banyak data.

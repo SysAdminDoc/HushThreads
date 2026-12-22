@@ -337,6 +337,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	입력 중 표시 숨기기
 The people you're chatting with don't see when you're typing. You still see when they type.	대화 상대에게 내가 입력 중인 것이 보이지 않습니다. 상대방이 입력 중인 것은 계속 볼 수 있습니다.
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	메시지를 읽은 것 숨기기
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	상대방에게 내가 메시지를 읽은 것이 보이지 않습니다. 상대방이 내 메시지를 읽은 것은 계속 볼 수 있습니다. 읽은 채팅이 나중에 다시 읽지 않음으로 표시될 수 있습니다.
 SIM region	SIM 지역
 Full size photos	원본 크기 사진
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	화면에 맞춘 크기가 아니라 Threads가 가진 가장 큰 크기로 사진을 불러옵니다. 더 선명하지만 데이터를 더 많이 사용합니다.

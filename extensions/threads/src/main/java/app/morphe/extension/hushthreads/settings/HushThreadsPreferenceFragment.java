@@ -420,7 +420,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.EXTERNAL_BROWSER)
                 || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
                 || build.contains(PatchFamily.STRIP_PHOTO_METADATA) || build.contains(PatchFamily.SPOOF_SIM_REGION)
-                || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES) || build.contains(PatchFamily.HIDE_TYPING)) {
+                || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES) || build.contains(PatchFamily.HIDE_TYPING)
+                || build.contains(PatchFamily.HIDE_SEEN)) {
             PreferenceCategory privacy = category(screen, L10n.t("Privacy"));
             if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS)) {
                 privacy.addPreference(toggle(context, Settings.SANITIZE_SHARING_LINKS,
@@ -485,6 +486,12 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 privacy.addPreference(toggle(context, Settings.HIDE_TYPING, L10n.t("Hide that you're typing"),
                         L10n.t("The people you're chatting with don't see when you're typing. You still see when "
                             + "they type.")));
+            }
+            if (build.contains(PatchFamily.HIDE_SEEN)) {
+                // Read for each receipt, so no restart line.
+                privacy.addPreference(toggle(context, Settings.HIDE_SEEN, L10n.t("Hide that you've seen messages"),
+                        L10n.t("People don't see that you've seen their messages. You still see when they've seen "
+                            + "yours. A chat you've read can show as unread again later.")));
             }
         }
 
@@ -1366,6 +1373,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.SPOOF_SIM_REGION) icon = SettingsIcons.SIM_CARD;
         else if (setting == Settings.DONT_SAVE_RECENT_SEARCHES) icon = SettingsIcons.SEARCH;
         else if (setting == Settings.HIDE_TYPING) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.HIDE_SEEN) icon = SettingsIcons.CHAT;
         else if (setting == Settings.SAVE_MEDIA) icon = SettingsIcons.DOWNLOADS;
         else if (setting == Settings.SAVE_POST_AUTHOR) icon = SettingsIcons.PERSON;
         else if (setting == Settings.SAVE_POST_TEXT) icon = SettingsIcons.CHAT;

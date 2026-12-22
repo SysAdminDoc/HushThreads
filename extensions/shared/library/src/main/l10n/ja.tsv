@@ -332,6 +332,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	入力中の表示を隠す
 The people you're chatting with don't see when you're typing. You still see when they type.	チャット相手には、入力中であることが表示されません。相手の入力中の表示はこれまでどおり見えます。
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	メッセージを見たことを隠す
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	相手には、あなたがメッセージを見たことが表示されません。相手があなたのメッセージを見たことはこれまでどおり分かります。読んだチャットが後でまた未読と表示されることがあります。
 SIM region	SIMの地域
 Full size photos	写真を原寸で表示
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	画面に合わせたサイズではなく、Threadsにある最大のサイズで写真を読み込みます。よりくっきり見えますが、データ使用量が増えます。

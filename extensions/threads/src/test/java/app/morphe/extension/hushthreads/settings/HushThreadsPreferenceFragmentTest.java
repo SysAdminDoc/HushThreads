@@ -97,6 +97,7 @@ public class HushThreadsPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.SPOOF_SIM_REGION, "Spoof SIM region");
         ROW_TITLES.put(PatchFamily.DONT_SAVE_RECENT_SEARCHES, "Don't save recent searches");
         ROW_TITLES.put(PatchFamily.HIDE_TYPING, "Hide that you're typing");
+        ROW_TITLES.put(PatchFamily.HIDE_SEEN, "Hide that you've seen messages");
         ROW_TITLES.put(PatchFamily.SAVE_MEDIA, "Save photos and videos");
         ROW_TITLES.put(PatchFamily.PURE_BLACK, "Pure black dark mode");
         ROW_TITLES.put(PatchFamily.HEADER_LOGO, "Use the HushThreads logo");
@@ -250,7 +251,8 @@ public class HushThreadsPreferenceFragmentTest {
                         || build.contains(PatchFamily.DISABLE_ANALYTICS) || build.contains(PatchFamily.SCREENSHOT_DETECTION)
                         || build.contains(PatchFamily.STRIP_PHOTO_METADATA) || build.contains(PatchFamily.SPOOF_SIM_REGION)
                         || build.contains(PatchFamily.DONT_SAVE_RECENT_SEARCHES)
-                        || build.contains(PatchFamily.HIDE_TYPING)) {
+                        || build.contains(PatchFamily.HIDE_TYPING)
+                        || build.contains(PatchFamily.HIDE_SEEN)) {
                     expected.add("Privacy");
                 }
                 if (build.contains(PatchFamily.FILTER_COMMENTS) || build.contains(PatchFamily.FILTER_FEED_POSTS)) {
@@ -404,6 +406,11 @@ public class HushThreadsPreferenceFragmentTest {
             assertEquals("Hide that you're typing", String.valueOf(page.findPreference(Settings.HIDE_TYPING.key).getTitle()));
             assertEquals("The people you're chatting with don't see when you're typing. You still see when they type.",
                     String.valueOf(page.findPreference(Settings.HIDE_TYPING.key).getSummary()));
+            // Read for each receipt.
+            assertEquals("Hide that you've seen messages", String.valueOf(page.findPreference(Settings.HIDE_SEEN.key).getTitle()));
+            assertEquals("People don't see that you've seen their messages. You still see when they've seen yours. "
+                    + "A chat you've read can show as unread again later.",
+                    String.valueOf(page.findPreference(Settings.HIDE_SEEN.key).getSummary()));
             assertEquals("Pure black dark mode", String.valueOf(page.findPreference(Settings.PURE_BLACK.key).getTitle()));
             assertEquals("Dark mode uses true black instead of dark gray. Turn on dark mode in Threads to see it. "
                 + "Restart Threads to see the change.",
@@ -513,13 +520,15 @@ public class HushThreadsPreferenceFragmentTest {
             // buttons and Don't save recent searches, which came after, Play videos once, Remove
             // location from photos, Hold to repost, Hide notification prompts, Hide live chats, Hide
             // reposts, Hide AI-labeled posts, Hide Meta AI, Filter feed posts, Hide trends and
-            // promo cards, Hide that you're typing and Hide Activity suggestions.
+            // promo cards, Hide that you're typing, Hide that you've seen messages and Hide Activity
+            // suggestions.
             for (BooleanSetting setting : Arrays.asList(Settings.HIDE_LIVE_CHATS, Settings.HIDE_REPOSTS, Settings.HIDE_AI_LABELED_POSTS, Settings.HIDE_META_AI, Settings.FILTER_FEED_POSTS,
                     Settings.HIDE_TRENDS, Settings.HIDE_ACTIVITY_SUGGESTIONS, Settings.BLOCK_RETURN_REFRESH,
                     Settings.DISABLE_VIDEO_AUTOPLAY,
                     Settings.DISABLE_VIDEO_LOOPING,
                     Settings.MAX_IMAGE_QUALITY, Settings.DISABLE_SCREENSHOT_DETECTION, Settings.STRIP_PHOTO_METADATA,
                     Settings.SPOOF_SIM_REGION, Settings.DONT_SAVE_RECENT_SEARCHES, Settings.HIDE_TYPING,
+                    Settings.HIDE_SEEN,
                     Settings.PURE_BLACK, Settings.HEADER_LOGO, Settings.CUSTOM_FONT,
                     Settings.HIDE_INSTAGRAM_BUTTON, Settings.HIDE_CREATE_GROUP_BUTTON, Settings.HIDE_ACTIVITY_BADGE,
                     Settings.FLOATING_TAB_BAR, Settings.HIDE_GHOST_POST_BUBBLES, Settings.DISABLE_SWIPE_TO_SEARCH,

@@ -334,6 +334,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	Ẩn việc bạn đang nhập
 The people you're chatting with don't see when you're typing. You still see when they type.	Những người bạn đang trò chuyện không thấy khi bạn đang nhập. Bạn vẫn thấy khi họ nhập.
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	Ẩn việc bạn đã xem tin nhắn
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	Mọi người không thấy rằng bạn đã xem tin nhắn của họ. Bạn vẫn thấy khi họ đã xem tin nhắn của bạn. Đoạn chat bạn đã đọc có thể lại hiện là chưa đọc sau đó.
 SIM region	Khu vực SIM
 Full size photos	Ảnh kích thước đầy đủ
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	Ảnh được tải ở kích thước lớn nhất Threads có, thay vì kích thước chọn theo màn hình của bạn. Ảnh trông sắc nét hơn và tốn nhiều dữ liệu hơn.

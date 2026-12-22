@@ -82,6 +82,8 @@ public enum PatchFamily {
             Settings.DONT_SAVE_RECENT_SEARCHES),
     HIDE_TYPING(FamilyNames.HIDE_TYPING, "hideTyping", null,
             Settings.HIDE_TYPING),
+    HIDE_SEEN(FamilyNames.HIDE_SEEN, "hideSeen", null,
+            Settings.HIDE_SEEN),
     SAVE_MEDIA(FamilyNames.SAVE_MEDIA, "saveMedia", null,
             Settings.SAVE_MEDIA, Settings.DOWNLOAD_COMPATIBLE, Settings.SAVE_POST_AUTHOR, Settings.SAVE_POST_TEXT,
             Settings.SAVE_POST_LIKES, Settings.SAVE_POST_REPLIES),

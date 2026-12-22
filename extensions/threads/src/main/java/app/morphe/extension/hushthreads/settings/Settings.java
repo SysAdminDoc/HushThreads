@@ -222,6 +222,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushthreads_hide_typing", FALSE);
 
     /**
+     * The people you're chatting with aren't told you've seen their messages
+     * ({@link app.morphe.extension.hushthreads.misc.SeenReceipts}). You still see when they've seen
+     * yours. Each receipt reads it, so no restart is needed. A chat's read state on Threads' servers
+     * comes from the same receipt, so it starts off.
+     */
+    public static final BooleanSetting HIDE_SEEN =
+            new BooleanSetting("hushthreads_hide_seen_receipts", FALSE);
+
+    /**
      * Dark mode's background is pure black instead of Threads' dark gray. Threads builds its colors
      * once a start, so a change waits for a restart.
      */

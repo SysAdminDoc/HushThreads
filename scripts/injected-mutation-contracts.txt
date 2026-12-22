@@ -136,6 +136,10 @@ threads-feature dontSaveRecentSearches
 # over its typing flag, and returns on a yes. The feature's own check holds the flag's register.
 with hideTyping start-call Lapp/morphe/extension/hushthreads/misc/TypingStatus;->hold(I)Z in instance (JLjava/lang/String;Z)V holding BcnPublishTypingIndicatorEventMutation activityStatus
 threads-feature hideTyping
+# Hide that you've seen messages asks first thing in the method that sends a chat's seen receipt,
+# and answers null on a yes. The feature's own check holds the null.
+with hideSeen start-call Lapp/morphe/extension/hushthreads/misc/SeenReceipts;->hold()Z in instance (*)Ljava/lang/Object; holding BcnMarkThreadReadMutation slide_mark_thread_read
+threads-feature hideSeen
 # Strip photo location and camera data asks for the path to upload first thing in both uploaders,
 # and asks first thing in the camera details reader, answering an empty map on a yes. The Exif
 # reader hands each of its two coordinates to the extension right before it stores it, which the

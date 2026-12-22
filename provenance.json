@@ -936,6 +936,17 @@
     },
     {
       "paths": [
+        "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/SeenReceipts.java",
+        "patches/src/main/kotlin/app/morphe/patches/threads/misc/seen/HideSeenReceiptsPatch.kt"
+      ],
+      "origin": "original",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Hide that you've seen messages: the one method that sends a chat's seen receipt asks the extension first and answers null on a yes, which Threads takes for a receipt that went out, so the chat stays read on the phone. The sender is found by its mutation's name and its request's name. HushGram's Instagram switch and NexAlloy-XES's Threads patch gave the idea, and neither's code is used. Found by reading 460."
+    },
+    {
+      "paths": [
         "extensions/threads/src/main/java/app/morphe/extension/hushthreads/misc/TypingStatus.java",
         "patches/src/main/kotlin/app/morphe/patches/threads/misc/typing/HideTypingPatch.kt"
       ],

@@ -31,6 +31,7 @@
     Fix notification setup crash holds the push sign-up's stand-in for getBroadcast.
     Don't save recent searches holds its question at the top of all three places a search is saved.
     Hide that you're typing holds its question at the top of the method that tells a chat you're typing.
+    Hide that you've seen messages holds its question at the top of the method that sends a chat's seen receipt.
     Hide Activity suggestions holds its filter right after each list Activity reads off the server's answer.
     Strip photo location and camera data holds its hooks in both uploaders and both photo readers.
     Hold to repost holds its question at the top of the repost button's hold, and the stubs it fills.
@@ -166,6 +167,7 @@ function Invoke-DexDiff {
             'Fix notification setup crash' = 'fixPushRegistration'
             "Don't save recent searches" = 'dontSaveRecentSearches'
             "Hide that you're typing" = 'hideTyping'
+            "Hide that you've seen messages" = 'hideSeen'
             'Strip photo location and camera data' = 'stripPhotoMetadata'
             'Hold to repost' = 'holdToRepost'
             'Hide notification prompts' = 'hideNotificationPrompts'

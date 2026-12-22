@@ -122,6 +122,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean hideSeen() {
+        return false;
+    }
+
     public static boolean pureBlack() {
         return false;
     }

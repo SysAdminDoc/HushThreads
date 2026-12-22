@@ -63,7 +63,9 @@ The Saved posts page, and the dates and counts a text file can keep, were
 contributed by kuro1337WStuff in pull request #45.
 The Copy username and Copy bio buttons on a full size profile picture take
 their idea from gnadgnaoh's NexAlloy-XES, which offers both next to its own
-full size view. None of its code is used.
+full size view. None of its code is used. Hide that you've seen messages has
+its idea from HushGram's Instagram switch and from NexAlloy-XES, which offers
+one for Threads. It's written here and uses neither's code.
 
 Fix notification setup crash follows Reseam's Fix push registration crash,
 which found that Threads' old notification sign-up makes its PendingIntent

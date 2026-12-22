@@ -210,7 +210,7 @@ public class DexDiff {
     private static final Set<String> THREADS_FEATURES = Set.of(
             "hideAds", "hideSuggestedUsers", "hideLiveChats", "sanitizeSharingLinks", "openLinksExternally", "skipBatchAlarm", "disableAnalytics", "restoreTrust",
             "returnRefresh", "disableVideoAutoplay", "pureBlack", "saveMedia", "filterComments", "settingsRow",
-            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "hideTyping", "stripPhotoMetadata", "holdToRepost",
+            "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches", "hideTyping", "hideSeen", "stripPhotoMetadata", "holdToRepost",
             "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends", "hideActivitySuggestions");
     /** The rules the contract file scopes to a feature with "with &lt;feature&gt;", by feature, read beside the others. */
     private static final Map<String, List<Contract>> SCOPED_RULES = new TreeMap<>();
@@ -8352,6 +8352,7 @@ public class DexDiff {
             case "stripPhotoMetadata": featureOmittedPhotoMetadata(clean, patched); break;
             case "dontSaveRecentSearches": featureOmittedRecentSearches(clean, patched); break;
             case "hideTyping": featureOmittedTyping(clean, patched); break;
+            case "hideSeen": featureOmittedSeen(clean, patched); break;
             case "hideNotificationPrompts": featureOmittedNotificationPrompts(clean, patched); break;
             case "hideTrends": featureOmittedTrends(clean, patched); break;
             case "hideActivitySuggestions": featureOmittedActivitySuggestions(clean, patched); break;
@@ -8943,6 +8944,7 @@ public class DexDiff {
                     case "stripPhotoMetadata": featurePhotoMetadata(clean, patched); break;
                     case "dontSaveRecentSearches": featureRecentSearches(clean, patched); break;
                     case "hideTyping": featureTyping(clean, patched); break;
+                    case "hideSeen": featureSeen(clean, patched); break;
                     case "hideNotificationPrompts": featureNotificationPrompts(clean, patched); break;
                     case "hideTrends": featureTrends(clean, patched); break;
                     case "hideActivitySuggestions": featureActivitySuggestions(clean, patched); break;
@@ -8971,7 +8973,7 @@ public class DexDiff {
      * a selection, such a bundle is read as leaving them out.
      */
     private static final Set<String> LATER_FEATURES = Set.of("hideLiveChats", "skipBatchAlarm", "disableVideoLooping", "fixPushRegistration", "dontSaveRecentSearches",
-            "hideTyping", "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends", "hideActivitySuggestions");
+            "hideTyping", "hideSeen", "stripPhotoMetadata", "holdToRepost", "hideNotificationPrompts", "filterFeedPosts", "hideReposts", "hideAiLabeledPosts", "hideMetaAi", "hideTrends", "hideActivitySuggestions");
 
     /**
      * Holds the rules the contract file scopes to [feature] to a build its check found the feature
@@ -9302,6 +9304,40 @@ public class DexDiff {
     private static void featureOmittedTyping(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, HOLD_TYPING, Map.of());
         featureShipped(patched, featureTypingSite(clean));
+    }
+
+    /** Hide that you've seen messages: the extension's question, and the mutation and request its sender is found by. */
+    private static final String HOLD_SEEN = "Lapp/morphe/extension/hushthreads/misc/SeenReceipts;->hold()Z";
+    private static final String SEEN_MUTATION = "BcnMarkThreadReadMutation", SEEN_REQUEST = "slide_mark_thread_read";
+
+    /** The method that sends a chat's seen receipt, found as the patch finds it. */
+    private static Method featureSeenSite(Map<String, List<Method>> clean) {
+        return featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                && m.getReturnType().equals("Ljava/lang/Object;") && holds(m, SEEN_MUTATION, SEEN_REQUEST),
+                "the method that sends a chat's seen receipt");
+    }
+
+    /**
+     * Hide that you've seen messages asks first thing in that method and answers null on a yes.
+     * Nothing else in the host asks.
+     */
+    private static void featureSeen(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        Method stock = featureSeenSite(clean);
+        String signature = featureSig(stock);
+        FeatureInsert ask = featureAskFirst(signature, HOLD_SEEN, Opcode.IF_EQZ, List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT));
+        Method now = featureMethod(patched, signature);
+        featureBody(stock, now, 0, Map.of(), "", null, Map.of(0, ask));
+        List<Instruction> body = instructions(now);
+        requireFeature(registerA(body.get(3)) == 0 && ((NarrowLiteralInstruction) body.get(3)).getNarrowLiteral() == 0
+                && registerA(body.get(4)) == 0, signature + " doesn't answer null on " + HOLD_SEEN + "'s yes");
+        System.out.println("[diff] threads-feature hideSeen: " + signature + " asks before it sends");
+        featureHostCalls(patched, HOLD_SEEN, Map.of(signature, 1));
+    }
+
+    /** Left out, the sender is as Threads shipped it and nothing in the host asks the extension. */
+    private static void featureOmittedSeen(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
+        featureHostCalls(patched, HOLD_SEEN, Map.of());
+        featureShipped(patched, featureSeenSite(clean));
     }
 
     private static final Set<Opcode> FEATURE_OBJECT_MOVES = Set.of(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16);

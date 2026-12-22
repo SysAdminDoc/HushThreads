@@ -81,11 +81,11 @@ public class SwitchHelpTest {
     }
 
     /**
-     * The seven switches that change what Threads tells Meta end with a red "Meta can see this."
+     * The eight switches that change what Threads tells Meta end with a red "Meta can see this."
      * and wear the red ! for their icon. No other switch says it.
      */
     @Test public void theSwitchesMetaCanSeeEndWithTheRedLine() {
-        assertEquals(7, MetaSees.KEYS.size());
+        assertEquals(8, MetaSees.KEYS.size());
         int marked = 0;
         for (TwoStatePreference row : switches()) {
             View view = bound(row);
@@ -111,7 +111,7 @@ public class SwitchHelpTest {
             assertTrue(row.getKey() + " has no red !", icon.getDrawable() instanceof MetaSees.Bang);
             assertEquals(ScreenColors.DEFAULT.danger, ((MetaSees.Bang) icon.getDrawable()).color);
         }
-        assertEquals("a switch Meta can see is missing from the full build", 6, marked);
+        assertEquals("a switch Meta can see is missing from the full build", 8, marked);
     }
 
     /**

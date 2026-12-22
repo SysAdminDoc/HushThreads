@@ -357,6 +357,9 @@ Accounts and words you search for stay out of your Recent list, in Search and in
 # context: Hide that you're typing: the Privacy switch and its summary, about chats in Threads' messages
 Hide that you're typing	إخفاء أنك تكتب الآن
 The people you're chatting with don't see when you're typing. You still see when they type.	لا يرى الأشخاص الذين تدردش معهم أنك تكتب. وتظل ترى متى يكتبون.
+# context: "Seen" is the small line under a message in a chat that says the other person has read it. The switch keeps yours from being sent.
+Hide that you've seen messages	إخفاء أنك شاهدت الرسائل
+People don't see that you've seen their messages. You still see when they've seen yours. A chat you've read can show as unread again later.	لا يرى الأشخاص أنك شاهدت رسائلهم. وتظل ترى متى شاهدوا رسائلك. قد تظهر محادثة قرأتها على أنها غير مقروءة مرة أخرى لاحقًا.
 SIM region	منطقة SIM
 Full size photos	صور بالحجم الكامل
 Photos load at the largest size Threads has, not one picked for your screen. They look sharper and use more data.	يتم تحميل الصور بأكبر حجم متوفر في Threads، وليس بحجم مختار لشاشاتك. تبدو أكثر وضوحًا وتستخدم بيانات أكثر.
