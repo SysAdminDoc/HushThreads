@@ -132,7 +132,7 @@ val filterCommentsPatch = bytecodePatch(
         "web link. The replies that stay keep their order. Starts off. Turn it on and add your list in HushThreads " +
         "settings > Comments.",
 ) {
-    category("Feed")
+    category("Posts")
     dependsOn(settingsPatch)
     compatibleWith(*AppCompatibilities.threads())
     dependsOn(threadsExtensionPatch)

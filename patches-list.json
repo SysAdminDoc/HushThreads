@@ -450,7 +450,7 @@
     {
       "name": "Filter comments",
       "description": "Leaves out the replies to a post that match words or domains you list, such as the shop link a spam reply ends with, before Threads shows them. A second switch under it also hides any reply with a web link. The replies that stay keep their order. Starts off. Turn it on and add your list in HushThreads settings > Comments.",
-      "category": "Feed",
+      "category": "Posts",
       "use": true,
       "dependencies": [
         "BytecodePatch",
@@ -905,7 +905,7 @@
     {
       "name": "Hide post buttons",
       "description": "Takes the like, reply, repost, share and save buttons off posts and replies, each on its own switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button starts out showing. Pick the ones to hide in HushThreads settings > Posts.",
-      "category": "Feed",
+      "category": "Posts",
       "use": true,
       "dependencies": [
         "BytecodePatch",
@@ -1255,7 +1255,7 @@
     {
       "name": "Hold to repost",
       "description": "Holding the repost button under a post reposts it right away, the way Repost in the repost menu does, instead of starting a quote. A tap still opens the menu, and so does a hold on a post you've already reposted. Starts off. Turn it on in HushThreads settings > Posts.",
-      "category": "Feed",
+      "category": "Posts",
       "use": true,
       "dependencies": [
         "BytecodePatch",
@@ -1642,7 +1642,7 @@
     {
       "name": "Show exact post times",
       "description": "Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. A second switch keeps 3h or 2d next to it for posts from the past week. Good if you want to know exactly when something was posted. Starts off. Turn it on in HushThreads settings > Posts.",
-      "category": "Interface",
+      "category": "Posts",
       "use": true,
       "dependencies": [
         "BytecodePatch",

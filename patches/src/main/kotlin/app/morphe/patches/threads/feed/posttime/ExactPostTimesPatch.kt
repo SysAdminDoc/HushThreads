@@ -93,7 +93,7 @@ val exactPostTimesPatch = bytecodePatch(
         "week. Good if you want to know exactly when something was posted. Starts off. Turn it on in " +
         "HushThreads settings > Posts.",
 ) {
-    category("Interface")
+    category("Posts")
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
     compatibleWith(*AppCompatibilities.threads())

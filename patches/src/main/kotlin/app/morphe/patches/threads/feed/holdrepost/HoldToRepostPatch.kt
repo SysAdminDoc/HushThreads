@@ -100,7 +100,7 @@ val holdToRepostPatch = bytecodePatch(
         "menu does, instead of starting a quote. A tap still opens the menu, and so does a hold on a post you've " +
         "already reposted. Starts off. Turn it on in HushThreads settings > Posts.",
 ) {
-    category("Feed")
+    category("Posts")
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
     compatibleWith(*AppCompatibilities.threads())

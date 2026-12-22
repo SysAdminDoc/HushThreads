@@ -65,7 +65,7 @@ val hidePostButtonsPatch = bytecodePatch(
         "switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button " +
         "starts out showing. Pick the ones to hide in HushThreads settings > Posts.",
 ) {
-    category("Feed")
+    category("Posts")
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
     compatibleWith(*AppCompatibilities.threads())
