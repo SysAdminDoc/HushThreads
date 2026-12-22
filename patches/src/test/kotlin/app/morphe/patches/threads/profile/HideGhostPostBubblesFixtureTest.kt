@@ -26,6 +26,7 @@ import app.morphe.patches.threads.misc.extension.parameterRegisterNumber
 import app.morphe.util.argumentRegister
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
+import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -267,8 +268,9 @@ class HideGhostPostBubblesFixtureTest {
     /**
      * The key of the case in this merged lambda's invoke that holds instruction [at], read by layout:
      * the case whose code starts last at or before it. The cases are a switch's, or, where there's
-     * none, those of the ifs that compare the lambda's `$t` with zero or the constant loaded right
-     * above, one after the other. Null when the invoke picks no case.
+     * none, those of the ifs that compare the lambda's `$t` with zero or a constant. The cases' own
+     * code reuses the registers, so an if counts only while one still holds what was read from `$t`.
+     * Null when the invoke picks no case.
      */
     private fun Method.caseHolding(at: Int): Int? {
         val body = body()
@@ -278,15 +280,20 @@ class HideGhostPostBubblesFixtureTest {
             val payload = body[addresses.indexOf(addresses[switchAt] + (body[switchAt] as OffsetInstruction).codeOffset)] as SwitchPayload
             payload.switchElements.map { it.key to addresses[switchAt] + it.offset }
         } else {
-            val read = body.indexOfFirst { it.opcode == Opcode.IGET && it.getReference<FieldReference>()?.name == "\$t" }
-            if (read < 0) return null
-            val register = (body[read] as OneRegisterInstruction).registerA
-            (read + 1 until body.size).filter { body[it] is OffsetInstruction }
-                .takeWhile { body[it].opcode in setOf(Opcode.IF_EQZ, Opcode.IF_EQ) && (body[it] as OneRegisterInstruction).registerA == register }
-                .map { test ->
-                    val key = if (body[test].opcode == Opcode.IF_EQZ) 0 else (body[test - 1] as NarrowLiteralInstruction).narrowLiteral
-                    key to addresses[test] + (body[test] as OffsetInstruction).codeOffset
+            val reads = body.indices.filter { body[it].opcode == Opcode.IGET && body[it].getReference<FieldReference>()?.name == "\$t" }
+            if (reads.isEmpty()) return null
+            fun setters(at: Int, register: Int) = reaching(at, setOf(register)).let { if (it.fromEntry) emptySet() else it.writes }
+            body.indices.filter { body[it].opcode in setOf(Opcode.IF_EQZ, Opcode.IF_NEZ, Opcode.IF_EQ, Opcode.IF_NE) }.mapNotNull { test ->
+                val (keys, others) = body[test].namedRegisters().partition { register ->
+                    setters(test, register).let { it.isNotEmpty() && reads.containsAll(it) }
                 }
+                if (keys.isEmpty()) return@mapNotNull null
+                val key = others.singleOrNull()?.let { constant ->
+                    setters(test, constant).map { (body[it] as NarrowLiteralInstruction).narrowLiteral }.distinct().single()
+                } ?: 0
+                val branches = body[test].opcode == Opcode.IF_EQZ || body[test].opcode == Opcode.IF_EQ
+                key to if (branches) addresses[test] + (body[test] as OffsetInstruction).codeOffset else addresses[test + 1]
+            }
         }
         return starts.filter { (_, start) -> start <= addresses[at] }.maxBy { it.second }.first
     }

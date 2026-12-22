@@ -105,7 +105,7 @@ public class LinkCleanerTest {
         assertEquals(own, LinkCleaner.inAppLink(shortLink, "threads", "Dd9gVqImmyx"));
         assertNull(LinkCleaner.postLink(null, "threads", "C"));
         assertEquals(Collections.singletonList("Sanitize sharing links: invoked 6, 0 found, 0 missing. Counted: "
-                + "links moved to your website 2, short links kept, no author or code 1, short links replaced 2"), HookStatus.report());
+                + "links moved to your website 2, short links replaced 2, short links kept, no author or code 1"), HookStatus.report());
 
         Settings.SANITIZE_SHARING_LINKS.save(false);
         assertSame(own, LinkCleaner.postLink(own, "threads", "Dd9gVqImmyx"));

@@ -270,11 +270,12 @@ class ProfileSuggestionsFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
             val row = context.profileSuggestionTargets().headerRow
-            // Reading back the state the check compared, beside the constant Threads reads anyway,
-            // would tell which way the check went. Which of the two comes first changes by build.
+            // Reading back everything the check compared would tell which way the check went. Some
+            // builds read the constant again there anyway and some read neither, so what's missing is added.
             val live = RegisterLiveness.of(row.method).liveInto(row.away)
-            val state = row.method.body()[row.guard].namedRegisters().single { it !in live }
-            row.method.addInstructionsAtControlFlowLabel(row.away, "move-object/16 v$state, v$state")
+            val unread = row.method.body()[row.guard].namedRegisters().filter { it !in live }
+            assertTrue(build.name, unread.isNotEmpty())
+            row.method.addInstructionsAtControlFlowLabel(row.away, unread.joinToString("\n") { "move-object/16 v$it, v$it" })
             val error = assertThrows(build.name, PatchException::class.java) { context.profileSuggestionTargets() }
             assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("again past its check"))
         }
