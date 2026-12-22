@@ -32,6 +32,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val PATCH = "Disable analytics"
@@ -55,12 +56,13 @@ internal object PigeonUrlFingerprint : Fingerprint(
 
 /**
  * The MQTT client's settings, read from a JSON object. One of them is the address its own
- * analytics go to, with the default event log address as the fallback.
+ * analytics go to, with the default event log address as the fallback. Since 460 that default comes
+ * out of Redex's pool of shared strings, so only the setting's own key names this constructor.
  */
 internal object MqttSettingsFingerprint : Fingerprint(
     name = "<init>",
     parameters = listOf("Lorg/json/JSONObject;"),
-    filters = listOf(string("analytics_endpoint"), string(LOGGING_URL)),
+    filters = listOf(string("analytics_endpoint")),
 )
 
 /**
@@ -74,7 +76,7 @@ internal object MqttSettingsFingerprint : Fingerprint(
  *
  * Found by reading 449 (2026-09-29): the Pigeon logger builds its address from a host, a provider
  * and Redex's pool of shared strings each answer the default address as it is, and the MQTT
- * client's settings fall back on it.
+ * client's settings fall back on it. 460 has a second provider, and its settings ask the pool.
  */
 @Suppress("unused")
 val disableAnalyticsPatch = bytecodePatch(
@@ -186,13 +188,16 @@ private fun MutableMethod.wrapEveryReturn() {
 }
 
 /**
- * Sends the analytics address the MQTT settings read to the extension, right after it's read:
- * the first result after the `analytics_endpoint` key. Answers null when that went in, or why not.
+ * Sends the analytics address the MQTT settings read to the extension, right after it's read: the
+ * result of the first call on the JSON object after the `analytics_endpoint` key. The call to Redex's
+ * pool for the default comes between the two since 460. Answers null when that went in, or why not.
  */
 private fun MutableMethod.wrapAnalyticsSetting(): String? {
     val instructions = implementation!!.instructions.toList()
     val key = indexOfFirstStringInstruction("analytics_endpoint")
-    val read = (key until instructions.size).firstOrNull { instructions[it].opcode == Opcode.MOVE_RESULT_OBJECT }
+    val read = (key + 1 until instructions.size).firstOrNull {
+        instructions[it - 1].getReference<MethodReference>()?.definingClass == "Lorg/json/JSONObject;"
+    }?.takeIf { instructions[it].opcode == Opcode.MOVE_RESULT_OBJECT }
         ?: return "$definingClass->$name never reads analytics_endpoint's value"
     val register = (instructions[read] as OneRegisterInstruction).registerA
     addInstructions(

@@ -162,9 +162,9 @@ threads-feature skipBatchAlarm
 # and the rest of Threads to none. Trending topic cards ride the feed page filter and the unit type
 # read, as live chat cards do.
 threads-feature hideTrends
-# Filter comments hands the opened post's replies answer and loader to the extension first thing in the
-# replies parser, for a saved video's text file, and the reply list the parser reads to its own
-# filter, once. The parser is the one static method taking the answer that logs as
+# Filter comments hands the opened post's replies answer and its loader's function to the extension
+# first thing in the replies parser, for a saved video's text file, and the reply list the parser
+# reads to its own filter, once. The parser is the one static method taking the answer that logs as
 # BarcelonaRepliesParser. The feature's own check holds the rest of Threads to no other call.
 with filterComments start-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser
 with filterComments once-call Lapp/morphe/extension/hushthreads/comments/CommentFilter;->filter(Ljava/util/List;)Ljava/util/List; in static (Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;*)* holding BarcelonaRepliesParser

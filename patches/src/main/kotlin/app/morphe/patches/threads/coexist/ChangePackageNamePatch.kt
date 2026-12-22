@@ -26,6 +26,9 @@ import app.morphe.patches.threads.misc.settings.settingsPatch
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 internal const val CHANGE_PACKAGE_NAME = "Change package name"
 
@@ -134,8 +137,9 @@ internal const val THREADS_DEBUG_PACKAGE = "$THREADS_PACKAGE.debug"
  * asks the extension first, which answers yes only for the running copy's own package.
  *
  * The check is the one static method taking a String and answering a boolean that loads both of
- * Threads' package names. On 455's x86 builds it asks Redex's table of outlined strings for the
- * debug one, so it's found by either name. Answers its signature, for the log.
+ * Threads' package names. Most builds ask Redex's table of outlined strings for the debug one, and
+ * one 460 build leaves that comparison to a helper beside the check, so it's found by either name.
+ * Answers its signature, for the log.
  */
 internal fun BytecodePatchContext.countCopyAsThreads(): String {
     val checks = listOf(THREADS_PACKAGE, THREADS_DEBUG_PACKAGE)
@@ -161,11 +165,27 @@ internal fun BytecodePatchContext.countCopyAsThreads(): String {
     return "${check.definingClass}->${check.name}"
 }
 
-/** A static (String)boolean that loads Threads' release and debug package names, as literals or from Redex's table. */
+/**
+ * A static (String)boolean that loads Threads' release package name, and its debug one as well, as
+ * literals or from Redex's table. The debug name may be loaded by a static boolean helper of the
+ * same class that the check hands its one argument to.
+ */
 internal fun BytecodePatchContext.isOwnPackageCheck(method: Method): Boolean {
     if (!AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != "Z") return false
     if (method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/String;")) return false
     val body = method.implementation?.instructions?.toList() ?: return false
-    val loaded = body.indices.mapNotNull { body[it].loadedString() ?: outlinedString(body, it) }.toSet()
-    return THREADS_PACKAGE in loaded && THREADS_DEBUG_PACKAGE in loaded
+    if (THREADS_PACKAGE !in packageNames(body)) return false
+    if (THREADS_DEBUG_PACKAGE in packageNames(body)) return true
+    val helpers = body.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+        .filter { it.definingClass == method.definingClass && it.returnType == "Z" && it.parameterTypes.size == 1 }
+    return classDefBy(method.definingClass).methods.any { helper ->
+        AccessFlags.STATIC.isSet(helper.accessFlags) && helpers.any { call ->
+            call.name == helper.name && call.returnType == helper.returnType &&
+                call.parameterTypes.map { it.toString() } == helper.parameterTypes.map { it.toString() }
+        } && THREADS_DEBUG_PACKAGE in packageNames(helper.implementation?.instructions?.toList() ?: emptyList())
+    }
 }
+
+/** The strings [body] loads, as literals or from Redex's table of outlined strings. */
+private fun BytecodePatchContext.packageNames(body: List<Instruction>): Set<String> =
+    body.indices.mapNotNull { body[it].loadedString() ?: outlinedString(body, it) }.toSet()

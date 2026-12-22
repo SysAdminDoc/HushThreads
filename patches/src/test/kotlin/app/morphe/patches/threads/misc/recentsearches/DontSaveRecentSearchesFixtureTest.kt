@@ -16,13 +16,16 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.threads.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.threads.misc.screenshot.holdsString
+import app.morphe.util.ControlFlow
 import app.morphe.util.RegisterLiveness
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -40,7 +43,8 @@ import java.io.File
  * Don't save recent searches on each declared build: the call that tells Meta's servers about a
  * search, the recent searches cache's add and the messages search's add, each found the way the
  * patch finds them, and each asking the extension first with everything else left as Threads
- * wrote it. A wrong or missing anchor is refused before anything changes.
+ * wrote it. The lambda that sends the searches saved on the phone asks where its request starts. A
+ * wrong or missing anchor is refused before anything changes.
  */
 class DontSaveRecentSearchesFixtureTest {
     @Test
@@ -54,12 +58,13 @@ class DontSaveRecentSearchesFixtureTest {
             val where = build.name
             val classes = classes(build)
             val methods = classes.flatMap { it.methods }
-            // Read apart from the patch: one method sends the endpoint, and it takes the session,
-            // the result's id and name and its type. One class logs both of the cache's lines, and
-            // one of its methods puts a new entry at the top of its list. The messages search's one
-            // add does the same to its own list.
-            val registers = methods.filter { it.holdsString(REGISTER_RECENT) }
+            // Read apart from the patch: two methods send the endpoint. One takes the session, the
+            // result's id and name and its type, and the other is a lambda. One class logs both of
+            // the cache's lines, and one of its methods puts a new entry at the top of its list. The
+            // messages search's one add does the same to its own list.
+            val (uploads, registers) = methods.filter { it.holdsString(REGISTER_RECENT) }.partition { it.name == "invoke" }
             assertEquals("$where: methods sending $REGISTER_RECENT", 1, registers.size)
+            assertEquals("$where: lambdas sending $REGISTER_RECENT", 1, uploads.size)
             val register = registers.single()
             assertEquals(where, "V", register.returnType)
             assertEquals(where, REGISTER_PARAMETERS, register.parameterTypes.take(REGISTER_PARAMETERS.size).map { it.toString() })
@@ -100,7 +105,68 @@ class DontSaveRecentSearchesFixtureTest {
                 assertEquals(label, Opcode.RETURN_VOID, body[3].opcode)
                 assertEquals(label, stock.body().codeKinds(), body.drop(4).codeKinds())
             }
+            assertLambdaAsks(where, uploads.single(), context.mutable(uploads.single()).body())
             assertEquals(where, 1, status(context))
+        }
+    }
+
+    /**
+     * The lambda asks where its request starts, two ahead of the endpoint, and on a no goes to the
+     * call it makes for an entry with nothing to send: the next static call after the request's path
+     * taking a boolean and a function. Every way to the request goes through the question.
+     */
+    private fun assertLambdaAsks(where: String, stock: Method, body: List<Instruction>) {
+        val before = stock.body()
+        val request = before.indexOfFirst { it.getReference<StringReference>()?.string == REGISTER_RECENT } - 2
+        val exit = before.indices.first { at ->
+            at > request && before[at].opcode == Opcode.INVOKE_STATIC && before[at].getReference<MethodReference>()?.let {
+                it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Z", "Lkotlin/jvm/functions/Function1;")
+            } == true
+        }
+        BY_HAND_UPLOAD[where.substringAfterLast('-').substringBefore('.')]?.let { assertEquals(where, it, request to exit) }
+        assertEquals(where, KEEP, body[request].getReference<MethodReference>()?.toString())
+        assertEquals(where, Opcode.MOVE_RESULT, body[request + 1].opcode)
+        val borrowed = (body[request + 1] as OneRegisterInstruction).registerA
+        assertEquals(where, Opcode.IF_EQZ, body[request + 2].opcode)
+        assertEquals(where, borrowed, (body[request + 2] as OneRegisterInstruction).registerA)
+        assertSame(where, body[exit + 3], (body[request + 2] as BuilderOffsetInstruction).target.location.instruction)
+        val live = RegisterLiveness.of(stock)
+        assertFalse(where, borrowed in live.liveInto(request) || borrowed in live.liveInto(exit))
+        assertEquals(where, before.codeKinds(), (body.take(request) + body.drop(request + 3)).codeKinds())
+        // A keyword's path jumps back to the request, and it lands on the question.
+        val stockFlow = ControlFlow.of(stock)
+        val jumps = before.indices.filter { it != request - 1 && request in stockFlow.normal[it] }
+        assertTrue("$where: nothing jumps to the request", jumps.isNotEmpty())
+        for (jump in jumps) {
+            val moved = if (jump < request) jump else jump + 3
+            assertSame("$where: the jump at $jump", body[request], (body[moved] as BuilderOffsetInstruction).target.location.instruction)
+        }
+    }
+
+    @Test
+    fun `a lambda with no way out of its own is refused`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = context(build)
+            val upload = context.savedSearchUpload()
+            // Another boolean goes to the call, so it's no longer the one the request's path carries.
+            val handed = (upload.method.body()[upload.exit] as FiveRegisterInstruction).registerC
+            upload.method.addInstructionsAtControlFlowLabel(upload.exit, "const/4 v$handed, 0x0")
+            val error = assertThrows(build.name, PatchException::class.java) { dontSaveRecentSearchesPatch.execute(context) }
+            assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("has 0 ways out with nothing to send"))
+            assertNothingChanged(build.name, context)
+        }
+    }
+
+    @Test
+    fun `a lambda that no longer names the endpoint is refused`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = context(build)
+            val upload = context.savedSearchUpload()
+            val named = (upload.method.body()[upload.request + 2] as OneRegisterInstruction).registerA
+            upload.method.replaceInstruction(upload.request + 2, "const-string v$named, \"fbsearch/other/\"")
+            val error = assertThrows(build.name, PatchException::class.java) { dontSaveRecentSearchesPatch.execute(context) }
+            assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("for the searches saved on the phone, found 0"))
+            assertNothingChanged(build.name, context)
         }
     }
 
@@ -192,6 +258,9 @@ class DontSaveRecentSearchesFixtureTest {
         .single { it.name == "dontSaveRecentSearches" }.implementation!!.instructions.first() as NarrowLiteralInstruction).narrowLiteral
 
     private companion object {
+        /** Where the lambda starts its request and where it leaves with nothing to send, read by hand off each build's dump. */
+        val BY_HAND_UPLOAD = mapOf("513008701" to (266 to 300), "513008705" to (262 to 296), "513008725" to (165 to 200))
+
         /** One read of each build serves every test; each test patches its own copy. */
         val fixtures = PerBuild<List<ClassDef>>()
     }

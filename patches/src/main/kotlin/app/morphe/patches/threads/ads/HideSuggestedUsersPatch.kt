@@ -312,11 +312,7 @@ internal fun BytecodePatchContext.suggestedTargets(): SuggestedTargets {
             it.parameterTypes.isEmpty() && it.returnType == post
         }.singleOrPatchException("$PATCH: shared typed Media getter")
     val item = mutableClassDefBy(media.definingClass)
-    val kind = item.methods.filter {
-        !AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PUBLIC.isSet(it.accessFlags) &&
-            it.parameterTypes.isEmpty() && it.returnType.startsWith("L") &&
-            it.body().any { instruction -> instruction.getReference<StringReference>()?.string == "feedItemType" }
-    }.singleOrPatchException("$PATCH: item-owned feedItemType getter")
+    val kind = item.feedItemTypeGetter(PATCH)
     val kinds = mutableClassDefBy(kind.returnType)
     if (kinds.superclass != "Ljava/lang/Enum;" || !AccessFlags.PUBLIC.isSet(kinds.accessFlags)) {
         throw PatchException("$PATCH: feedItemType is not a public enum")

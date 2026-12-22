@@ -83,8 +83,8 @@ class HideGhostPostBubblesFixtureTest {
 
             // The feed's row: one function, drawn from a content lambda, a three argument invoke, whose
             // class one AnimatedVisibility caller builds with the row's key. Since 459 the class is a
-            // merged lambda another screen hands to AnimatedVisibility too, with its own key. There the
-            // flag is a boolean field of the caller.
+            // merged lambda another screen hands to AnimatedVisibility too, with its own key, and 460
+            // picks between its three cases with plain ifs. There the flag is a boolean field of the caller.
             val tray = methods.single { method -> FEED_TRAY_NOTES.any { method.holdsNote(it) } }
             val drawer = methods.single { it.drawsRow(tray) }
             val trayKey = drawer.caseHolding(drawer.body().indexOfFirst { it.calls(tray) })
@@ -265,16 +265,30 @@ class HideGhostPostBubblesFixtureTest {
     } == true
 
     /**
-     * The key of the switch case in this merged lambda's invoke that holds instruction [at], read by
-     * layout: the case whose code starts last at or before it. Null when the invoke doesn't switch.
+     * The key of the case in this merged lambda's invoke that holds instruction [at], read by layout:
+     * the case whose code starts last at or before it. The cases are a switch's, or, where there's
+     * none, those of the ifs that compare the lambda's `$t` with zero or the constant loaded right
+     * above, one after the other. Null when the invoke picks no case.
      */
     private fun Method.caseHolding(at: Int): Int? {
         val body = body()
-        val switchAt = body.indexOfFirst { it.opcode == Opcode.PACKED_SWITCH || it.opcode == Opcode.SPARSE_SWITCH }
-        if (switchAt < 0) return null
         val addresses = body.runningFold(0) { address, instruction -> address + instruction.codeUnits }
-        val payload = body[addresses.indexOf(addresses[switchAt] + (body[switchAt] as OffsetInstruction).codeOffset)] as SwitchPayload
-        return payload.switchElements.filter { addresses[switchAt] + it.offset <= addresses[at] }.maxBy { it.offset }.key
+        val switchAt = body.indexOfFirst { it.opcode == Opcode.PACKED_SWITCH || it.opcode == Opcode.SPARSE_SWITCH }
+        val starts = if (switchAt >= 0) {
+            val payload = body[addresses.indexOf(addresses[switchAt] + (body[switchAt] as OffsetInstruction).codeOffset)] as SwitchPayload
+            payload.switchElements.map { it.key to addresses[switchAt] + it.offset }
+        } else {
+            val read = body.indexOfFirst { it.opcode == Opcode.IGET && it.getReference<FieldReference>()?.name == "\$t" }
+            if (read < 0) return null
+            val register = (body[read] as OneRegisterInstruction).registerA
+            (read + 1 until body.size).filter { body[it] is OffsetInstruction }
+                .takeWhile { body[it].opcode in setOf(Opcode.IF_EQZ, Opcode.IF_EQ) && (body[it] as OneRegisterInstruction).registerA == register }
+                .map { test ->
+                    val key = if (body[test].opcode == Opcode.IF_EQZ) 0 else (body[test - 1] as NarrowLiteralInstruction).narrowLiteral
+                    key to addresses[test] + (body[test] as OffsetInstruction).codeOffset
+                }
+        }
+        return starts.filter { (_, start) -> start <= addresses[at] }.maxBy { it.second }.first
     }
 
     /**

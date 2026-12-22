@@ -65,8 +65,8 @@ class DisableAnalyticsFixtureTest {
             assertEquals("$where: the MQTT settings constructors", 1, mqtt.size)
             val defaults = methods.associateWith { it.defaultAnswers() }.filterValues { it.isNotEmpty() }
             assertEquals(
-                "$where: methods answering $loggingUrl as it is (a provider and the shared-string pool)",
-                2, defaults.values.sumOf { it.size },
+                "$where: methods answering $loggingUrl as it is (two providers and the shared-string pool)",
+                3, defaults.values.sumOf { it.size },
             )
 
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
@@ -101,12 +101,16 @@ class DisableAnalyticsFixtureTest {
 
             val settings = after(mqtt.single())
             val key = settings.indexOfFirst { it.string() == "analytics_endpoint" }
-            val read = (key until settings.size).first { settings[it].opcode == Opcode.MOVE_RESULT_OBJECT }
+            // The setting itself is what the JSON object answers, not the pool's default handed to it.
+            val read = (key until settings.size).first {
+                (settings[it] as? ReferenceInstruction)?.reference.toString().startsWith("Lorg/json/JSONObject;->")
+            } + 1
+            assertEquals("$where: the setting's result", Opcode.MOVE_RESULT_OBJECT, settings[read].opcode)
             assertWrapped("$where: the MQTT analytics address", settings, read + 1, (settings[read] as OneRegisterInstruction).registerA)
             assertEquals("$where: one call in the MQTT settings", 1, settings.count { it.isEndpointCall() })
 
             val appCalls = classes.flatMap { it.methods }.sumOf { method -> after(method).count { it.isEndpointCall() } }
-            assertEquals("$where: every call the patch added, and no others", returns + 2 + 1, appCalls)
+            assertEquals("$where: every call the patch added, and no others", returns + 3 + 1, appCalls)
             val extensionCalls = ExtensionDex.classes().sumOf { classDef -> context.mutableClassDefBy(classDef.type).callCount() }
             assertEquals("$where: calls put into the extension", 0, extensionCalls)
 
@@ -186,8 +190,7 @@ class DisableAnalyticsFixtureTest {
 
     private fun Method.isMqttSettings(): Boolean {
         if (name != "<init>" || params() != listOf("Lorg/json/JSONObject;")) return false
-        val strings = instructions().mapNotNull { it.string() }.toSet()
-        return "analytics_endpoint" in strings && loggingUrl in strings
+        return instructions().any { it.string() == "analytics_endpoint" }
     }
 
     /** The indexes where this method loads the default address and returns it at once. */

@@ -613,7 +613,7 @@ class DisableVideoAutoplayFixtureTest {
         // parameters, ending on four ints and a boolean, so the mask is its last int (12). It has no
         // play flag: PostVideo's is pinned to a 0 the overload loads itself. 457 has two, and both
         // hand their own play flag on.
-        // 458 and 459 have two: one hands its own flag and mask on, the other pins the flag to 0 and
+        // 458 through 460 have two: one hands its own flag and mask on, the other pins the flag to 0 and
         // the mask to a constant with the default's bit, so its video plays by the default.
         val overloads = FORWARDERS.entries.singleOrNull { build.name.startsWith(it.key) }?.value.orEmpty()
         val forwarders = methods.filter { method ->
@@ -763,7 +763,7 @@ class DisableVideoAutoplayFixtureTest {
 
         /** The shortened PostVideo forwarders of each build that has them: their parameter counts, play flags and masks. */
         val FORWARDERS = mapOf(
-            "threads-459." to listOf(Forwarder(size = 17, play = 14, mask = 12), Forwarder(size = 10, play = null, mask = null)),
+            "threads-460." to listOf(Forwarder(size = 17, play = 15, mask = 13), Forwarder(size = 10, play = null, mask = null)),
         )
 
         /** The bit of PostVideo's default mask that hands its play flag to the default, since 454 (0x4000 from 450 to 453). */

@@ -415,7 +415,7 @@ internal fun BytecodePatchContext.logoTapReason(): FieldReference =
         .singleOrPatchException("$PATCH: Threads' refresh reason \"$LOGO_TAP\", an enum constant")
 
 /** The field [initializer] stores the constant it names [name] in, or null when it doesn't build one that way. */
-private fun enumConstant(initializer: Method, name: String): FieldReference? {
+internal fun enumConstant(initializer: Method, name: String): FieldReference? {
     val body = initializer.body()
     val named = body.indexOfFirst { it.getReference<StringReference>()?.string == name }
     if (named < 0) return null

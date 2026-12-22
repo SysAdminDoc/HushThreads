@@ -51,20 +51,25 @@ private const val JSON_OBJECT = "Lorg/json/JSONObject;"
  */
 internal class RepostReads(val info: FieldReference, val shareInfo: MethodReference, val repostedPost: MethodReference)
 
-/** Whether this is the post's view state as JSON: a post and a flag in, a JSONObject out, all three keys loaded. */
+/**
+ * Whether this is the post's view state as JSON: a post and a flag in, a JSONObject out, and the keys
+ * for the reposted post and the share info loaded. The third key, "text_post_app_info", comes out of
+ * Redex's pool of shared strings since 460, so it isn't asked for here. [repostReads] checks the read
+ * of the Threads info itself.
+ */
 internal fun Method.isViewStateJson(post: String): Boolean {
     if (returnType != JSON_OBJECT || parameterTypes.map { it.toString() } != listOf(post, "Z")) return false
     val strings = implementation?.instructions?.mapNotNull { it.getReference<StringReference>()?.string }?.toSet()
         ?: return false
-    return strings.containsAll(listOf(REPOSTED_POST, SHARE_INFO, TEXT_POST_INFO_FIELD))
+    return strings.containsAll(listOf(REPOSTED_POST, SHARE_INFO))
 }
 
 /**
  * The post's view state as JSON: its id, then, for a quote or a repost, the quoted or reposted post
  * under `text_post_app_info.share_info`. It reads the whole way Threads keeps a repost: the post's
  * Threads info off its data, that info's share info and the share info's reposted post, the last two
- * through getters whose names change with every build. The three keys are written nowhere else
- * together, and exactly one method of that shape has to load them.
+ * through getters whose names change with every build. No other method of that shape loads the
+ * reposted post's key and the share info's together, and exactly one has to.
  */
 internal fun BytecodePatchContext.viewStateJson(patch: String, post: TreeModel): Method =
     classDefByStrings(REPOSTED_POST, StringComparisonType.EQUALS).flatMap { it.methods }

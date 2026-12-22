@@ -392,7 +392,7 @@ private fun BytecodePatchContext.replaceShortLinksAfterResume(
             if (method.key() in hooked || body.linkReads(types, getters).isEmpty()) continue
             if (body.any { it.isPlainFetch(ownFetch, postType) }) {
                 fetchers += classDef.type to method.key()
-            } else if (method.isCoroutineBody() && !body.handsLinkStraightBack(classDef.type, postType, types, getters)) {
+            } else if (method.isCoroutineBody() && !method.handsLinkStraightBack(postType, types, getters)) {
                 coroutines += classDef.type to method.key()
             }
         }
@@ -720,28 +720,43 @@ private fun List<Instruction>.linkReads(types: Set<String>, getters: Set<String>
  * Quick send's body looks the same once its cast to a post is gone, so every field of its own that
  * such a body holds has to be cast to something on the spot.
  */
-private fun List<Instruction>.handsLinkStraightBack(owner: String, post: String, types: Set<String>, getters: Set<String>): Boolean =
-    none { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()!!.type == post } &&
-        linkReads(types, getters).all { read ->
-            val answer = getOrNull(read + 2)
-            answer?.opcode == Opcode.RETURN_OBJECT &&
-                (answer as OneRegisterInstruction).registerA == (this[read + 1] as OneRegisterInstruction).registerA &&
-                castsItsOwnFields(read, owner)
-        }
+private fun Method.handsLinkStraightBack(post: String, types: Set<String>, getters: Set<String>): Boolean {
+    val body = implementation!!.instructions.toList()
+    if (body.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()!!.type == post }) return false
+    return body.linkReads(types, getters).all { read ->
+        val answer = body.getOrNull(read + 2)
+        answer?.opcode == Opcode.RETURN_OBJECT &&
+            (answer as OneRegisterInstruction).registerA == (body[read + 1] as OneRegisterInstruction).registerA &&
+            castsItsOwnFields(read)
+    }
+}
 
-/** Whether the run of code up to [read] reads Object fields of [owner] and casts each one right away. */
-private fun List<Instruction>.castsItsOwnFields(read: Int, owner: String): Boolean {
-    val start = (read - 1 downTo 0).firstOrNull { at ->
-        val opcode = this[at].opcode
-        !opcode.canContinue() || opcode == Opcode.PACKED_SWITCH || opcode == Opcode.SPARSE_SWITCH
-    }?.plus(1) ?: 0
-    val held = (start until read).filter { at ->
-        this[at].opcode == Opcode.IGET_OBJECT &&
-            this[at].getReference<FieldReference>()!!.let { it.definingClass == owner && it.type == "Ljava/lang/Object;" }
+/**
+ * Whether the code that leads to [read] reads Object fields of this body's own class and casts each
+ * one right away. That's the read's own case of the coroutine's switch: everything a branch or a
+ * fall can reach it from, back to the switch. In 460 the read follows the fetch it waits on, past a
+ * return for when the answer isn't there yet.
+ */
+private fun Method.castsItsOwnFields(read: Int): Boolean {
+    val flow = ControlFlow.of(this)
+    val body = flow.instructions
+    val into = HashMap<Int, MutableList<Int>>()
+    flow.normal.forEachIndexed { from, next -> next.forEach { into.getOrPut(it) { mutableListOf() } += from } }
+    val case = HashSet<Int>()
+    val pending = ArrayDeque(listOf(read))
+    while (pending.isNotEmpty()) {
+        for (from in into[pending.removeFirst()].orEmpty()) {
+            if (body[from].opcode == Opcode.PACKED_SWITCH || body[from].opcode == Opcode.SPARSE_SWITCH) continue
+            if (case.add(from)) pending += from
+        }
+    }
+    val held = case.filter { at ->
+        body[at].opcode == Opcode.IGET_OBJECT &&
+            body[at].getReference<FieldReference>()!!.let { it.definingClass == definingClass && it.type == "Ljava/lang/Object;" }
     }
     return held.isNotEmpty() && held.all { at ->
-        val cast = this[at + 1]
-        cast.opcode == Opcode.CHECK_CAST && (cast as OneRegisterInstruction).registerA == (this[at] as OneRegisterInstruction).registerA
+        val cast = body[at + 1]
+        cast.opcode == Opcode.CHECK_CAST && (cast as OneRegisterInstruction).registerA == (body[at] as OneRegisterInstruction).registerA
     }
 }
 

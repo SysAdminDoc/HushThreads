@@ -100,7 +100,10 @@ class HoldToRepostFixtureTest {
             assertEquals("$where: the factory's constructor call", 1, inits.size)
             val reposts = models.single().methods.filter { method ->
                 AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.map { it.toString() } == listOf(model) &&
-                    method.body().any { it.getReference<MethodReference>()?.definingClass == POST_REPOSITORY }
+                    method.body().any { instruction ->
+                        // A call to the repository, or since 460, which inlined that call, a read of its session.
+                        (instruction.getReference<MethodReference>()?.definingClass ?: instruction.getReference<FieldReference>()?.definingClass) == POST_REPOSITORY
+                    }
             }
             assertEquals("$where: the model's repost", 1, reposts.size)
             // The factory picks the menu's repost row with one static of the model's, handed a value

@@ -18,12 +18,12 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.threads.comments.COMMENTS
 import app.morphe.patches.threads.comments.FILTER_COMMENTS_TYPES
-import app.morphe.patches.threads.comments.PERMALINK_SCREEN
 import app.morphe.patches.threads.comments.REPLIES_RESPONSE
 import app.morphe.patches.threads.comments.RepliesParseFingerprint
 import app.morphe.patches.threads.comments.THREAD
 import app.morphe.patches.threads.comments.filterCommentsClasses
 import app.morphe.patches.threads.comments.filterCommentsPatch
+import app.morphe.patches.threads.comments.parsesReplies
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -342,7 +342,7 @@ class RelatedThreadsFixtureTest {
         else -> emptyList()
     }
 
-    private fun stockParse(build: File): Method = classes(build).getValue(PERMALINK_SCREEN).methods.single { it.isParse() }
+    private fun stockParse(build: File): Method = classes(build).values.flatMap { it.methods }.single { it.parsesReplies() }
 
     private fun Method.body(): List<Instruction> = implementation!!.instructions.toList()
 
@@ -371,17 +371,6 @@ class RelatedThreadsFixtureTest {
         /** One read of each build serves every test; each test patches its own copy. */
         val fixtures = PerBuild<Map<String, ClassDef>>()
     }
-}
-
-/**
- * A method taking the answer, the coordinator, two objects and two flags, in whatever order Redex
- * gives them (458 puts the two objects ahead of the coordinator), and answering an object.
- */
-private fun Method.isParse(): Boolean {
-    val types = parameterTypes.map { it.toString() }
-    return returnType.startsWith("L") && types.size == 6 && types.count { it == REPLIES_RESPONSE } == 1 &&
-        types.count { it == PERMALINK_SCREEN } == 1 && types.count { it == "Z" } == 2 &&
-        types.count { it.startsWith("L") } == 4
 }
 
 /**

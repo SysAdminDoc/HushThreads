@@ -74,10 +74,11 @@ public final class CommentFilter {
      * Injected first thing where Threads parses an opened post's answer, before the reply list
      * reaches {@link #filter}. Notes which post the answer is for, so the list the filter hands back
      * can be kept for a saved video's text file ({@link LoadedReplies}). Later pages can omit the
-     * post; only this permalink loader's previous answer can supply it. Never throws.
+     * post; only the previous answer to the same loader can supply it, and [source], the function
+     * the parse is handed, is that loader's own. Never throws.
      */
-    public static void captureResponse(Object response, Object coordinator) {
-        capture(response, coordinator, CommentFilter::repliesRootId);
+    public static void captureResponse(Object response, Object source) {
+        capture(response, repliesLoader(source), CommentFilter::repliesRootId);
     }
 
     /** How the post an answer is for is read: the patch's read in the app, a stand-in in tests. */
@@ -317,6 +318,14 @@ public final class CommentFilter {
      * null. The patch writes the reads in.
      */
     static String repliesRootId(Object response) {
+        return null;
+    }
+
+    /**
+     * The loader the function [source] belongs to, or null when it's another object's or none's.
+     * The patch writes the read in.
+     */
+    static Object repliesLoader(Object source) {
         return null;
     }
 }

@@ -51,6 +51,9 @@ internal const val WEB_DESTINATION = "AD_DESTINATION_WEB"
 /** How the immersive browser screen names its browser's fragment. */
 internal const val IMMERSIVE_FRAGMENT = "immersive_browser_fragment_"
 
+/** The module the two callers new in 460 open Threads' own help pages from, signed in. */
+internal const val HELP_MODULE = "cip_native_help"
+
 /** The view mode of the browser an ad embeds in a card of its own, new in 456. */
 internal const val CARD_VIEW_MODE = "Lcom/facebook/browser/common/viewmode/IABViewModeLaunchConfig\$Card;"
 
@@ -123,19 +126,28 @@ internal class DirectBrowserSite(
  * launcher calls it twice, once for each way it shows the browser. The immersive browser screen
  * calls it after the launcher already asked, so it's left alone, and so is the factory. The fifth,
  * new in 456, builds the browser an ad embeds in a card: the page stays inside that card and no
- * Activity starts, so there is no link going out to send elsewhere. A sixth caller, or one of these
- * gone, stops the patch.
+ * Activity starts, so there is no link going out to send elsewhere. 460 adds two that open Threads'
+ * own help pages, signed in as you, which another browser can't do, so those are left alone. Any
+ * other caller, or one of the five gone, stops the patch.
  */
 internal fun BytecodePatchContext.directBrowserSites(launcher: Method): List<DirectBrowserSite> {
     val factory = browserFactory()
     val reference = factory.toString()
-    val callers = mutableListOf<Method>()
+    val everyCaller = mutableListOf<Method>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
         for (method in classDef.methods) {
-            if (method.implementation?.instructions?.any { it.method()?.sameAs(factory) == true } == true) callers += method
+            if (method.implementation?.instructions?.any { it.method()?.sameAs(factory) == true } == true) everyCaller += method
         }
     }
+    // Redex can fold one of the two into a lambda and take the module's name from its pool of strings,
+    // as it does on ARMv7, but the lambda still reads the help class's own field on its way there.
+    val helpTypes = everyCaller.filter { method -> method.strings().any { it == HELP_MODULE } }.map { it.definingClass }.toSet()
+    val (help, callers) = everyCaller.partition { method ->
+        method.definingClass in helpTypes ||
+            method.body().any { it.opcode == Opcode.SGET_OBJECT && it.field()?.definingClass in helpTypes }
+    }
+    ensure(help.size <= 2, "Threads' browser Intent has ${help.size} callers for its help pages, more than two")
     fun one(what: String, pick: (Method) -> Boolean): Method =
         callers.singleOrNull(pick) ?: refuse("$PATCH: $what is ${callers.count(pick)} of the ${callers.size} callers of Threads' browser Intent")
 
@@ -154,7 +166,7 @@ internal fun BytecodePatchContext.directBrowserSites(launcher: Method): List<Dir
         method !== launcherHelper && method !== adBuilder && method !== immersive && method !== card &&
             method.name == "invokeSuspend" && method.strings().any { it == WEB_DESTINATION }
     }
-    ensure(callers.size == 5, "Threads' browser Intent has ${callers.size} callers, not five")
+    ensure(callers.size == 5, "Threads' browser Intent has ${callers.size} callers besides its help pages, not five")
     ensure(launcherHelper.body().count { it.method()?.sameAs(factory) == true } == 1,
         "the launcher's Intent helper makes Threads' browser Intent more than once")
 

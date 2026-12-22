@@ -237,8 +237,8 @@ internal fun BytecodePatchContext.holdToRepostTargets(): HoldToRepostTargets {
     val repost = classDefBy(model).methods.filter { method ->
         AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "V" &&
             method.parameterTypes.map { it.toString() } == listOf(model) &&
-            method.implementation?.instructions?.any { it.getReference<MethodReference>()?.definingClass == POST_REPOSITORY } == true
-    }.singleOrPatchException("$PATCH: the repost $model runs, its static taking the model alone that calls the post repository")
+            method.implementation?.instructions?.any { it.usesPostRepository() } == true
+    }.singleOrPatchException("$PATCH: the repost $model runs, its static taking the model alone that uses the post repository")
 
     val (rows, rowsValue) = repostRowChoice(create, code, postAt, model)
     return HoldToRepostTargets(
@@ -662,6 +662,10 @@ private fun Method.code(): List<Instruction> =
 private fun MethodReference.descriptor() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
 
 private fun MethodReference.same(other: MethodReference) = descriptor() == other.descriptor()
+
+/** Whether this calls the post repository or, since 460 inlined the repost's call, reads its session. */
+private fun Instruction.usesPostRepository(): Boolean =
+    (getReference<MethodReference>()?.definingClass ?: getReference<FieldReference>()?.definingClass) == POST_REPOSITORY
 
 private fun FieldReference.text() = "$definingClass->$name:$type"
 

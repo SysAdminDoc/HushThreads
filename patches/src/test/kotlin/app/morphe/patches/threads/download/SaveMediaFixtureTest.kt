@@ -164,23 +164,23 @@ class SaveMediaFixtureTest {
             assertEquals("$where: read off the post", fixture.post, reads[0].definingClass)
             assertEquals("$where: then off what that holds", reads[0].type, reads[1].definingClass)
             assertEquals("$where: the id is a String", "Ljava/lang/String;", reads[1].type)
-            if ("512908289" in build.name) {
-                assertEquals("$where: read by hand", listOf("LX/ADo;->A09:LX/AIn;", "LX/AIn;->AAI:Ljava/lang/String;"), reads.map { it.toString() })
+            if ("513008701" in build.name) {
+                assertEquals("$where: read by hand", listOf("LX/A6m;->A09:LX/AA0;", "LX/AA0;->AAI:Ljava/lang/String;"), reads.map { it.toString() })
             }
         }
     }
 
     /**
-     * A post with no media of its own saves the post it shows, and these read it. Read off 512908289
-     * by hand: the getters the serializer `LX/A7o;->A01` calls, and the post's info, the field the
+     * A post with no media of its own saves the post it shows, and these read it. Read off 513008701
+     * by hand: the getters the post info's serializer calls, and the post's info, the field the
      * post's model answers "text_post_app_info" with. On every build the three shared posts are
      * three different getters of one interface, answering a post.
      */
     @Test
     fun `each declared build reads a post's linked and shared posts through their own getters`() {
         val readByHand = mapOf(
-            "linkedInlineMedia" to "BkA", "shareInfo" to "CRY",
-            "quotedAttachmentPost" to "CEY", "quotedPost" to "CEc", "repostedPost" to "CIt",
+            "linkedInlineMedia" to "Bnl", "shareInfo" to "CVC",
+            "quotedAttachmentPost" to "CI5", "quotedPost" to "CI9", "repostedPost" to "CMV",
         )
         for (build in Fixtures.declaredBuilds()) {
             val where = build.name
@@ -207,8 +207,8 @@ class SaveMediaFixtureTest {
                 assertEquals("$where: ${post.name} comes from the share info", share.returnType, post.definingClass)
                 assertEquals("$where: ${post.name} is a post", fixture.post, post.returnType)
             }
-            if ("512908289" in build.name) {
-                assertEquals("$where: the info, read by hand", listOf("LX/ADo;->A09:LX/AIn;", "LX/AIn;->A2u:LX/AIl;"),
+            if ("513008701" in build.name) {
+                assertEquals("$where: the info, read by hand", listOf("LX/A6m;->A09:LX/AA0;", "LX/AA0;->A2u:LX/A9n;"),
                     infoReads.map { it.toString() })
                 for ((name, getter) in readByHand) assertEquals("$where: $name", getter, call(name).name)
             }
@@ -510,15 +510,10 @@ class SaveMediaFixtureTest {
 
         /** Read off each build by hand: the menu lambda, its post and controller, and how Copy link's click closes the menu. */
         val EXPECTED = mapOf(
-            "459.0.0.50.69-512908288" to Expected("LX/Ook;", "LX/Ook;->A0C:LX/012;", "LX/Ook;->A09:LX/B40;", "LX/B40;->A1t()V"),
-            "459.0.0.50.69-512908289" to Expected("LX/PrD;", "LX/PrD;->A0C:LX/ADo;", "LX/PrD;->A09:LX/BGx;", "LX/BGx;->A1u()V"),
-            "459.0.0.50.69-512908290" to Expected("LX/Qkm;", "LX/Qkm;->A0C:LX/ALo;", "LX/Qkm;->A09:LX/BYK;", "LX/BYK;->A1t()V"),
-            "459.0.0.50.69-512908291" to Expected("LX/PrD;", "LX/PrD;->A0C:LX/ADo;", "LX/PrD;->A09:LX/BGx;", "LX/BGx;->A1u()V"),
-            "459.0.0.50.69-512908293" to Expected("LX/PrD;", "LX/PrD;->A0C:LX/ADo;", "LX/PrD;->A09:LX/BGx;", "LX/BGx;->A1u()V"),
-            "459.0.0.50.69-512908313" to Expected("LX/Ook;", "LX/Ook;->A0C:LX/012;", "LX/Ook;->A09:LX/B40;", "LX/B40;->A1t()V"),
-            "459.0.0.50.69-512908314" to Expected("LX/PrD;", "LX/PrD;->A0C:LX/ADo;", "LX/PrD;->A09:LX/BGx;", "LX/BGx;->A1u()V"),
-            "459.0.0.50.69-512908315" to Expected("LX/Qkm;", "LX/Qkm;->A0C:LX/ALo;", "LX/Qkm;->A09:LX/BYK;", "LX/BYK;->A1t()V"),
-            "459.0.0.50.69-512908316" to Expected("LX/PrD;", "LX/PrD;->A0C:LX/ADo;", "LX/PrD;->A09:LX/BGx;", "LX/BGx;->A1u()V"),
+            "460.0.0.49.74-513008701" to Expected("LX/Ynn;", "LX/Ynn;->A0C:LX/A6m;", "LX/Ynn;->A09:LX/CPc;", "LX/CPc;->A24()V"),
+            "460.0.0.49.74-513008705" to Expected("LX/0Xll;", "LX/0Xll;->A0C:LX/0A3l;", "LX/0Xll;->A09:LX/0CIX;", "LX/0CIX;->A24()V"),
+            "460.0.0.49.74-513008725" to Expected("LX/0Rzj;", "LX/0Rzj;->A0C:LX/002C;", "LX/0Rzj;->A09:LX/0CWj;", "LX/0CWj;->A22()V"),
+            "460.0.0.49.74-513008726" to Expected("LX/Ynn;", "LX/Ynn;->A0C:LX/A6m;", "LX/Ynn;->A09:LX/CPc;", "LX/CPc;->A24()V"),
         )
     }
 }

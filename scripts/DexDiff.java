@@ -2153,9 +2153,11 @@ public class DexDiff {
     private static final String CAPTURE_REPLIES = COMMENTS + "captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V";
     // Older bundles passed only the response. Keep verifying them against their own contract file.
     private static final String LEGACY_CAPTURE_REPLIES = COMMENTS + "captureResponse(Ljava/lang/Object;)V";
-    /** The kept class whose parse of an opened post's answer reads its replies. 459 renamed PermalinkScreenCoordinator to RepliesListLoader. */
+    /** The kept class that loads an opened post's replies and hands its own function to the parse. 459 renamed PermalinkScreenCoordinator to RepliesListLoader. */
     private static final String PERMALINK_SCREEN = "Lcom/instagram/barcelona/permalink/data/repository/RepliesListLoader;";
     private static final String REPLIES_RESPONSE = "Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;";
+    /** The function the parser calls for the next page, which is the loader's own. */
+    private static final String REPLIES_SOURCE = "Lkotlin/jvm/functions/Function0;";
     private static final String THREAD = "Lcom/instagram/api/schemas/ThreadIntf;";
     private static final String THREAD_ITEM = "Lcom/instagram/api/schemas/ThreadItemIntf;";
     /** A post's own text with its entities, the schema interface its data keeps it as. */
@@ -3593,15 +3595,25 @@ public class DexDiff {
         return field;
     }
 
+    /** The feed item's getter for its unit type: its method naming "feedItemType", or, since 460 moved
+     * that name into a static that only throws, its one method calling that static. */
+    private static Method featureItemType(Map<String, List<Method>> clean, String item, String label) {
+        Method named = featureTarget(clean, m -> m.getDefiningClass().equals(item) && holds(m, "feedItemType"), label + "'s name");
+        boolean thrower = AccessFlags.STATIC.isSet(named.getAccessFlags());
+        String call = featureSig(named);
+        return featureTarget(clean, m -> m.getDefiningClass().equals(item) && m.getParameterTypes().isEmpty()
+                && m.getReturnType().startsWith("L") && m.getReturnType().equals(named.getReturnType())
+                && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && AccessFlags.PUBLIC.isSet(m.getAccessFlags())
+                && (thrower ? instructions(m).stream().anyMatch(i -> reference(i).equals(call)) : holds(m, "feedItemType")), label);
+    }
+
     /** Card fields are resolved from stock JSON keys, constructor arguments and enum allocation.
      * The generated predicate must then match every guard, receiver, branch and result register. */
     private static void featureSuggested(Map<String, List<Method>> clean, Map<String, List<Method>> patched,
             File cleanApk, File patchedApk) throws Exception {
         MethodReference media = featureFeedPage(clean, patched);
         String item = media.getDefiningClass();
-        Method kind = featureTarget(clean, m -> m.getDefiningClass().equals(item) && m.getParameterTypes().isEmpty()
-                && m.getReturnType().startsWith("L") && !AccessFlags.STATIC.isSet(m.getAccessFlags())
-                && AccessFlags.PUBLIC.isSet(m.getAccessFlags()) && holds(m, "feedItemType"), "feedItemType getter");
+        Method kind = featureItemType(clean, item, "feedItemType getter");
         String enumType = kind.getReturnType();
         Method initializer = featureMethod(clean, enumType + "-><clinit>()V");
         FieldReference suggestedKind = featureEnum(initializer, SUGGESTED_WIRE, "SUGGESTED_USERS", enumType);
@@ -4492,7 +4504,7 @@ public class DexDiff {
                 fetcher = true;
             } else if (m.getName().equals("invokeSuspend") && !AccessFlags.STATIC.isSet(m.getAccessFlags())
                     && m.getParameterTypes().size() == 1 && m.getParameterTypes().get(0).toString().equals("Ljava/lang/Object;")
-                    && m.getReturnType().equals("Ljava/lang/Object;") && !featureHandsLinkStraightBack(stock, stockReads, type)) {
+                    && m.getReturnType().equals("Ljava/lang/Object;") && !featureHandsLinkStraightBack(resumedFlow, stockReads, type)) {
                 List<Integer> ownCasts = java.util.stream.IntStream.range(1, stock.size()).boxed()
                         .filter(cast -> ownPostCast(resumedFlow, cast, self, type)).toList();
                 Set<Integer> postCasts = new TreeSet<>();
@@ -4556,21 +4568,27 @@ public class DexDiff {
      * for opening a post in an Instagram story is one: it has only the post's server tree, and its
      * link already lost its tracking where the parser stored it, so there's no post to rebuild a link
      * from. Quick send's body looks the same once its cast to a post is gone, so every Object field of
-     * its own [owner] that such a body reads in the run up to a read has to be cast on the spot.
+     * its own [owner] that such a body reads on the way from its switch to a read has to be cast on the spot.
      */
-    private static boolean featureHandsLinkStraightBack(List<Instruction> body, List<Integer> reads, String owner) {
+    private static boolean featureHandsLinkStraightBack(FeatureFlow flow, List<Integer> reads, String owner) {
+        List<Instruction> body = flow.layout.instructions;
         String post = featurePost().type();
         if (body.stream().anyMatch(i -> i.getOpcode() == Opcode.CHECK_CAST && reference(i).equals(post))) return false;
         for (int read : reads) {
             if (read + 2 >= body.size() || body.get(read + 2).getOpcode() != Opcode.RETURN_OBJECT
                     || registerA(body.get(read + 2)) != registerA(body.get(read + 1))) return false;
-            int start = 0;
-            for (int at = read - 1; at >= 0; at--) {
-                Opcode opcode = body.get(at).getOpcode();
-                if (!opcode.canContinue() || opcode == Opcode.PACKED_SWITCH || opcode == Opcode.SPARSE_SWITCH) { start = at + 1; break; }
+            // The read's own case: whatever leads to it, back to the switch. 460's waits on a fetch in between.
+            Set<Integer> before = new TreeSet<>();
+            for (boolean grew = true; grew; ) {
+                grew = false;
+                for (int at = 0; at < body.size(); at++) {
+                    Opcode opcode = body.get(at).getOpcode();
+                    if (before.contains(at) || opcode == Opcode.PACKED_SWITCH || opcode == Opcode.SPARSE_SWITCH) continue;
+                    if (flow.normal.get(at).stream().anyMatch(next -> next == read || before.contains(next))) grew |= before.add(at);
+                }
             }
             List<Integer> held = new ArrayList<>();
-            for (int at = start; at < read; at++) {
+            for (int at : before) {
                 if (body.get(at).getOpcode() == Opcode.IGET_OBJECT
                         && ((ReferenceInstruction) body.get(at)).getReference() instanceof FieldReference f
                         && f.getDefiningClass().equals(owner) && f.getType().equals("Ljava/lang/Object;")) held.add(at);
@@ -4864,14 +4882,17 @@ public class DexDiff {
         if ((mask & 4) != 0) {
             Method mqtt = featureTarget(clean, m -> m.getName().equals("<init>")
                     && m.getParameterTypes().equals(List.of("Lorg/json/JSONObject;"))
-                    && holds(m, "analytics_endpoint", LOGGING_URL), "MQTT");
+                    && holds(m, "analytics_endpoint"), "MQTT");
             List<Instruction> body = instructions(mqtt);
+            // The setting is what the first call on the JSON object after its key answers. Since 460 a call to
+            // Redex's string pool for the default comes between the two.
             int key = -1, read = -1;
             for (int k = 0; k < body.size(); k++) {
                 if (reference(body.get(k)).equals("analytics_endpoint") && key < 0) key = k;
-                if (key >= 0 && body.get(k).getOpcode() == Opcode.MOVE_RESULT_OBJECT) { read = k; break; }
+                if (key >= 0 && reference(body.get(k)).startsWith("Lorg/json/JSONObject;->")) { read = k + 1; break; }
             }
-            requireFeature(read >= 0 && read + 1 < body.size(), "MQTT never reads its analytics address");
+            requireFeature(read > 0 && read + 1 < body.size() && body.get(read).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
+                    "MQTT never reads its analytics address");
             wraps.computeIfAbsent(mqtt, unused -> new TreeMap<>()).put(read + 1, ((OneRegisterInstruction) body.get(read)).getRegisterA());
         }
         Map<String, Integer> calls = new TreeMap<>();
@@ -5199,6 +5220,8 @@ public class DexDiff {
     private static final String BROWSER_IMMERSIVE_NOTE = "com.instagram.barcelona.inappbrowser.compose.ImmersiveBrowserScreen (";
     /** How the immersive browser screen names its browser's fragment, which 456 on finds it by. */
     private static final String BROWSER_IMMERSIVE_FRAGMENT = "immersive_browser_fragment_";
+    /** The module the two callers new in 460 open Threads' own help pages from. They stay Threads'. */
+    private static final String BROWSER_HELP_MODULE = "cip_native_help";
     /** The card view mode the browser an ad embeds in a card reads. A kept name. */
     private static final String BROWSER_CARD_MODE = "Lcom/facebook/browser/common/viewmode/IABViewModeLaunchConfig$Card;";
     private static final String BROWSER_STATE = "Landroidx/compose/runtime/MutableState;";
@@ -5216,7 +5239,17 @@ public class DexDiff {
         }).toList(), "browser factory URI parser");
         requireFeature(factoryFlow.parameterOnEveryPath(parser, invokeRegisters(made.get(parser))[0], browserParameter(factory, 5)), "browser factory parses the wrong URL parameter");
         List<Method> everything = clean.values().stream().flatMap(List::stream).toList();
-        List<Method> callers = everything.stream().filter(m -> !callSites(instructions(m), target).isEmpty()).toList();
+        List<Method> everyCaller = everything.stream().filter(m -> !callSites(instructions(m), target).isEmpty()).toList();
+        // Redex can fold one into a lambda and take the module's name from its pool of strings, as it does
+        // on ARMv7, but the lambda still reads the help class's own field on its way there.
+        Set<String> helpTypes = new HashSet<>();
+        for (Method m : everyCaller) if (holds(m, BROWSER_HELP_MODULE)) helpTypes.add(m.getDefiningClass());
+        List<Method> help = everyCaller.stream().filter(m -> helpTypes.contains(m.getDefiningClass())
+                || instructions(m).stream().anyMatch(i -> i.getOpcode() == Opcode.SGET_OBJECT
+                        && ((ReferenceInstruction) i).getReference() instanceof FieldReference f && helpTypes.contains(f.getDefiningClass()))).toList();
+        requireFeature(help.size() <= 2 && help.stream().allMatch(m -> callSites(instructions(m), target).size() == 1),
+                "browser factory has " + help.size() + " help page callers");
+        List<Method> callers = everyCaller.stream().filter(m -> !help.contains(m)).toList();
         String launcherClass = launcher.getDefiningClass();
         Method helper = featureOne(callers.stream().filter(m -> m.getDefiningClass().equals(launcherClass)).toList(), "launcher's browser Intent helper");
         Method builder = featureOne(callers.stream().filter(m -> m != helper && !AccessFlags.STATIC.isSet(m.getAccessFlags())
@@ -5233,7 +5266,8 @@ public class DexDiff {
         requireFeature(cards.size() <= 1, "browser factory has " + cards.size() + " card browser callers");
         Set<Method> known = new HashSet<>(List.of(helper, builder, media, immersive));
         known.addAll(cards);
-        // 454 sends the lead form's link helper through the launcher, so four places call the factory, five from 456.
+        // 454 sends the lead form's link helper through the launcher, so four places call the factory, five from 456,
+        // besides 460's two for its help pages.
         requireFeature(new HashSet<>(callers).equals(known), "unexpected direct browser caller");
         requireFeature(callers.size() == known.size() && callers.stream().mapToInt(m -> callSites(instructions(m), target).size()).sum() == known.size(),
                 "browser factory caller census changed");
@@ -5259,6 +5293,7 @@ public class DexDiff {
         hooks.add(featureBrowserMedia(media, target, webField));
         List<Method> kept = new ArrayList<>(List.of(factory, immersive, request, helper, builder));
         kept.addAll(cards);
+        kept.addAll(help);
         return new BrowserSites(hooks, kept);
     }
 
@@ -7262,8 +7297,7 @@ public class DexDiff {
         boolean hasParser = clean.values().stream().flatMap(List::stream).anyMatch(m -> m.getName().equals("unsafeParseFromJson") && holds(m, SUGGESTED_WIRE, KICKSTART_WIRE));
         if (!hasModel || !hasParser) return;
         String item = featureStockMedia(clean).getDefiningClass();
-        Method kind = featureTarget(clean, m -> m.getDefiningClass().equals(item) && m.getParameterTypes().isEmpty()
-                && m.getReturnType().startsWith("L") && holds(m, "feedItemType"), "omitted feedItemType getter");
+        Method kind = featureItemType(clean, item, "omitted feedItemType getter");
         Method constructor = featureTarget(clean, m -> m.getName().equals("<init>") && holds(m, "XDTSuggestedUsers"), "omitted raw suggestion constructor");
         String model = constructor.getDefiningClass();
         Method parser = featureTarget(clean, m -> m.getName().equals("unsafeParseFromJson") && m.getReturnType().equals("Ljava/lang/Object;")
@@ -8310,18 +8344,35 @@ public class DexDiff {
     }
 
     /**
-     * The opened post's reply parser: the one method of the permalink screen's coordinator taking
-     * the answer, the coordinator, two other objects and two flags, in any order (458's Redex puts
-     * the coordinator after them), and answering an object.
+     * The opened post's reply parser: the one static method taking the answer and a function, in any
+     * order, that logs as BarcelonaRepliesParser and answers an object.
      */
     private static Method featureRepliesParser(Map<String, List<Method>> clean) {
-        return featureTarget(clean, m -> {
-            if (!m.getDefiningClass().equals(PERMALINK_SCREEN) || !m.getReturnType().startsWith("L")) return false;
-            List<String> types = m.getParameterTypes().stream().map(Object::toString).toList();
-            return types.size() == 6 && Collections.frequency(types, REPLIES_RESPONSE) == 1
-                    && Collections.frequency(types, PERMALINK_SCREEN) == 1 && Collections.frequency(types, "Z") == 2
-                    && types.stream().filter(t -> t.startsWith("L")).count() == 4;
-        }, "opened post's reply parser");
+        return featureTarget(clean, m -> AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().startsWith("L")
+                && m.getParameterTypes().stream().map(Object::toString).sorted().toList().equals(List.of(REPLIES_RESPONSE, REPLIES_SOURCE))
+                && holds(m, "BarcelonaRepliesParser"), "opened post's reply parser");
+    }
+
+    /**
+     * The loader an answer came to, as the extension reads it off the function the parser is handed:
+     * the public object the one class marked NO_RECEIVER, Kotlin's for every function reference, was
+     * made on, and only when that's a [PERMALINK_SCREEN].
+     */
+    private static void featureRepliesLoader(Map<String, List<Method>> patched) {
+        List<ClassDef> bases = new ArrayList<>();
+        for (List<ClassDef> definitions : CLEAN_CLASSES.values()) for (ClassDef c : definitions) {
+            for (Field f : c.getStaticFields()) if (f.getName().equals("NO_RECEIVER")) bases.add(c);
+        }
+        ClassDef base = featureOne(bases, "Kotlin's class for a function reference,");
+        String receiver = base.getType() + "->receiver:Ljava/lang/Object;";
+        boolean open = false;
+        for (Field f : base.getInstanceFields()) if (f.toString().equals(receiver)) open = AccessFlags.PUBLIC.isSet(f.getAccessFlags());
+        requireFeature(open && AccessFlags.PUBLIC.isSet(base.getAccessFlags()), receiver + " isn't there for the extension to read");
+        String stub = COMMENTS + "repliesLoader(Ljava/lang/Object;)Ljava/lang/Object;";
+        List<Instruction> body = instructions(featureMethod(patched, stub));
+        List<String> read = body.stream().map(DexDiff::reference).filter(r -> !r.isEmpty()).toList();
+        requireFeature(read.equals(List.of(base.getType(), base.getType(), receiver, PERMALINK_SCREEN))
+                && body.stream().filter(i -> i.getOpcode() == Opcode.INSTANCE_OF).count() == 2, stub + " reads " + read);
     }
 
     /**
@@ -8473,7 +8524,7 @@ public class DexDiff {
     }
 
     /**
-     * The answer and owning screen arrive at parser entry; nothing branches back into their
+     * The answer and the loader's function arrive at parser entry; nothing branches back into their
      * capture. The two reads return a thread's kept getId(), and the answer's thread then getId().
      */
     private static void featureRepliesCapture(Map<String, List<Method>> patched, Method parser, String capture) {
@@ -8487,8 +8538,9 @@ public class DexDiff {
         if (capture.equals(CAPTURE_REPLIES)) {
             requireFeature(hooked.getImplementation().getRegisterCount() == parser.getImplementation().getRegisterCount(),
                     "the reply parser's register count changed");
-            int screen = featureParameterRegister(hooked, types.indexOf(PERMALINK_SCREEN));
-            prefix = featureObjectPair(capture, body, 0, answer, screen, new FeatureFlow(parser), 0);
+            int source = featureParameterRegister(hooked, types.indexOf(REPLIES_SOURCE));
+            prefix = featureObjectPair(capture, body, 0, answer, source, new FeatureFlow(parser), 0);
+            featureRepliesLoader(patched);
         } else {
             requireFeature(!body.isEmpty() && body.get(0).getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(body.get(0)).equals(capture)
                     && Arrays.equals(invokeRegisters(body.get(0)), new int[]{answer}),
@@ -8959,18 +9011,62 @@ public class DexDiff {
     private static final String LIST_ADD_AT = "Ljava/util/List;->add(ILjava/lang/Object;)V";
     private static final String ABSTRACT_LIST_ADD_AT = "Ljava/util/AbstractList;->add(ILjava/lang/Object;)V";
 
+    /** Whether [m] takes [REGISTER_PARAMETERS] first and returns nothing. */
+    private static boolean featureSendsOneResult(Method m) {
+        List<String> types = featureParams(m);
+        return m.getReturnType().equals("V") && types.size() >= REGISTER_PARAMETERS.size()
+                && types.subList(0, REGISTER_PARAMETERS.size()).equals(REGISTER_PARAMETERS);
+    }
+
+    /** 460's lambda sending the searches saved on the phone: where it starts a request, and its way out with nothing to send. */
+    private record SavedSearchUpload(FeatureFlow flow, int request, int exit) {}
+
     /**
-     * The three writes Don't save recent searches stops, found as the patch finds them: the method
-     * sending [REGISTER_RECENT]; the recent searches cache's add, in the one class holding both
+     * The one other method sending [REGISTER_RECENT], a function of two objects. Its request is the
+     * static call on the session two instructions ahead of the endpoint, and its way out is the one
+     * static (Z, Function1)V call handed the boolean and the function that the request's path
+     * carries, each written in the same place.
+     */
+    private static SavedSearchUpload featureSavedSearchUpload(Map<String, List<Method>> clean) {
+        Method upload = featureOne(featureHolders(clean, REGISTER_RECENT).stream().filter(m -> !featureSendsOneResult(m)).toList(),
+                "the method sending \"" + REGISTER_RECENT + "\" for the searches saved on the phone,");
+        String signature = featureSig(upload), object = "Ljava/lang/Object;";
+        requireFeature(!AccessFlags.STATIC.isSet(upload.getAccessFlags()) && upload.getReturnType().equals(object)
+                && featureParams(upload).equals(List.of(object, object)), signature + " has another shape");
+        FeatureFlow flow = new FeatureFlow(upload);
+        List<Instruction> body = flow.layout.instructions;
+        int request = featureOne(java.util.stream.IntStream.range(0, body.size()).boxed()
+                .filter(n -> body.get(n) instanceof ReferenceInstruction named && named.getReference() instanceof StringReference s
+                        && s.getString().equals(REGISTER_RECENT)).toList(), "the endpoint in " + signature) - 2;
+        requireFeature(request >= 0 && isStaticInvoke(body.get(request).getOpcode())
+                && ((ReferenceInstruction) body.get(request)).getReference() instanceof MethodReference made
+                && made.getParameterTypes().stream().map(Object::toString).toList().equals(REGISTER_PARAMETERS.subList(0, 1))
+                && body.get(request + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT, signature + " doesn't start its request just before the endpoint");
+        List<Integer> exits = new ArrayList<>();
+        for (int n = 0; n < body.size(); n++) {
+            if (!isStaticInvoke(body.get(n).getOpcode()) || !(((ReferenceInstruction) body.get(n)).getReference() instanceof MethodReference done)
+                    || !done.getReturnType().equals("V")
+                    || !done.getParameterTypes().stream().map(Object::toString).toList().equals(List.of("Z", "Lkotlin/jvm/functions/Function1;"))) continue;
+            boolean same = true;
+            for (int register : invokeRegisters(body.get(n))) {
+                Set<Integer> handed = flow.reaching(n, register);
+                if (handed.isEmpty() || handed.contains(-1) || !handed.equals(flow.reaching(request, register))) same = false;
+            }
+            if (same) exits.add(n);
+        }
+        return new SavedSearchUpload(flow, request, featureOne(exits, "the way out with nothing to send in " + signature + ","));
+    }
+
+    /**
+     * The three writes Don't save recent searches stops first thing, found as the patch finds them: the
+     * method sending [REGISTER_RECENT] for a result you open; the recent searches cache's add, in the one class holding both
      * [RECENT_CACHE] and [RECENT_CACHE_FAILED], the instance (Object)V method putting the entry at
      * the top of its list; and the messages search's add in [MESSAGES_SEARCH], its one instance void
      * method doing the same.
      */
     private static List<Method> featureSearchSites(Map<String, List<Method>> clean) {
-        Method register = featureOne(featureHolders(clean, REGISTER_RECENT), "the method sending \"" + REGISTER_RECENT + "\",");
-        List<String> types = featureParams(register);
-        requireFeature(register.getReturnType().equals("V") && types.size() >= REGISTER_PARAMETERS.size()
-                && types.subList(0, REGISTER_PARAMETERS.size()).equals(REGISTER_PARAMETERS), featureSig(register) + " has another shape");
+        Method register = featureOne(featureHolders(clean, REGISTER_RECENT).stream().filter(DexDiff::featureSendsOneResult).toList(),
+                "the method sending \"" + REGISTER_RECENT + "\" for a result you open,");
         Set<String> caches = new TreeSet<>();
         for (Method m : featureHolders(clean, RECENT_CACHE_FAILED)) caches.add(m.getDefiningClass());
         Set<String> named = new TreeSet<>();
@@ -8987,7 +9083,9 @@ public class DexDiff {
 
     /**
      * Don't save recent searches asks first thing in each of the three, into v0, and returns on a no
-     * before anything is sent or saved. Nothing else in the host asks.
+     * before anything is sent or saved. The lambda sending the saved searches asks where its request
+     * starts, on every way there, into a register neither path reads, and on a no takes its own way
+     * out. Nothing else in the host asks.
      */
     private static void featureRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         List<Method> sites = featureSearchSites(clean);
@@ -8998,14 +9096,30 @@ public class DexDiff {
             FeatureInsert ask = featureAskFirst(signature, KEEP_SEARCH, Opcode.IF_NEZ, List.of(Opcode.RETURN_VOID));
             featureBody(stock, featureMethod(patched, signature), 0, Map.of(), "", null, Map.of(0, ask));
         }
+        SavedSearchUpload upload = featureSavedSearchUpload(clean);
+        String lambda = featureSig(upload.flow().method);
+        asked.put(lambda, 1);
+        FeatureBlock askBeforeRequest = (now, at) -> {
+            requireFeature(at + 2 < now.size() && isStaticInvoke(now.get(at).getOpcode()) && reference(now.get(at)).equals(KEEP_SEARCH)
+                    && invokeRegisters(now.get(at)).length == 0 && now.get(at + 1).getOpcode() == Opcode.MOVE_RESULT,
+                    lambda + " doesn't ask " + KEEP_SEARCH + " where its request starts");
+            int borrowed = registerA(now.get(at + 1));
+            featureScratch(upload.flow(), upload.request(), lambda + "'s question", borrowed);
+            featureScratch(upload.flow(), upload.exit(), lambda + "'s question", borrowed);
+            requireFeature(featureBranch(now.get(at + 2), Opcode.IF_EQZ, borrowed,
+                    featureUnits(now, at + 2, at + 3 + upload.exit() - upload.request())), lambda + " doesn't leave its own way on a no");
+            return 3;
+        };
+        featureBody(upload.flow().method, featureMethod(patched, lambda), 0, Map.of(), "", null, Map.of(upload.request(), askBeforeRequest));
         System.out.println("[diff] threads-feature dontSaveRecentSearches: asked in " + asked.keySet());
         featureHostCalls(patched, KEEP_SEARCH, asked);
     }
 
-    /** Left out, the three are as Threads shipped them and nothing in the host asks the extension. */
+    /** Left out, the three and the lambda are as Threads shipped them and nothing in the host asks the extension. */
     private static void featureOmittedRecentSearches(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, KEEP_SEARCH, Map.of());
         for (Method stock : featureSearchSites(clean)) featureShipped(patched, stock);
+        featureShipped(patched, featureSavedSearchUpload(clean).flow().method);
     }
 
     private static final Set<Opcode> FEATURE_OBJECT_MOVES = Set.of(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16);

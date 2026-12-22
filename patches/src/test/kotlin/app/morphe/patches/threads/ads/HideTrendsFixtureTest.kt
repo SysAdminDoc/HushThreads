@@ -226,8 +226,7 @@ class HideTrendsFixtureTest {
         val getter = merge.body().mapNotNull { it.mediaGetter(post) }.distinct().single()
         val item = FixtureDex.classes(build, setOf(getter.definingClass)).getValue(getter.definingClass)
         val enums = FixtureDex.classes(build, item.fields.map { it.type }.toSet()).values.filter { it.superclass == "Ljava/lang/Enum;" }
-        val typeGetter = item.methods.single { method -> method.body().any { it.stringText() == FEED_ITEM_TYPE } }
-        val typeField = typeGetter.body().mapNotNull { it.getReference<FieldReference>() }.single()
+        val typeField = itemTypeGetter(build.name, item).body().mapNotNull { it.getReference<FieldReference>() }.single()
         val unitEnum = enums.single { it.type == typeField.type }
         val done = FixtureDex.classes(build, classes.getValue(FEED_CACHE).methods.flatMap { it.body() }
             .filter { it.opcode == Opcode.SGET_OBJECT }

@@ -17,8 +17,8 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.patches.threads.comments.PERMALINK_SCREEN
 import app.morphe.patches.threads.comments.RepliesParseFingerprint
+import app.morphe.patches.threads.comments.parsesReplies
 import app.morphe.patches.threads.download.TreeModelFixtures
 import app.morphe.patches.threads.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.threads.misc.extension.parameterRegisterNumber
@@ -76,7 +76,7 @@ class HideSuggestedUsersFixtureTest {
                 it.returnType == models.post && it.parameterTypes.isEmpty() && it.definingClass != models.post
             }.distinctBy { it.toString() }.single()
             val item = FixtureDex.classes(build, setOf(media.definingClass)).getValue(media.definingClass)
-            val kind = item.methods.single { it.hasString("feedItemType") }
+            val kind = itemTypeGetter(build.name, item)
             val kinds = FixtureDex.classes(build, setOf(kind.returnType)).getValue(kind.returnType)
             val rawParsers = FixtureDex.classesWhere(build, { true }) { method ->
                 method.name == "unsafeParseFromJson" && method.hasString("netego_type") &&
@@ -103,7 +103,7 @@ class HideSuggestedUsersFixtureTest {
             val chaining = FixtureDex.classesWhere(build, { true }) { it.hasString(CHAINING_PREFIX) }
             // An opened post's suggested threads are read in the parse of its page of replies, and
             // the ones Threads fetches on their own by the collector of a query of their own.
-            val permalink = FixtureDex.classes(build, setOf(PERMALINK_SCREEN)).values
+            val permalink = FixtureDex.classesWhere(build, { true }) { it.parsesReplies() }
             val fetched = RelatedThreadsFetchFixture.classes(build)
             val classes = (anchors + cache + done + item + kinds + rawParsers + wrappers.values + profile + search +
                 chaining + permalink + fetched + models.classes.values).distinctBy { it.type }
@@ -129,14 +129,15 @@ class HideSuggestedUsersFixtureTest {
             val targets = context.suggestedTargets()
             // 450 added an item field ahead of the impression item, so the same store lands one name later.
             // 455 added one more ahead of both slots, and 456 one ahead of the content alone; 459 added
-            // one more ahead of all three. The wrapper's raw type stays A0L, in its own class.
+            // one more ahead of all three, and 460 dropped one ahead of the content. The wrapper's raw
+            // type stays A0L, in its own class.
             assertEquals(
-                vendor.name, listOf("A0W", "A0N", "A0L", "A0v"),
+                vendor.name, listOf("A0W", "A0N", "A0L", "A0u"),
                 listOf(targets.suggestedSlot, targets.kickstartSlot, targets.rawType, targets.content).map { it.name },
             )
-            // The row built after a follow keeps its id in the item's own public field: A18 on 457 and 459,
-            // which stores a new Integer in A17 (A17 on 456, A16 on 455).
-            assertEquals(vendor.name, targets.media.definingClass to "A18",
+            // The row built after a follow keeps its id in the item's own public field: A17 on 460, which
+            // stores new Integers in A15 and A16 (A18 on 457 and 459, A17 on 456, A16 on 455).
+            assertEquals(vendor.name, targets.media.definingClass to "A17",
                 targets.chainingId.definingClass to targets.chainingId.name)
             hideSuggestedUsersPatch.execute(context)
             val stubs = context.mutableClassDefBy(FEED_ADS).methods

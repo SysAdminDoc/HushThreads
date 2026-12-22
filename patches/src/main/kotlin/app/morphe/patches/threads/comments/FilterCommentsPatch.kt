@@ -11,6 +11,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.string
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.threads.download.TreeModel
 import app.morphe.patches.threads.download.modelField
@@ -28,6 +29,7 @@ import app.morphe.util.getReference
 import app.morphe.util.singleOrPatchException
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
@@ -44,9 +46,9 @@ private const val PATCH = "Filter comments"
 internal const val COMMENTS = "$EXTENSION_PACKAGE/comments/CommentFilter;"
 
 /**
- * What parses an opened post's replies: its replies list loader from 459 on, the screen coordinator
- * (PermalinkScreenCoordinator) on 457 and 458, the repository up to 456. Its name survives Redex; its
- * methods' names don't.
+ * What loads an opened post's replies, page after page, and hands each answer to the parse: its
+ * replies list loader from 459 on, the screen coordinator (PermalinkScreenCoordinator) on 457 and
+ * 458, the repository up to 456. Its name survives Redex; its methods' names don't.
  */
 internal const val PERMALINK_SCREEN = "Lcom/instagram/barcelona/permalink/data/repository/RepliesListLoader;"
 
@@ -80,24 +82,30 @@ internal const val PANDO_STRING_READ = "getStringValueByHashCode"
 private const val LIST = "Ljava/util/List;"
 private const val STRING = "Ljava/lang/String;"
 
+/** What the parse logs its failures as. */
+internal const val REPLIES_PARSER = "BarcelonaRepliesParser"
+
+/** The type of the function the parse calls for the next page. */
+internal const val FUNCTION0 = "Lkotlin/jvm/functions/Function0;"
+
+/** Kotlin's mark for a function reference made without an object, on the one class every function reference extends. */
+internal const val NO_RECEIVER = "NO_RECEIVER"
+
 /**
- * The coordinator's parse of one opened post's answer: it takes the answer, the coordinator, two
- * state objects and two flags, and answers the next state. A suspend function, so its answer is an
- * object, and the names of its own and the state's types change with every build. Redex sorts the
- * parameters, so 458 takes the coordinator after the two states; any order is read the same.
+ * The parse of one opened post's answer, which logs as [REPLIES_PARSER]: up to 459 it was a method
+ * of [PERMALINK_SCREEN], and 460 moved it to a class of its own. It takes the answer and a function
+ * and answers what the screen draws, under a type whose name changes with every build.
  */
 internal object RepliesParseFingerprint : Fingerprint(
-    definingClass = PERMALINK_SCREEN,
     returnType = "L",
+    filters = listOf(string(REPLIES_PARSER)),
     custom = { method, _ -> method.isRepliesParse() },
 )
 
-/** Whether this takes an answer, the coordinator, two other objects and two flags, in any order. */
-internal fun Method.isRepliesParse(): Boolean {
-    val types = parameterTypes.map { it.toString() }
-    return types.size == 6 && types.count { it == REPLIES_RESPONSE } == 1 && types.count { it == PERMALINK_SCREEN } == 1 &&
-        types.count { it == "Z" } == 2 && types.count { it.startsWith("L") } == 4 && returnType.startsWith("L")
-}
+/** Whether this is static, takes an answer and a function, in any order, and answers an object. */
+internal fun Method.isRepliesParse(): Boolean =
+    AccessFlags.STATIC.isSet(accessFlags) && returnType.startsWith("L") &&
+        parameterTypes.map { it.toString() }.sorted() == listOf(REPLIES_RESPONSE, FUNCTION0)
 
 /**
  * Takes replies that match the user's patterns, or that carry a link while links are hidden, out of
@@ -144,6 +152,7 @@ val filterCommentsPatch = bytecodePatch(
         val writePostText = postTextReads(PATCH, post)
         val responseThread = responseThreadGetter()
         val threadId = threadIdGetter()
+        val receiver = functionReceiver()
 
         writeStub(
             COMMENTS, "threadItems", 2,
@@ -202,6 +211,24 @@ val filterCommentsPatch = bytecodePatch(
                 if-eqz v0, :none
                 invoke-interface { v0 }, $THREAD->${threadId.name}()$STRING
                 move-result-object v0
+                return-object v0
+                :none
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+
+        // The function the parse gets is the loader's own, `this::something`, so the loader is the
+        // object Kotlin keeps it with. Which loader an answer came to tells two screens apart.
+        writeStub(
+            COMMENTS, "repliesLoader", 3,
+            """
+                instance-of v0, p0, ${receiver.definingClass}
+                if-eqz v0, :none
+                check-cast p0, ${receiver.definingClass}
+                iget-object v0, p0, ${receiver.definingClass}->${receiver.name}:${receiver.type}
+                instance-of v1, v0, $PERMALINK_SCREEN
+                if-eqz v1, :none
                 return-object v0
                 :none
                 const/4 v0, 0x0
@@ -327,7 +354,7 @@ internal fun Method.responseListSite(cast: String, patch: String, what: String):
 }
 
 /**
- * Capture the answer and its screen at parser entry. They needn't occupy consecutive registers,
+ * Capture the answer and its function at parser entry. They needn't occupy consecutive registers,
  * so a range invoke can't generally pass them both. [invokeStaticAt] copies any high register
  * into a free low local. Refuse a loop or handler back to entry after the parameters may change.
  */
@@ -345,8 +372,28 @@ private fun Method.captureAtEntry(): String {
         PATCH,
         0,
         "$COMMENTS->captureResponse(Ljava/lang/Object;Ljava/lang/Object;)V",
-        listOf(argument(REPLIES_RESPONSE), argument(PERMALINK_SCREEN)),
+        listOf(argument(REPLIES_RESPONSE), argument(FUNCTION0)),
     )
+}
+
+/**
+ * Where Kotlin keeps the object a function reference was made on: the public `receiver` of the one
+ * class holding [NO_RECEIVER], which every function reference extends.
+ */
+internal fun BytecodePatchContext.functionReceiver(): FieldReference {
+    val bases = mutableListOf<ClassDef>()
+    classDefForEach { classDef ->
+        if (classDef.fields.any { it.name == NO_RECEIVER && AccessFlags.STATIC.isSet(it.accessFlags) }) bases += classDef
+    }
+    val base = bases.singleOrPatchException("$PATCH: Kotlin's class for a function reference")
+    val receiver = base.fields.filter {
+        it.name == "receiver" && it.type == "Ljava/lang/Object;" && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }.singleOrPatchException("$PATCH: the object a function reference keeps in ${base.type}")
+    // The extension reads it from a class of its own.
+    if (!AccessFlags.PUBLIC.isSet(base.accessFlags) || !AccessFlags.PUBLIC.isSet(receiver.accessFlags)) {
+        throw PatchException("$PATCH: ${base.type}->${receiver.name} isn't public")
+    }
+    return receiver
 }
 
 /** The answer's one no-argument getter answering a [THREAD]: the thread of the post it's for. */

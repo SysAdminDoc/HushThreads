@@ -100,10 +100,10 @@ class SanitizeSharingLinksFixtureTest {
             val fetch = fetchOf(classes)
             val stock = fetch.body
             assertEquals("$where: the fetch reads the link twice", 2, fetch.reads.size)
-            if ("512908289" in where) {
+            if ("513008701" in where) {
                 // Read off the models' switch cases by hand.
                 val models = TreeModelFixtures.of(build)
-                assertEquals(where, listOf("LX/AIn;->A6s:Ljava/lang/String;", "LX/AIn;->A37:LX/2ov;", "LX/2nA;->A7S:Ljava/lang/String;"),
+                assertEquals(where, listOf("LX/AA0;->A6r:Ljava/lang/String;", "LX/AA0;->A37:LX/2pa;", "LX/2nh;->A7R:Ljava/lang/String;"),
                     listOf(models.field(models.post, "code"), models.field(models.post, "user"), models.field(models.user, "username"))
                         .map { it.toString() })
             }

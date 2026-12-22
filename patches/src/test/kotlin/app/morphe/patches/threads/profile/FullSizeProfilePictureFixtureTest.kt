@@ -250,11 +250,11 @@ class FullSizeProfilePictureFixtureTest {
 
         /** The user cache and the user's picture and name fields, read by hand from a dump of the build. */
         val BY_HAND = mapOf(
-            "512908289" to listOf(
-                "LX/2om;",
-                "LX/2nA;->A15:$PROFILE_PIC_URL_INFO",
-                "LX/2nA;->A1b:$IMAGE_URL",
-                "LX/2nA;->A7S:Ljava/lang/String;",
+            "513008701" to listOf(
+                "LX/2ot;",
+                "LX/2nh;->A15:$PROFILE_PIC_URL_INFO",
+                "LX/2nh;->A1b:$IMAGE_URL",
+                "LX/2nh;->A7R:Ljava/lang/String;",
             ),
         )
     }

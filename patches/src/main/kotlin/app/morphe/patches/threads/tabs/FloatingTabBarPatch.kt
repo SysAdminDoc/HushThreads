@@ -554,13 +554,14 @@ private fun Method.requireUnreadAfter(index: Int, registers: Set<Int>, what: Str
 /**
  * The tabs screen's check that makes the bar's hiding state, or leaves it null: a static call
  * answering that state, a null loaded, an `if-eqz` on Threads' flag over a move of the state. The
- * state's type is one the screen hands the lambda it makes of [content], the overlaid bar's own
- * (458 merges the screen's smaller lambdas into shared classes, so their types say nothing).
+ * state's type is one the lambda [content] is made with, the overlaid bar's own, which the screen
+ * makes itself or, in 460, through a lambda of its own (458 merges the screen's smaller lambdas
+ * into shared classes, so their types say nothing).
  * The flag also has to reach the screen's content unchanged, where it lays the bar over the screen.
  */
 private fun BytecodePatchContext.collapseGate(content: Method): Pair<Method, Int> {
     val screens = classesNoted(TABS_NOTE).flatMap { it.methods }.distinctBy { it.descriptor() }.filter { it.holdsNote(TABS_NOTE) }
-    val gates = screens.flatMap { screen -> screen.collapseGates(content.definingClass).map { screen to it } }
+    val gates = screens.flatMap { screen -> collapseGates(screen, content.definingClass).map { screen to it } }
     val (screen, gate) = gates.singleOrPatchException("$FLOATING_PATCH: the tabs screen's check that makes the bar's hiding state")
     screen.requireStraightInto(gate, "the check of the bar's hiding state")
     val code = screen.code()
@@ -580,16 +581,16 @@ private fun BytecodePatchContext.collapseGate(content: Method): Pair<Method, Int
     return screen to gate
 }
 
-/** The `if-eqz` instructions in this tabs screen that keep the bar's hiding state or leave it null. */
-private fun Method.collapseGates(content: String): List<Int> {
-    val code = code()
-    val states = code.flatMap { instruction ->
-        val made = instruction.takeIf { it.opcode == Opcode.INVOKE_DIRECT || it.opcode == Opcode.INVOKE_DIRECT_RANGE }
-            ?.getReference<MethodReference>()
-        if (made == null || made.name != "<init>" || made.definingClass != content) emptyList() else made.parameters()
-    }.toSet()
+/** The `if-eqz` instructions in the tabs [screen] that keep the bar's hiding state or leave it null. */
+private fun BytecodePatchContext.collapseGates(screen: Method, content: String): List<Int> {
+    val code = screen.code()
+    val made = screen.makes()
+    val makesContent = content in made ||
+        made.any { type -> classDefByOrNull(type)?.methods?.any { content in it.makes() } == true }
+    if (!makesContent) return emptyList()
+    val states = classDefByOrNull(content)?.methods?.filter { it.name == "<init>" }.orEmpty().flatMap { it.parameters() }.toSet()
     if (states.isEmpty()) return emptyList()
-    val flow = ControlFlow.of(this)
+    val flow = ControlFlow.of(screen)
     return (3 until code.size - 1).filter { at ->
         val test = code[at]
         val empty = code[at - 1]
@@ -601,6 +602,10 @@ private fun Method.collapseGates(content: String): List<Int> {
             flow.normal[at].toSet() == setOf(at + 1, at + 2)
     }
 }
+
+/** The types this method makes. */
+private fun Method.makes(): Set<String> =
+    code().filter { it.opcode == Opcode.NEW_INSTANCE }.mapNotNull { it.getReference<TypeReference>()?.type }.toSet()
 
 internal const val BUTTON_HOOK = "$FLOATING_TAB_BAR->button(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
 

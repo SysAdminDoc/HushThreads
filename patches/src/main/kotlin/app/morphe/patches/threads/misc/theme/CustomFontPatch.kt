@@ -54,10 +54,13 @@ internal object TypefaceRepositoryFingerprint : Fingerprint(
 )
 
 /**
- * One of the repository's loads: the static [call], the register its typeface lands in ([result]),
- * the one still holding what it loaded by ([name]), and the extension method that sees it ([hook]).
+ * One of the repository's loads: the static [call] in [method], the register its typeface lands in
+ * ([result]), the one holding what it loads by ([name]), and the extension method that sees it
+ * ([hook]). An [inPlace] hook makes the call itself. The others follow it.
  */
-internal class FontLoad(val call: Int, val result: Int, val name: Int, val hook: String)
+internal class FontLoad(
+    val method: MutableMethod, val call: Int, val result: Int, val name: Int, val hook: String, val inPlace: Boolean,
+)
 
 /**
  * Shows Threads' text in a font file the person picks (#28).
@@ -69,15 +72,18 @@ internal class FontLoad(val call: Int, val result: Int, val name: Int, val hook:
  * DEFAULT_BOLD change, so every read of them in Threads' code reads the extension's stand-in
  * instead, Android's own font until the extension puts the picked one there.
  *
- * Threads loads its own fonts through one repository method: by an asset file's name, an Android
- * family's name, or a font resource through AndroidX's ResourcesCompat. Right after each of those
- * three loads, the typeface goes to the extension with the name or resource it was loaded by, and
- * the extension's answer takes its place. The extension swaps text fonts only, and only while the
- * switch is on and a file is picked.
+ * Threads loads its own fonts through one repository: by an asset file's name, an Android family's
+ * name, or a font resource through AndroidX's ResourcesCompat. Since 460 each kind sits in a helper
+ * of the repository's own that its load method calls. Right after an asset or a resource loads, the
+ * typeface goes to the extension with the name or resource it was loaded by, and the extension's
+ * answer takes its place. 460 loads an Android family over the register that held its name, so there
+ * the extension makes the call itself, with the same two arguments, and answers with the font. The
+ * extension swaps text fonts only, and only while the switch is on and a file is picked.
  *
- * Each load has to be the method's only one of its kind, keep its typeface, keep what it loaded by
- * in another register, and be something nothing jumps past, and onCreate has to set the context
- * once with nothing jumping past it. Anything else refuses before the first change.
+ * Each load has to be the repository's only one of its kind and keep its typeface. The two that are
+ * followed also have to keep what they loaded by in another register and be something nothing jumps
+ * past, and onCreate has to set the context once with nothing jumping past it. Anything else refuses
+ * before the first change.
  */
 @Suppress("unused")
 val customFontPatch = bytecodePatch(
@@ -113,10 +119,15 @@ val customFontPatch = bytecodePatch(
         )
         // From the last up, so each index still names its call.
         loads.sortedByDescending { it.call }.forEach { load ->
+            val hook = "$CUSTOM_FONT->${load.hook}"
+            if (load.inPlace) {
+                load.method.replaceInstruction(load.call, load.method.sameCallTo(load.call, hook))
+                return@forEach
+            }
             val at = load.call + 2
-            repository.addInstructions(
+            load.method.addInstructions(
                 at,
-                repository.invokeStaticAt(CUSTOM_FONT_PATCH, at, "$CUSTOM_FONT->${load.hook}", listOf(load.result, load.name)) +
+                load.method.invokeStaticAt(CUSTOM_FONT_PATCH, at, hook, listOf(load.result, load.name)) +
                     "\nmove-result-object v${load.result}",
             )
         }
@@ -194,34 +205,62 @@ internal fun BytecodePatchContext.defaultReads(): List<DefaultReads> {
     return found
 }
 
+/** The static call at [index], to [method] instead, on the registers it already names. */
+private fun Method.sameCallTo(index: Int, method: String): String {
+    val call = implementation!!.instructions.elementAt(index)
+    val registers = call.namedRegisters()
+    return if (call.opcode == Opcode.INVOKE_STATIC_RANGE) {
+        "invoke-static/range { v${registers.first()} .. v${registers.last()} }, $method"
+    } else {
+        "invoke-static { ${registers.joinToString { "v$it" }} }, $method"
+    }
+}
+
+/**
+ * [repository] and the helpers of its own class it gets a typeface from. Up to 459 the one method
+ * loaded every kind of font itself. In 460 it asks a helper for each.
+ */
+private fun BytecodePatchContext.fontLoaders(repository: Method): List<MutableMethod> {
+    fun MethodReference.signature() = "$name(${parameterTypes.joinToString("")})$returnType"
+    val own = mutableClassDefBy(repository.definingClass).methods
+    val called = repository.implementation?.instructions?.mapNotNull { it.getReference<MethodReference>() }.orEmpty()
+        .filter { it.definingClass == repository.definingClass && it.returnType == TYPEFACE }.map { it.signature() }
+    return (listOf(repository.signature()) + called).distinct().mapNotNull { wanted -> own.singleOrNull { it.signature() == wanted } }
+}
+
 /** The repository's asset, Android family and resource loads, in that order. */
 internal fun BytecodePatchContext.fontLoads(repository: Method): List<FontLoad> {
-    val body = repository.implementation?.instructions?.toList().orEmpty()
+    val loaders = fontLoaders(repository)
     val signature = "${repository.definingClass}->${repository.name}"
     fun refuse(what: String): Nothing = throw PatchException("$CUSTOM_FONT_PATCH: $signature $what")
-    val flow = ControlFlow.of(repository)
 
-    fun load(what: String, hook: String, nameAt: Int, matches: (MethodReference) -> Boolean): FontLoad {
-        val calls = body.indices.filter { index ->
-            (body[index].opcode == Opcode.INVOKE_STATIC || body[index].opcode == Opcode.INVOKE_STATIC_RANGE) &&
-                body[index].getReference<MethodReference>()?.let(matches) == true
+    fun load(what: String, hook: String, nameAt: Int, inPlace: Boolean = false, matches: (MethodReference) -> Boolean): FontLoad {
+        val calls = loaders.flatMap { loader ->
+            loader.implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
+                (instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                    instruction.getReference<MethodReference>()?.let(matches) == true
+            }?.map { (index, _) -> loader to index } ?: emptyList()
         }
-        val call = calls.singleOrNull() ?: refuse("loads ${calls.size} $what fonts, not 1")
+        val (loader, call) = calls.singleOrNull() ?: refuse("loads ${calls.size} $what fonts, not 1")
+        val body = loader.implementation!!.instructions.toList()
         val move = body.getOrNull(call + 1)
         if (move?.opcode != Opcode.MOVE_RESULT_OBJECT) refuse("doesn't keep the $what font it loads")
         val result = (move as OneRegisterInstruction).registerA
         val name = body[call].namedRegisters().getOrNull(nameAt) ?: refuse("loads the $what font from nothing")
-        if (name == result) refuse("loads the $what font over what it loaded it by")
-        val at = call + 2
-        if (body.indices.any { it != call + 1 && at in flow.normal[it] }) refuse("jumps to just after the $what font it loads")
-        return FontLoad(call, result, name, hook)
+        if (!inPlace) {
+            if (name == result) refuse("loads the $what font over what it loaded it by")
+            val at = call + 2
+            val flow = ControlFlow.of(loader)
+            if (body.indices.any { it != call + 1 && at in flow.normal[it] }) refuse("jumps to just after the $what font it loads")
+        }
+        return FontLoad(loader, call, result, name, hook, inPlace)
     }
 
     return listOf(
         load("asset", "assetFont($TYPEFACE$STRING)$TYPEFACE", 1) {
             it.toString() == "$TYPEFACE->createFromAsset(Landroid/content/res/AssetManager;$STRING)$TYPEFACE"
         },
-        load("Android family", "systemFont($TYPEFACE$STRING)$TYPEFACE", 0) {
+        load("Android family", "systemFont(${STRING}I)$TYPEFACE", 0, inPlace = true) {
             it.toString() == "$TYPEFACE->create(${STRING}I)$TYPEFACE"
         },
         load("resource", "resourceFont(${TYPEFACE}I)$TYPEFACE", 1) { call ->
