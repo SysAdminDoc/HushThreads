@@ -3,8 +3,7 @@
  * https://github.com/SysAdminDoc/HushThreads
  *
  * The trends ticker's repository and the welcome card's use case as the places to stop them are the
- * anchors KazeXor Patches found (GPL-3.0): https://github.com/k4z3x0r/kazexor-patches
- * No code from it is used.
+ * anchors KazeXor Patches found (GPL-3.0, see NOTICE). No code from it is used.
  */
 package app.morphe.patches.threads.ads
 
