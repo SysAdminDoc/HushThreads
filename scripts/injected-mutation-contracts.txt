@@ -128,9 +128,11 @@ threads-feature disableVideoLooping
 with fixPushRegistration sole-call Lapp/morphe/extension/hushthreads/misc/PushRegistration;->immutableBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; replacing Landroid/app/PendingIntent;->getBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; holding com.google.example.invalidpackage
 threads-feature fixPushRegistration
 # Don't save recent searches asks first thing in the method that sends a tapped search to the
-# server, and returns on a no. The recent searches cache's add and the messages search's add hold
-# no string to pick them by, so the feature's own check holds those two to the same question.
-with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/
+# server, and returns on a no. 460's lambda that sends the searches saved on the phone names the
+# same endpoint and asks too, further in, so the method's own log tag tells the two apart. The
+# recent searches cache's add and the messages search's add hold no string to pick them by. The
+# feature's own check holds all of them to the same question and counts every call.
+with dontSaveRecentSearches start-call Lapp/morphe/extension/hushthreads/search/RecentSearches;->keep()Z in (Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;I*)V holding fbsearch/register_recent_search_click/ RegisterRecentStoreApiKt
 threads-feature dontSaveRecentSearches
 # Hide that you're typing asks first thing in the method that tells a chat you're typing, handing
 # over its typing flag, and returns on a yes. The feature's own check holds the flag's register.
