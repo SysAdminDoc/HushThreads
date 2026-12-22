@@ -83,10 +83,7 @@ final class ProfileSuggestions {
         Map<String, List<Method>> byClass = new TreeMap<>();
         for (List<Method> definitions : clean.values()) byClass.computeIfAbsent(definitions.get(0).getDefiningClass(), k -> new ArrayList<>()).add(definitions.get(0));
         Method row = featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN)
-                && java.util.stream.IntStream.range(0, instructions(m).size()).anyMatch(n -> {
-                    String note = featureNote(instructions(m), n);
-                    return note != null && note.startsWith(SUGGESTED_ROW_NOTE);
-                }),
+                && Arrays.stream(Tells.of(m).notes()).anyMatch(note -> note.startsWith(SUGGESTED_ROW_NOTE) && COMPOSE_NOTE.matcher(note).matches()),
                 "Threads' suggested accounts row, the method holding \"" + SUGGESTED_ROW_NOTE + "\",");
         String rowSig = featureSig(row);
         requireFeature(AccessFlags.STATIC.isSet(row.getAccessFlags()), "the suggested accounts row " + rowSig + " isn't static");

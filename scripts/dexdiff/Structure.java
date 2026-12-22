@@ -30,6 +30,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference;
 import java.io.File;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -693,7 +694,7 @@ final class Structure {
         if (contract.kind.equals("start-call")) {
             for (Holder holder : holders) {
                 if (holder != only && !elsewhere.contains(holder.method)
-                        && !callSites(instructions(holder.m), contract.callee).isEmpty()) elsewhere.add(holder.method);
+                        && !callSites(holder.m, contract.callee).isEmpty()) elsewhere.add(holder.method);
             }
         } else {
             for (String caller : callers) if (!caller.equals(only.method)) elsewhere.add(caller);
@@ -767,6 +768,53 @@ final class Structure {
         List<Instruction> body = new ArrayList<>();
         if (m.getImplementation() != null) for (Instruction i : m.getImplementation().getInstructions()) body.add(i);
         return body;
+    }
+
+    /**
+     * Hash codes of what one method calls and of the strings it loads, sorted, and the notes in it.
+     * Each feature rule looks through the whole app for callers or strings, and spelling out every
+     * reference each time took minutes. A hash that's there may still be another name's, so
+     * whoever asks reads the method itself next. One that isn't there settles it.
+     */
+    record Tells(int[] calls, int[] strings, String[] notes) {
+        static Tells of(Method m) {
+            Tells known = KNOWN.get(m);
+            if (known != null) return known;
+            List<Instruction> body = instructions(m);
+            Set<Integer> calls = new HashSet<>(), strings = new HashSet<>();
+            List<String> notes = new ArrayList<>();
+            for (int k = 0; k < body.size(); k++) {
+                Instruction i = body.get(k);
+                String note = noteAt(body, k);
+                if (note != null) notes.add(NOTES.computeIfAbsent(note, n -> n));
+                if (!(i instanceof ReferenceInstruction named)) continue;
+                if (named.getReference() instanceof StringReference s) strings.add(s.getString().hashCode());
+                else if (i.getOpcode().name.startsWith("invoke")) calls.add(named.getReference().toString().hashCode());
+            }
+            known = new Tells(sorted(calls), sorted(strings), notes.toArray(new String[0]));
+            KNOWN.put(m, known);
+            return known;
+        }
+
+        private static int[] sorted(Set<Integer> hashes) {
+            return hashes.stream().mapToInt(Integer::intValue).sorted().toArray();
+        }
+
+        boolean mayCall(String callee) {
+            return Arrays.binarySearch(calls, callee.hashCode()) >= 0;
+        }
+
+        boolean mayLoad(String string) {
+            return Arrays.binarySearch(strings, string.hashCode()) >= 0;
+        }
+
+        private static final Map<Method, Tells> KNOWN = new java.util.IdentityHashMap<>();
+        private static final Map<String, String> NOTES = new HashMap<>();
+    }
+
+    /** The index in [m]'s instructions of each invoke of [callee]. */
+    static List<Integer> callSites(Method m, String callee) {
+        return Tells.of(m).mayCall(callee) ? callSites(instructions(m), callee) : List.of();
     }
 
     /** The index in [body] of each invoke of [callee]. */

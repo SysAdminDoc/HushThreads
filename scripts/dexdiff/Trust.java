@@ -155,13 +155,13 @@ final class Trust {
     static void featureOmittedNativeUploads(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         featureHostCalls(patched, NATIVE_UPLOADS, Map.of());
         featureHostCalls(patched, APP_UPLOADER, Map.of());
-        featurePreserveTargets(clean, patched, m -> !callSites(instructions(m), NATIVE_UPLOAD_SWITCH).isEmpty());
+        featurePreserveTargets(clean, patched, m -> !callSites(m, NATIVE_UPLOAD_SWITCH).isEmpty());
     }
 
     static void featureTrust(Map<String, List<Method>> clean, Map<String, List<Method>> patched) {
         Method stock = featureTarget(clean, m -> m.getParameterTypes().isEmpty() && !AccessFlags.STATIC.isSet(m.getAccessFlags())
-                && !callSites(instructions(m), "Landroid/content/pm/SigningInfo;->getApkContentsSigners()[Landroid/content/pm/Signature;").isEmpty()
-                && !callSites(instructions(m), "Landroid/content/pm/SigningInfo;->getSigningCertificateHistory()[Landroid/content/pm/Signature;").isEmpty()
+                && !callSites(m, "Landroid/content/pm/SigningInfo;->getApkContentsSigners()[Landroid/content/pm/Signature;").isEmpty()
+                && !callSites(m, "Landroid/content/pm/SigningInfo;->getSigningCertificateHistory()[Landroid/content/pm/Signature;").isEmpty()
                 && instructions(m).stream().anyMatch(i -> reference(i).equals("Landroid/content/pm/PackageInfo;->signatures:[Landroid/content/pm/Signature;")),
                 "signature wrapper");
         Method actual = featureMethod(patched, featureSig(stock));

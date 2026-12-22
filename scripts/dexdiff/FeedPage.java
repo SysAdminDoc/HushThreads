@@ -89,7 +89,7 @@ final class FeedPage {
         String owner = mediaGetter.getDefiningClass(), post = featurePost().type();
         requireFeature(mediaGetter.getParameterTypes().isEmpty() && mediaGetter.getReturnType().equals(post)
                 && !owner.equals(post) && reference(g.get(0)).equals(owner) && reference(g.get(2)).equals(owner)
-                && callSites(instructions(merge), featureSig(mediaGetter)).size() > 0,
+                && callSites(merge, featureSig(mediaGetter)).size() > 0,
                 "itemMedia does not call the feed item's stock post getter");
         Method declared = featureMethod(clean, featureSig(mediaGetter));
         requireFeature(!AccessFlags.STATIC.isSet(declared.getAccessFlags()), "itemMedia's getter is not an instance method");

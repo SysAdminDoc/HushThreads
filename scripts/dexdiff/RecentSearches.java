@@ -94,9 +94,9 @@ final class RecentSearches {
         String cache = featureOne(new ArrayList<>(caches), "the recent searches cache holding \"" + RECENT_CACHE + "\" and \"" + RECENT_CACHE_FAILED + "\",");
         Method cacheAdd = featureTarget(clean, m -> m.getDefiningClass().equals(cache) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
                 && m.getReturnType().equals("V") && featureParams(m).equals(List.of("Ljava/lang/Object;"))
-                && !callSites(instructions(m), LIST_ADD_AT).isEmpty(), "the recent searches cache's add");
+                && !callSites(m, LIST_ADD_AT).isEmpty(), "the recent searches cache's add");
         Method messagesAdd = featureTarget(clean, m -> m.getDefiningClass().equals(MESSAGES_SEARCH) && !AccessFlags.STATIC.isSet(m.getAccessFlags())
-                && m.getReturnType().equals("V") && !callSites(instructions(m), ABSTRACT_LIST_ADD_AT).isEmpty(), "the messages search's add");
+                && m.getReturnType().equals("V") && !callSites(m, ABSTRACT_LIST_ADD_AT).isEmpty(), "the messages search's add");
         return List.of(register, cacheAdd, messagesAdd);
     }
 

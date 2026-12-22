@@ -25,7 +25,7 @@ final class PushRegistration {
     static Method featurePushSite(Map<String, List<Method>> clean) {
         Method signUp = featureTarget(clean, m -> !m.getDefiningClass().startsWith(OWN) && holds(m, INVALID_PACKAGE),
                 "the push sign-up holding \"" + INVALID_PACKAGE + "\"");
-        requireFeature(callSites(instructions(signUp), GET_BROADCAST).size() == 1, featureSig(signUp) + " doesn't call getBroadcast once");
+        requireFeature(callSites(signUp, GET_BROADCAST).size() == 1, featureSig(signUp) + " doesn't call getBroadcast once");
         return signUp;
     }
 

@@ -92,7 +92,7 @@ final class Browser {
         String sig = featureSig(work);
         return featureOne(clean.values().stream().flatMap(List::stream).filter(m -> m.getDefiningClass().equals(work.getDefiningClass())
                 && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("V")
-                && !callSites(instructions(m), sig).isEmpty()).toList(), "browser launcher's own method that runs its work");
+                && !callSites(m, sig).isEmpty()).toList(), "browser launcher's own method that runs its work");
     }
 
     /**
@@ -127,7 +127,7 @@ final class Browser {
         }).toList(), "browser factory URI parser");
         requireFeature(factoryFlow.parameterOnEveryPath(parser, invokeRegisters(made.get(parser))[0], browserParameter(factory, 5)), "browser factory parses the wrong URL parameter");
         List<Method> everything = clean.values().stream().flatMap(List::stream).toList();
-        List<Method> everyCaller = everything.stream().filter(m -> !callSites(instructions(m), target).isEmpty()).toList();
+        List<Method> everyCaller = everything.stream().filter(m -> !callSites(m, target).isEmpty()).toList();
         // Redex can fold one into a lambda and take the module's name from its pool of strings, as it does
         // on ARMv7, but the lambda still reads the help class's own field on its way there.
         Set<String> helpTypes = new HashSet<>();
@@ -135,7 +135,7 @@ final class Browser {
         List<Method> help = everyCaller.stream().filter(m -> helpTypes.contains(m.getDefiningClass())
                 || instructions(m).stream().anyMatch(i -> i.getOpcode() == Opcode.SGET_OBJECT
                         && ((ReferenceInstruction) i).getReference() instanceof FieldReference f && helpTypes.contains(f.getDefiningClass()))).toList();
-        requireFeature(help.size() <= 2 && help.stream().allMatch(m -> callSites(instructions(m), target).size() == 1),
+        requireFeature(help.size() <= 2 && help.stream().allMatch(m -> callSites(m, target).size() == 1),
                 "browser factory has " + help.size() + " help page callers");
         List<Method> callers = everyCaller.stream().filter(m -> !help.contains(m)).toList();
         String launcherClass = launcher.getDefiningClass();
@@ -157,7 +157,7 @@ final class Browser {
         // 454 sends the lead form's link helper through the launcher, so four places call the factory, five from 456,
         // besides 460's two for its help pages.
         requireFeature(new HashSet<>(callers).equals(known), "unexpected direct browser caller");
-        requireFeature(callers.size() == known.size() && callers.stream().mapToInt(m -> callSites(instructions(m), target).size()).sum() == known.size(),
+        requireFeature(callers.size() == known.size() && callers.stream().mapToInt(m -> callSites(m, target).size()).sum() == known.size(),
                 "browser factory caller census changed");
 
         // The web link an ad request gives the launcher, by the constructor argument the link field gets.
@@ -199,7 +199,7 @@ final class Browser {
         requireFeature(field.getType().equals("Ljava/lang/String;") && field.getDefiningClass().equals(builder.getDefiningClass()), "ad browser gets a link other than its own String field");
         Method opener = featureOne(everything.stream().filter(m -> m != builder && m.getDefiningClass().equals(builder.getDefiningClass()) && m.getReturnType().equals("Z")
                 && !m.getParameterTypes().isEmpty() && m.getParameterTypes().get(0).equals(ANDROID_ACTIVITY)
-                && !callSites(instructions(m), featureSig(builder)).isEmpty()).toList(), "ad browser's opener");
+                && !callSites(m, featureSig(builder)).isEmpty()).toList(), "ad browser's opener");
         requireFeature(opener.getImplementation().getTryBlocks().stream().noneMatch(t -> t.getStartCodeAddress() == 0), "ad browser's opener starts inside a try block");
         return new BrowserSite(opener, 0, -1, browserParameter(opener, 0), -1, reference(body.get(url)));
     }

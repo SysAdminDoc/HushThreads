@@ -155,7 +155,7 @@ final class VideoAutoplay {
             List<Method> found = clean.get(featureSig(callee));
             if (!callee.getReturnType().equals("Z") || found == null || found.size() != 1) continue;
             boolean asksSaver = false;
-            for (String saver : saverSigs) asksSaver |= !callSites(instructions(found.get(0)), saver).isEmpty();
+            for (String saver : saverSigs) asksSaver |= !callSites(found.get(0), saver).isEmpty();
             if (asksSaver) {
                 calls.add(at);
                 callees.add(featureSig(callee));
@@ -175,7 +175,7 @@ final class VideoAutoplay {
         String skipSig = featureSig(skip);
         List<Method> others = new ArrayList<>();
         for (List<Method> definitions : clean.values()) for (Method m : definitions) {
-            if (m != dispatcher && !callSites(instructions(m), skipSig).isEmpty()) others.add(m);
+            if (m != dispatcher && !callSites(m, skipSig).isEmpty()) others.add(m);
         }
         return new PrefetchSites(savers, dispatcher, skip, call, returns, others);
     }
@@ -193,7 +193,7 @@ final class VideoAutoplay {
         Map<String, Integer> found = new TreeMap<>();
         for (List<Method> definitions : patched.values()) for (Method m : definitions) {
             if (m.getDefiningClass().startsWith(OWN)) continue;
-            int count = callSites(instructions(m), SKIP_PREFETCH).size();
+            int count = callSites(m, SKIP_PREFETCH).size();
             if (count > 0) found.merge(featureSig(m), count, Integer::sum);
         }
         for (String caller : found.keySet()) requireFeature(caller.equals(skipSig), "skipPrefetch is called from " + caller + ", not only from the prefetch skip test " + skipSig);
@@ -597,7 +597,7 @@ final class VideoAutoplay {
         for (Instruction i : postBody) if (i.getOpcode() == Opcode.NEW_INSTANCE) built.add(reference(i));
         List<Method> hosts = new ArrayList<>();
         for (List<Method> definitions : clean.values()) for (Method m : definitions) {
-            if (built.contains(m.getDefiningClass()) && !callSites(instructions(m), playerSig).isEmpty()) hosts.add(m);
+            if (built.contains(m.getDefiningClass()) && !callSites(m, playerSig).isEmpty()) hosts.add(m);
         }
         Method host = featureOne(hosts, "the lambda PostVideo composes the video player through");
         String lambda = host.getDefiningClass();

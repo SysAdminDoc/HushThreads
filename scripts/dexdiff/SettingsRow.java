@@ -154,7 +154,7 @@ final class SettingsRow {
                         "Ljava/lang/String;", "Ljava/lang/String;", FUNCTION0, "I", "I", "I", "Z")),
                 "Threads' Accounts Center row has changed shape: " + featureSig(accounts));
         String rowSig = featureSig(row);
-        Method list = featureTarget(clean, m -> holdsNote(m, SETTINGS_LIST_NOTE) && !callSites(instructions(m), rowSig).isEmpty()
+        Method list = featureTarget(clean, m -> holdsNote(m, SETTINGS_LIST_NOTE) && !callSites(m, rowSig).isEmpty()
                 && instructions(m).stream().anyMatch(i -> i.getOpcode() == Opcode.PACKED_SWITCH), "Threads' settings list");
         FeatureFlow flow = new FeatureFlow(list);
         List<Instruction> body = flow.layout.instructions;

@@ -224,6 +224,8 @@ final class Support {
     }
 
     static boolean holds(Method m, String... strings) {
+        Tells tells = Tells.of(m);
+        for (String string : strings) if (!tells.mayLoad(string)) return false;
         Set<String> wanted = new HashSet<>(Arrays.asList(strings));
         for (Instruction i : instructions(m)) if (i instanceof ReferenceInstruction
                 && ((ReferenceInstruction) i).getReference() instanceof StringReference) {
@@ -431,7 +433,7 @@ final class Support {
         Map<String, Integer> found = new TreeMap<>();
         for (List<Method> definitions : methods.values()) for (Method m : definitions) {
             if (m.getDefiningClass().startsWith(OWN)) continue;
-            int count = callSites(instructions(m), callee).size();
+            int count = callSites(m, callee).size();
             if (count > 0) found.merge(featureSig(m), count, Integer::sum);
         }
         requireFeature(found.equals(expected), callee + " host calls differ: expected " + expected + ", found " + found);
@@ -757,11 +759,7 @@ final class Support {
 
     /** Whether [m] carries a Compose note starting with [note], as Compose's source notes, which end in a line number, are matched. */
     static boolean holdsNote(Method m, String note) {
-        List<Instruction> body = instructions(m);
-        for (int at = 0; at < body.size(); at++) {
-            String held = noteAt(body, at);
-            if (held != null && held.startsWith(note)) return true;
-        }
+        for (String held : Tells.of(m).notes()) if (held.startsWith(note)) return true;
         return false;
     }
 
@@ -1075,7 +1073,7 @@ final class Support {
         Map<String, Integer> found = new TreeMap<>();
         for (List<Method> definitions : methods.values()) for (Method m : definitions) {
             if (m.getDefiningClass().startsWith(OWN)) continue;
-            int count = callSites(instructions(m), callee).size();
+            int count = callSites(m, callee).size();
             if (count > 0) found.merge(featureSig(m), count, Integer::sum);
         }
         return found;

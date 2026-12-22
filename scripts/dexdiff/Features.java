@@ -102,8 +102,8 @@ final class Features {
             case "restoreTrust":
                 featureHostCalls(patched, SIGNERS, Map.of());
                 featureHostCalls(patched, OPEN_REFUSED_TILE, Map.of());
-                featurePreserveTargets(clean, patched, m -> !callSites(instructions(m), "Landroid/content/pm/SigningInfo;->getApkContentsSigners()[Landroid/content/pm/Signature;").isEmpty()
-                        && !callSites(instructions(m), "Landroid/content/pm/SigningInfo;->getSigningCertificateHistory()[Landroid/content/pm/Signature;").isEmpty());
+                featurePreserveTargets(clean, patched, m -> !callSites(m, "Landroid/content/pm/SigningInfo;->getApkContentsSigners()[Landroid/content/pm/Signature;").isEmpty()
+                        && !callSites(m, "Landroid/content/pm/SigningInfo;->getSigningCertificateHistory()[Landroid/content/pm/Signature;").isEmpty());
                 Set<String> tiles = new HashSet<>();
                 for (Method tile : featureShareTileLambdas(clean).lambdas()) tiles.add(featureSig(tile));
                 featurePreserveTargets(clean, patched, m -> tiles.contains(featureSig(m)));
@@ -292,6 +292,8 @@ final class Features {
         }
         if (!picking.isEmpty()) for (Map.Entry<String, List<Method>> e : patched.entrySet()) for (Method m : e.getValue()) {
             if (m.getDefiningClass().startsWith(OWN) || m.getImplementation() == null) continue;
+            Tells tells = Tells.of(m);
+            if (strings.stream().noneMatch(tells::mayLoad) && callers.keySet().stream().noneMatch(tells::mayCall)) continue;
             recordHolders(e.getKey(), m, picking, strings, holders);
             for (Instruction i : m.getImplementation().getInstructions()) {
                 if (!(i instanceof ReferenceInstruction) || !(((ReferenceInstruction) i).getReference() instanceof MethodReference)) continue;
