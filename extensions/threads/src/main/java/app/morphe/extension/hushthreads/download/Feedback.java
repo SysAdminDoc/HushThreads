@@ -57,13 +57,7 @@ final class Feedback {
                 try {
                     for (String line : text.split("\n")) {
                         if (line.trim().isEmpty()) continue;
-                        for (String part : ToastText.parts(applicationContext, line)) {
-                            Toast.makeText(
-                                applicationContext,
-                                part,
-                                longToast ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT
-                            ).show();
-                        }
+                        ToastText.show(applicationContext, line, longToast ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT);
                     }
                 } catch (Throwable t) {
                     Logger.diagnosticError(DiagnosticCategory.DOWNLOADS, SOURCE, () -> "could not show a message", t);

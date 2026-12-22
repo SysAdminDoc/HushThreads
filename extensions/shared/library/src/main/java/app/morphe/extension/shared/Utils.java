@@ -764,9 +764,7 @@ public class Utils {
                 Logger.printException(() -> "Cannot show toast (context is null): " + messageToToast);
             } else {
                 Logger.printDebug(() -> "Showing toast: " + messageToToast);
-                for (String part : ToastText.parts(currentContext, messageToToast)) {
-                    Toast.makeText(currentContext, part, toastDuration).show();
-                }
+                ToastText.show(currentContext, messageToToast, toastDuration);
             }
         });
     }
