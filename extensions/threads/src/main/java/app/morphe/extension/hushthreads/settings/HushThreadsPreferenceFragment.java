@@ -158,6 +158,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
     /** The page's other dialogs that may still be on screen, including the report chooser. */
     private final List<Dialog> shownDialogs = new ArrayList<>();
+    /** The Saved posts list opened last. */
+    @Nullable private Dialog savedPosts;
 
     /**
      * Where the list was before the last section jump, as its first visible position and that row's
@@ -545,7 +547,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             gallery.setSummary(L10n.t("Open saved videos and their comments."));
             gallery.setPersistent(false);
             gallery.setOnPreferenceClickListener(p -> {
-                SavedPostsGallery.show(context, this);
+                // A second quick tap lands before the first one's window is up.
+                if (savedPosts == null || !savedPosts.isShowing()) savedPosts = SavedPostsGallery.show(context, this);
                 return true;
             });
             downloads.addPreference(mark(gallery, SettingsIcons.DOWNLOADS));

@@ -688,6 +688,8 @@ public class HushThreadsPreferenceFragmentTest {
             Preference row = rows.get(indexOfKey(rows, "hushthreads_saved_posts"));
             row.getOnPreferenceClickListener().onPreferenceClick(row);
             AlertDialog gallery = ShadowAlertDialog.getLatestAlertDialog();
+            row.getOnPreferenceClickListener().onPreferenceClick(row);
+            assertSame("a second tap on the row opened a second list", gallery, ShadowAlertDialog.getLatestAlertDialog());
             ListView list = listIn(gallery.getWindow().getDecorView());
             assertNotNull("no list in the gallery", list);
             // The folder is read on the gallery's own thread.
@@ -708,6 +710,12 @@ public class HushThreadsPreferenceFragmentTest {
             ShadowLooper.idleMainLooper();
             list.performItemClick(null, 0, 0);
             assertNotSame("a closed video can't be opened again", post, ShadowAlertDialog.getLatestAlertDialog());
+
+            gallery.dismiss();
+            ShadowLooper.idleMainLooper();
+            row.getOnPreferenceClickListener().onPreferenceClick(row);
+            assertTrue("a closed list can't be opened again", ShadowAlertDialog.getLatestAlertDialog().isShowing());
+            assertNotSame(gallery, ShadowAlertDialog.getLatestAlertDialog());
         }
     }
 

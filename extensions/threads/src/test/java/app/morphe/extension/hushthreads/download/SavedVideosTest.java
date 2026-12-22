@@ -105,6 +105,47 @@ public class SavedVideosTest {
         assertTrue(SavedVideos.list(context).isEmpty());
     }
 
+    /** An Android or media update changes MediaStore's version and keeps every ID, so what was saved stays listed. */
+    @Test public void aNewMediaStoreVersionKeepsWhatWasSaved() throws Exception {
+        gallery();
+        Uri video = add("video/mp4", "Movies/Previous/", "My day.mp4", owner, time);
+        Uri words = text("Documents/Previous/", "My day.txt", owner, time, WORDS);
+        SavedVideos.record(context, video, words);
+        library.version = "volume-version-2";
+        SavedVideos.Entry entry = only();
+        assertEquals("My day.mp4", entry.name);
+        assertEquals(WORDS, SavedVideos.text(context, entry));
+        library.db.execSQL("UPDATE files SET _display_name='Another.txt' WHERE _id=" + ContentUris.parseId(words));
+        assertNull("another file has the text's ID", SavedVideos.text(context, entry));
+        library.db.execSQL("UPDATE files SET date_added=date_added+9 WHERE _id=" + ContentUris.parseId(video));
+        assertTrue("another video has its ID", SavedVideos.list(context).isEmpty());
+    }
+
+    /** After the IDs are renumbered, a receipt says nothing about the video that has its ID now. */
+    @Test public void aRenumberedVideoIsFoundByItsNameAgain() throws Exception {
+        gallery();
+        Uri video = add("video/mp4", "Movies/Archive/", "My day.mp4", owner, time);
+        SavedVideos.record(context, video, null);
+        library.db.execSQL("UPDATE files SET _display_name='" + STEM + ".mp4', date_added=" + time + ", date_modified=" + time);
+        text("Documents/Archive/", STEM + ".txt", owner, time, WORDS);
+        library.version = "volume-version-2";
+        SavedVideos.Entry entry = only();
+        assertEquals(STEM + ".mp4", entry.name);
+        assertEquals(WORDS, SavedVideos.text(context, entry));
+    }
+
+    /** Trimmed in place with another app, a video is still in the folder, so it stays on the list. */
+    @Test @Config(sdk = 28) public void aVideoEditedInPlaceOnAndroidNineStaysListed() throws Exception {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        MediaStoreWriter writer = new MediaStoreWriter(context, true, PostDetails.of("123").withTextFile(WORDS));
+        writer.open("video/mp4").write(1);
+        writer.commit();
+        SavedVideos.Entry entry = only();
+        Files.write(new File(entry.video.getPath()).toPath(), new byte[] {1, 2, 3});
+        assertEquals(entry.name, only().name);
+        assertNull("its receipt was for the file before", SavedVideos.text(context, only()));
+    }
+
     @Test public void oldTextNeedsOneContemporaneousSameOwnerPairAndAnUnindexedVideo() throws Exception {
         gallery();
         Uri video = add("video/mp4", "Movies/Archive/", STEM + ".mp4", owner, time);
@@ -167,6 +208,7 @@ public class SavedVideosTest {
     /** A volume's Files and Videos views share IDs. Execute the real query selections. */
     public static final class Library extends ContentProvider {
         SQLiteDatabase db;
+        String version = "volume-version";
         @Override public boolean onCreate() {
             db = SQLiteDatabase.create(null);
             db.execSQL("CREATE TABLE files (_id INTEGER PRIMARY KEY AUTOINCREMENT, _display_name TEXT, "
@@ -176,7 +218,7 @@ public class SavedVideosTest {
         }
         @Override public Bundle call(String method, String arg, Bundle extras) {
             Bundle answer = new Bundle();
-            answer.putString(Intent.EXTRA_TEXT, "volume-version");
+            answer.putString(Intent.EXTRA_TEXT, version);
             return answer;
         }
         @Override public Uri insert(Uri uri, ContentValues values) {

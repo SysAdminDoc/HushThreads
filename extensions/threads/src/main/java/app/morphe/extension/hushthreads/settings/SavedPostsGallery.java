@@ -54,11 +54,11 @@ final class SavedPostsGallery extends BaseAdapter {
 
     private SavedPostsGallery(Context context) { this.context = context; }
 
-    static void show(Context context, HushThreadsPreferenceFragment owner) {
-        new SavedPostsGallery(context).open(owner);
+    static Dialog show(Context context, HushThreadsPreferenceFragment owner) {
+        return new SavedPostsGallery(context).open(owner);
     }
 
-    private void open(HushThreadsPreferenceFragment owner) {
+    private Dialog open(HushThreadsPreferenceFragment owner) {
         FrameLayout body = new FrameLayout(context);
         ListView list = new ListView(context);
         list.setAdapter(this);
@@ -108,6 +108,7 @@ final class SavedPostsGallery extends BaseAdapter {
                 }
             });
         });
+        return dialog;
     }
 
     @Override public int getCount() { return entries.size(); }
