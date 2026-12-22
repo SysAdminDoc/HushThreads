@@ -31,10 +31,10 @@ final class HoldToRepost {
     static final String REPOST_MENU_MODEL = HOLD_TO_REPOST + "repostMenuModel(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;";
     static final String REPOST_POST = HOLD_TO_REPOST + "post(Ljava/lang/Object;)Ljava/lang/Object;";
     static final String REPOST_ASKS_FIRST = HOLD_TO_REPOST + "asksFirst(Ljava/lang/Object;)Z";
-    static final String REPOST_ROWS = HOLD_TO_REPOST + "repostRows(Ljava/lang/Object;)Ljava/util/List;";
+    static final String REPOST_OFFERED = HOLD_TO_REPOST + "offeredRow(Ljava/lang/Object;)Ljava/lang/Object;";
     static final String REPOST_WITH = HOLD_TO_REPOST + "repostWith(Ljava/lang/Object;)V";
     static final String REPOST_OPEN_MENU = HOLD_TO_REPOST + "openMenu(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)V";
-    static final List<String> REPOST_STUBS = List.of(REPOST_MENU_MODEL, REPOST_POST, REPOST_ASKS_FIRST, REPOST_ROWS,
+    static final List<String> REPOST_STUBS = List.of(REPOST_MENU_MODEL, REPOST_POST, REPOST_ASKS_FIRST, REPOST_OFFERED,
             REPOST_WITH, REPOST_OPEN_MENU);
     static final String REPOST_BUTTON_TAP = "barcelona_organic_repost_button_tap", REPOST_QUOTE = "quote",
             REPOST_MENU_TAP = "barcelona_organic_repost_tap", REPOST_MENU_ROW = "repost_menu_repost_button";
@@ -207,7 +207,7 @@ final class HoldToRepost {
     /**
      * The stubs Hold to repost writes, each as the patch writes it and calling or reading what it
      * found: the model built by the menu's factory for the handler, the model's post and ask-first
-     * flag, the factory's own choice of the menu's repost row run on the post into a new list, the
+     * flag, the factory's own choice of the menu's repost row made again from the post, the
      * model's repost, and the handler's tap with the arguments every layout passes it.
      */
     static void featureRepostStubs(Map<String, List<Method>> patched, RepostSites sites) {
@@ -256,19 +256,77 @@ final class HoldToRepost {
                     && registerA(body.get(2)) == registerA(body.get(1)), read + " doesn't read a field of the repost model off what it's handed");
         }
 
-        // The post, the value the factory hands its row choice built again from it, then a new list,
-        // the model's static adding the rows to it, and the list answered.
-        List<Instruction> rows = instructions(featureMethod(patched, REPOST_ROWS));
-        int n = rows.size();
-        requireFeature(n >= 6 && rows.get(0).getOpcode() == Opcode.CHECK_CAST
-                && rows.get(n - 4).getOpcode() == Opcode.NEW_INSTANCE && reference(rows.get(n - 4)).equals("Ljava/util/ArrayList;")
-                && rows.get(n - 3).getOpcode() == Opcode.INVOKE_DIRECT && reference(rows.get(n - 3)).equals("Ljava/util/ArrayList;-><init>()V")
-                && isStaticInvoke(rows.get(n - 2).getOpcode()) && reference(rows.get(n - 2)).startsWith(sites.model() + "->")
-                && reference(rows.get(n - 2)).endsWith("Ljava/util/List;)V")
-                && callRegisters(rows.get(n - 2)).size() == 2 && callRegisters(rows.get(n - 2)).get(1) == registerA(rows.get(n - 4))
-                && rows.get(n - 1).getOpcode() == Opcode.RETURN_OBJECT && registerA(rows.get(n - 1)) == registerA(rows.get(n - 4))
-                && rows.stream().noneMatch(i -> reference(i).endsWith(")Ljava/lang/Boolean;")),
-                REPOST_ROWS + " doesn't run the repost model's row choice on the post into a new list it answers");
+        featureOfferedRow(patched, sites);
+    }
+
+    /**
+     * The row stub picks the menu's repost row from the post as the factory does: it reads the
+     * Boolean the factory adds Remove on, by calls, constants and strings the factory uses, answers
+     * null when any of them is null, Remove on a yes, and on a no asks the factory's own static
+     * between the greyed Repost and Repost.
+     */
+    static void featureOfferedRow(Map<String, List<Method>> patched, RepostSites sites) {
+        List<Instruction> row = instructions(featureMethod(patched, REPOST_OFFERED)), create = instructions(sites.create());
+        String create0 = featureSig(sites.create());
+        Set<ClassDef> enums = new HashSet<>();
+        for (Instruction i : create) {
+            if (i.getOpcode() != Opcode.SGET_OBJECT) continue;
+            String field = reference(i), type = field.substring(0, field.indexOf("->"));
+            if (field.endsWith(":" + type)) enums.addAll(CLEAN_CLASSES.getOrDefault(type, List.of()));
+        }
+        String remove = featureOne(enumConstants(enums, "REMOVE"), "the REMOVE row " + create0 + " adds");
+        String repost = featureOne(enumConstants(enums, "REPOST"), "the REPOST row " + create0 + " adds");
+        String off = featureOne(enumConstants(enums, "REPOST_DISABLED"), "the REPOST_DISABLED row " + create0 + " adds");
+        // The Boolean the factory reads last before it adds Remove, with the constant it's named by.
+        int removeAt = 0;
+        while (removeAt < create.size() && !reference(create.get(removeAt)).equals(remove)) removeAt++;
+        int read = Math.min(removeAt, create.size() - 1);
+        while (read > 0 && !reference(create.get(read)).endsWith(")Ljava/lang/Boolean;")) read--;
+        requireFeature(removeAt < create.size() && read > 0 && featureConstant(create.get(read - 1)), create0 + " doesn't read a Boolean before it adds Remove");
+
+        int n = row.size(), unbox = 0;
+        while (unbox < n && !reference(row.get(unbox)).equals("Ljava/lang/Boolean;->booleanValue()Z")) unbox++;
+        // The three rows and the null the stub ends on, each loaded and answered.
+        boolean ends = n >= 16 && unbox >= 4 && unbox + 5 < n - 8;
+        String[] answered = {repost, off, remove};
+        for (int k = 0; ends && k < 4; k++) {
+            Instruction load = row.get(n - 8 + 2 * k), back = row.get(n - 7 + 2 * k);
+            ends = back.getOpcode() == Opcode.RETURN_OBJECT && registerA(back) == registerA(load)
+                    && (k < 3 ? load.getOpcode() == Opcode.SGET_OBJECT && reference(load).equals(answered[k])
+                    : featureConstant(load) && ((WideLiteralInstruction) load).getWideLiteral() == 0);
+        }
+        requireFeature(ends, REPOST_OFFERED + " doesn't end on Repost, the greyed Repost, Remove and null");
+        Instruction asked = row.get(unbox - 3), ask = row.get(n - 11);
+        requireFeature(reference(asked).equals(reference(create.get(read))) && featureConstant(row.get(unbox - 4))
+                && ((WideLiteralInstruction) row.get(unbox - 4)).getWideLiteral() == ((WideLiteralInstruction) create.get(read - 1)).getWideLiteral()
+                && callRegisters(row.get(unbox)).equals(List.of(registerA(row.get(unbox - 2))))
+                && row.get(unbox + 1).getOpcode() == Opcode.MOVE_RESULT
+                && featureBranch(row.get(unbox + 2), Opcode.IF_NEZ, registerA(row.get(unbox + 1)), featureUnits(row, unbox + 2, n - 4)),
+                REPOST_OFFERED + " doesn't answer Remove on a yes from " + reference(create.get(read)));
+        requireFeature(isStaticInvoke(ask.getOpcode()) && reference(ask).endsWith(")Z") && row.get(n - 10).getOpcode() == Opcode.MOVE_RESULT
+                && featureBranch(row.get(n - 9), Opcode.IF_NEZ, registerA(row.get(n - 10)), featureUnits(row, n - 9, n - 6)),
+                REPOST_OFFERED + " doesn't ask one static between the greyed Repost and Repost");
+        Set<String> used = new HashSet<>();
+        Set<Long> constants = new HashSet<>();
+        for (Instruction i : create) {
+            if (featureConstant(i)) constants.add(((WideLiteralInstruction) i).getWideLiteral());
+            else used.add(reference(i));
+        }
+        requireFeature(row.get(0).getOpcode() == Opcode.CHECK_CAST && used.contains(reference(ask)), REPOST_OFFERED + " doesn't start from the post or asks what the factory doesn't");
+        for (int k = 1; k < n - 11; k++) {
+            if (k >= unbox && k <= unbox + 2) continue;
+            Instruction i = row.get(k);
+            String what = REPOST_OFFERED + " does something the factory doesn't at " + k + ": " + i.getOpcode() + " " + reference(i);
+            if (featureConstant(i)) {
+                requireFeature(constants.contains(((WideLiteralInstruction) i).getWideLiteral()), what);
+            } else if (i.getOpcode() == Opcode.CONST_STRING || i.getOpcode() == Opcode.CONST_STRING_JUMBO) {
+                requireFeature(used.contains(reference(i)), what);
+            } else {
+                requireFeature(used.contains(reference(i)) && !callRegisters(i).isEmpty() && row.get(k + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
+                        && featureBranch(row.get(k + 2), Opcode.IF_EQZ, registerA(row.get(k + 1)), featureUnits(row, k + 2, n - 2)), what);
+                k += 2;
+            }
+        }
     }
 
     /** Left out, the hold is as Threads shipped it, nothing in the host asks the extension, and every stub is as it ships. */

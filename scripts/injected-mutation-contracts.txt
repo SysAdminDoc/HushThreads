@@ -153,7 +153,7 @@ threads-feature stripPhotoMetadata
 # factory, the factory's choice of the repost row, the model's repost and the handler's tap.
 with holdToRepost start-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->hold(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ZZ)Z in instance (L*Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)V holding quote
 with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->repostMenuModel(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object; outside Lapp/morphe/extension/
-with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->repostRows(Ljava/lang/Object;)Ljava/util/List; outside Lapp/morphe/extension/
+with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->offeredRow(Ljava/lang/Object;)Ljava/lang/Object; outside Lapp/morphe/extension/
 with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->repostWith(Ljava/lang/Object;)V outside Lapp/morphe/extension/
 with holdToRepost first-call Lapp/morphe/extension/hushthreads/feed/HoldToRepost;->openMenu(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)V outside Lapp/morphe/extension/
 threads-feature holdToRepost
